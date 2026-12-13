@@ -9,8 +9,8 @@
 | Phase | Title | Status | Notes |
 | --- | --- | --- | --- |
 | **01** | Agent Engineering Setup | **COMPLETED** (2026-12-13) | Rules, skills, subagents, `AGENTS.md`, and `docs/engineering/` established and validated; zero app files modified. |
-| **02** | Full Repository Audit | `NOT_STARTED` | Next recommended phase (read-only audit). |
-| **03** | Safe Cleanup | `NOT_STARTED` | Blocked on Phase 02 audit findings. |
+| **02** | Full Repository Audit | **COMPLETED** (2026-12-13) | 14 audit reports under `docs/engineering/audit/`, 9 native subagent runs, and offline verification baseline recorded. |
+| **03** | Safe Cleanup | `NOT_STARTED` | Ready for explicit authorization; backlog in [audit/13-CLEANUP-REFACTOR-BACKLOG.md](audit/13-CLEANUP-REFACTOR-BACKLOG.md). |
 | **04** | Monorepo Architecture Refactoring | `NOT_STARTED` | — |
 | **05** | Python Backend Refactoring | `NOT_STARTED` | — |
 | **06** | Frontend Refactoring | `NOT_STARTED` | — |
@@ -35,7 +35,37 @@
 - Verified all internal Markdown links, YAML frontmatter syntax/triggers, and zero unintended modifications outside `AGENTS.md`, `.agents/`, and `docs/engineering/`.
 
 ### Recommended Next Step (Phase 02)
-Wait for explicit user authorization, then run a strictly read-only **Phase 02 Full Repository Audit** (`codebase-auditor`, `architect`, `security-reviewer`) targeting:
-1. Dependency/import graph across `apps/`, `packages/`, `services/`, `shared/`, `ml/`, and `scripts/` (including the `packages/coworker-client` -> `apps/web-editor` inversion).
-2. Exact inventory and split plans for >250-line hotspots (`services/coworker/*`, `services/api/shuddho_api/app.py`, `apps/web-editor/src/App.tsx`, `client.ts`, `FlyWorkspace.tsx`, `ConversationWorkspace.tsx`).
-3. 9-surface dead-code qualification for legacy/duplicate files (`apps/api`, `apps/web`, `apps/chrome-extension`, obsolete scripts/styles) and design-token reconciliation (`tokens.css` vs `styles.css`).
+Completed on 2026-12-13 (see below).
+
+---
+
+## Phase 02 — Full Repository Audit (2026-12-13)
+
+### Scope & Execution
+- **Mode:** Strictly read-only audit & architecture assessment across `apps/`, `packages/`, `services/`, `shared/`, `ml/`, `data/`, `tests/`, `scripts/`, `infra/`, `docs/`, and `.github/`. Zero application source, test, lockfile, dependency, schema, or Git mutations were made.
+- **Native Antigravity Subagents Executed (9/9, read-only):** `architect` (`e93b2ce5`), `codebase-auditor` (`9f8eef8d`), `frontend-engineer` (`ba52bc38`), `backend-engineer` (`2a8135e1`), `nlp-ml-engineer` (`c0be5d36`), `agent-engineer` (`1438af4f`), `security-reviewer` (`a8438ab4`), `verifier` (`6c15c789`), and `code-reviewer` (`d75519a3` independent challenge pass).
+- **Phase 01 Config Observations (reported without mutation):** `CFG-01` (`05-fastapi.md` TS glob), `CFG-02` (`code-reviewer` name collision with CodeRabbit plugin), and `CFG-03` (`run_command` tool on read-only agents).
+
+### Audit Deliverables (`docs/engineering/audit/`)
+- [00-EXECUTIVE-SUMMARY.md](audit/00-EXECUTIVE-SUMMARY.md) — Cross-cutting summary and index
+- [01-APPLICATION-INVENTORY.md](audit/01-APPLICATION-INVENTORY.md) — 6-app classification & ownership map
+- [02-ARCHITECTURE-DEPENDENCY-AUDIT.md](audit/02-ARCHITECTURE-DEPENDENCY-AUDIT.md) — Monorepo dependency DAG & cycles (`ARCH-01`..`ARCH-08`)
+- [03-LARGE-FILE-REPORT.md](audit/03-LARGE-FILE-REPORT.md) — 214 files >250 lines & split plans (`AUD-03`)
+- [04-DEAD-CODE-AUDIT.md](audit/04-DEAD-CODE-AUDIT.md) — 9-surface dead-code triage (`DC-01`..`DC-03`)
+- [05-DEPENDENCY-AUDIT.md](audit/05-DEPENDENCY-AUDIT.md) — npm/Python lockfile & dependency audit (`DEP-01`..`DEP-02`)
+- [06-FRONTEND-AUDIT.md](audit/06-FRONTEND-AUDIT.md) — React 18 / Vite 6, Tiptap, `@rukh/*` & tokens (`FE-01`..`FE-09`)
+- [07-PYTHON-BACKEND-AUDIT.md](audit/07-PYTHON-BACKEND-AUDIT.md) — FastAPI, `services/coworker/*`, `FeedbackStore` (`BE-01`..`BE-08`)
+- [08-NLP-ML-LLM-AUDIT.md](audit/08-NLP-ML-LLM-AUDIT.md) — Bangla normalizer, spell/rules, `ml/`, DeepSeek & Gemma (`NLP-01`..`NLP-06`)
+- [09-AGENT-TEMPORAL-AUDIT.md](audit/09-AGENT-TEMPORAL-AUDIT.md) — Runtime v3, Temporal, `browser.py`, `sandbox.py`, `actions.py` (`AGT-01`..`AGT-06`)
+- [10-SECURITY-AUDIT.md](audit/10-SECURITY-AUDIT.md) — Auth, isolation, SSRF, approval hashes, CI (`SEC-01`..`SEC-05`)
+- [11-TEST-BASELINE.md](audit/11-TEST-BASELINE.md) — Offline baseline & CI test inventory (`TST-01`..`TST-05`)
+- [12-TARGET-FOLDER-STRUCTURE.md](audit/12-TARGET-FOLDER-STRUCTURE.md) — Target monorepo folder structure
+- [13-CLEANUP-REFACTOR-BACKLOG.md](audit/13-CLEANUP-REFACTOR-BACKLOG.md) — Dependency-ordered Phase 03–10 backlog
+
+### Measured Offline Baseline & Limitations
+- **Passed offline:** `py_compile` on 8 core Python modules (exit `0`), `python3 -m scripts.release_contract_check` (exit `0`), `browser_worker_policy.test.mjs` + `browser_pinned_proxy.test.mjs` (`30 pass, 0 fail, 0 skip`), `apps/coworker/test/*.test.mjs` (`4 pass, 0 fail, 0 skip`).
+- **Blocked by missing local dependencies (`.venv/`, `uv`, `pytest`, `node_modules/`, `docker`, `psql`):** full Python pytest suite (275 test files), Vite/Vitest frontend builds & tests, and `scripts/test-production-api.test.mjs` / `apps/editor/test/*.test.mjs` (`ERR_MODULE_NOT_FOUND: vite`).
+- **Git baseline:** `main` at `cea2c21` tracking `origin/main` (`git@github.com:mdrakibali/rukh-ai.git`); two pre-existing local edits in `.agents/skills/shuddho-engineering/` remain untouched.
+
+### Recommended Next Step (Phase 03)
+Wait for explicit user authorization, then execute **Phase 03 — Safe Cleanup** starting with low-risk items in [audit/13-CLEANUP-REFACTOR-BACKLOG.md](audit/13-CLEANUP-REFACTOR-BACKLOG.md) (after resolving `SEC-01` and `TST-05` / installing `uv` + `npm ci` for full test verification).

@@ -1,17 +1,17 @@
 ---
 name: shuddho-engineering
-description: Plan, implement, debug, review and qualify Shuddho coworker changes in bounded repository tasks. Use for Shuddho architecture, core agent, automation/proactivity, transactions, CI and production-readiness work, including resuming its coworker roadmap. Do not use for unrelated repositories or as permission to activate production.
+description: Plan, implement, debug, review and qualify Rukh AI coworker changes in bounded repository tasks. Use for Rukh AI architecture, core agent, automation/proactivity, transactions, CI and production-readiness work, including resuming its coworker roadmap. Do not use for unrelated repositories or as permission to activate production.
 ---
 
-# Shuddho engineering
+# Rukh AI engineering
 
 ## Establish source truth
 
-1. Locate the Shuddho checkout or authorized GitHub connection. Read root AGENTS.md.
+1. Locate the Rukh AI checkout or authorized GitHub connection. Read root AGENTS.md.
 2. Read docs/coworker-roadmap/README.md, SPEC.md and PROGRESS.md. Read ROADMAP.md and the relevant CW task in docs/superpowers/plans/2026-10-12-coworker-evolution.md.
 3. Refresh default-branch SHA, relevant open PRs, exact-head CI and accessible deployed identity. Treat report/checkpoint timestamps as historical. Do not infer production readiness from merge history.
 4. Choose the first dependency-ready unfinished task within the user's scope. Start CW-01 unless fresher source/evidence shows it is done. Reuse completed PA/TX foundations.
-5. If this skill is copied outside its repository, use the authorized Shuddho repo to obtain these documents; ask for the repo only if it cannot be identified. Do not infer contents from filenames.
+5. If this skill is copied outside its repository, use the authorized Rukh AI repo (`mdrakibali/rukh-ai`) to obtain these documents; ask for the repo only if it cannot be identified. Do not infer contents from filenames.
 
 ## Implement one coherent slice
 

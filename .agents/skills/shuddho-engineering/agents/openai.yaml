@@ -1,4 +1,4 @@
 interface:
-  display_name: "Shuddho Engineering"
-  short_description: "Build and qualify Shuddho in bounded coding tasks"
-  default_prompt: "Use $shuddho-engineering to inspect Shuddho and complete the next dependency-ready roadmap task."
+  display_name: "Rukh AI Engineering"
+  short_description: "Build and qualify Rukh AI in bounded coding tasks"
+  default_prompt: "Use $shuddho-engineering to inspect Rukh AI and complete the next dependency-ready roadmap task."
