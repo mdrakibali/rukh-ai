@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { readTestStylesheet } from "../../../scripts/read-test-stylesheet.mjs";
 
 const cwd = process.cwd();
 
@@ -13,19 +12,19 @@ test("Rukh design tokens use the researched green accent and define a dark theme
 });
 
 test("Coworker mobile sheets and touch targets are defined", async () => {
-  const css = readTestStylesheet(join(cwd, "../../packages/coworker-ui/src/standalone.css"));
+  const css = await readFile(join(cwd, "../../packages/coworker-ui/src/standalone.css"), "utf8");
   assert.match(css, /rukh-mobile-panel-open/);
   assert.match(css, /rukh-mobile-backdrop/);
   assert.match(css, /min-height:\s*44px/);
 });
 
 test("Coworker task drafts collapse to one column at mobile widths", async () => {
-  const css = readTestStylesheet(join(cwd, "../../packages/coworker-ui/src/standalone.css"));
+  const css = await readFile(join(cwd, "../../packages/coworker-ui/src/standalone.css"), "utf8");
   assert.match(css, /@media\s*\(max-width:\s*680px\)[\s\S]*?\.cw-layout\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
 });
 
 test("Editor mobile layout removes the fixed desktop-height canvas", async () => {
-  const css = readTestStylesheet(join(cwd, "../../packages/writing-editor/src/workspace.css"));
+  const css = await readFile(join(cwd, "../../packages/writing-editor/src/workspace.css"), "utf8");
   const appEntry = await readFile(join(cwd, "src/main.tsx"), "utf8");
   assert.match(appEntry, /import "@rukh\/writing-editor\/workspace\.css";/);
   assert.match(css, /rukh-editor-library--open/);
@@ -47,7 +46,7 @@ test("assistant Markdown wraps long Unicode replies and contains code and tables
 
 
 test("Coworker follows the approved palette and keeps its composer outside transcript scrolling", async () => {
-  const css = readTestStylesheet(join(cwd, "../../packages/coworker-ui/src/standalone.css"));
+  const css = await readFile(join(cwd, "../../packages/coworker-ui/src/standalone.css"), "utf8");
   assert.match(css, /--rukh-bg:\s*#FAFAF7/i);
   assert.match(css, /--rukh-accent:\s*#245A43/i);
   assert.match(css, /\.rukh-message-list\s*\{[^}]*flex:\s*1 1 auto[^}]*overflow-y:\s*auto/s);
@@ -57,7 +56,7 @@ test("Coworker follows the approved palette and keeps its composer outside trans
 });
 
 test("Writing Assistant desktop documents and editor views share one explicit canvas grid area", async () => {
-  const css = readTestStylesheet(join(cwd, "../../packages/writing-editor/src/workspace.css"));
+  const css = await readFile(join(cwd, "../../packages/writing-editor/src/workspace.css"), "utf8");
 
   assert.match(css, /\.rukh-editor-app:has\(\.rukh-editor-library\)\s*\{[^}]*grid-template-areas:\s*"library topbar"\s*"library canvas"[^}]*\}/s);
   assert.match(css, /\.rukh-editor-app:has\(\.rukh-editor-library\)\s+\.rukh-editor-topbar\s*\{[^}]*grid-area:\s*topbar/s);

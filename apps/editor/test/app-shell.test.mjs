@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readTestStylesheet } from "../../../scripts/read-test-stylesheet.mjs";
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = resolve(appRoot, "src");
@@ -35,26 +34,21 @@ test("Editor standalone app entry resolves every local module and stylesheet", (
 
 
 test("Writing Assistant exposes a document-library landing page with real document actions", () => {
-  const entry = fileURLToPath(import.meta.resolve("@rukh/writing-editor"));
-  const app = readFileSync(entry, "utf8");
-  const workspace = resolve(dirname(entry), "features/workspace");
-  const dashboard = readFileSync(resolve(workspace, "DocumentDashboard.tsx"), "utf8");
-  const library = readFileSync(resolve(workspace, "useEditorLibrary.ts"), "utf8");
-  assert.match(app, /<DocumentDashboard\b/);
-  assert.match(dashboard, /Documents/);
-  assert.match(dashboard, /New document/);
-  assert.match(dashboard, /Upload file/);
-  assert.match(dashboard, /Search documents/);
-  assert.match(dashboard, /Version history/);
-  assert.match(dashboard, /Trash/);
-  assert.match(library, /client\.documents\(/);
+  const app = readFileSync(fileURLToPath(import.meta.resolve("@rukh/writing-editor")), "utf8");
+  assert.match(app, /Documents/);
+  assert.match(app, /New document/);
+  assert.match(app, /Upload file/);
+  assert.match(app, /Search documents/);
+  assert.match(app, /Version history/);
+  assert.match(app, /Trash/);
+  assert.match(app, /client\.documents\(/);
   assert.match(app, /client\.upload\(/);
   assert.match(app, /client\.deleteDocument\(/);
   assert.match(app, /client\.readTextDocument\(/);
 });
 
 test("Writing Assistant document cards use responsive Rukh theme tokens", () => {
-  const css = readTestStylesheet(fileURLToPath(import.meta.resolve("@rukh/writing-editor/workspace.css")));
+  const css = readFileSync(fileURLToPath(import.meta.resolve("@rukh/writing-editor/workspace.css")), "utf8");
   assert.match(css, /\.rukh-document-dashboard/);
   assert.match(css, /\.rukh-document-dashboard\s*\{[^}]*grid-area:\s*canvas/s);
   assert.match(css, /\.rukh-document-card/);

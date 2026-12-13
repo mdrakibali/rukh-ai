@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit -p tsconfig.json && node ../../scripts/build-extension.mjs"
+    "build": "tsc -p tsconfig.json && node ../../scripts/build-extension.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.306",

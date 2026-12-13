@@ -8,44 +8,11 @@ import FlyWorkspace, { buildLineDiff, normalizeStoredDraft } from "../../../pack
 import type { CoworkerClient } from "@rukh/coworker-client";
 import FlyRepositoryPanel from "../../../packages/coworker-ui/src/FlyRepositoryPanel";
 import FlyCodePanel from "../../../packages/coworker-ui/src/FlyCodePanel";
-import { FlySourceEditor } from "../../../packages/coworker-ui/src/features/fly/FlySourceEditor";
 
 function action(root: ReactTestInstance, label: string) {
   const found = root.findAllByType("button").find(item => item.children.includes(label));
   assert.ok(found, `Missing ${label}`); return found;
 }
-
-test("Fly renders HTML source as text and places the preview in a separate sandbox", () => {
-  const content = '<a href="javascript:void(0)">ঘর</a>\n<img src="data:,sample">';
-  const html = renderToString(<FlySourceEditor
-    active={{ id: "source", name: "example.html", language: "html", content }}
-    previewOpen togglePreview={() => undefined} busy="" onContentChange={() => undefined}
-    onLanguageChange={() => undefined} saveFile={async () => undefined} runPython={async () => undefined}
-  />);
-  assert.match(html, /rukh-fly-code-highlight" aria-hidden="true"/);
-  assert.match(html, /&lt;a href=/);
-  assert.match(html, /&lt;img src=/);
-  assert.doesNotMatch(html, /<a\s|<img\s/);
-  assert.match(html, /<iframe title="Fly HTML preview" sandbox="" referrerPolicy="no-referrer"/);
-  assert.match(html, /default-src &#x27;none&#x27;/);
-});
-
-test("Fly highlighter preserves malformed source, Unicode, and trailing newlines", () => {
-  const source = '\nconst x = "unterminated\n/* অসম্পূর্ণ\n';
-  const tree = create(<FlySourceEditor
-    active={{ id: "source", name: "example.js", language: "javascript", content: source }}
-    previewOpen={false} togglePreview={() => undefined} busy="" onContentChange={() => undefined}
-    onLanguageChange={() => undefined} saveFile={async () => undefined} runPython={async () => undefined}
-  />);
-  try {
-    const highlight = tree.root.findByProps({ className: "rukh-fly-code-highlight" });
-    const visibleText = highlight.children.flatMap(child => typeof child === "string" ? child : child.children).join("");
-    assert.equal(visibleText, source + "\n");
-    assert.equal(tree.root.findByProps({ "aria-label": "Code editor" }).props.value, source);
-  } finally {
-    tree.unmount();
-  }
-});
 
 async function repositoryWorkspace(run: (tree: ReactTestRenderer, state: any) => Promise<void>, stale = false) {
   const oldWindow = globalThis.window;

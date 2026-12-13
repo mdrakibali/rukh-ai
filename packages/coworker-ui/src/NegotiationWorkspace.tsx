@@ -4,13 +4,43 @@ import {
   type ConnectedAccount,
   type ExternalAction,
   type NegotiationCase,
+  type NegotiationLimit,
+  type NegotiationOfferTerm,
 } from "@rukh/coworker-client";
-
-import { parseLimits, limitsText, parseTerms } from "./features/negotiations/negotiationDraft";
-import { NegotiationDraftReview } from "./features/negotiations/NegotiationDraftReview";
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "This negotiation update could not be completed.";
+
+const parseLimits = (value: string): NegotiationLimit[] => {
+  if (!value.trim()) return [];
+  return value.split("\n").map((line, index) => {
+    const parts = line.split("|").map(item => item.trim());
+    if (parts.length !== 3 || !["at_most", "at_least", "exact", "avoid"].includes(parts[0]) || !parts[1] || !parts[2]) {
+      throw new Error(`Limit line ${index + 1} must use: at_most | Price | USD 5,000`);
+    }
+    return {
+      comparison: parts[0] as NegotiationLimit["comparison"],
+      name: parts[1],
+      value: parts[2],
+    };
+  });
+};
+
+const limitsText = (limits: NegotiationLimit[]) =>
+  limits.map(item => `${item.comparison} | ${item.name} | ${item.value}`).join("\n");
+
+const parseTerms = (value: string): NegotiationOfferTerm[] => {
+  if (!value.trim()) return [];
+  return value.split("\n").map((line, index) => {
+    const separator = line.indexOf("=");
+    const name = line.slice(0, separator).trim();
+    const termValue = separator >= 0 ? line.slice(separator + 1).trim() : "";
+    if (separator < 1 || !name || !termValue) {
+      throw new Error(`Offer term line ${index + 1} must use: Price=USD 5,000`);
+    }
+    return { name, value: termValue };
+  });
+};
 
 export default function NegotiationWorkspace({ client, reviewAction }: { client: CoworkerClient; reviewAction: (action: ExternalAction) => void }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -267,11 +297,37 @@ export default function NegotiationWorkspace({ client, reviewAction }: { client:
         <button className="cw-text-button" type="button" disabled={Boolean(busy)} onClick={() => transition("cancelled")}>Cancel case</button>
       </>}
 
-      <NegotiationDraftReview selected={selected} proposalsEnabled={proposalsEnabled} promotionEnabled={promotionEnabled}
-        busy={busy} proposalKind={proposalKind} setProposalKind={setProposalKind}
-        proposalLanguage={proposalLanguage} setProposalLanguage={setProposalLanguage} generateProposal={generateProposal}
-        promoteProposal={promoteProposal} dismissProposal={dismissProposal} reviewPromotedAction={reviewPromotedAction}
-        recordConfirmedSend={recordConfirmedSend} />
+      <h3>Reviewable drafts</h3>
+      {!proposalsEnabled && <p className="cw-fineprint">Model-assisted negotiation drafts are disabled in this deployment.</p>}
+      {proposalsEnabled && selected.state === "active" && <div>
+        <label>Draft type<select value={proposalKind} onChange={event => setProposalKind(event.target.value as typeof proposalKind)}>
+          <option value="proposal">Proposal</option><option value="counteroffer">Counteroffer</option><option value="response">Response</option>
+        </select></label>
+        <label>Language<input value={proposalLanguage} maxLength={35} onChange={event => setProposalLanguage(event.target.value)} /></label>
+        <button className="cw-secondary" type="button" disabled={Boolean(busy)} onClick={generateProposal}>Prepare draft</button>
+        <p className="cw-fineprint">Generated drafts are nonbinding suggestions. They cannot send email, accept terms, choose an account, or approve an external action. When separately enabled, you may explicitly promote the exact reviewed draft into an immutable commitment preview.</p>
+      </div>}
+      {selected.proposals.length === 0 ? <p>No reviewable drafts saved yet.</p> : <ol>
+        {selected.proposals.map(item => <li key={item.id}>
+          <strong>{item.kind} · {item.state}</strong>
+          <p>{item.summary}</p>
+          {item.terms.length > 0 && <ul>{item.terms.map(term => <li key={term.name}><strong>{term.name}:</strong> {term.value}</li>)}</ul>}
+          <p dir="auto">{item.message}</p>
+          <small>Case revision {item.case_revision} · history #{item.history_sequence} · expires {new Date(item.expires_at).toLocaleString()}</small>
+          {item.risk_notes.length > 0 && <ul>{item.risk_notes.map(note => <li key={note}>{note}</li>)}</ul>}
+          {item.state === "suggested" && <>
+            {promotionEnabled && item.terms.length > 0 && <button className="cw-secondary" type="button" disabled={Boolean(busy)} onClick={() => promoteProposal(item.id)}>Prepare commitment preview</button>}
+            <button className="cw-text-button" type="button" disabled={Boolean(busy)} onClick={() => dismissProposal(item.id)}>Dismiss draft</button>
+          </>}
+          {item.state === "promoted" && item.promoted_action_id && <>
+            <button className="cw-secondary" type="button" disabled={Boolean(busy)} onClick={() => reviewPromotedAction(item.promoted_action_id!)}>Review commitment preview</button>
+            {selected.state === "active" && !selected.offers.some(offer => offer.external_action_id === item.promoted_action_id) &&
+              <button className="cw-secondary" type="button" disabled={Boolean(busy)} onClick={() => recordConfirmedSend(item.id)}>Record confirmed send</button>}
+          </>}
+          {item.state === "stale" && <p className="cw-fineprint">This draft is stale because the case or offer history changed. Generate a fresh draft before relying on it.</p>}
+        </li>)}
+      </ol>}
+      {promotionEnabled && <p className="cw-fineprint">Promotion only prepares an exact immutable action preview bound to this proposal, case revision, and offer history. Sending still requires separate approval in Email & calendar, and execution rechecks that the negotiation has not changed. After the provider confirms a successful send, you can record that exact send in history; this does not mean the counterparty accepted the terms.</p>}
 
       <h3>Offer history</h3>
       {selected.offers.length === 0 ? <p>No offers recorded yet.</p> : <ol>

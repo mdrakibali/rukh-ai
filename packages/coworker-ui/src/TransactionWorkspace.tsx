@@ -6,13 +6,47 @@ import {
   type TransactionExecutionSurface,
   type TransactionRecord,
   type TransactionSurface,
+  type TransactionTerm,
 } from "@rukh/coworker-client";
 import RestaurantReservationForm from "./RestaurantReservationForm";
-import { parseTerms, integer, localIso, localInput } from "./features/transactions/transactionDraft";
-import { TransactionExecutionEvidence } from "./features/transactions/TransactionExecutionEvidence";
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "This transaction update could not be completed.";
+
+const parseTerms = (value: string): TransactionTerm[] => {
+  const lines = value.split("\n").map(line => line.trim()).filter(Boolean);
+  if (!lines.length) throw new Error("Add at least one exact term as Name=Value.");
+  return lines.map((line, index) => {
+    const separator = line.indexOf("=");
+    const name = line.slice(0, separator).trim();
+    const termValue = separator >= 0 ? line.slice(separator + 1).trim() : "";
+    if (separator < 1 || !name || !termValue) {
+      throw new Error(`Term line ${index + 1} must use Name=Value.`);
+    }
+    return { name, value: termValue };
+  });
+};
+
+const integer = (value: string, label: string) => {
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 0) {
+    throw new Error(`${label} must be a non-negative whole number of minor currency units.`);
+  }
+  return parsed;
+};
+
+const localIso = (value: string) => {
+  const date = new Date(value);
+  if (!value || Number.isNaN(date.getTime())) throw new Error("Choose a valid date and time.");
+  return date.toISOString();
+};
+
+const localInput = (value: string) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const offset = date.getTimezoneOffset() * 60_000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+};
 
 export default function TransactionWorkspace({ client, reviewAction }: { client: CoworkerClient; reviewAction: (action: ExternalAction) => void }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -367,8 +401,28 @@ export default function TransactionWorkspace({ client, reviewAction }: { client:
       {surface.transaction.state === "awaiting_approval" && surface.transaction.provider !== "opentable" && <p className="cw-notice">Human review is confirmed. Provider execution requires a separately reviewed ExternalAction.</p>}
       {cancellable && <button className="cw-text-button" type="button" disabled={Boolean(busy)} onClick={cancelTransaction}>Cancel transaction review</button>}
 
-      <TransactionExecutionEvidence provider={surface.transaction.provider} execution={execution} busy={busy}
-        syncExecution={syncExecution} reconcileExecution={reconcileExecution} />
+      <h3>Execution evidence</h3>
+      {!execution?.link ? <p>No ExternalAction execution attempt is linked to this transaction.</p> : <div>
+        <dl className="cw-action-details">
+          <dt>Provider</dt><dd>{execution.link.provider}</dd>
+          <dt>Action kind</dt><dd>{execution.link.action_kind}</dd>
+          <dt>ExternalAction</dt><dd><code>{execution.link.external_action_id}</code></dd>
+          <dt>Bound transaction revision</dt><dd>{execution.link.transaction_revision}</dd>
+          <dt>Bound terms revision</dt><dd>{execution.link.terms_revision}</dd>
+          <dt>Terms SHA-256</dt><dd><code>{execution.link.terms_sha256}</code></dd>
+          <dt>Preview SHA-256</dt><dd><code>{execution.link.preview_hash}</code></dd>
+        </dl>
+        <button className="cw-secondary" type="button" disabled={Boolean(busy)} onClick={syncExecution}>Sync linked status</button>
+        {execution.reconciliation.available && <button className="cw-secondary" type="button" disabled={Boolean(busy)} onClick={reconcileExecution}>Check provider receipt</button>}
+        <p className="cw-fineprint">{surface.transaction.provider === "opentable" ? "Sync reads Shuddho's existing ExternalAction ledger. If an OpenTable booking result is uncertain, TX-06 does not retry or automatically reconcile it; verify the provider manually." : "Sync reads Shuddho's existing ExternalAction ledger. Provider reconciliation, when available, is read-only and never resends the mutation."}</p>
+        {execution.evidence.length === 0 ? <p>No execution observations recorded yet.</p> : <ol>
+          {execution.evidence.map(item => <li key={item.id}>
+            #{item.sequence} · {item.action_state} · transaction r{item.transaction_revision}
+            {item.receipt_sha256 ? <> · receipt <code>{item.receipt_sha256}</code></> : null}
+            {item.error_code ? <> · {item.error_code}</> : null}
+          </li>)}
+        </ol>}
+      </div>}
 
       <h3>History</h3>
       {surface.events.length === 0 ? <p>No events recorded.</p> : <ol>

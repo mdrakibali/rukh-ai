@@ -3,54 +3,7 @@ import test from "node:test";
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import CoworkerWorkspace from "./CoworkerWorkspace";
-import BrowserWorkspace from "./BrowserWorkspace";
-import { WorkspaceError, type BrowserSession, type CoworkerClient, type WorkspaceManifest } from "@rukh/coworker-client";
-
-test("a delayed browser session read cannot replace the selected session", async () => {
-  const previousWindow = globalThis.window;
-  globalThis.window = { setInterval, clearInterval } as unknown as Window & typeof globalThis;
-  const timestamp = "2026-12-01T00:00:00.000Z";
-  const first: BrowserSession = {
-    id: "first", purpose: "research", start_url: "https://example.test/first",
-    allowed_origins: ["https://example.test"], state: "prepared", takeover_required: false,
-    takeover_reason: null, cancel_requested: false, last_url: null, last_title: "First title",
-    error_code: null, created_at: timestamp, updated_at: timestamp, expires_at: timestamp,
-    execution: {
-      worker_attached: false, network_revalidation_required: true, arbitrary_script_execution: false,
-      downloads_enabled: false, page_content_trust: "untrusted", page_content_exposed_to_planner: false,
-      takeover_frame_exposed_to_planner: false, authenticated_state_available: false, storage_state_version: 0,
-      takeover_frame_available: false, takeover_frame_version: 0, takeover_frame_updated_at: null,
-      takeover_live_context_available: false, takeover_live_context_expires_at: null,
-    },
-  };
-  const second = { ...first, id: "second", start_url: "https://example.test/second", last_title: "Second title" };
-  let finishFirst!: (session: BrowserSession) => void;
-  const pending = new Promise<BrowserSession>(resolve => { finishFirst = resolve; });
-  let firstSignal: AbortSignal | undefined;
-  const client = {
-    browserSessions: async () => ({ enabled: true, sessions: [first, second] }),
-    browserSession: async (id: string, signal?: AbortSignal) => {
-      if (id === second.id) return second;
-      firstSignal = signal;
-      return pending;
-    },
-    browserCommands: async () => ({ commands: [] }),
-  } as unknown as CoworkerClient;
-  let tree: ReactTestRenderer | undefined;
-  try {
-    await act(async () => { tree = create(<BrowserWorkspace client={client} />); });
-    assert.ok(tree);
-    const saved = tree.root.findAllByType("button").filter(item => item.props["aria-pressed"] !== undefined);
-    await act(async () => saved[1].props.onClick());
-    assert.equal(firstSignal?.aborted, true);
-    assert.equal(tree.root.findByType("bdi").children.join(""), second.last_title);
-    await act(async () => { finishFirst(first); });
-    assert.equal(tree.root.findByType("bdi").children.join(""), second.last_title);
-  } finally {
-    if (tree) await act(async () => tree?.unmount());
-    globalThis.window = previousWindow;
-  }
-});
+import { WorkspaceError, type CoworkerClient, type WorkspaceManifest } from "@rukh/coworker-client";
 
 test("Projects view uses the approved sidebar, recent chats, account footer and Activity & context control", async () => {
   const previousWindow = globalThis.window;

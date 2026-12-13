@@ -1,14 +1,13 @@
 import type { AnalyzeMode } from "./types";
 import type { ExtensionSettings } from "./types";
 
-declare const __SHUDDHO_EXTENSION_API_BASE_URL__: string | undefined;
+const API_BASE_URL_TOKEN = "__SHUDDHO_EXTENSION_API_BASE_URL__";
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:4000";
 export const EXTENSION_SETTINGS_STORAGE_KEY = "shuddho-extension-settings";
 
 export function getDefaultApiBaseUrl(): string {
-  const configuredBaseUrl = typeof __SHUDDHO_EXTENSION_API_BASE_URL__ === "string"
-    ? __SHUDDHO_EXTENSION_API_BASE_URL__
-    : DEFAULT_API_BASE_URL;
+  const configuredBaseUrl =
+    API_BASE_URL_TOKEN === "__SHUDDHO_EXTENSION_API_BASE_URL__" ? DEFAULT_API_BASE_URL : API_BASE_URL_TOKEN;
   return configuredBaseUrl.replace(/\/+$/, "");
 }
 
