@@ -25,7 +25,7 @@ export function SettingsDrawer({
       onClick={() => close()}
     >
       <aside
-        className="settings-drawer"
+        className="settings-drawer bg-card text-foreground border-l border-border"
         role="dialog"
         aria-modal="true"
         aria-label="Settings"
@@ -34,7 +34,7 @@ export function SettingsDrawer({
           if (event.key === "Escape") close();
         }}
       >
-        <div className="review-panel__header">
+        <div className="review-panel__header flex items-center justify-between gap-2">
           <h2>Settings</h2>
           <button
             type="button"

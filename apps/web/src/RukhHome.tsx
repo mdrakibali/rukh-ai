@@ -26,8 +26,8 @@ function StepArrowIcon() {
 
 export default function RukhHome({ coworkerEnabled }: RukhHomeProps) {
   return (
-    <div className="rukh-home">
-      <header className="rukh-home-header">
+    <div className="rukh-home bg-background text-foreground font-sans">
+      <header className="rukh-home-header bg-card border-b border-border">
         <a className="rukh-home-brand" href="/" aria-label="Rukh AI workspace home">
           <span className="rukh-home-mark" aria-hidden="true">r</span>
           <span className="rukh-home-brand-copy"><strong>Rukh AI</strong><small>Workspace</small></span>

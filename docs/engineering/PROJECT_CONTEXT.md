@@ -96,3 +96,7 @@ Expanded evaluation datasets under `data/datasets/{development,held_out}` (`981`
 ## 9. MVP Stabilization Step 03
 
 Standardized product identity to **Rukh AI**: renamed `apps/{web,writing,api-gateway}`, npm workspaces (`rukh-ai`, `@rukh/{web,writing,api-gateway,chrome-extension,shared,nlp,config,observability}`), Python distribution `rukh-ai` and `services/*/{rukh_*}` packages, centralized `RUKH_*` over `SHUDDHO_*` env resolution (`shared/env.py`), and preserved PostgreSQL/Temporal/dataset/Render compatibility contracts. See the [MVP Step 03 report](mvp-stabilization/STEP-03-NAMING-AND-FOLDER-STANDARDIZATION.md).
+
+## 10. MVP Stabilization Step 04
+
+Integrated Tailwind CSS v4 (`tailwindcss@4.3.5`, `@tailwindcss/vite@4.3.5`) across `apps/{web,writing,coworker}` with shared `@theme inline` + `@custom-variant dark` in `packages/design-system/src/tailwind-theme.css`, `@layer` cascade without Preflight, CWD-invariant `@source` scanning in `globals.css`, self-contained Chrome Extension isolation, and 36-route Playwright visual parity verification. See the [MVP Step 04 report](mvp-stabilization/STEP-04-TAILWIND-DESIGN-SYSTEM.md).

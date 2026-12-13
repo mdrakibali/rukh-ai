@@ -30,11 +30,11 @@ export class ErrorBoundary extends React.Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <main style={{ padding: 24, fontFamily: "system-ui, sans-serif" }}>
+        <main className="p-6 font-sans text-foreground bg-background">
           <h1>Rukh Editor encountered an unexpected error</h1>
-          <p>Reload the page to recover. If this repeats, contact support with the time of the error.</p>
-          <button type="button" onClick={() => window.location.reload()}>Reload</button>
-          {import.meta.env.DEV && this.state.message ? <pre style={{ whiteSpace: "pre-wrap" }}>{this.state.message}</pre> : null}
+          <p className="text-muted-foreground">Reload the page to recover. If this repeats, contact support with the time of the error.</p>
+          <button type="button" className="mt-3 rounded-lg border border-border bg-card px-4 py-2 text-foreground" onClick={() => window.location.reload()}>Reload</button>
+          {import.meta.env.DEV && this.state.message ? <pre className="whitespace-pre-wrap mt-4 text-destructive">{this.state.message}</pre> : null}
         </main>
       );
     }
