@@ -2,6 +2,7 @@
 import asyncio
 import hashlib
 import json
+import logging
 
 from .action_registry import action_spec
 from .action_repository import ActionRepository, TERMINAL
@@ -497,6 +498,12 @@ class ActionService:
                 receipt = await adapter.reconcile(action, token)
             except (ConnectorFailure, CoworkerError):
                 pass
+            except Exception as exc:
+                logging.getLogger(__name__).warning(
+                    "Unexpected error reconciling action %s (%s); preserving outcome_unknown",
+                    action.get("id"),
+                    type(exc).__name__,
+                )
         if _bounded_provider_receipt(receipt):
             await asyncio.to_thread(
                 self.repo.finish,

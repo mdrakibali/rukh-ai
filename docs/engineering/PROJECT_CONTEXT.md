@@ -85,3 +85,7 @@ The Writing package owns the Writing Assistant and document workspace under `src
 ## 6. Phase 07 NLP, ML & LLM boundaries
 
 Pure sentence/anchor span helpers live in `shared/utils/spans.py` (breaking the `ml -> services.analysis` cycle, `ARCH-05`). `BanglaNormalizer` (`services/normalizer/`) folds split vowels and canonical NFC sequences while preserving composition exclusions (`\u09DC`, `\u09DD`, `\u09DF`) and zero-width span bounds. Local validation (`suggestion_validation.py`, `shared/schemas/python_models.py`) supports safe explicit `""` deletions, `SpellEngine` (`engine.py`, `scoring.py`) indexes candidates by `(first, last, length)` without alphabetical rank bias, and `llm_gemma.py`/`ai_review_schema.py` enforce fail-closed `requestId` and malformed-suggestion diagnostics. See the [Phase 07 report](refactoring/PHASE-07-NLP-ML-LLM-OPTIMIZATION.md).
+
+## 7. MVP Stabilization Step 01
+
+GPU-free FastAPI (`127.0.0.1:8000`), Vite dev servers (`5173`/`5174`/`5175`), `/backend` proxy routing (`VITE_API_BASE_URL=/backend` in root `package.json`), Chrome Extension MV3 build, and Playwright Chromium E2E flows were verified with zero console or network errors. See the [MVP Step 01 report](mvp-stabilization/STEP-01-RUNTIME-VERIFICATION.md).
