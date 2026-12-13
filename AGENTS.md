@@ -1,124 +1,152 @@
-# Shuddho Agent Instructions
+# Shuddho / Rukh AI Agent Instructions
 
-## Project goal
+## 1. Project Identity & Current Architecture
 
-Shuddho is a global multilingual writing assistant evolving into an AI coworker. Preserve its Bangla language foundation and free writing experience. Deep review uses the configured API provider, with local spelling/rule/dictionary engines as fallback and quick typing support.
+Shuddho (evolving into **Rukh AI**) is a global multilingual writing platform with a foundational Bangla linguistic engine and an authenticated AI coworker foundation.
 
-The main user experience should be similar to a professional writing assistant:
-- User writes in their language; retain and evaluate Bangla support.
-- Deep AI Review reads the full text with context.
-- Backend returns structured suggestions and corrected text.
-- Frontend shows suggestions clearly with apply/dismiss actions.
-- Backend never silently returns 0 suggestions when AI failed.
+- **Active primary frontend**: `apps/web-editor` (`@shuddho/web-editor`, React 18, Vite 6, TypeScript, Tiptap), deployed to Vercel with `/backend/*` proxy rewrites (`vercel.json`).
+- **Split standalone frontends**: `apps/coworker` (`@rukh/coworker`) and `apps/editor` (`@rukh/editor`), sharing `@rukh/design-system`, `@rukh/auth`, and `@rukh/coworker-client`.
+- **Legacy/secondary JS surfaces**: `apps/web` (`@shuddho/web`, Next.js 15 / React 19, tested in CI), `apps/api` (`@shuddho/api`, Node TS gateway), and `apps/chrome-extension`.
+- **Active backend API**: FastAPI in [services/api/shuddho_api/app.py](services/api/shuddho_api/app.py), orchestrating deterministic Bangla pipelines (`normalizer`, `rules`, `spell`, `analysis`, `suggestion_manager`, `feedback`) and conditionally mounting the authenticated Coworker router ([services/coworker/api.py](services/coworker/api.py) under `/api/v1`) when `SHUDDHO_COWORKER_ENABLED=true`.
+- **Coworker runtime**: PostgreSQL (`shuddho_coworker` schema, `cw_*` tables, Alembic migrations `0001`–`0073`), Supabase JWKS auth, private S3 object storage, Temporal workflows/workers (`services/coworker/workflow.py`, `worker.py`), and isolated browser/sandbox workers (`scripts/browser_worker.mjs`, `scripts/sandbox_worker.py`).
+- **Optional ML**: `ml/` (PyTorch/SentencePiece detector & corrector) is offline/opt-in; production runs lightweight without `.[ml]`.
 
-## Important principles
+---
 
-1. Do not expose API keys in frontend code, commits, logs, or test fixtures.
-2. API keys must be read from backend environment variables only.
-3. The user selected DeepSeek for the new runtime: `SHUDDHO_LLM_PROVIDER=deepseek`.
-   Use backend-only `DEEPSEEK_API_KEY` and configurable `DEEPSEEK_MODEL`.
-4. Preserve the explicit `gemma` adapter for existing deployments and rollback.
-   Google Gen AI is transport for Gemma. Unimplemented providers fail closed;
-   never silently switch providers. This supersedes the competition-only policy.
-5. Local spelling/rule/dictionary engines must remain available as fallback.
-6. Heavy local ML corrector must not block production when its checkpoint is missing.
-7. Missing checkpoint should be a health warning, not a hard crash.
-8. `/api/check` must return diagnostics explaining whether AI was requested, attempted, used, skipped, failed, timed out, or truncated.
-9. Frontend must not show a confusing empty result when AI actually failed.
-10. Keep code maintainable, typed, tested, and production-safe.
+## 2. Critical Non-Negotiable Invariants
 
-## Backend expected behavior
+### Credentials, Privacy & LLM Provider Policy
+1. **Backend-only secrets**: Never expose `DEEPSEEK_API_KEY`, `GOOGLE_API_KEY`, `TAVILY_API_KEY`, OAuth secrets, `SHUDDHO_CONNECTOR_ENCRYPTION_KEY`, worker tokens, or DB URLs in frontend code, `VITE_*`, commits, logs, Temporal histories, or test fixtures.
+2. **Selected LLM runtime & fail-closed rollback**: `SHUDDHO_LLM_PROVIDER=deepseek` with backend-only `DEEPSEEK_API_KEY` and configurable `DEEPSEEK_MODEL` (default `deepseek-flash`). Preserve the explicit `gemma` adapter (`SHUDDHO_LLM_PROVIDER=gemma`, Google Gen AI transport, `SHUDDHO_GEMMA_RESPONSE_MODE=function_call`) for existing deployments and rollback. Unimplemented/invalid providers fail closed; **never silently switch providers**.
+3. **Privacy**: Keep `SHUDDHO_LOG_RAW_TEXT=false` in production; do not log full user text or raw provider error bodies.
 
-`/api/check` should support:
-- `options.includeLLM=true`: force AI review.
-- `options.includeLLM=false`: local-only quick check.
-- no includeLLM with `SHUDDHO_CHECK_STRATEGY=ai_first`: AI-first review.
+### Writing Experience & `/api/check` Contract
+4. **Free Bangla & multilingual foundation**: Preserve local spelling, rule, dictionary, normalization (`BanglaNormalizer` `index_map`), original text offsets, grapheme boundaries, empty-string deletions, and exact-span validation.
+5. **Non-blocking optional ML**: Missing detector/corrector checkpoints or absent `torch` must emit health warnings, never crash startup or fake ML quality.
+6. **`/api/check` contract & diagnostics**: Support `options.includeLLM=true` (force AI review), `options.includeLLM=false` (local-only quick check), and omitted `includeLLM` with `SHUDDHO_CHECK_STRATEGY=ai_first`. Always return `suggestions`, `correctedText`, `documentAssessment`, `warnings`, `llm_requested`, `llm_attempted`, `llm_used`, `llm_status`, `llm_provider`, `llm_model`, `llm_response_mode`, `local_suggestion_count`, `ai_suggestion_count`, and `diagnostics`. **Never hide AI errors or return `200 OK` with 0 suggestions and no explanation when AI failed.**
+7. **AI review & editor UX**: AI reviews full text with context (spelling, grammar, punctuation, spacing, word-choice, clarity, fluency, meaning/context, full corrected text, document assessment); backend validates exact spans and reports truncation/invalid output. Frontend preserves Deep AI Review button, loading state, stale request cancellation, debounced quick local check, clear AI status chips (Ready, Checking, Complete, Warning, Error), suggestion groups (Spelling, Grammar, Clarity, Fluency, Style), corrected text preview, apply/dismiss/accept-all, developer diagnostics panel, and no sticky/stuck UI states.
 
-Response should include:
-- suggestions
-- correctedText
-- documentAssessment
-- warnings
-- llm_requested
-- llm_attempted
-- llm_used
-- llm_status
-- llm_provider
-- llm_model
-- llm_response_mode
-- local_suggestion_count
-- ai_suggestion_count
-- diagnostics
+### Coworker, Temporal, Isolation & Release Boundaries
+8. **Single durable state & replay safety**: Preserve PostgreSQL `cw_*` records, ownership boundaries, additive Alembic migrations, Temporal workflow replay compatibility, private object storage, and the `ExternalAction` ledger. Do not add a competing orchestrator or second action ledger.
+9. **Typed tools, budgets & isolation**: Keep tools code-owned and typed, reserve budgets across parent/child calls, enforce cancellation and idempotency, and maintain browser/sandbox worker isolation without production secrets or host access.
+10. **Human approvals & uncertainty**: Require exact human UI/API approval bound to immutable preview/terms/source hashes for consequential external actions. Reconcile accepted-then-lost responses (`outcome_unknown`); never blindly resend. Never auto-promote generated code or skills into production authority.
+11. **Feature gates & evidence**: Keep new Coworker/browser/sandbox/skill/transaction flags disabled unless explicitly authorized. Distinguish `implemented` / `repository-verified` from `staging-verified`, `production-qualified`, and `activated`.
 
-## AI review behavior
+---
 
-The AI must review the full text with context, preserving its language and meaning. Keep Bangla-specific quality coverage.
+## 3. Modular Rules Index (`.agents/rules/`)
 
-It must return:
-- spelling corrections
-- grammar corrections
-- punctuation corrections
-- spacing corrections
-- word-choice corrections
-- clarity corrections
-- fluency corrections
-- meaning/context corrections
-- full corrected text
-- document-level assessment
+Antigravity automatically enforces rules via YAML `trigger` modes (`always_on`, `glob`, `model_decision`). Portable assistants should read the matching files before editing:
 
-The backend must validate exact spans before showing inline suggestions.
+| Rule | Activation | Scope / Purpose |
+| --- | --- | --- |
+| [00-project-overview.md](.agents/rules/00-project-overview.md) | `always_on` | Project identity, active vs. legacy surfaces, source-truth discipline |
+| [01-architecture.md](.agents/rules/01-architecture.md) | `always_on` | Monorepo boundaries and non-negotiable architectural invariants |
+| [02-folder-structure.md](.agents/rules/02-folder-structure.md) | `model_decision` | Workspace layout and module placement across apps, services, packages |
+| [03-code-quality.md](.agents/rules/03-code-quality.md) | `always_on` | 250-line file target, cohesion, thin handlers, deep modules, contracts |
+| [04-python.md](.agents/rules/04-python.md) | `glob` (`*.py`, `pyproject.toml`) | Python 3.11+, `uv`, lazy ML/coworker imports, typing, bounded I/O |
+| [05-fastapi.md](.agents/rules/05-fastapi.md) | `glob` (API files) | Thin routes, `/api/check` diagnostics, Coworker JWT auth, CORS |
+| [06-typescript.md](.agents/rules/06-typescript.md) | `glob` (`*.ts/tsx/mts/mjs`) | Strict TS, workspace boundaries, UTF-16 spans, `fetchWithTimeout` |
+| [07-react-vite.md](.agents/rules/07-react-vite.md) | `glob` (frontend apps) | React 18 / Vite 6, Editor UX invariants, Coworker UI gates, no `VITE_*` secrets |
+| [08-design-system.md](.agents/rules/08-design-system.md) | `glob` (CSS/UI/tokens) | `@rukh/design-system` `--rukh-*` tokens, light/dark, Bangla fonts, a11y |
+| [09-nlp-ml.md](.agents/rules/09-nlp-ml.md) | `glob` (NLP/ML/shared) | Normalizer `index_map`, grapheme safety, deletions, optional PyTorch |
+| [10-llm-integration.md](.agents/rules/10-llm-integration.md) | `model_decision` | DeepSeek default, Gemma rollback, deadlines, schema & capacity leases |
+| [11-agent-temporal.md](.agents/rules/11-agent-temporal.md) | `model_decision` | Temporal replay, Runtime v3, isolation, `ExternalAction` idempotency |
+| [12-database-auth.md](.agents/rules/12-database-auth.md) | `model_decision` | `shuddho_coworker` additive migrations, Supabase JWKS auth, `owner_id` |
+| [13-security.md](.agents/rules/13-security.md) | `always_on` | Secret isolation, privacy logging, prompt-injection & SSRF/egress rules |
+| [14-testing.md](.agents/rules/14-testing.md) | `model_decision` | `uv`/`npm` test commands, zero-skip `mandatory_test_gate`, evidence honesty |
+| [15-refactoring-cleanup.md](.agents/rules/15-refactoring-cleanup.md) | `model_decision` | Bounded refactor slices, replay preservation, 9-surface dead-code proof |
+| [16-git-workflow.md](.agents/rules/16-git-workflow.md) | `model_decision` | Archive/no-`.git` guard, authorization gates, `PR CI scope` awareness |
 
-When AI output is truncated, invalid, or unusable, return warnings and diagnostics.
+---
 
-## Frontend expected behavior
+## 4. Skill Routing Table (`.agents/skills/`)
 
-The editor UI should be professional and responsive:
-- Deep AI Review button.
-- Loading state while AI review is running.
-- Request cancellation for stale checks.
-- Debounced quick local check.
-- Clear AI status chip: Ready, Checking, Complete, Warning, Error.
-- Suggestion groups: Spelling, Grammar, Clarity, Fluency, Style.
-- Corrected text preview.
-- Apply, dismiss, accept all.
-- Developer diagnostics panel.
-- No sticky/stuck UI behavior.
+| Task Type | Skill |
+| --- | --- |
+| Coworker product roadmap tasks, qualification, PR checkpoints | [shuddho-engineering](.agents/skills/shuddho-engineering/SKILL.md) *(preserved)* |
+| Read-only repository architecture & hotspot audit | [codebase-audit](.agents/skills/codebase-audit/SKILL.md) |
+| Deep-module interface & seam design before refactoring | [codebase-design](.agents/skills/codebase-design/SKILL.md) |
+| Behavior-preserving modular decomposition | [safe-refactoring](.agents/skills/safe-refactoring/SKILL.md) |
+| 9-surface evidence-backed dead code analysis & removal | [dead-code-cleanup](.agents/skills/dead-code-cleanup/SKILL.md) |
+| Python FastAPI routes, Pydantic contracts, lightweight profile | [python-fastapi](.agents/skills/python-fastapi/SKILL.md) |
+| React 18 / Vite 6 UI, Tiptap suggestions, `@rukh/*` packages | [react-vite](.agents/skills/react-vite/SKILL.md) |
+| Bangla normalization, span offsets, spell/rules, optional ML | [nlp-ml-engineering](.agents/skills/nlp-ml-engineering/SKILL.md) |
+| DeepSeek / Gemma adapters, schemas, deadlines, capacity leases | [llm-integration](.agents/skills/llm-integration/SKILL.md) |
+| Temporal workflows, Runtime v3, workers, ExternalActions | [agent-temporal](.agents/skills/agent-temporal/SKILL.md) |
+| SQLAlchemy `cw_*` models & additive Alembic migrations | [database-migration](.agents/skills/database-migration/SKILL.md) |
+| Security, privacy, auth, isolation & egress review | [security-review](.agents/skills/security-review/SKILL.md) |
+| Test planning, zero-skip verification, CI gate checks | [testing-verification](.agents/skills/testing-verification/SKILL.md) |
+| Baseline-measured latency, query, or bundle optimization | [performance-optimization](.agents/skills/performance-optimization/SKILL.md) |
+| Commit message drafting or authorized Git commits | [git-commit](.agents/skills/git-commit/SKILL.md) |
 
-## Suggested validation commands
+---
 
-Backend:
+## 5. Specialized Subagent Routing (`.agents/agents/`)
+
+| Role | Access | Primary Responsibility |
+| --- | --- | --- |
+| [architect.md](.agents/agents/architect.md) | Read-only | Cross-monorepo seams, deep interfaces, replay/DB compatibility |
+| [codebase-auditor.md](.agents/agents/codebase-auditor.md) | Read-only | Phase 02 audits, size/coupling hotspots, 9-surface dead-code triage |
+| [security-reviewer.md](.agents/agents/security-reviewer.md) | Read-only | Adversarial review of auth, secrets, SSRF/sandbox, approval bindings |
+| [code-reviewer.md](.agents/agents/code-reviewer.md) | Read-only | Defect, type, modularity, and regression-coverage review |
+| [verifier.md](.agents/agents/verifier.md) | Non-editing | Executes test, build, syntax, and contract checks cleanly |
+| [frontend-engineer.md](.agents/agents/frontend-engineer.md) | Scoped write | Assigned `apps/web-editor`, `apps/coworker`, `apps/editor`, `packages/*` slices |
+| [backend-engineer.md](.agents/agents/backend-engineer.md) | Scoped write | Assigned `services/api`, `services/feedback`, DB/migration/LLM slices |
+| [nlp-ml-engineer.md](.agents/agents/nlp-ml-engineer.md) | Scoped write | Assigned Bangla normalizer, spell/rules, `services/analysis`, `ml/` slices |
+| [agent-engineer.md](.agents/agents/agent-engineer.md) | Scoped write | Assigned `services/coworker` workflows, Runtime v3, workers, transactions |
+| [debugger.md](.agents/agents/debugger.md) | Scoped write | Red -> green root-cause isolation and minimal bug fixes |
+
+> **Portability & delegation note:** `.agents/agents/*.md` files use Antigravity-native YAML frontmatter (`tools`, `subagent`, `mainAgent`, `commandExecutionPolicy`) that is not automatically compatible with Codex, Claude Code, or Cursor; their Markdown bodies remain portable role guides. Run independent read-only or disjoint tasks in parallel when supported, serialize overlapping edits, and **never claim a subagent executed unless native delegation actually occurred**.
+
+---
+
+## 6. Task Execution Workflow & Track Separation
+
+1. **Determine track**:
+   - **Coworker product/qualification work**: Read `.agents/skills/shuddho-engineering/SKILL.md` and [docs/coworker-roadmap/README.md](docs/coworker-roadmap/README.md). Refresh main/PR/CI state, use [TASK_TEMPLATE.md](docs/coworker-roadmap/TASK_TEMPLATE.md), and record progress in [docs/coworker-roadmap/PROGRESS.md](docs/coworker-roadmap/PROGRESS.md).
+   - **Codebase engineering/refactoring phases**: Read [docs/engineering/PROJECT_CONTEXT.md](docs/engineering/PROJECT_CONTEXT.md), [IMPROVEMENT_ROADMAP.md](docs/engineering/IMPROVEMENT_ROADMAP.md), [REFACTORING_POLICY.md](docs/engineering/REFACTORING_POLICY.md), and record progress in [docs/engineering/PROGRESS.md](docs/engineering/PROGRESS.md).
+2. **Establish source truth**: Inspect touched modules, tests, and lockfiles directly; never rely on stale docs or model memory over current code.
+3. **Execute bounded slice**: Follow relevant rules/skills; apply edits strictly within authorized scope.
+4. **Verify & report honestly**: Run applicable checks after the final edit and distinguish repository checks from staging/production qualification.
+
+---
+
+## 7. Verification Commands
+
+### Backend (CI / `uv` locked — preferred)
+```bash
+uv lock --check
+uv run --frozen --group ci-runtime-imports python -m py_compile services/api/shuddho_api/app.py services/api/shuddho_api/llm_provider.py services/api/shuddho_api/llm_deepseek.py services/api/shuddho_api/llm_gemma.py
+uv run --frozen --group ci-runtime-imports pytest tests/test_api_app.py tests/test_frontend_backend_only.py tests/test_suggestion_validation.py -q -rs
+uv run --frozen --group ci-runtime-imports pytest -q -rs
+uv run --frozen --group ci-runtime-imports python -m scripts.release_contract_check
+```
+*(Coworker integration/migration/replay checks require `--extra coworker`, e.g., `uv run --frozen --group dev --extra coworker pytest ...`.)*
+
+### Backend (Legacy direct Python fallback)
 ```bash
 python -m py_compile services/api/shuddho_api/app.py
 python -m py_compile services/api/shuddho_api/llm_provider.py services/api/shuddho_api/llm_deepseek.py services/api/shuddho_api/llm_gemma.py
 python -m pytest tests/test_api_app.py tests/test_frontend_backend_only.py tests/test_suggestion_validation.py -q
 ```
 
-Frontend:
+### Frontend & Root JS Workspaces
 ```bash
-npm install
-npm run build --workspace @shuddho/web-editor
+npm ci   # or npm install when explicitly updating dependencies
 npm run test --workspace @shuddho/web-editor
+npm run build --workspace @shuddho/web-editor
+npm run test --workspace @rukh/coworker
+npm run test --workspace @rukh/editor
+npm test
+npm run build
 ```
 
-If a command does not exist, inspect `package.json`, `pyproject.toml`, and tests, then run the closest equivalent command.
+---
 
-## Do not
+## 8. Git, Approval & Documentation Boundaries
 
-- Do not commit real API keys.
-- Do not remove the local engine completely.
-- Do not fake high-quality ML corrector results.
-- Do not hide AI provider errors.
-- Do not return 200 OK with no explanation when AI failed.
-
-## Coworker evolution coding workflow
-
-For Shuddho coworker architecture, agent, proactive automation, transactions or
-qualification work, read `.agents/skills/shuddho-engineering/SKILL.md` and
-`docs/coworker-roadmap/README.md`. The roadmap extends existing implementations;
-refresh main/PR/CI state before choosing a task. Implement one bounded task per PR,
-record progress in `docs/coworker-roadmap/PROGRESS.md`, and distinguish source/CI
-completion from real staging qualification and production activation.
-
-The kit does not authorize production activation, paid provisioning or external
-transactions. Preserve all existing project instructions above.
-
+- **Missing `.git` condition**: If the workspace has no `.git` metadata (ZIP snapshot), report it and do **not** run `git init` or publish a repository unless explicitly instructed.
+- **Approval required**: Never commit, push, open/merge PRs, install external MCPs/plugins/hooks, provision paid infra, execute external transactions, or activate production flags without explicit user authorization.
+- **Do not**: Commit real API keys, remove local Bangla fallback engines, fake ML corrector results, hide AI provider errors, or return `200 OK` without explanation when AI fails.
+- **Engineering docs**: [PROJECT_CONTEXT.md](docs/engineering/PROJECT_CONTEXT.md) | [IMPROVEMENT_ROADMAP.md](docs/engineering/IMPROVEMENT_ROADMAP.md) | [REFACTORING_POLICY.md](docs/engineering/REFACTORING_POLICY.md) | [PROGRESS.md](docs/engineering/PROGRESS.md)

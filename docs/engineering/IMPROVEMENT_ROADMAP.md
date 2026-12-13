@@ -1,0 +1,65 @@
+# Shuddho / Rukh AI — Engineering Improvement Roadmap
+
+> **Separation notice:** This roadmap governs codebase architecture, modularity, maintainability, performance, and engineering hygiene (`docs/engineering/`). It is **separate** from the product/Coworker feature and release-qualification roadmap tracked under `docs/coworker-roadmap/`. Never mark a Coworker staging/production gate complete from engineering refactoring work.
+
+---
+
+## Phase Overview
+
+| Phase | Name | Primary Focus | Mutates App Code? |
+| --- | --- | --- | --- |
+| **01** | Agent Engineering Setup | `AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `.agents/agents/`, `docs/engineering/` | No |
+| **02** | Full Repository Audit | Quantitative mapping of coupling, oversized files, duplicated logic, dead-code candidates, token/doc drift | No (read-only) |
+| **03** | Safe Cleanup | Evidence-backed dead code removal, stale comment/doc reconciliation, test-runner/style hygiene | Bounded only |
+| **04** | Monorepo Architecture Refactoring | Resolve `packages/coworker-client` -> `apps/web-editor` inversion, clarify `@shuddho/*` vs `@rukh/*` vs `shared/` boundaries | Yes |
+| **05** | Python Backend Refactoring | Decompose `app.py`, `coworker/api.py`, oversized `*_repository.py`, `browser.py`, `sandbox.py` into cohesive <=250-line modules | Yes |
+| **06** | Frontend Refactoring | Decompose `App.tsx`, `client.ts`, `FlyWorkspace.tsx`, `ConversationWorkspace.tsx`, `apps/editor/src/App.tsx`; unify `--rukh-*` design tokens | Yes |
+| **07** | NLP, ML and LLM Optimization | Benchmark & optimize Bangla normalizer/analysis hot paths, span alignment, LLM payload/schema checks without weakening ML fallback | Yes |
+| **08** | AI Agent and Temporal Optimization | Harden Runtime v3 seams, repository/activity separation, replay coverage, and isolated worker lifecycle maintainability | Yes |
+| **09** | Security and Performance Audit | Full adversarial security review, SSRF/sandbox/JWT checks, DB query profiling, frontend bundle/CWV baselines | Audit + targeted fixes |
+| **10** | Testing and Production Readiness | Close unit/integration test gaps, stabilize zero-skip CI suites, verify build/deploy readiness (staging/prod gates remain separate) | Verification + fixes |
+
+---
+
+## Detailed Phase Definitions
+
+### 01. Agent Engineering Setup (Current)
+- **Objective:** Establish `.agents/` rules, reusable skills, custom subagents, portable `AGENTS.md`, and `docs/engineering/` baseline without altering application behavior.
+- **Exit gate:** Validated rule/skill/agent metadata, `agy agents` discovery confirmed, links checked, zero application source modifications.
+
+### 02. Full Repository Audit
+- **Objective:** Produce an evidence-backed inventory of architectural hotspots, circular/inverted imports, duplicated writing/coworker UI & Python helpers, candidate dead code (9-surface verified), and security/performance risks.
+- **Recommended roles:** `codebase-auditor`, `architect`, `security-reviewer` (all read-only).
+- **Exit gate:** Complete audit artifact in `docs/engineering/` with ranked `P0`–`P3` findings and approved Phase 03/04 slice backlog.
+
+### 03. Safe Cleanup
+- **Objective:** Remove only `CONFIRMED_DEAD` symbols/files verified across all 9 dead-code surfaces, fix obvious token/doc drift (e.g., stray focus ring colors, obsolete doc banners), without touching legacy CI-required surfaces or default-off Coworker capabilities.
+- **Exit gate:** All root + workspace builds and Python/JS tests pass after every bounded cleanup slice.
+
+### 04. Monorepo Architecture Refactoring
+- **Objective:** Eliminate cross-application private imports (especially inverting `packages/coworker-client` -> `apps/web-editor/src/coworker/client` so apps depend on packages, never packages on apps), clarify shared contract ownership between `shared/` and `packages/shared/`.
+- **Exit gate:** Zero package-to-app imports, clean workspace builds across `@shuddho/*` and `@rukh/*`.
+
+### 05. Python Backend Refactoring
+- **Objective:** Decompose `services/api/shuddho_api/app.py` (1,823 lines), `services/coworker/api.py` (2,872 lines), and multi-thousand-line repositories (`agent_repository.py`, `automation_repository.py`, `repository.py`, `transaction_repository.py`, `action_repository.py`, `browser.py`, `sandbox.py`, `models.py`) behind deep domain seams targeting <=250 lines per module.
+- **Exit gate:** Thin FastAPI routers, preserved API/DB/Alembic contracts, `uv` lightweight and coworker suites green.
+
+### 06. Frontend Refactoring
+- **Objective:** Split `apps/web-editor/src/App.tsx` (2,381 lines), `client.ts` (1,570 lines), `FlyWorkspace.tsx` (1,124), `ConversationWorkspace.tsx` (1,093), `apps/editor/src/App.tsx` (1,053), and large CSS files into cohesive hooks, domain clients, and UI components adhering to `--rukh-*` tokens.
+- **Exit gate:** Preserved Deep AI Review / cancellation / UTF-16 deletion / Coworker auth & approval boundaries; all frontend test suites and Vite builds pass.
+
+### 07. NLP, ML and LLM Optimization
+- **Objective:** Establish latency/memory benchmarks on `shared/fixtures/`, optimize hot paths in `services/analysis/` (`detector.py`, `candidate_generator.py`, `pipeline.py`), verify DeepSeek/Gemma diagnostic parity, and keep optional ML non-blocking.
+- **Exit gate:** Verified before/after benchmarks + zero regressions in Bangla normalization, offsets, and LLM validation suites.
+
+### 08. AI Agent and Temporal Optimization
+- **Objective:** Refine Runtime v3 coordinator seams, budget accounting clarity, Temporal replay isolation, and isolated sandbox/browser worker interfaces without altering workflow IDs, history replay compatibility, or default-off gates.
+- **Exit gate:** `scripts.release_contract_check`, Temporal replay, and transaction/worker test suites pass without skips.
+
+### 09. Security and Performance Audit
+- **Objective:** Execute independent security review across auth, secrets, CORS, SSRF/DNS pinning, sandbox AppArmor, approval hashes, plus baseline performance profiling (API latency, SQL plans, bundle chunks).
+- **Exit gate:** Zero open `P0`/`P1` code/security defects; measured baselines documented.
+
+### 10. Testing and Production Readiness
+- **Objective:** Strengthen regression tests around refactored seams, verify reproducible clean installs/builds (`uv`, `npm ci`), and hand off verified repository engineering state for separate Coworker staging/operator qualification.
+- **Exit gate:** All repository CI checks (`test-and-build`, `frontend`, `coworker`, `browser-qualification`, `postgres-18-qualification`) passing on exact target commit; staging/production activation explicitly remains separate operator responsibility.

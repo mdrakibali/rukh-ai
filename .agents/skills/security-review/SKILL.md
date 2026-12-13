@@ -14,7 +14,9 @@ description: Perform an adversarial read-only security, privacy, isolation, and 
 
 - Read `.agents/rules/13-security.md`, `.agents/rules/11-agent-temporal.md`, `.agents/rules/12-database-auth.md`, and `.agents/rules/10-llm-integration.md`.
 
-## Security audit checklist
+## Workflow
+
+Inspect the target diff or modules across these mandatory security gates:
 
 1. **Credentials & client boundaries**: Confirm zero API keys, OAuth secrets, signing keys, or DB URLs appear in `apps/**`, `packages/**`, `VITE_*`, logs, Temporal histories, or fixtures.
 2. **Authentication & ownership**: Verify `require_principal` JWT validation (`RS256`/`ES256`, issuer/audience/exp/non-anon), `owner_id` scoping on every read/write/FK, and re-verification after revocation/deletion.

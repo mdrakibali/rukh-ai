@@ -1,0 +1,70 @@
+# Shuddho / Rukh AI — Engineering Project Context
+
+**Snapshot date:** 2026-12-13  
+**Workspace status:** Started as an extracted directory snapshot without `.git` metadata; a commitless local `.git` index (`master`, no commits, no remote) appeared externally mid-session during Phase 01 (`2026-12-13 13:27 +06:00`). No prior commit history, branches, or GitHub remote exist locally.  
+**Purpose:** Ground engineering refactoring and auditing work in verified source truth, distinct from `docs/coworker-roadmap/` product qualification records.
+
+---
+
+## 1. Repository Inventory & Boundaries
+
+### Applications (`apps/`)
+
+| Path | Package Name | Stack | Status & Role |
+| --- | --- | --- | --- |
+| `apps/web-editor/` | `@shuddho/web-editor` | React 18, Vite 6, TypeScript 5.6, Tiptap 2.27, Playwright | **Active primary production/staging web app.** Deployed via root `vercel.json` (`outputDirectory: apps/web-editor/dist`) with `/backend/*` proxy rewrite. Hosts both Writing Editor (`App.tsx`) and Coworker UI (`src/coworker/`). |
+| `apps/coworker/` | `@rukh/coworker` | React 18, Vite 6, TypeScript 5.6 | **Active split Coworker frontend shell.** Independently buildable app consuming `@rukh/auth`, `@rukh/coworker-client`, and `@rukh/design-system`. |
+| `apps/editor/` | `@rukh/editor` | React 18, Vite 6, TypeScript 5.6, Tiptap | **Active split Writing Editor shell.** Independently buildable app consuming `@rukh/*` packages. |
+| `apps/web/` | `@shuddho/web` | Next.js 15.5.29, React 19, Zustand 5 | **Legacy/preview web app.** Retained and smoke-tested in CI (`test-and-build`), including Docker production startup; isolated from React 18 Vite apps. |
+| `apps/api/` | `@shuddho/api` | Node.js >=22, TypeScript | **Legacy TypeScript HTTP/WS gateway.** Kept for local gateway dev/tests (`apps/api/test/check-api.test.mjs`); superseded in production by Python FastAPI (`services/api`). |
+| `apps/chrome-extension/` | `@shuddho/chrome-extension` | Manifest V3, TypeScript | **Secondary browser extension scaffold.** Built via `npm run build:extension`; not part of core CI frontend job. |
+
+### Workspace Packages (`packages/`)
+
+- `@shuddho/shared` (`packages/shared/`): Shared TypeScript contracts, Bangla Unicode helpers, suggestion IDs, and legacy/canonical adapters.
+- `@shuddho/nlp` (`packages/nlp/`): TypeScript local fallback rule provider and mock LLM provider.
+- `@shuddho/config` (`packages/config/`) & `@shuddho/observability` (`packages/observability/`): Config and logging helpers used by `apps/api`.
+- `@rukh/design-system` (`packages/design-system/`): Shared CSS tokens (`tokens.css` using `--rukh-*`), `Button`, `Badge`, `Icon`, `RukhMark`.
+- `@rukh/auth` (`packages/auth/`): Browser Supabase auth client wrapper (`@supabase/supabase-js`).
+- `@rukh/coworker-client` (`packages/coworker-client/`): Typed client facade exported from `apps/web-editor/src/coworker/client.ts` (note: facade currently wraps/re-exports from `apps/web-editor` — architectural debt for Phase 04).
+
+### Python Runtime (`services/`, `shared/`, `ml/`)
+
+| Component | Package / Entrypoint | LOC (approx.) | Role & Runtime Profile |
+| --- | --- | --- | --- |
+| Writing API | `services/api/shuddho_api/app.py` | 3,307 total (`app.py`: 1,823) | **Active Render Python FastAPI service.** Exposes `/health`, `/health/deep`, `/api/check`, `/api/llm/debug`, `/api/feedback`, `/feedback`, `/api/preferences`, `/api/rewrite`, `/api/tone`, and mounts Coworker `/api/v1` when `SHUDDHO_COWORKER_ENABLED=true`. |
+| Bangla Analysis Stack | `services/normalizer`, `rules`, `spell`, `analysis`, `suggestion_manager`, `feedback` | 6,431 total | Core deterministic Bangla normalization (`BanglaNormalizer`), rules, runtime lexicon (`data/runtime/lexicon/runtime_words.csv`), spell engine, span resolution, ranking, and SQLite preference/feedback persistence. |
+| Coworker Runtime | `services/coworker/` | 55,482 total | Authenticated FastAPI router (`api.py`: 2,872), SQLAlchemy models (`models.py`: 2,044), Alembic migrations (`0001`–`0073`), Supabase JWKS auth (`auth.py`), Temporal workflows/worker (`workflow.py`, `worker.py`), Runtime v3 (`agent_runtime.py`), goals, automations, notifications, browser/sandbox control planes, Fly coding, and transaction/action ledgers. |
+| Shared Contracts | `shared/` | — | Cross-language Bangla constants, Pydantic schemas (`python_models.py`), TS contracts (`contracts.ts`), JSON schema (`suggestion.schema.json`), and evaluation fixtures (`shared/fixtures/`). |
+| Optional ML | `ml/` | — | Offline PyTorch/SentencePiece detector, seq2seq corrector, ranking, tokenizer, and evaluation scripts. Excluded from lightweight Render deployment (`SHUDDHO_DETECTOR_ENABLED=false`, `SHUDDHO_CORRECTOR_ENABLED=false`). |
+
+### Operations, Infrastructure & Tests
+
+- `scripts/`: 149 operational, CI-gate (`mandatory_test_gate.py`, `pr_ci_scope.py`, `release_contract.py`), isolated worker (`sandbox_worker.py`, `browser_worker.mjs`, `browser_pinned_proxy.mjs`), and controlled-staging scripts.
+- `infra/`: Docker Compose files (`docker-compose.yml`, `compose.coworker.yml`), Render staging blueprint (`render.staging.yaml`), AppArmor profile (`sandbox-worker.apparmor`), GitHub main ruleset snapshot, and Supabase root CA (`supabase-root-2021.pem`).
+- `tests/`: 286 Python test files + JS/TS tests across workspaces.
+- `.github/workflows/`: `ci.yml` (jobs: `pr-base-ancestry`, `test-and-build`, `frontend`, `coworker`, `browser-qualification`, `postgres-18-qualification`, `governance-audit`, `ci-merge-gate`) plus staging/qualification workflows.
+
+---
+
+## 2. Implemented vs. Staging-Only / Disabled Capabilities
+
+- **Active & free writing path**: Local Bangla normalization, rules, spell, feedback SQLite store, and FastAPI `/api/check` + `apps/web-editor` work without Coworker or PyTorch extras.
+- **Writing LLM runtime**: Configured via `SHUDDHO_LLM_PROVIDER=deepseek` (`DEEPSEEK_MODEL=deepseek-flash`) with explicit rollback to `gemma` (`GEMMA_MODEL=gemma-4-26b-a4b-it`, `SHUDDHO_GEMMA_RESPONSE_MODE=function_call`).
+- **Coworker / Personal Agent capabilities (default-off)**: Goals, automations, Runtime v3, context retrieval, connector reads/trust boundary, browser sessions, code sandbox, agent sandbox tool, Fly GitHub integration, browser push, negotiation promotion, restaurant reservations, shopping checkout, and travel booking all ship with feature flags defaulting to `false` (and `SHUDDHO_PERSONAL_TRANSACTION_OPERATIONS` empty) in `.env.coworker.example` and `infra/render.staging.yaml`.
+- **Qualification reality**: Per `docs/coworker-roadmap/DAY10_NO_GO_OPERATOR_HANDOFF_2026-12-06.md` and `PROGRESS.md`, repository CI and source implementations exist for many Coworker/PA/TX increments, while live staging, persistent worker, governance App credentials, and production activation remain **NOT VERIFIED / SOURCE_ONLY / NO-GO**.
+
+---
+
+## 3. Structural Hotspots & Known Source-Truth Conflicts
+
+1. **Oversized files (>250-line target)**:
+   - Backend: `services/coworker/agent_repository.py` (3,114), `services/coworker/api.py` (2,872), `services/coworker/automation_repository.py` (2,531), `services/coworker/repository.py` (2,267), `services/coworker/browser.py` (2,237), `services/coworker/sandbox.py` (2,047), `services/coworker/models.py` (2,044), `services/api/shuddho_api/app.py` (1,823), `services/coworker/transaction_repository.py` (1,549), `services/coworker/action_repository.py` (1,498), `services/analysis/shuddho_analysis/detector.py` (803).
+   - Frontend: `apps/web-editor/src/App.tsx` (2,381), `apps/web-editor/src/coworker/client.ts` (1,570), `apps/editor/src/styles.css` (1,469), `apps/coworker/src/styles.css` (1,235), `apps/web-editor/src/coworker/FlyWorkspace.tsx` (1,124), `apps/web-editor/src/coworker/ConversationWorkspace.tsx` (1,093), `apps/editor/src/App.tsx` (1,053), `apps/web-editor/src/lib/api.ts` (954), `apps/web-editor/src/lib/localAnalysis.ts` (815).
+2. **Package boundary inversion**: `packages/coworker-client/src/index.ts` re-exports from `../../apps/web-editor/src/coworker/client`, coupling a shared `packages/*` workspace back into an application directory.
+3. **Documentation conflicts identified**:
+   - `ROOT-CAUSE-REPORT.md` and `LOCAL_REFACTOR_PLAN.md` describe Gemma 4 as active competition default, superseded by `README.md` / `DEPLOYMENT.md` / `llm_provider.py` (DeepSeek default, Gemma explicit rollback).
+   - `docs/API.md` and `docs/legacy/WRITING_ARCHITECTURE.md` describe the Node TS gateway (`apps/api` on `:4000`) as canonical, whereas `DEPLOYMENT.md`, `vercel.json`, and `apps/web-editor` target FastAPI (`services/api`) directly.
+   - `AGENTS.md` originally listed `python -m pytest ...` and `npm run test --workspace @shuddho/web-editor`, whereas `README.md` and `.github/workflows/ci.yml` use `uv run --frozen --group ci-runtime-imports pytest -q -rs` and `npm ci`.
+   - Design token discrepancy: `packages/design-system/src/tokens.css` uses `--rukh-accent: #176b5b` / `--rukh-focus: 0 0 0 3px rgba(23, 107, 91, .22)`, `docs/frontend/design-reference/design-tokens.json` uses `#245A43`, and `apps/web-editor/src/styles.css` line 54 retains a legacy purple focus outline (`rgba(91, 53, 213, 0.22)`).
+   - Alembic history contains two `0071_*` revisions (`0071_persist_provider_token_directions.py` and `0071_project_scoped_goals.py`) joined by `0072_merge_0071_heads.py` before `0073_worker_runtime_identity.py`.
