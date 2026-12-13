@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import FastAPI, Query, Request
+from fastapi import APIRouter, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -72,6 +72,7 @@ from .bootstrap import (
     _load_dotenv_file as _load_dotenv_file,
     _parse_allowed_origins as _parse_allowed_origins,
     DEFAULT_ALLOWED_ORIGINS as DEFAULT_ALLOWED_ORIGINS,
+    ALLOWED_ORIGINS_ENV_VAR as ALLOWED_ORIGINS_ENV_VAR,
 )
 from .diagnostic_values import (
     _safe_timings as _safe_timings,
@@ -102,7 +103,6 @@ from .health_status import (
     _derive_backend_warning as _derive_backend_warning,
 )
 from .review_diagnostics import (
-    _provider_safe_state as _provider_safe_state,
     _dependency_diagnostics as _dependency_diagnostics,
 )
 from .review_result import (
@@ -122,7 +122,6 @@ logger = logging.getLogger(__name__)
 REPO_ROOT = Path(__file__).resolve().parents[3]
 ENV_FILE_PATH = REPO_ROOT / ".env"
 ENV_FILE_LOADED = _load_dotenv_file(ENV_FILE_PATH)
-ALLOWED_ORIGINS_ENV_VAR = "SHUDDHO_ALLOWED_ORIGINS"
 # Dynamic Vercel previews are opt-in and project scoped.  Never allow all
 # *.vercel.app origins in production.
 SHUDDHO_VERCEL_PREVIEW_REGEX = (
@@ -275,22 +274,25 @@ llm_jobs_lock = review_jobs.lock
 llm_executor = review_jobs.executor
 
 
-@app.get("/health", response_model=HealthResponse)
+writing_router = APIRouter()
+
+
+@writing_router.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return _build_health_response()
 
 
-@app.get("/health/deep", response_model=HealthDeepResponse)
+@writing_router.get("/health/deep", response_model=HealthDeepResponse)
 def health_deep() -> HealthDeepResponse:
     return _build_health_deep_response()
 
 
-@app.get("/")
+@writing_router.get("/")
 def root() -> dict[str, str]:
     return {"message": "Shuddho API is running"}
 
 
-@app.get("/version")
+@writing_router.get("/version")
 def version() -> dict[str, str]:
     commit = (
         os.environ.get("RENDER_GIT_COMMIT")
@@ -307,7 +309,7 @@ def version() -> dict[str, str]:
     }
 
 
-@app.post("/analyze", response_model=AnalyzeResponse)
+@writing_router.post("/analyze", response_model=AnalyzeResponse)
 def analyze(payload: AnalyzeRequest) -> AnalyzeResponse:
     return local_writing.analyze(
         payload,
@@ -320,19 +322,19 @@ def analyze(payload: AnalyzeRequest) -> AnalyzeResponse:
     )
 
 
-@app.post("/feedback", response_model=FeedbackRecord)
-@app.post("/api/feedback", response_model=FeedbackRecord)
+@writing_router.post("/feedback", response_model=FeedbackRecord)
+@writing_router.post("/api/feedback", response_model=FeedbackRecord)
 def feedback(payload: FeedbackRequest) -> FeedbackRecord:
     return feedback_store.save(payload)
 
 
-@app.get("/api/preferences", response_model=ApiPreferences)
+@writing_router.get("/api/preferences", response_model=ApiPreferences)
 def get_api_preferences(user_id: str = Query(min_length=1, max_length=128)) -> ApiPreferences:
     stored = feedback_store.load_editor_preferences(user_id)
     return ApiPreferences.model_validate(stored or {"user_id": user_id})
 
 
-@app.put("/api/preferences", response_model=ApiPreferences)
+@writing_router.put("/api/preferences", response_model=ApiPreferences)
 def put_api_preferences(payload: ApiPreferences, user_id: str = Query(min_length=1, max_length=128)) -> ApiPreferences:
     # Profile IDs prevent accidental collisions; they are not authentication.
     # Part 2 replaces this legacy boundary with authenticated account ownership.
@@ -340,7 +342,7 @@ def put_api_preferences(payload: ApiPreferences, user_id: str = Query(min_length
     feedback_store.save_editor_preferences(user_id, stored.model_dump(mode="json"))
     return stored
 
-@app.post("/api/check", response_model=CanonicalCheckResponse)
+@writing_router.post("/api/check", response_model=CanonicalCheckResponse)
 def check_canonical(payload: ApiCheckRequest) -> CanonicalCheckResponse:
     return check_service.check(
         payload,
@@ -354,31 +356,32 @@ def check_canonical(payload: ApiCheckRequest) -> CanonicalCheckResponse:
     )
 
 
-@app.post("/api/ai/check", response_model=AiCheckResponse)
+@writing_router.post("/api/ai/check", response_model=AiCheckResponse)
 def ai_check(payload: AiCheckRequest) -> AiCheckResponse:
     request_id = datetime.now(timezone.utc).isoformat()
     logger.info("CHECK_START request_id=%s text_length=%s includeLLM=%s asyncLLM=%s mode=%s", request_id, len(payload.text), True, False, "review_candidates")
     return _run_ai_check(payload.text, request_id)
 
 
-@app.post("/api/llm/review")
+@writing_router.post("/api/llm/review")
 def create_llm_review(payload: LlmReviewRequest) -> dict:
     return _create_llm_review_job(payload.text, payload.language, payload.local_suggestions, payload.mode, payload.request_id)
 
 
-@app.get("/api/llm/review/{job_id}")
+@writing_router.get("/api/llm/review/{job_id}")
 def get_llm_review(job_id: str) -> dict:
     return review_jobs.get(job_id)
 
 
-@app.get("/api/llm/debug")
+@writing_router.get("/api/llm/debug")
 def llm_debug() -> dict:
     return review_diagnostics.build_review_debug(
         _is_circuit_open=_is_circuit_open,
+        _provider_safe_state=_provider_safe_state,
     )
 
 
-@app.post("/rewrite", response_model=RewriteResponse)
+@writing_router.post("/rewrite", response_model=RewriteResponse)
 def rewrite(payload: RewriteRequest) -> RewriteResponse:
     return local_writing.rewrite(
         payload,
@@ -390,7 +393,7 @@ def rewrite(payload: RewriteRequest) -> RewriteResponse:
     )
 
 
-@app.post("/tone/analyze", response_model=ToneAnalysisResponse)
+@writing_router.post("/tone/analyze", response_model=ToneAnalysisResponse)
 def analyze_tone(payload: ToneAnalysisRequest) -> ToneAnalysisResponse:
     return local_writing.analyze_tone(
         payload,
@@ -399,27 +402,27 @@ def analyze_tone(payload: ToneAnalysisRequest) -> ToneAnalysisResponse:
     )
 
 
-@app.post("/api/rewrite", response_model=RewriteResponse)
+@writing_router.post("/api/rewrite", response_model=RewriteResponse)
 def rewrite_api(payload: RewriteRequest) -> RewriteResponse:
     return rewrite(payload)
 
 
-@app.post("/api/tone", response_model=ToneAnalysisResponse)
+@writing_router.post("/api/tone", response_model=ToneAnalysisResponse)
 def tone_api(payload: ToneAnalysisRequest) -> ToneAnalysisResponse:
     return analyze_tone(payload)
 
 
-@app.post("/api/events")
+@writing_router.post("/api/events")
 def events_api(payload: dict) -> dict[str, bool]:
     return {"ok": True}
 
 
-@app.get("/preferences/{user_id}", response_model=UserPreferences)
+@writing_router.get("/preferences/{user_id}", response_model=UserPreferences)
 def get_preferences(user_id: str) -> UserPreferences:
     return _preferences_service().load(user_id) or UserPreferences(user_id=user_id)
 
 
-@app.post("/preferences/{user_id}", response_model=UserPreferences)
+@writing_router.post("/preferences/{user_id}", response_model=UserPreferences)
 def save_preferences(user_id: str, payload: UserPreferences) -> UserPreferences:
     return _preferences_service().save(user_id, payload)
 
@@ -433,9 +436,21 @@ def _llm_config() -> tuple[bool, str, str, str | None]:
     return config.enabled, config.provider, config.model, config.api_key
 
 
+def _provider_safe_state(
+    provider: str | None, model: str, configured: bool, api_key: str | None, status: str, warnings: list[str],
+) -> dict[str, Any] | None:
+    return review_diagnostics.provider_safe_state(
+        provider, model, configured, api_key, status, warnings,
+        llm_provider_state=llm_provider_state,
+        llm_failures=llm_failures,
+        _is_circuit_open=_is_circuit_open,
+    )
+
+
 def _llm_safe_status() -> dict[str, Any]:
     return review_diagnostics.build_safe_review_status(
         _is_circuit_open=_is_circuit_open,
+        _provider_safe_state=_provider_safe_state,
     )
 
 
@@ -551,6 +566,9 @@ def _build_health_deep_response() -> HealthDeepResponse:
         ENV_FILE_PATH=ENV_FILE_PATH,
         ENV_FILE_LOADED=ENV_FILE_LOADED,
     )
+
+
+app.include_router(writing_router)
 
 
 detector_runtime = detector_service.runtime_status()

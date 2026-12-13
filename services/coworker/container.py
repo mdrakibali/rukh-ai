@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 from .auth import JwtVerifier
@@ -262,7 +264,16 @@ class Container:
             self.retention = RetentionService(self.repository.sessions, self.storage, self.github)
 
     @classmethod
-    def create(cls, settings: Settings):
+    def create(cls, settings: Settings) -> Container:
         settings.validate()
-        return cls(settings, Repository(session_factory(settings.database_url), settings),
-                   make_storage(settings), JwtVerifier(settings.auth_issuer, settings.auth_audience))
+        sessions = session_factory(settings.database_url)
+        try:
+            return cls(
+                settings,
+                Repository(sessions, settings),
+                make_storage(settings),
+                JwtVerifier(settings.auth_issuer, settings.auth_audience),
+            )
+        except Exception:
+            sessions.kw["bind"].dispose()
+            raise

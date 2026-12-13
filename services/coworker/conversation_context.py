@@ -7,6 +7,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .conversation_brief_references import message_refs, project_reference
 from .errors import CoworkerError
 from .models import AgentRun, Artifact, Conversation, ConversationMessage, Document, DocumentVersion, utcnow
 from .persistence_primitives import aware
@@ -144,7 +145,6 @@ def require_admitted_conversation_run_sources(db: Session, run: AgentRun) -> Non
     if reviewed:
         # Revalidate exact owner-pinned revisions from any prior user message.
         from .task_brief_schemas import MEMORY_BOUND_BRIEF_VERSION, TaskBrief, canonical_brief_digest
-        from .conversation_task_briefs import ConversationTaskBriefService
         try:
             brief = TaskBrief.model_validate(reviewed["brief"])
             originals = list(reviewed["source_pins"])
@@ -171,10 +171,10 @@ def require_admitted_conversation_run_sources(db: Session, run: AgentRun) -> Non
                 raise ValueError("Reviewed memory pins missing")
             reviewed_project = {key: value for key, value in saved_project.items()
                                 if key != "memory_pins"}
-            current_project = ConversationTaskBriefService._project(
+            current_project = project_reference(
                 db, type("_S", (), {"projects_enabled": True})(),
                 owner, message.conversation_id, reviewed_project.get("project_id"))
-            refs = ConversationTaskBriefService._message_refs(
+            refs = message_refs(
                 db, owner, message.conversation_id, message.sequence, brief)
             if refs != reviewed.get("relevant_message_refs"):
                 raise ValueError("Reviewed message references changed")

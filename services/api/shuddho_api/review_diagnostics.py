@@ -6,7 +6,18 @@ from services.api.shuddho_api.llm_deepseek import DEEPSEEK_ENDPOINT, max_output_
 from services.api.shuddho_api.llm_provider import resolve_llm_config, resolve_llm_response_mode
 
 
-def _provider_safe_state(provider: str | None, model: str, configured: bool, api_key: str | None, status: str, warnings: list[str]) -> dict[str, Any] | None:
+def provider_safe_state(
+    provider: str | None,
+    model: str,
+    configured: bool,
+    api_key: str | None,
+    status: str,
+    warnings: list[str],
+    *,
+    llm_provider_state: dict[str, dict[str, Any]],
+    llm_failures: dict[str, list[float]],
+    _is_circuit_open: Callable[[str, str], bool],
+) -> dict[str, Any] | None:
     if not provider:
         return None
     key = f"{provider}:{model}"
@@ -56,6 +67,7 @@ def _dependency_diagnostics(config: Any) -> dict[str, Any]:
 
 def build_review_debug(*,
     _is_circuit_open: Callable[[str, str], bool],
+    _provider_safe_state: Callable[..., dict[str, Any] | None],
 ) -> dict:
     config = resolve_llm_config(os.environ)
     response_mode = resolve_llm_response_mode(config, os.environ)
@@ -114,6 +126,7 @@ def build_review_debug(*,
 
 def build_safe_review_status(*,
     _is_circuit_open: Callable[[str, str], bool],
+    _provider_safe_state: Callable[..., dict[str, Any] | None],
 ) -> dict[str, Any]:
     config = resolve_llm_config(os.environ)
     response_mode = resolve_llm_response_mode(config, os.environ)
