@@ -7,6 +7,8 @@ import type {
   GitHubRepositoryFile,
   GitHubRepositoryTree,
 } from "@rukh/coworker-client";
+import { clearCallbackParameters, safeGitHubRedirect } from "./features/fly/githubCallback";
+import { FlyRepositoryFiles, MAX_IMPORT_FILES } from "./features/fly/FlyRepositoryFiles";
 import "./fly-repository-panel.css";
 
 type Props = {
@@ -16,26 +18,6 @@ type Props = {
   onBindingChange: (binding: GitHubRepositoryBinding | null) => void;
   onImportFiles: (files: GitHubRepositoryFile[]) => Promise<void>;
 };
-
-const MAX_IMPORT_FILES = 8;
-const callbackKeys = ["code", "state", "installation_id", "setup_action", "error", "error_description"];
-
-function clearCallbackParameters() {
-  const url = new URL(window.location.href);
-  for (const key of callbackKeys) url.searchParams.delete(key);
-  window.history.replaceState({}, "", url.pathname + url.search + url.hash);
-}
-
-function safeGitHubRedirect(value: string, kind: "oauth" | "install") {
-  const target = new URL(value);
-  const validPath = kind === "oauth"
-    ? target.pathname === "/login/oauth/authorize"
-    : /^\/apps\/[a-z0-9-]+\/installations\/new$/.test(target.pathname);
-  if (target.protocol !== "https:" || target.hostname !== "github.com" || target.port || !validPath || target.username || target.password) {
-    throw new Error("GitHub returned an unexpected authorization destination. No redirect was followed.");
-  }
-  return target.toString();
-}
 
 const errorMessage = (value: unknown) =>
   value instanceof Error ? value.message : "GitHub repository access could not complete.";
@@ -177,11 +159,6 @@ export default function FlyRepositoryPanel({
     () => repositories.filter(repo => repo.permissions?.pull === true),
     [repositories],
   );
-
-  const visibleFiles = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return (tree?.files ?? []).filter(file => !query || file.path.toLowerCase().includes(query)).slice(0, 120);
-  }, [tree, search]);
 
   async function connectGitHub() {
     if (!projectId || busy) return;
@@ -382,23 +359,8 @@ export default function FlyRepositoryPanel({
         <button type="button" onClick={() => void disconnectRepository()} disabled={Boolean(busy)}>Disconnect project</button>
       </div>
       {!binding.can_read_contents && <p className="rukh-fly-github-warning">The App and GitHub user must both have repository read permission.</p>}
-      {tree && <>
-        <div className="rukh-fly-github-tree-meta"><span>{tree.files.length} source files</span><span>Commit {tree.commit_sha.slice(0, 9)}</span></div>
-        {tree.truncated && <p className="rukh-fly-github-muted">The repository tree is truncated to the configured safe file limit.</p>}
-        <input aria-label="Search repository files" value={search} onChange={event => setSearch(event.target.value)} placeholder="Filter source files…" disabled={Boolean(busy)} />
-        <ul className="rukh-fly-github-file-list">
-          {visibleFiles.map(file => <li key={file.path}>
-            <label title={file.path}>
-              <input type="checkbox" checked={selectedPaths.includes(file.path)} onChange={event => togglePath(file.path, event.target.checked)} disabled={Boolean(busy) || (!selectedPaths.includes(file.path) && selectedPaths.length >= MAX_IMPORT_FILES)} />
-              <span>{file.path}</span><small>{Math.ceil(file.size / 1024)} KB</small>
-            </label>
-          </li>)}
-        </ul>
-        <button type="button" className="rukh-fly-github-primary" onClick={() => void importSelectedFiles()} disabled={Boolean(busy) || !selectedPaths.length}>
-          {busy === "import" ? "Importing…" : "Add " + selectedPaths.length + " file(s) to Fly"}
-        </button>
-        <p className="rukh-fly-github-muted">Up to {MAX_IMPORT_FILES} selected text files are added to the Fly workspace. Rukh Files creates owner-private snapshots before the Agent receives them.</p>
-      </>}
+      {tree && <FlyRepositoryFiles tree={tree} search={search} setSearch={setSearch} selectedPaths={selectedPaths}
+        togglePath={togglePath} importSelectedFiles={importSelectedFiles} busy={busy} />}
     </>}
     {enabled === true && installationRecordId && !confirmRevoke &&
       <button type="button" className="rukh-fly-github-text" onClick={() => setConfirmRevoke(true)} disabled={Boolean(busy)}>

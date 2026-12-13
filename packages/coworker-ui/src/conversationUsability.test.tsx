@@ -3,7 +3,7 @@ import test from "node:test";
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import ConversationWorkspace from "./ConversationWorkspace";
-import { WorkspaceError, type CoworkerClient, type ConversationMessageRecord, type AgentRun, type MemoryFact, type MemoryPin, type WorkspaceManifest } from "@rukh/coworker-client";
+import { WorkspaceError, type AssistantReply, type CoworkerClient, type ConversationMessageRecord, type AgentRun, type MemoryFact, type MemoryPin, type WorkspaceManifest } from "@rukh/coworker-client";
 
 const timestamp = "2026-11-04T00:00:00Z";
 const record = { id: "conversation-1", title: "Research brief", message_sequence: 0, created_at: timestamp, updated_at: timestamp };
@@ -462,6 +462,48 @@ test("composer stays disabled while an admitted streamed reply is still generati
   }, data);
 });
 
+test("switching conversations rejects late replies from the previous stream, including A–B–A", async () => {
+  const other = { ...record, id: "conversation-2", title: "Second thread" };
+  const data = fixture([{ ...record, message_sequence: 1 }, other]);
+  const saved: ConversationMessageRecord = {
+    id: "saved-message", conversation_id: record.id, sequence: 1, text: "Explain recursion",
+    selected_sources: [], resource_links: [], created_at: timestamp,
+  };
+  let streamSignal: AbortSignal | undefined;
+  let update!: (reply: AssistantReply) => void;
+  let finish!: (reply: AssistantReply) => void;
+  const reply = new Promise<AssistantReply>(resolve => { finish = resolve; });
+  Object.assign(data.client, {
+    conversationHistory: async (id: string) => ({ items: id === record.id ? [saved] : [] }),
+    runtimeManifest: async () => ({ capabilities: { conversation_replies: true } }),
+    replyToConversationMessageStream: (...args: Parameters<CoworkerClient["replyToConversationMessageStream"]>) => {
+      update = args[3];
+      streamSignal = args[4];
+      return reply;
+    },
+  });
+  await mount(async tree => {
+    const click = async (label: string) => {
+      const button = tree.root.findAllByType("button").find(node => node.children.some(child =>
+        child === label || typeof child !== "string" && child.children.includes(label)
+      ));
+      assert.ok(button, label);
+      await act(async () => { button.props.onClick(); });
+    };
+    await click("Ask Rukh");
+    assert.equal(streamSignal?.aborted, false);
+    await click(other.title);
+    await click(record.title);
+    assert.equal(streamSignal?.aborted, true);
+    await act(async () => {
+      update({ state: "generating", text: "Stale stream update" });
+      finish({ state: "completed", text: "Stale stream answer" });
+    });
+    assert.doesNotMatch(JSON.stringify(tree.toJSON()), /Stale stream/);
+    assert.equal(tree.root.findByProps({ id: "cw-conversation-message" }).props.disabled, false);
+  }, data);
+});
+
 test("failed reply transport preserves the saved message and retries the reply only", async () => {
   const data = fixture(); let requests = 0;
   const message = { id: "saved-message", conversation_id: record.id, sequence: 1, text: "Explain recursion", selected_sources: [], resource_links: [], created_at: timestamp };
@@ -469,11 +511,21 @@ test("failed reply transport preserves the saved message and retries the reply o
   data.client.appendConversationMessage = async (id, text, key) => { data.calls.messages.push({ id, text, key }); return message; };
   Object.assign(data.client, {
     runtimeManifest: async () => ({ capabilities: { conversation_replies: true } }),
-    replyToConversationMessage: async () => { if (++requests === 1) throw new Error("Connection lost"); return { state: "completed", text: "Recovered answer" }; },
+    replyToConversationMessageStream: async (_id: string, _messageId: string, _sequence: number, update: (reply: AssistantReply) => void) => {
+      if (++requests === 1) {
+        update({ state: "generating", text: "Partial answer" });
+        throw new Error("Connection lost");
+      }
+      return { state: "completed", text: "Recovered answer" };
+    },
   });
   await mount(async (tree, { calls }) => {
     await send(tree, message.text);
-    await act(async () => tree.root.findByProps({ "aria-label": "Retry AI reply" }).props.onClick());
+    assert.match(JSON.stringify(tree.toJSON()), /Partial answer/);
+    assert.equal(tree.root.findByProps({ id: "cw-conversation-message" }).props.disabled, true);
+    const retry = tree.root.findByProps({ "aria-label": "Retry AI reply" });
+    assert.equal(retry.props.disabled, false);
+    await act(async () => retry.props.onClick());
     assert.equal(requests, 2); assert.equal(calls.messages.length, 1);
     assert.match(JSON.stringify(tree.toJSON()), /Recovered answer/);
   }, data);

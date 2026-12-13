@@ -8,11 +8,77 @@ import FlyWorkspace, { buildLineDiff, normalizeStoredDraft } from "../../../pack
 import type { CoworkerClient } from "@rukh/coworker-client";
 import FlyRepositoryPanel from "../../../packages/coworker-ui/src/FlyRepositoryPanel";
 import FlyCodePanel from "../../../packages/coworker-ui/src/FlyCodePanel";
+import { FlySourceEditor } from "../../../packages/coworker-ui/src/features/fly/FlySourceEditor";
+import { safeGitHubRedirect } from "../../../packages/coworker-ui/src/features/fly/githubCallback";
 
 function action(root: ReactTestInstance, label: string) {
   const found = root.findAllByType("button").find(item => item.children.includes(label));
   assert.ok(found, `Missing ${label}`); return found;
 }
+
+test("Fly renders HTML source as text and places the preview in a separate sandbox", () => {
+  const content = '<a href="javascript:void(0)">ঘর</a>\n<img src="data:,sample">';
+  const html = renderToString(<FlySourceEditor
+    active={{ id: "source", name: "example.html", language: "html", content }}
+    previewOpen togglePreview={() => undefined} busy="" onContentChange={() => undefined}
+    onLanguageChange={() => undefined} saveFile={async () => undefined} runPython={async () => undefined}
+  />);
+  assert.match(html, /rukh-fly-code-highlight" aria-hidden="true"/);
+  assert.match(html, /&lt;a href=/);
+  assert.match(html, /&lt;img src=/);
+  assert.doesNotMatch(html, /<a\s|<img\s/);
+  assert.match(html, /<iframe title="Fly HTML preview" sandbox="" referrerPolicy="no-referrer"/);
+  assert.match(html, /default-src &#x27;none&#x27;/);
+});
+
+test("Fly highlighter preserves malformed source, Unicode, and trailing newlines", () => {
+  const source = '\nconst x = "unterminated\n/* অসম্পূর্ণ\n';
+  const tree = create(<FlySourceEditor
+    active={{ id: "source", name: "example.js", language: "javascript", content: source }}
+    previewOpen={false} togglePreview={() => undefined} busy="" onContentChange={() => undefined}
+    onLanguageChange={() => undefined} saveFile={async () => undefined} runPython={async () => undefined}
+  />);
+  try {
+    const highlight = tree.root.findByProps({ className: "rukh-fly-code-highlight" });
+    const visibleText = highlight.children.flatMap(child => typeof child === "string" ? child : child.children).join("");
+    assert.equal(visibleText, source + "\n");
+    assert.equal(tree.root.findByProps({ "aria-label": "Code editor" }).props.value, source);
+  } finally {
+    tree.unmount();
+  }
+});
+
+test("Fly installs the preview policy before parsing source markup", () => {
+  const content = '<!-- sample <head> text --><p>বাংলা</p>';
+  const tree = create(<FlySourceEditor
+    active={{ id: "source", name: "example.html", language: "html", content }}
+    previewOpen togglePreview={() => undefined} busy="" onContentChange={() => undefined}
+    onLanguageChange={() => undefined} saveFile={async () => undefined} runPython={async () => undefined}
+  />);
+  try {
+    const frame = tree.root.findByType("iframe");
+    assert.equal(frame.props.sandbox, "");
+    assert.match(frame.props.srcDoc, /^<!doctype html><meta http-equiv="Content-Security-Policy" /);
+    assert.ok(frame.props.srcDoc.endsWith(content));
+  } finally {
+    tree.unmount();
+  }
+});
+
+test("Fly follows only the configured HTTPS GitHub authorization paths", () => {
+  const oauth = "https://github.com/login/oauth/authorize?state=synthetic";
+  const installation = "https://github.com/apps/rukh-fixture/installations/new";
+  assert.equal(safeGitHubRedirect(oauth, "oauth"), oauth);
+  assert.equal(safeGitHubRedirect(installation, "install"), installation);
+  for (const unsafe of [
+    "http://github.com/login/oauth/authorize",
+    "https://github.com.example.test/login/oauth/authorize",
+    "https://github.com/settings/profile",
+    "https://fixture@github.com/login/oauth/authorize",
+  ]) {
+    assert.throws(() => safeGitHubRedirect(unsafe, "oauth"), /unexpected authorization destination/);
+  }
+});
 
 async function repositoryWorkspace(run: (tree: ReactTestRenderer, state: any) => Promise<void>, stale = false) {
   const oldWindow = globalThis.window;

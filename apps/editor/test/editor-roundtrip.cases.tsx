@@ -28,7 +28,7 @@ function visibleAlertText(tree: ReactTestRenderer): string {
   }).flatMap(node => node.children).join(" ");
 }
 
-async function withEditor(options: { search?: string; existing?: boolean; loseMessage?: boolean; loseUpload?: boolean; loseCreate?: boolean; loseLink?: "conversation" | "document"; pauseUpload?: boolean; stale?: "unrelated" | "changed"; unavailableArtifact?: boolean } = {}, run: (fixture: any) => Promise<void>) {
+async function withEditor(options: { search?: string; existing?: boolean; loseMessage?: boolean; loseUpload?: boolean; loseCreate?: boolean; loseLink?: "conversation" | "document"; pauseUpload?: boolean; stale?: "unrelated" | "changed"; unavailableArtifact?: boolean; delayInitialSession?: boolean } = {}, run: (fixture: any) => Promise<void>) {
   const originals = { window: globalThis.window, fetch: globalThis.fetch };
   const proto = CoworkerClient.prototype as unknown as Record<string, unknown>;
   const originalsByMethod = new Map<string, unknown>();
@@ -43,9 +43,20 @@ async function withEditor(options: { search?: string; existing?: boolean; loseMe
   } as unknown as Window & typeof globalThis;
   globalThis.fetch = async () => new Response(JSON.stringify({ ok: true, preferences: {}, suggestions: [], warnings: [] }), { status: 200, headers: { "content-type": "application/json" } });
   let session = { user: { id: "owner-a" }, access_token: "test-owner-token" };
+  const initialSession = session;
+  let firstSessionRead = true;
+  let releaseInitialSession: () => void = () => assert.fail("expected a delayed initial session request");
   const authListeners = new Set<(event: string, next: typeof session) => void>();
   (globalThis as any).__writingTestAuth = { auth: {
-    getSession: async () => ({ data: { session }, error: null }),
+    getSession: async () => {
+      const initial = firstSessionRead;
+      firstSessionRead = false;
+      if (initial && options.delayInitialSession) {
+        await new Promise<void>(resolve => { releaseInitialSession = resolve; });
+        return { data: { session: initialSession }, error: null };
+      }
+      return { data: { session }, error: null };
+    },
     onAuthStateChange: (callback: (event: string, next: typeof session) => void) => {
       authListeners.add(callback);
       return { data: { subscription: { unsubscribe() { authListeners.delete(callback); } } } };
@@ -151,6 +162,7 @@ async function withEditor(options: { search?: string; existing?: boolean; loseMe
   try {
     await mount();
     await run({ state, sessionStorage, get tree() { return tree; }, click, text, newDocument, settle,
+      async finishInitialSession() { await act(async () => releaseInitialSession()); },
       async switchOwner(id: string) {
         await act(async () => {
           session = { user: { id }, access_token: "test-owner-token" };
@@ -174,6 +186,19 @@ async function withEditor(options: { search?: string; existing?: boolean; loseMe
     globalThis.window = originals.window; globalThis.fetch = originals.fetch; delete (globalThis as any).__writingTestAuth;
   }
 }
+
+test("a delayed initial session cannot restore the previous owner's draft after an auth event", async () => {
+  await withEditor({ delayInitialSession: true }, async f => {
+    f.sessionStorage.setItem("rukh-editor-draft:owner-a", JSON.stringify({ text: "Owner A's private draft" }));
+    await f.switchOwner("owner-b");
+    await f.newDocument();
+    await f.text("Owner B's current draft");
+    await f.finishInitialSession();
+    const editor = f.tree.root.findByProps({ "aria-label": "Bangla editor" });
+    assert.equal(editor.props.value, "Owner B's current draft");
+    assert.equal(JSON.parse(f.sessionStorage.getItem("rukh-editor-draft:owner-b")).text, "Owner B's current draft");
+  });
+});
 
 test("Writing App links the project-only conversation before navigating", async () => {
   await withEditor({}, async f => {

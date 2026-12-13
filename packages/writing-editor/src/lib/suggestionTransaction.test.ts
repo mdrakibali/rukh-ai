@@ -40,6 +40,16 @@ test("stale suggestion does not modify text", () => {
   assert.equal(result.ok, false);
 });
 
+test("deletion requires an explicit empty option and cannot guess a new unanchored occurrence", () => {
+  const deletion = suggestion("first-mark", "a! b!", "!", "");
+  const stale = applySuggestionTransaction("a b!", deletion, "", [deletion]);
+  assert.equal(stale.ok, false);
+  const absent = { ...deletion, replacement_options: [] };
+  assert.equal(applySuggestionTransaction("a! b!", absent, "", [absent]).ok, false);
+  const batch = applySuggestionBatchTransaction("a b!", [deletion]);
+  assert.deepEqual([batch.text, batch.applied, batch.skipped], ["a b!", 0, 1]);
+});
+
 test("apply all includes deletion suggestions and preserves adjacent edits", () => {
   const text = "🙂 Hello!! world";
   const deletion = suggestion("delete", text, "!!", "!");

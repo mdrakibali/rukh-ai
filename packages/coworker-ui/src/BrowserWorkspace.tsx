@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import type { BrowserCommand, BrowserFormField, BrowserSession, CoworkerClient } from "@rukh/coworker-client";
+
+import { BrowserTakeoverControls, type FrameKey, type TakeoverReason } from "./features/browser/BrowserTakeoverControls";
+import { useBrowserTakeoverFrame } from "./features/browser/useBrowserTakeoverFrame";
 
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : "Browser workspace action failed.";
 
@@ -7,35 +10,45 @@ export default function BrowserWorkspace({ client }: { client: CoworkerClient })
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [sessions, setSessions] = useState<BrowserSession[]>([]);
   const [selectedId, setSelectedId] = useState("");
-  const [selected, setSelected] = useState<BrowserSession | null>(null);
+  const [loadedSession, setSelected] = useState<BrowserSession | null>(null);
+  const selected = loadedSession?.id === selectedId ? loadedSession : null;
   const [commands, setCommands] = useState<BrowserCommand[]>([]);
   const [purpose, setPurpose] = useState<"research" | "form_prepare">("research");
   const [startUrl, setStartUrl] = useState("");
   const [targetUrl, setTargetUrl] = useState("");
   const [fields, setFields] = useState<BrowserFormField[]>([{ by: "label", field: "", value: "" }]);
-  const [takeoverReason, setTakeoverReason] = useState<"login" | "mfa" | "captcha" | "webauthn" | "sensitive_input">("login");
+  const [takeoverReason, setTakeoverReason] = useState<TakeoverReason>("login");
   const [takeoverBy, setTakeoverBy] = useState<"label" | "name">("label");
   const [takeoverField, setTakeoverField] = useState("");
   const [takeoverValue, setTakeoverValue] = useState("");
   const [takeoverSubmit, setTakeoverSubmit] = useState(true);
-  const [takeoverFrameUrl, setTakeoverFrameUrl] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const createKey = useRef("");
+  const selection = useRef({ id: selectedId, client });
+  if (selection.current.id !== selectedId || selection.current.client !== client) {
+    selection.current = { id: selectedId, client };
+  }
+  const reportFrameError = useCallback((error: unknown) => setError(errorMessage(error)), []);
+  const takeoverFrameUrl = useBrowserTakeoverFrame(client, selected, reportFrameError);
 
   async function load(signal?: AbortSignal) {
     const result = await client.browserSessions(signal);
+    if (signal?.aborted) return;
     setEnabled(result.enabled);
     setSessions(result.sessions);
     setSelectedId(current => current && result.sessions.some(item => item.id === current) ? current : result.sessions[0]?.id ?? "");
   }
 
   async function loadSelected(id: string, signal?: AbortSignal) {
+    const scope = selection.current;
+    if (scope.id !== id || scope.client !== client) return;
     const [session, history] = await Promise.all([
       client.browserSession(id, signal),
       client.browserCommands(id, signal),
     ]);
+    if (signal?.aborted || scope !== selection.current || session.id !== id) return;
     setSelected(session);
     setCommands(history.commands);
     setTargetUrl(session.last_url || session.start_url);
@@ -56,31 +69,14 @@ export default function BrowserWorkspace({ client }: { client: CoworkerClient })
 
   useEffect(() => {
     if (!selectedId || !selected || !["queued", "running", "takeover"].includes(selected.state)) return;
-    const timer = window.setInterval(() => {
-      void loadSelected(selectedId).catch(error => setError(errorMessage(error)));
-    }, 2000);
-    return () => window.clearInterval(timer);
-  }, [client, selectedId, selected?.state]);
-
-  useEffect(() => {
     const controller = new AbortController();
-    let objectUrl = "";
-    if (!selectedId || !selected?.takeover_required || !selected.execution.takeover_frame_available) {
-      setTakeoverFrameUrl("");
-      return () => controller.abort();
-    }
-    client.browserTakeoverFrame(selectedId, controller.signal).then(blob => {
-      if (controller.signal.aborted) return;
-      objectUrl = URL.createObjectURL(blob);
-      setTakeoverFrameUrl(objectUrl);
-    }).catch(error => {
-      if (!controller.signal.aborted) setError(errorMessage(error));
-    });
-    return () => {
-      controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [client, selectedId, selected?.takeover_required, selected?.execution.takeover_frame_version]);
+    const timer = window.setInterval(() => {
+      void loadSelected(selectedId, controller.signal).catch(error => {
+        if (!controller.signal.aborted) setError(errorMessage(error));
+      });
+    }, 2000);
+    return () => { controller.abort(); window.clearInterval(timer); };
+  }, [client, selectedId, selected?.state]);
 
   async function createSession(event: FormEvent) {
     event.preventDefault();
@@ -137,7 +133,7 @@ export default function BrowserWorkspace({ client }: { client: CoworkerClient })
   }
 
   async function interactTakeoverClick(event: MouseEvent<HTMLButtonElement>) {
-    if (!selected || busy || !selected.execution.takeover_frame_available || selected.execution.takeover_frame_version < 1) return;
+    if (!selected || busy || !takeoverFrameUrl || !selected.execution.takeover_frame_available || selected.execution.takeover_frame_version < 1) return;
     const rect = event.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
@@ -154,8 +150,8 @@ export default function BrowserWorkspace({ client }: { client: CoworkerClient })
     );
   }
 
-  async function interactTakeoverKey(key: "Tab" | "Escape" | "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight") {
-    if (!selected || busy || !selected.execution.takeover_frame_available || selected.execution.takeover_frame_version < 1) return;
+  async function interactTakeoverKey(key: FrameKey) {
+    if (!selected || busy || !takeoverFrameUrl || !selected.execution.takeover_frame_available || selected.execution.takeover_frame_version < 1) return;
     await act(
       "takeover-interaction",
       () => client.interactBrowserTakeover(selected.id, {
@@ -216,48 +212,13 @@ export default function BrowserWorkspace({ client }: { client: CoworkerClient })
           <p><bdi>{selected.last_title || selected.last_url || selected.start_url}</bdi></p>
           <p className="cw-fineprint">Browser cookies and local storage are kept server-side in encrypted, owner-bound session state. They are never shown in this workspace and are destroyed when the session is cancelled or expires.</p>
           <p className="cw-fineprint">Website text, titles and takeover images are untrusted page data. They are not planner instructions, cannot grant permission, and are not exposed to DeepSeek by this browser workspace.</p>
-          {selected.takeover_required ? <div>
-            <p className="cw-fineprint">Takeover reason: {selected.takeover_reason || "sensitive input"}. {selected.takeover_reason === "webauthn" ? "This takeover is read-only: passkey/security-key credentials are not accepted by Shuddho." : "Secrets entered below are sent only to the authenticated backend, encrypted at rest, delivered to the isolated browser worker, and omitted from browser history."}</p>
-            <div className="cw-browser-frame">
-              {takeoverFrameUrl ? selected.takeover_reason === "webauthn" ?
-                <div className="cw-browser-frame-surface" aria-label="Read-only WebAuthn takeover frame"><img src={takeoverFrameUrl} alt="Current browser page for read-only WebAuthn takeover inspection" /></div> :
-                <button
-                  type="button"
-                  className="cw-browser-frame-surface"
-                  disabled={Boolean(busy)}
-                  onClick={event => void interactTakeoverClick(event)}
-                  aria-label="Human-only supervised browser frame. Click a visible control at this exact location."
-                ><img src={takeoverFrameUrl} alt="Current supervised browser page for human-only takeover" /></button> :
-                <div className="cw-browser-frame-empty">Visual takeover frame is being prepared.</div>}
-              {selected.takeover_reason !== "webauthn" && <div className="cw-browser-frame-keyboard" aria-label="Human-only takeover navigation keys">
-                {(["Tab", "Escape", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"] as const).map(key =>
-                  <button key={key} type="button" className="cw-text-button" disabled={Boolean(busy) || !takeoverFrameUrl} onClick={() => void interactTakeoverKey(key)}>{key}</button>
-                )}
-              </div>}
-              <div className="cw-browser-frame-actions">
-                <button type="button" className="cw-secondary" disabled={Boolean(busy)} onClick={() => void refreshTakeoverFrame()}>{busy === "takeover-frame" ? "Refreshing…" : "Refresh visual frame"}</button>
-                <span>{selected.takeover_reason === "webauthn" ? "Read-only WebAuthn boundary. Shuddho does not inject, emulate, export, or expose passkey/security-key credentials to the browser worker or DeepSeek." : "Human-only control. Every click/key is bound to this exact frame and the same short-lived isolated browser context. If that worker context expires, Shuddho fails closed and requires a fresh frame. DeepSeek never receives the frame or interaction authority."}</span>
-              </div>
-            </div>
-            {selected.takeover_reason === "captcha" ? <p className="cw-fineprint">Use the visual frame yourself for CAPTCHA or other challenge interaction. Text/secret injection stays unavailable for CAPTCHA, and the agent/model cannot issue these clicks or keys.</p> :
-            selected.takeover_reason === "webauthn" ? <p className="cw-fineprint">Passkeys and hardware security keys are intentionally fail-closed here. Shuddho can show the current page, but this worker cannot receive raw WebAuthn credentials, emulate an authenticator, or continue authentication through secret injection/click takeover. Use a future qualified authenticator handoff rather than bypassing this boundary.</p> :
-            <form onSubmit={submitTakeoverInput}>
-              <label>Find sensitive field by<select value={takeoverBy} onChange={event => setTakeoverBy(event.target.value as "label" | "name")}><option value="label">Exact label</option><option value="name">Exact name attribute</option></select></label>
-              <label>Field identifier<input maxLength={160} required value={takeoverField} onChange={event => setTakeoverField(event.target.value)} /></label>
-              <label>Sensitive value<input type="password" autoComplete="off" maxLength={1000} required value={takeoverValue} onChange={event => setTakeoverValue(event.target.value)} /></label>
-              <label><input type="checkbox" checked={takeoverSubmit} onChange={event => setTakeoverSubmit(event.target.checked)} /> Submit authentication form after filling</label>
-              <button className="cw-secondary" type="submit" disabled={Boolean(busy)}>{busy === "takeover-input" ? "Sending securely…" : "Send sensitive input"}</button>
-            </form>}
-            <button className="cw-secondary" disabled={Boolean(busy)} onClick={() => act("resume", () => client.resumeBrowser(selected.id), "Session resumed without sending sensitive input.")}>Resume without input</button>
-            <button className="cw-text-button" disabled={Boolean(busy)} onClick={() => act("cancel", () => client.cancelBrowser(selected.id), "Browser session cancelled.")}>Cancel session</button>
-          </div> :
-          !["cancelled", "completed", "expired", "failed"].includes(selected.state) && <div>
-            <label>Takeover reason<select value={takeoverReason} onChange={event => setTakeoverReason(event.target.value as typeof takeoverReason)}>
-              <option value="login">Login / password</option><option value="mfa">MFA / OTP</option><option value="webauthn">Passkey / security key (WebAuthn)</option><option value="sensitive_input">Other sensitive input</option><option value="captcha">CAPTCHA</option>
-            </select></label>
-            <button className="cw-secondary" disabled={Boolean(busy)} onClick={() => void startTakeover()}>Request takeover</button>
-            <button className="cw-text-button" disabled={Boolean(busy)} onClick={() => act("cancel", () => client.cancelBrowser(selected.id), "Browser session cancelled.")}>Cancel session</button>
-          </div>}
+          <BrowserTakeoverControls selected={selected} takeoverFrameUrl={takeoverFrameUrl} takeoverReason={takeoverReason}
+            setTakeoverReason={setTakeoverReason} busy={busy} startTakeover={startTakeover} refreshTakeoverFrame={refreshTakeoverFrame}
+            interactTakeoverClick={interactTakeoverClick} interactTakeoverKey={interactTakeoverKey}
+            submitTakeoverInput={submitTakeoverInput}
+            resume={() => void act("resume", () => client.resumeBrowser(selected.id), "Session resumed without sending sensitive input.")}
+            cancel={() => void act("cancel", () => client.cancelBrowser(selected.id), "Browser session cancelled.")}
+            fields={{ takeoverBy, setTakeoverBy, takeoverField, setTakeoverField, takeoverValue, setTakeoverValue, takeoverSubmit, setTakeoverSubmit }} />
         </div>}
 
         {selected && !["cancelled", "completed", "expired", "failed", "takeover"].includes(selected.state) && <form onSubmit={navigate}>

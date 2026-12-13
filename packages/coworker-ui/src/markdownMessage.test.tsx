@@ -40,6 +40,13 @@ test("raw HTML is escaped and never becomes executable markup", () => {
   assert.match(html, /&lt;script/);
 });
 
+test("an unfinished Markdown fence preserves escaped code text and Unicode", () => {
+  const content = String.fromCharCode(96).repeat(3) + "html\n<demo-element>বাংলা & text";
+  const html = renderToStaticMarkup(<MarkdownMessage content={content} />);
+  assert.match(html, /<pre><code[^>]*>&lt;demo-element&gt;বাংলা &amp; text<\/code><\/pre>/);
+  assert.doesNotMatch(html, /<demo-element>/);
+});
+
 test("data, file and credential-bearing links are rejected while mail links remain safe", () => {
   const html = renderToStaticMarkup(
     <MarkdownMessage content={"[data](data:text/html,hello) [file](file:///etc/passwd) [credentials](https://user:pass@example.com) [mail](mailto:help@example.com)"} />,

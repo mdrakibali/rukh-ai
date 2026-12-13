@@ -14,8 +14,7 @@ function stringValue(value: unknown, fallback = ""): string {
 }
 
 function numberValue(value: unknown): number | null {
-  if (typeof value !== "number" || !Number.isFinite(value)) return null;
-  return Math.trunc(value);
+  return typeof value === "number" && Number.isSafeInteger(value) ? value : null;
 }
 
 function stringArray(value: unknown): string[] {
@@ -56,17 +55,42 @@ export function getPrimaryReplacement(suggestion: unknown): string {
   return getReplacementOptions(suggestion)[0] ?? "";
 }
 
-export function normalizeGatewaySuggestion(value: unknown, index: number, _text = ""): Suggestion | null {
+function codePointProjector(text: string) {
+  let boundaries: number[] | undefined;
+  return (point: number): number | null => {
+    if (!text) return point;
+    if (!boundaries) {
+      boundaries = [0];
+      let utf16Offset = 0;
+      for (const character of text) {
+        utf16Offset += character.length;
+        boundaries.push(utf16Offset);
+      }
+    }
+    return boundaries[point] ?? null;
+  };
+}
+
+function normalizeSuggestion(value: unknown, index: number, projectCodePoint: ReturnType<typeof codePointProjector>): Suggestion | null {
   const record = asRecord(value);
   if (!record) return null;
   const span = asRecord(record.span);
   // The editor operates on JavaScript UTF-16 offsets, not Unicode code points.
   // Prefer a complete pair so partial metadata cannot mix coordinate systems.
-  const utf16Start = numberValue(span?.utf16StartIndex);
-  const utf16End = numberValue(span?.utf16EndIndex);
-  const hasUtf16Pair = utf16Start !== null && utf16End !== null;
-  const start = hasUtf16Pair ? utf16Start : numberValue(span?.codePointStartIndex) ?? numberValue(span?.startIndex) ?? numberValue(record.span_start);
-  const end = hasUtf16Pair ? utf16End : numberValue(span?.codePointEndIndex) ?? numberValue(span?.endIndex) ?? numberValue(record.span_end);
+  const utf16Start = span?.utf16StartIndex;
+  const utf16End = span?.utf16EndIndex;
+  const hasUtf16Pair = utf16Start != null && utf16End != null;
+  const hasCodePointPair = span?.codePointStartIndex != null && span?.codePointEndIndex != null;
+  const metadata = asRecord(record.metadata);
+  // FastAPI's merge output uses Python offsets in the canonical start/end pair.
+  const fromPythonMerge = ["local_only", "ai_only", "merged"].includes(stringValue(metadata?.mergeStatus));
+  const hasPythonRange = !hasUtf16Pair && (hasCodePointPair || (fromPythonMerge && span?.startIndex != null && span?.endIndex != null));
+  let start = numberValue(hasUtf16Pair ? utf16Start : span?.codePointStartIndex ?? span?.startIndex ?? record.span_start);
+  let end = numberValue(hasUtf16Pair ? utf16End : span?.codePointEndIndex ?? span?.endIndex ?? record.span_end);
+  if (hasPythonRange && start !== null && end !== null) {
+    start = projectCodePoint(start);
+    end = projectCodePoint(end);
+  }
   if (start === null || end === null || start < 0 || end < start) return null;
 
   const ruleId = stringValue(record.ruleId, stringValue(record.rule_id, "unknown_rule"));
@@ -94,14 +118,19 @@ export function normalizeGatewaySuggestion(value: unknown, index: number, _text 
     rewrite_intents: stringArray(record.rewrite_intents) as Suggestion["rewrite_intents"],
     action_hints: stringArray(record.action_hints),
     provider: stringValue(record.provider) || null,
-    metadata: asRecord(record.metadata),
+    metadata,
   };
+}
+
+export function normalizeGatewaySuggestion(value: unknown, index: number, text = ""): Suggestion | null {
+  return normalizeSuggestion(value, index, codePointProjector(text));
 }
 
 export function normalizeGatewaySuggestions(value: unknown, text = ""): Suggestion[] {
   if (!Array.isArray(value)) return [];
+  const projectCodePoint = codePointProjector(text);
   return value.flatMap((item, index) => {
-    const normalized = normalizeGatewaySuggestion(item, index, text);
+    const normalized = normalizeSuggestion(item, index, projectCodePoint);
     return normalized ? [normalized] : [];
   });
 }

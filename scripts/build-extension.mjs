@@ -1,62 +1,41 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { build } from "vite";
 
-const extensionRoot = resolve(process.cwd());
+const extensionRoot = process.cwd();
 const distRoot = resolve(extensionRoot, "dist");
-const defaultApiBaseUrl = "http://127.0.0.1:4000";
-const apiBaseUrl = resolveApiBaseUrl(
-  process.env.SHUDDHO_EXTENSION_API_BASE_URL ?? process.env.SHUDDHO_API_BASE_URL ?? defaultApiBaseUrl
-);
-
-mkdirSync(distRoot, { recursive: true });
-
-for (const file of ["manifest.json", "src/popup.html"]) {
-  const source = resolve(extensionRoot, file);
-  const target = resolve(distRoot, file === "src/popup.html" ? "popup.html" : file);
-  mkdirSync(dirname(target), { recursive: true });
-  if (existsSync(source)) {
-    if (file === "manifest.json") {
-      const manifest = JSON.parse(readFileSync(source, "utf8"));
-      const hostPermissions = new Set(manifest.host_permissions ?? []);
-      hostPermissions.add(`${new URL(apiBaseUrl).origin}/*`);
-      manifest.host_permissions = [...hostPermissions];
-      writeFileSync(target, `${JSON.stringify(manifest, null, 2)}\n`);
-      continue;
-    }
-
-    cpSync(source, target, { force: true });
-  }
+const apiBaseUrl = process.env.SHUDDHO_EXTENSION_API_BASE_URL
+  ?? process.env.SHUDDHO_API_BASE_URL
+  ?? "http://127.0.0.1:4000";
+const endpoint = new URL(apiBaseUrl);
+if (!["http:", "https:"].includes(endpoint.protocol) || endpoint.username || endpoint.password) {
+  throw new Error("The extension API must use an HTTP or HTTPS URL without embedded credentials.");
 }
 
-replaceTokenInDirectory(distRoot, "__SHUDDHO_EXTENSION_API_BASE_URL__", apiBaseUrl);
-
-function resolveApiBaseUrl(value) {
-  const url = new URL(value);
-  if (!["http:", "https:"].includes(url.protocol)) {
-    throw new Error(`Unsupported SHUDDHO extension API protocol: ${url.protocol}`);
-  }
-
-  return value.replace(/\/+$/, "");
+// Chrome runs manifest content scripts as classic scripts. Bundling each
+// entry also resolves extensionless TypeScript imports for the worker and popup.
+for (const [index, entry] of ["background", "content", "popup"].entries()) {
+  await build({
+    root: extensionRoot,
+    configFile: false,
+    publicDir: false,
+    define: { __SHUDDHO_EXTENSION_API_BASE_URL__: JSON.stringify(apiBaseUrl.replace(/\/+$/, "")) },
+    build: {
+      target: "es2022",
+      outDir: distRoot,
+      emptyOutDir: index === 0,
+      minify: false,
+      lib: {
+        entry: resolve(extensionRoot, "src", entry + ".ts"),
+        name: "ShuddhoExtension",
+        formats: ["iife"],
+        fileName: () => "src/" + entry + ".js",
+      },
+    },
+  });
 }
 
-function replaceTokenInDirectory(directory, token, replacement) {
-  for (const entry of readdirSync(directory)) {
-    const entryPath = resolve(directory, entry);
-    const entryStat = statSync(entryPath);
-    if (entryStat.isDirectory()) {
-      replaceTokenInDirectory(entryPath, token, replacement);
-      continue;
-    }
-
-    if (!entryPath.endsWith(".js")) {
-      continue;
-    }
-
-    const content = readFileSync(entryPath, "utf8");
-    if (!content.includes(token)) {
-      continue;
-    }
-
-    writeFileSync(entryPath, content.replaceAll(token, replacement));
-  }
-}
+const manifest = JSON.parse(await readFile(resolve(extensionRoot, "manifest.json"), "utf8"));
+manifest.host_permissions = [...new Set([...manifest.host_permissions, endpoint.origin + "/*"])];
+await writeFile(resolve(distRoot, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+await copyFile(resolve(extensionRoot, "src/popup.html"), resolve(distRoot, manifest.action.default_popup));

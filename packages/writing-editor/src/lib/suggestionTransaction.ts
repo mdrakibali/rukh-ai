@@ -1,4 +1,5 @@
 import type { Suggestion } from "@shared/schemas/contracts";
+import { getReplacementOptions } from "./suggestionAdapter";
 import { resolveSuggestionMatch } from "./textSurface";
 
 export type SuggestionTransactionSuccess = {
@@ -23,6 +24,17 @@ export function applySuggestionTransaction(
   chosenReplacement: string,
   currentSuggestions: Suggestion[],
 ): SuggestionTransactionResult {
+  if (!Number.isInteger(selectedSuggestion.span_start) ||
+    !Number.isInteger(selectedSuggestion.span_end) ||
+    selectedSuggestion.span_start < 0 ||
+    selectedSuggestion.span_end <= selectedSuggestion.span_start
+  ) {
+    return staleResult();
+  }
+  if (chosenReplacement === "" &&
+    !getReplacementOptions(selectedSuggestion).includes("") &&
+    !selectedSuggestion.alternatives?.some(alternative => getReplacementOptions(alternative).includes(""))
+  ) return staleResult();
   const match = resolveSuggestionMatch(currentText, selectedSuggestion);
   if (match.status !== "current") {
     return staleResult();
@@ -31,6 +43,11 @@ export function applySuggestionTransaction(
   const end = match.spanEnd;
   if (currentText.slice(start, end) !== selectedSuggestion.original_text) {
     return staleResult();
+  }
+  if (chosenReplacement === "") {
+    const rebasedWithoutAnchor = start !== selectedSuggestion.span_start &&
+      !selectedSuggestion.anchor_before && !selectedSuggestion.anchor_after;
+    if (rebasedWithoutAnchor || !isWholeGraphemeRange(currentText, start, end)) return staleResult();
   }
   const text = `${currentText.slice(0, start)}${chosenReplacement}${currentText.slice(end)}`;
   const delta = chosenReplacement.length - (end - start);
@@ -63,8 +80,8 @@ export function applySuggestionBatchTransaction(currentText: string, currentSugg
   const appliedIds: string[] = [];
   let skipped = 0;
   for (const suggestion of [...suggestions].sort((a, b) => b.span_start - a.span_start)) {
-    const replacement = firstReplacement(suggestion);
-    if (replacement === null) {
+    const replacement = getReplacementOptions(suggestion)[0];
+    if (replacement === undefined) {
       skipped += 1;
       continue;
     }
@@ -84,7 +101,16 @@ function staleResult(): SuggestionTransactionFailure {
   return { ok: false, reason: "stale", message: "This suggestion is outdated; the review has been refreshed." };
 }
 
-function firstReplacement(suggestion: Suggestion): string | null {
-  const options = suggestion.replacement_options;
-  return Array.isArray(options) && typeof options[0] === "string" ? options[0] : null;
+function isWholeGraphemeRange(text: string, start: number, end: number): boolean {
+  if (typeof Intl.Segmenter === "function") {
+    const segments = new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(text);
+    return segments.containing(start)?.index === start &&
+      (end === text.length || segments.containing(end)?.index === end);
+  }
+  // Preserve complete UTF-16 code points on browsers without Segmenter.
+  const splitsSurrogate = (index: number) => {
+    const value = text.charCodeAt(index);
+    return value >= 0xdc00 && value <= 0xdfff;
+  };
+  return !splitsSurrogate(start) && !splitsSurrogate(end);
 }

@@ -4,6 +4,7 @@ import { normalizeAnalyzeResponse } from "./analysis";
 import { mergeLlmJobIntoAnalysis } from "./llmStatus";
 import { getPrimaryReplacement, normalizeGatewaySuggestions } from "./suggestionAdapter";
 import { resolveSuggestionMatch } from "./textSurface";
+import { applySuggestionBatchTransaction } from "./suggestionTransaction";
 import type { AnalyzeResponse } from "@shared/schemas/contracts";
 
 const text = "আমি বাংলা লিখি  ।। বাংলা বাংলা ভাষা খুব সুন্দর !!";
@@ -41,6 +42,32 @@ test("missing replacementOptions falls back safely and suggestedText is used", (
 
 test("invalid/null entries and invalid spans are dropped", () => {
   assert.equal(normalizeGatewaySuggestions([null, { ...camel, span: { startIndex: 9, endIndex: 4 } }, camel]).length, 1);
+});
+
+test("does not turn fractional wire offsets into actionable deletion spans", () => {
+  const deletion = { ...local, span_start: 3.3 };
+  const badUtf16 = {
+    ...camel, originalText: " ", replacementOptions: [""],
+    span: { startIndex: 3, endIndex: 4, utf16StartIndex: 3.3, utf16EndIndex: 4 },
+  };
+  assert.deepEqual(normalizeGatewaySuggestions([deletion, badUtf16], "one two"), []);
+  assert.deepEqual(normalizeGatewaySuggestions([local], "one two")[0]?.replacement_options, [""]);
+});
+
+test("projects Python spans to the intended repeated occurrence after an emoji", () => {
+  const draft = "😀!!";
+  const deletion = { ...camel, originalText: "!", replacementOptions: [""] };
+  const examples = [
+    { ...deletion, span: { startIndex: 2, endIndex: 3, codePointStartIndex: 2, codePointEndIndex: 3 } },
+    { ...deletion, span: { startIndex: 2, endIndex: 3 }, metadata: { mergeStatus: "ai_only" } },
+  ];
+  for (const example of examples) {
+    const [item] = normalizeGatewaySuggestions([example], draft);
+    assert.equal(item.span_start, 3);
+    assert.equal(item.span_end, 4);
+    assert.equal(normalizeGatewaySuggestions([item], draft)[0].span_start, 3);
+    assert.equal(applySuggestionBatchTransaction(draft, [item]).text, "😀!");
+  }
 });
 
 test("mixed camelCase and snake_case arrays normalize", () => {

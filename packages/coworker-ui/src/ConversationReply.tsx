@@ -3,8 +3,8 @@ import type { AssistantReply } from "@rukh/coworker-client";
 import MarkdownMessage from "./MarkdownMessage";
 import ReadAloudButton from "./ReadAloudButton";
 
-export default function ConversationReply({ reply, pending, error, retry, disabled }: {
-  reply?: AssistantReply | null; pending: boolean; error?: string; retry: () => void; disabled: boolean;
+export default function ConversationReply({ reply, pending, error, retry, disabled, retryDisabled = disabled }: {
+  reply?: AssistantReply | null; pending: boolean; error?: string; retry: () => void; disabled: boolean; retryDisabled?: boolean;
 }) {
   const [copyStatus, setCopyStatus] = useState("");
   const complete = reply?.state === "completed";
@@ -30,7 +30,7 @@ export default function ConversationReply({ reply, pending, error, retry, disabl
         <ReadAloudButton text={reply.text} disabled={disabled} />
       </div>
       <span className="rukh-copy-status" role="status">{copyStatus}</span>
-    </> : error ? <>{hasPartialText && <div className="rukh-answer-text"><MarkdownMessage content={reply.text} /></div>}<p className="cw-error" role="alert">{error}</p><button type="button" className="cw-text-button" aria-label="Retry AI reply" disabled={disabled} onClick={retry}>Check reply again</button></> :
+    </> : error ? <>{hasPartialText && <div className="rukh-answer-text"><MarkdownMessage content={reply.text} /></div>}<p className="cw-error" role="alert">{error}</p><button type="button" className="cw-text-button" aria-label="Retry AI reply" disabled={retryDisabled} onClick={retry}>Check reply again</button></> :
       hasPartialText ? <>
         <div className="rukh-answer-text"><MarkdownMessage content={reply.text} /></div>
         {reply.context_truncated && <p className="rukh-muted">This answer is using the most recent messages that fit in the conversation context.</p>}

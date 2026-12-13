@@ -1,12 +1,21 @@
 from pathlib import Path
 
+WRITING_SOURCE = Path("packages/writing-editor/src")
+
+
+def _read_typescript_tree(directory: Path) -> str:
+    return "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in sorted(directory.rglob("*.ts*"))
+        if path.suffix in {".ts", ".tsx"} and ".test." not in path.name
+    )
+
 
 def test_frontend_uses_backend_only_calls() -> None:
-    app_source = Path("packages/writing-editor/src/WritingAssistant.tsx").read_text(encoding="utf-8")
-    api_source = Path("packages/writing-editor/src/lib/api.ts").read_text(encoding="utf-8")
+    api_source = _read_typescript_tree(WRITING_SOURCE / "lib/api")
     extension_source = Path("apps/chrome-extension/src/analyzer.ts").read_text(encoding="utf-8")
     popup_source = Path("apps/chrome-extension/src/popup.ts").read_text(encoding="utf-8")
-    combined_source = f"{app_source}\n{api_source}\n{extension_source}\n{popup_source}"
+    combined_source = f"{_read_typescript_tree(WRITING_SOURCE)}\n{extension_source}\n{popup_source}"
 
     banned_fragments = [
         "api/v1/chat/completions",
@@ -24,9 +33,10 @@ def test_frontend_uses_backend_only_calls() -> None:
 
 
 def test_frontend_status_copy_disables_fake_browser_suggestions_by_default() -> None:
-    app_source = Path("packages/writing-editor/src/WritingAssistant.tsx").read_text(encoding="utf-8")
+    app_source = WRITING_SOURCE.joinpath("WritingAssistant.tsx").read_text(encoding="utf-8")
+    app_source += _read_typescript_tree(WRITING_SOURCE / "features/assistant")
     runtime_status_source = Path("packages/writing-editor/src/lib/runtimeStatus.ts").read_text(encoding="utf-8")
-    api_source = Path("packages/writing-editor/src/lib/api.ts").read_text(encoding="utf-8")
+    api_source = WRITING_SOURCE.joinpath("lib/api/configuration.ts").read_text(encoding="utf-8")
     web_env_example = Path("apps/web-editor/.env.example").read_text(encoding="utf-8")
 
     assert "frontend_local_fallback_enabled" in app_source
