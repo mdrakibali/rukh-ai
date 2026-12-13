@@ -16,7 +16,7 @@
 | **03** | Complete Repository Cleanup | **COMPLETED** (2026-12-13) | `uv` installed & `.venv` synced; `DC-02` (`cw0914_capability_registry.py`) & `apps/web` retired; `apps/api` retained; `DEP-02` wheel verified; `npm` & `pytest` baselines recorded. |
 | **04** | Monorepo & Folder Architecture | **REPOSITORY-VERIFIED** | Architecture and offline regression comparison complete. Infrastructure gates and the optional-ML boundary deferral are recorded in the [Phase 04 report](refactoring/PHASE-04-MONOREPO-ARCHITECTURE.md). |
 | **05** | Python & FastAPI Refactoring | **REPOSITORY-VERIFIED** | Route, OpenAPI, ORM and offline regression comparisons complete. Infrastructure gates are recorded in the [Phase 05 report](refactoring/PHASE-05-PYTHON-BACKEND-REFACTORING.md). |
-| **06** | Frontend Refactoring | `NOT_STARTED` | — |
+| **06** | Frontend Refactoring | **IMPLEMENTED** | Frontend builds, Node suites and local browser flow comparisons passed. Existing fixture failures and Python comparison are tracked in the [Phase 06 report](refactoring/PHASE-06-FRONTEND-REFACTORING.md). |
 | **07** | NLP, ML and LLM Optimization | `NOT_STARTED` | — |
 | **08** | AI Agent and Temporal Optimization | `NOT_STARTED` | — |
 | **09** | Security and Performance Audit | `NOT_STARTED` | — |
@@ -152,3 +152,11 @@ Wait for explicit user authorization, then execute **Phase 04 — Monorepo & Fol
 - Verified the body cap and deadline for PATCH, bounded provider results, and deterministic SQLite and failed-startup cleanup.
 - The [Phase 05 report](refactoring/PHASE-05-PYTHON-BACKEND-REFACTORING.md) records route and ORM snapshots, offline regression evidence, and blocked qualification gates.
 - Final locked profiles reported 6,077 lightweight and 7,918 Coworker-extra passes. All final failures reproduced before the refactor. Node recorded 457 passes across the root test run and all nine workspace builds passed.
+- The Phase 06 baseline confirmed the report and progress on local and remote main at `61e98b5`. The prior completion XML and eight Coworker receipts support these counts.
+
+## Phase 06 — Frontend Refactoring (2026-12-13)
+
+- Extracted Writing Assistant, Editor library and owner-scoped attempts, Coworker feature, and client responsibilities within the existing package boundaries. All five applications remain. See the [consolidated Phase 06 report](refactoring/PHASE-06-FRONTEND-REFACTORING.md).
+- Verified explicit UTF-16 deletion, rewrite and tone cancellation, keyboard focus, escaped Fly code rendering, and owner and frame identity handling. Fixed unpacked Extension loading and interrupted conversation stream recovery.
+- Captured 46 responsive light/dark screenshot pairs, compared bundle and local rendering timings, and verified 482 Node tests and nine workspace builds. Mocked browser verification and existing fixture failures are recorded separately from staging and production qualification.
+- Phase 07 remains pending authorization. Its scope includes the local backend validator's handling of explicit empty replacements.

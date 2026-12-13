@@ -611,6 +611,11 @@ def _normalize_unique_strings(values: list[str], *, preserve_single_space: bool 
     normalized: list[str] = []
     seen: set[str] = set()
     for value in values:
+        if preserve_single_space and value == "":
+            if "" not in seen:
+                seen.add("")
+                normalized.append("")
+            continue
         compact = _normalize_replacement_option(value) if preserve_single_space else " ".join(value.split())
         if not compact or compact in seen:
             continue

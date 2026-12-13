@@ -22,6 +22,14 @@ assert.ok(suggestions.some((s) => s.ruleId === 'bn.punctuation.space_before_dari
 const missingPunctuation = await provider.check({ ...request, text: 'আজ বাংলা ভাষা সুন্দর' }, 'req-missing-punctuation');
 assert.ok(missingPunctuation.suggestions.some((s) => s.ruleId === 'bn.punctuation.missing_sentence_end' && s.span.startIndex === 'আজ বাংলা ভাষা সুন্দর'.length && s.suggestedText === '।'));
 
+const multiSpaceConsonant = await provider.check({ ...request, text: 'কলম   কলম ভালো' }, 'req-multi-space-dup');
+const dupConsonant = multiSpaceConsonant.suggestions.find((s) => s.ruleId === 'bn.grammar.duplicate_word');
+assert.ok(dupConsonant);
+assert.equal(dupConsonant.originalText, 'কলম   কলম');
+assert.equal(dupConsonant.span.startIndex, 0);
+assert.equal(dupConsonant.span.endIndex, 'কলম   কলম'.length);
+assert.equal(dupConsonant.suggestedText, 'কলম');
+
 for (const suggestion of suggestions) {
   assert.equal(request.text.slice(suggestion.span.startIndex, suggestion.span.endIndex), suggestion.originalText);
   assert.ok(Array.isArray(suggestion.replacementOptions));

@@ -117,3 +117,5 @@ PostgreSQL-backed repository tests, concurrency certification, PostgreSQL 17/18 
 ## Phase 06 readiness
 
 Phase 06 can use the stable public API schemas and Phase 04 frontend boundaries as its baseline. Its frontend changes remain outside this phase. The listed PostgreSQL, Temporal, isolation and staging gates remain open for the backend changes that depend on them.
+
+The Phase 06 baseline confirmed this report and the Phase 05 progress update on local and remote `main` at `61e98b5`, immediately after the source snapshot `1a40955`. The saved final lightweight JUnit output and eight Coworker logs reproduce the published Phase 05 counts. The fresh frontend-phase comparison is recorded in the [Phase 06 report](PHASE-06-FRONTEND-REFACTORING.md).

@@ -278,7 +278,11 @@ for (const { path, run } of writingToolCases) {
     let requestSignal: AbortSignal | undefined;
     let requestBody: object | undefined;
     const originalFetch = globalThis.fetch;
-    context.after(() => { globalThis.fetch = originalFetch; });
+    setApiBaseUrlOverride("https://writing.example.test");
+    context.after(() => {
+      globalThis.fetch = originalFetch;
+      setApiBaseUrlOverride("");
+    });
     globalThis.fetch = (url, init) => {
       assert.ok(String(url).endsWith(path));
       assert.equal(init?.method, "POST");
@@ -299,7 +303,11 @@ for (const { path, run } of writingToolCases) {
   test(`${path} discards a late result even if fetch ignores cancellation`, async context => {
     const controller = new AbortController();
     const originalFetch = globalThis.fetch;
-    context.after(() => { globalThis.fetch = originalFetch; });
+    setApiBaseUrlOverride("https://writing.example.test");
+    context.after(() => {
+      globalThis.fetch = originalFetch;
+      setApiBaseUrlOverride("");
+    });
     globalThis.fetch = async () => {
       controller.abort();
       return Response.json({ result: { warnings: [] } });

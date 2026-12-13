@@ -21,6 +21,7 @@ from .base import RuleDefinition, TokenSpan, token_spans
 
 
 MAX_AGREEMENT_LOOKAHEAD_WORDS = 4
+_CONJUNCTIVE_KORE_PREFIXES = frozenset({"অনুগ্রহ", "দয়া", "দয়া", "কৃপা"})
 
 
 def honorific_and_casual_pronoun_verb_rule(text: str) -> list[Suggestion]:
@@ -127,6 +128,7 @@ def _agreement_suggestions(
         return []
 
     looked_ahead_words = 0
+    previous_word: str | None = None
     for candidate in tokens[subject_index + 1 :]:
         if candidate.text in AGREEMENT_SENTENCE_BREAKS:
             break
@@ -138,6 +140,11 @@ def _agreement_suggestions(
         looked_ahead_words += 1
         if looked_ahead_words > MAX_AGREEMENT_LOOKAHEAD_WORDS:
             break
+
+        if candidate.text == "করে" and previous_word in _CONJUNCTIVE_KORE_PREFIXES:
+            previous_word = candidate.text
+            continue
+        previous_word = candidate.text
 
         replacement = (
             _resolve_honorific_replacement(text, tokens, subject_index, candidate)

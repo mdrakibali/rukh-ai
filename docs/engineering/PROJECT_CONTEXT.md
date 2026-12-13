@@ -2,7 +2,7 @@
 
 **Snapshot date:** 2026-12-13  
 **Canonical repository:** `https://github.com/mdrakibali/rukh-ai` (`mdrakibali/rukh-ai`)  
-**Workspace status:** Local Git branch `main` tracking `origin/main` (`git@github.com:mdrakibali/rukh-ai.git`); Phase 05 baseline `51c0d93`. Legacy Python packages (`shuddho_api`, `shuddho_coworker`, etc.), env vars (`SHUDDHO_*`), DB schemas, and Temporal workflows retain their existing identifiers for compatibility.
+**Workspace status** Local Git branch `main` tracks `origin/main`. Phase 06 started at `61e98b5`. The external ref updates and current working-directory results are recorded in the [Phase 06 report](refactoring/PHASE-06-FRONTEND-REFACTORING.md). Legacy Python package names, environment variables, database schemas and Temporal workflow identifiers retain their compatibility contracts.
 **Purpose:** Ground engineering refactoring and auditing work in verified source truth, distinct from `docs/coworker-roadmap/` product qualification records.
 
 ---
@@ -64,16 +64,20 @@
 
 1. **Oversized files (>250-line target)**:
    - Backend: `services/coworker/agent_repository.py` (3,114), `services/coworker/automation_repository.py` (2,531), `services/coworker/repository.py` (2,254), `services/coworker/browser.py` (2,237), `services/coworker/sandbox.py` (2,047), `services/coworker/models.py` (2,044), `services/coworker/transaction_repository.py` (1,549), `services/coworker/action_repository.py` (1,474), `services/analysis/shuddho_analysis/detector.py` (803).
-   - Frontend: `packages/writing-editor/src/WritingAssistant.tsx` (2,381), `packages/coworker-client/src/client.ts` (1,158), `packages/writing-editor/src/workspace.css` (1,469), `packages/coworker-ui/src/standalone.css` (1,235), `packages/coworker-ui/src/FlyWorkspace.tsx` (1,124), `packages/coworker-ui/src/ConversationWorkspace.tsx` (1,093), `packages/writing-editor/src/EditorWorkspace.tsx` (1,053), `packages/writing-editor/src/lib/api.ts` (954), `packages/writing-editor/src/lib/localAnalysis.ts` (815).
+   - Frontend: the largest remaining sources include Extension `overlay.ts` (987), Writing `localAnalysis.ts` (815) and `EditorWorkspace.tsx` (650), and Coworker `ConversationWorkspace.tsx` (636) and `AutomationWorkspace.tsx` (584). The [Phase 06 report](refactoring/PHASE-06-FRONTEND-REFACTORING.md) records before and after file sizes and retained state ownership.
 2. **Phase 04 boundary evidence**: See the [Phase 04 architecture report](refactoring/PHASE-04-MONOREPO-ARCHITECTURE.md) for ownership, retained dependency edges, and verification.
 3. **Documentation conflicts identified**:
    - `docs/archive/ROOT-CAUSE-REPORT.md` and `docs/archive/LOCAL_REFACTOR_PLAN.md` (archived from root in Phase 03B) describe Gemma 4 as active competition default, superseded by `README.md` / `DEPLOYMENT.md` / `llm_provider.py` (DeepSeek default, Gemma explicit rollback).
    - `docs/API.md` and `docs/legacy/WRITING_ARCHITECTURE.md` describe the Node TS gateway (`apps/api` on `:4000`) as canonical, whereas `DEPLOYMENT.md`, `vercel.json`, and `apps/web-editor` target FastAPI (`services/api`) directly.
    - `AGENTS.md` originally listed `python -m pytest ...` and `npm run test --workspace @shuddho/web-editor`, whereas `README.md` and `.github/workflows/ci.yml` use `uv run --frozen --group ci-runtime-imports pytest -q -rs` and `npm ci`.
-   - Design token discrepancy: `packages/design-system/src/tokens.css` uses `--rukh-accent: #176b5b` / `--rukh-focus: 0 0 0 3px rgba(23, 107, 91, .22)`, `docs/frontend/design-reference/design-tokens.json` uses `#245A43`, and `packages/writing-editor/src/writing.css` line 54 retains a legacy purple focus outline (`rgba(91, 53, 213, 0.22)`).
+   - Design tokens in `packages/design-system/src/tokens.css` supply the light and dark theme foundations. The approved layout styles layer their local palette over those foundations. Phase 06 replaced the legacy purple Writing focus and selection styles with semantic accent and focus tokens.
    - Alembic history contains two `0071_*` revisions (`0071_persist_provider_token_directions.py` and `0071_project_scoped_goals.py`) joined by `0072_merge_0071_heads.py` before `0073_worker_runtime_identity.py`.
 
 
 ## 4. Phase 05 backend boundaries
 
 The Writing ASGI entrypoint retains composition and routes through the extracted check, review, jobs, diagnostics and local writing modules. Coworker composes `services/coworker/routes/` through its stable `api.py` entrypoint. The single ORM Base and the durable PostgreSQL and Temporal contracts retain their existing owners. See the [Phase 05 backend report](refactoring/PHASE-05-PYTHON-BACKEND-REFACTORING.md).
+
+## 5. Phase 06 frontend boundaries
+
+The Writing package owns the Writing Assistant and document workspace under `src/features/assistant/` and `src/features/workspace/`. Coworker UI owns conversation, Fly, Agent, browser and approval interfaces under `src/features/`. The Coworker client composes typed endpoints with the shared HTTP deadline helper. The application entrypoints and deployment routes continue through the Phase 04 public package boundaries. See the [Phase 06 frontend report](refactoring/PHASE-06-FRONTEND-REFACTORING.md).

@@ -4,7 +4,12 @@ import re
 from collections.abc import Iterable, Sequence
 
 from services.spell.shuddho_spell.engine import SpellEngine
-from shared.constants.bangla import BANGLA_WORD_PATTERN, COMMON_POSTPOSITIONS, SAFE_EXACT_TYPOS
+from shared.constants.bangla import (
+    BANGLA_WORD_PATTERN,
+    COMMON_POSTPOSITIONS,
+    REDUPLICATION_WHITELIST,
+    SAFE_EXACT_TYPOS,
+)
 from shared.schemas.python_models import AnalyzeMode, Suggestion, SuggestionCategory, SuggestionSeverity, SuggestionSource
 from shared.utils.text import stable_id
 
@@ -158,6 +163,8 @@ class CandidateGenerator:
         suggestions: list[Suggestion] = []
         for match in CURATED_REPEATED_WORD_PATTERN.finditer(text):
             word = match.group("word")
+            if len(word) < 2 or f"{word} {word}" in REDUPLICATION_WHITELIST:
+                continue
             if word in personal_words:
                 continue
             if self.spell_engine is not None and self.spell_engine.is_probable_named_entity_or_user_word(

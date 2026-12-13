@@ -111,6 +111,16 @@ def validate_suggestions(
     return validated
 
 
+def is_explicit_deletion_suggestion(suggestion: Suggestion) -> bool:
+    if not suggestion.replacement_options or suggestion.replacement_options[0] != "" or not suggestion.original_text:
+        return False
+    return (
+        suggestion.category in {SuggestionCategory.SPACING, SuggestionCategory.PUNCTUATION}
+        or suggestion.subtype == "repeated_word"
+        or "corrector_seq2seq" in (suggestion.source_trace or [])
+    )
+
+
 def validate_suggestion(
     text: str,
     suggestion: Suggestion,
@@ -134,7 +144,7 @@ def validate_suggestion(
         return "missing_replacement_options"
 
     primary_replacement = suggestion.replacement_options[0]
-    if not primary_replacement:
+    if primary_replacement == "" and not is_explicit_deletion_suggestion(suggestion):
         return "empty_primary_replacement"
 
     if primary_replacement == suggestion.original_text and suggestion.suggestion_kind not in {
@@ -239,7 +249,7 @@ def looks_generic_explanation(explanation: str, suggestion: Suggestion) -> bool:
         return False
     if suggestion.original_text in normalized:
         return False
-    if any(replacement in normalized for replacement in suggestion.replacement_options):
+    if any(replacement and replacement in normalized for replacement in suggestion.replacement_options):
         return False
     return not any(marker in normalized for marker in SPECIFIC_EXPLANATION_MARKERS)
 
@@ -247,6 +257,8 @@ def looks_generic_explanation(explanation: str, suggestion: Suggestion) -> bool:
 def _replacement_preserves_local_boundaries(suggestion: Suggestion, replacement: str) -> bool:
     if "\n" in replacement:
         return False
+    if replacement == "" and is_explicit_deletion_suggestion(suggestion):
+        return True
 
     original = suggestion.original_text
     if suggestion.category in {SuggestionCategory.PUNCTUATION, SuggestionCategory.SPACING}:
@@ -266,6 +278,8 @@ def _replacement_preserves_local_boundaries(suggestion: Suggestion, replacement:
 
 
 def _replacement_is_language_safe(suggestion: Suggestion, replacement: str) -> bool:
+    if replacement == "" and is_explicit_deletion_suggestion(suggestion):
+        return True
     if suggestion.subtype == "code_mixed_latin":
         return True
 
@@ -304,6 +318,10 @@ def _replacement_changes_meaning_too_much(
 ) -> bool:
     if suggestion.category in {SuggestionCategory.PUNCTUATION, SuggestionCategory.SPACING}:
         return False
+    if replacement == "" and is_explicit_deletion_suggestion(suggestion):
+        if suggestion.subtype == "repeated_word":
+            return False
+        return len(suggestion.original_text.split()) > 1
     original = suggestion.original_text.strip()
     replacement = replacement.strip()
     if not original or not replacement:

@@ -42,3 +42,72 @@ def test_deepseek_never_uses_a_google_key_or_an_unrelated_model() -> None:
     assert missing.warnings == ["deepseek_api_key_missing"]
     rejected = resolve_llm_config({"DEEPSEEK_MODEL": "gemma-anything", "DEEPSEEK_API_KEY": "test-only-placeholder"})
     assert rejected.status == "unsupported_provider"
+
+
+def test_gemma_rollback_rejects_all_malformed_tracks_partial_and_checks_request_id(monkeypatch) -> None:
+    from types import SimpleNamespace
+    from services.api.shuddho_api import llm_gemma
+
+    empty_res = llm_gemma.run_gemma_check("   ", DEFAULT_GEMMA_MODEL, "test-key", request_id="req-empty")
+    assert empty_res["status"] == "skipped"
+    assert empty_res["warnings"] == ["llm_empty_text_skipped"]
+    assert empty_res["called"] is False
+
+    def fake_response(payload: dict) -> SimpleNamespace:
+        call = SimpleNamespace(name="submit_shuddho_review", args=payload)
+        part = SimpleNamespace(function_call=call, text=None)
+        cand = SimpleNamespace(finish_reason="STOP", content=SimpleNamespace(parts=[part]), safety_ratings=[])
+        return SimpleNamespace(candidates=[cand], usage_metadata=None, text=None)
+
+    monkeypatch.setitem(__import__("sys").modules, "google", SimpleNamespace(genai=SimpleNamespace(Client=lambda api_key: SimpleNamespace())))
+
+    # 1. All-malformed suggestions must return invalid_schema, not completed_empty
+    monkeypatch.setattr(
+        llm_gemma,
+        "_call",
+        lambda *args, **kwargs: fake_response({
+            "requestId": "req-1",
+            "correctedText": "আমি ভাত খাই।",
+            "documentAssessment": {"summary": "ok", "overallQuality": "good", "language": "bn"},
+            "suggestions": [{"id": "bad", "original": "", "replacement": "x"}],
+        }),
+    )
+    all_bad = llm_gemma.run_gemma_check("আমি ভাত খাই।", DEFAULT_GEMMA_MODEL, "test-key", request_id="req-1")
+    assert all_bad["status"] == "invalid_schema"
+    assert all_bad["ai_raw_suggestion_count"] == 1
+    assert all_bad["ai_rejected_suggestion_count"] == 1
+
+    # 2. Partial valid + malformed keeps valid and surfaces ai_rejected_suggestion_count
+    monkeypatch.setattr(
+        llm_gemma,
+        "_call",
+        lambda *args, **kwargs: fake_response({
+            "requestId": "req-2",
+            "correctedText": "আমি ভাত খাই।",
+            "documentAssessment": {"summary": "ok", "overallQuality": "good", "language": "bn"},
+            "suggestions": [
+                {"id": "bad", "original": "", "replacement": "x"},
+                {"id": "good", "sentenceId": "s_0", "original": "ভাত", "replacement": "ভাত", "confidence": 0.9},
+            ],
+        }),
+    )
+    partial = llm_gemma.run_gemma_check("আমি ভাত খাই।", DEFAULT_GEMMA_MODEL, "test-key", request_id="req-2")
+    assert partial["status"] == "completed"
+    assert len(partial["suggestions"]) == 1
+    assert partial["ai_raw_suggestion_count"] == 2
+    assert partial["ai_rejected_suggestion_count"] == 1
+
+    # 3. Mismatched requestId must fail closed with invalid_schema
+    monkeypatch.setattr(
+        llm_gemma,
+        "_call",
+        lambda *args, **kwargs: fake_response({
+            "requestId": "wrong-id",
+            "correctedText": "আমি ভাত খাই।",
+            "documentAssessment": {"summary": "ok", "overallQuality": "good", "language": "bn"},
+            "suggestions": [],
+        }),
+    )
+    mismatch = llm_gemma.run_gemma_check("আমি ভাত খাই।", DEFAULT_GEMMA_MODEL, "test-key", request_id="req-3")
+    assert mismatch["status"] == "invalid_schema"
+    assert "gemma_request_id_mismatch" in mismatch["warnings"]

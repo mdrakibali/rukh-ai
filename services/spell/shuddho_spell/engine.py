@@ -8,7 +8,6 @@ from pathlib import Path
 from shared.constants.bangla import (
     BANGLA_LETTER_PATTERN,
     BANGLA_WORD_PATTERN,
-    COMMON_BANGLA_CONFUSIONS,
     CURATED_VARIANT_CORRECTIONS,
     SAFE_EXACT_TYPOS,
 )
@@ -23,6 +22,14 @@ from shared.schemas.python_models import (
 from shared.utils.text import stable_id
 
 from .repository import LexiconRepository, RuntimeLexiconSnapshot
+from .scoring import (
+    REVERSE_BANGLA_CONFUSIONS,
+    _bigram_overlap_score,
+    candidate_initial_chars,
+    common_confusion_bonus,
+    is_safe_generic_candidate,
+    levenshtein_distance,
+)
 
 
 DIRECT_SPELLING_CONFIDENCE = 0.99
@@ -98,7 +105,7 @@ class SpellEngine:
             **CURATED_VARIANT_CORRECTIONS,
         }
         self.correction_map = {**self.spelling_error_map, **self.orthography_variant_map}
-        self.frequency_rank = {word: rank for rank, word in enumerate(runtime_lexicon.candidate_words)}
+        self.frequency_rank: dict[str, int] = {}
         self._candidate_index = self._build_candidate_index(runtime_lexicon.candidate_words)
         self._reverse_correction_map = _build_reverse_correction_map(self.correction_map)
 
@@ -365,98 +372,21 @@ class SpellEngine:
         score += max(0.0, 0.015 - (rank * 0.00008))
         return round(score, 4)
 
-    def _build_candidate_index(self, candidate_words: tuple[str, ...]) -> dict[tuple[str, int], tuple[str, ...]]:
-        indexed_words: dict[tuple[str, int], list[str]] = {}
+    def _build_candidate_index(
+        self,
+        candidate_words: tuple[str, ...],
+    ) -> dict[tuple[str, str, int], tuple[str, ...]]:
+        indexed_words: dict[tuple[str, str, int], list[str]] = {}
         for word in candidate_words:
-            indexed_words.setdefault((word[:1], len(word)), []).append(word)
+            indexed_words.setdefault((word[:1], word[-1:], len(word)), []).append(word)
         return {key: tuple(words) for key, words in indexed_words.items()}
 
     def _iter_candidate_pool(self, token: str) -> Iterator[str]:
         token_length = len(token)
-        for first_character in candidate_initial_chars(token):
-            for candidate_length in range(max(1, token_length - 1), token_length + 2):
-                yield from self._candidate_index.get((first_character, candidate_length), ())
-
-
-def common_confusion_bonus(source: str, target: str) -> float:
-    bonus = 0.0
-    for left, right in zip(source, target):
-        if left == right:
-            bonus += 0.02
-            continue
-        if right in COMMON_BANGLA_CONFUSIONS.get(left, ()):
-            bonus += 0.04
-    return bonus
-
-
-def levenshtein_distance(source: str, target: str) -> int:
-    if source == target:
-        return 0
-    if not source:
-        return len(target)
-    if not target:
-        return len(source)
-
-    previous = list(range(len(target) + 1))
-    for row, source_char in enumerate(source, start=1):
-        current = [row]
-        for column, target_char in enumerate(target, start=1):
-            insert_cost = current[column - 1] + 1
-            delete_cost = previous[column] + 1
-            replace_cost = previous[column - 1] + (0 if source_char == target_char else 1)
-            current.append(min(insert_cost, delete_cost, replace_cost))
-        previous = current
-    return previous[-1]
-
-
-def candidate_initial_chars(token: str) -> tuple[str, ...]:
-    first_character = token[:1]
-    characters = [
-        first_character,
-        *COMMON_BANGLA_CONFUSIONS.get(first_character, ()),
-        *REVERSE_BANGLA_CONFUSIONS.get(first_character, ()),
-    ]
-    seen_characters: set[str] = set()
-    ordered_characters: list[str] = []
-    for character in characters:
-        if not character or character in seen_characters:
-            continue
-        seen_characters.add(character)
-        ordered_characters.append(character)
-    return tuple(ordered_characters)
-
-
-def is_safe_generic_candidate(token: str, candidate: str, distance: int) -> bool:
-    if distance != 1:
-        return False
-    if token[-1:] != candidate[-1:]:
-        return False
-    if token[:1] != candidate[:1]:
-        return False
-    return _bigram_overlap_score(token, candidate) >= 0.5
-
-
-def _bigram_overlap_score(source: str, target: str) -> float:
-    if len(source) < 2 or len(target) < 2:
-        return 0.0
-
-    source_bigrams = {source[index : index + 2] for index in range(len(source) - 1)}
-    target_bigrams = {target[index : index + 2] for index in range(len(target) - 1)}
-    if not source_bigrams or not target_bigrams:
-        return 0.0
-
-    overlap = len(source_bigrams & target_bigrams)
-    return overlap / max(len(source_bigrams), len(target_bigrams))
-
-
-def _build_reverse_confusions() -> dict[str, tuple[str, ...]]:
-    reverse_confusions: dict[str, list[str]] = {}
-    for source_character, target_characters in COMMON_BANGLA_CONFUSIONS.items():
-        for target_character in target_characters:
-            reverse_confusions.setdefault(target_character, [])
-            if source_character not in reverse_confusions[target_character]:
-                reverse_confusions[target_character].append(source_character)
-    return {key: tuple(values) for key, values in reverse_confusions.items()}
+        first_character = token[:1]
+        last_character = token[-1:]
+        for candidate_length in range(max(1, token_length - 1), token_length + 2):
+            yield from self._candidate_index.get((first_character, last_character, candidate_length), ())
 
 
 def _build_reverse_correction_map(correction_map: dict[str, str]) -> dict[str, tuple[str, ...]]:
@@ -466,6 +396,3 @@ def _build_reverse_correction_map(correction_map: dict[str, str]) -> dict[str, t
         if source not in reverse_map[target]:
             reverse_map[target].append(source)
     return {key: tuple(values) for key, values in reverse_map.items()}
-
-
-REVERSE_BANGLA_CONFUSIONS = _build_reverse_confusions()

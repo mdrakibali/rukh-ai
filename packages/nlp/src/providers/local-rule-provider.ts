@@ -25,9 +25,10 @@ export class LocalRuleProvider implements BanglaSuggestionProvider {
     }
     for (const match of text.matchAll(/(^|[\s।!?])([\u0980-\u09FF]+)\s+\2(?=$|[\s।!?])/gu)) {
       const start = (match.index ?? 0) + match[1].length;
-      suggestions.push(createSuggestion(request, this.name, 'bn.grammar.duplicate_word', 'grammar', start, start + match[2].length * 2 + 1, match[2], 'একই শব্দ পরপর এসেছে; একটি শব্দ রাখাই যথেষ্ট হতে পারে।', 0.82));
+      const end = (match.index ?? 0) + match[0].length;
+      suggestions.push(createSuggestion(request, this.name, 'bn.grammar.duplicate_word', 'grammar', start, end, match[2], 'একই শব্দ পরপর এসেছে; একটি শব্দ রাখাই যথেষ্ট হতে পারে।', 0.82));
     }
-    for (const match of text.matchAll(/\s+।/g)) {
+    for (const match of text.matchAll(/[^\S\r\n]+।/g)) {
       suggestions.push(createSuggestion(request, this.name, 'bn.punctuation.space_before_dari', 'punctuation', match.index ?? 0, (match.index ?? 0) + match[0].length, '।', 'দাঁড়ির আগে স্পেস নয়।', 0.95));
     }
     for (const match of text.matchAll(/।(?=[\u0980-\u09FF])/gu)) {

@@ -177,7 +177,11 @@ def raw_suggestion_count(parsed: dict[str, Any]) -> int:
     return len(suggestions) if isinstance(suggestions, list) else 0
 
 
-def normalize_review_payload(parsed: dict[str, Any], request_id: str, original_text: str) -> dict[str, Any]:
+def normalize_review_payload_with_stats(
+    parsed: dict[str, Any],
+    request_id: str,
+    original_text: str,
+) -> tuple[dict[str, Any], int]:
     payload = dict(parsed)
     payload.setdefault("requestId", request_id)
     payload.setdefault("correctedText", original_text)
@@ -190,8 +194,10 @@ def normalize_review_payload(parsed: dict[str, Any], request_id: str, original_t
     elif not isinstance(suggestions, list):
         raise ValueError("suggestions must be a list")
     normalized: list[dict[str, Any]] = []
+    rejected_count = 0
     for index, item in enumerate(payload["suggestions"]):
         if not isinstance(item, dict):
+            rejected_count += 1
             continue
         copy = dict(item)
         original = copy.get("original") or copy.get("originalText") or copy.get("original_text")
@@ -216,8 +222,16 @@ def normalize_review_payload(parsed: dict[str, Any], request_id: str, original_t
         try:
             normalized.append(AIReviewSuggestion.model_validate(candidate).model_dump())
         except Exception:
+            rejected_count += 1
             continue
+    if payload["suggestions"] and not normalized:
+        raise ValueError("all_suggestions_malformed")
     payload["suggestions"] = normalized
+    return payload, rejected_count
+
+
+def normalize_review_payload(parsed: dict[str, Any], request_id: str, original_text: str) -> dict[str, Any]:
+    payload, _ = normalize_review_payload_with_stats(parsed, request_id, original_text)
     return payload
 
 
@@ -248,17 +262,26 @@ def build_review_messages(
     }
     system_prompt = (
         SYSTEM_PROMPT + "\n\nSERVER-OWNED OUTPUT SCHEMA\n"
-        + json.dumps(required_output_schema(), ensure_ascii=False)
+        + json.dumps(required_output_schema(), ensure_ascii=False, separators=(",", ":"))
     )
     return [
         {"role": "system", "content": system_prompt},
-        {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
+        {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False, separators=(",", ":"))},
     ]
 
 
+def validate_ai_review_payload_with_stats(
+    parsed: dict[str, Any],
+    request_id: str,
+    original_text: str,
+) -> tuple[AIReviewResponse, int]:
+    payload, rejected_count = normalize_review_payload_with_stats(parsed, request_id, original_text)
+    return AIReviewResponse.model_validate(payload), rejected_count
+
+
 def validate_ai_review_payload(parsed: dict[str, Any], request_id: str, original_text: str) -> AIReviewResponse:
-    payload = normalize_review_payload(parsed, request_id, original_text)
-    return AIReviewResponse.model_validate(payload)
+    review, _ = validate_ai_review_payload_with_stats(parsed, request_id, original_text)
+    return review
 
 # Backward-compatible validator export for callers that expect validation helpers
 # near the AI review schema definitions.

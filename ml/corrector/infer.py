@@ -9,7 +9,7 @@ from pathlib import Path
 
 from ml.corrector.model import BanglaCorrectorSeq2Seq
 from ml.corrector.tokenizer import CharacterTokenizer
-from services.analysis.shuddho_analysis.span_resolution import (
+from shared.utils.spans import (
     SentenceSpan,
     build_anchor_context,
     find_sentence_local_matches,
@@ -300,7 +300,8 @@ def _expand_edit_if_needed(
                 return i1, expanded_end, j1, min(len(corrected_text), j2 + (expanded_end - i2))
         if i1 > 0:
             expanded_start = _find_left_unit_boundary(source_text, i1)
-            return expanded_start, i2, expanded_start, j2
+            shift = i1 - expanded_start
+            return expanded_start, i2, max(0, j1 - shift), j2
         expanded_end = _find_right_unit_boundary(source_text, i2)
         return i1, expanded_end, j1, min(len(corrected_text), j2 + (expanded_end - i2))
 

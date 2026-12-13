@@ -15,7 +15,7 @@ from services.api.shuddho_api.ai_review_schema import (
     normalize_legacy_top_level,
     required_output_schema,
     raw_suggestion_count,
-    validate_ai_review_payload,
+    validate_ai_review_payload_with_stats,
 )
 from services.api.shuddho_api.gemma_response_mode import resolve_gemma_response_mode
 from services.api.shuddho_api.llm_candidates import split_bangla_sentences
@@ -265,6 +265,8 @@ def run_gemma_check(text: str, model: str, api_key: str, timeout_seconds: float 
         return LlmProviderResult(provider="gemma", model=model, configured=False, status="unsupported_provider", warnings=["unsupported_model_gemma_only"]).model_dump()
     if not api_key or not api_key.strip():
         return LlmProviderResult(provider="gemma", model=model, configured=False, status="missing_key", response_mode=response_mode, warnings=["google_api_key_missing"]).model_dump()
+    if not text.strip():
+        return _result(model=model, status="skipped", response_mode=response_mode, started=time.time(), timeout_seconds=timeout_seconds, warning="llm_empty_text_skipped", called=False)
     messages = build_review_messages(request_id=rid, full_text=text, sentences=sentences or _sentences_for_prompt(text), local_suggestions=local_suggestions or [], candidate_sentences=candidates or [])
     started = time.time()
     try:
@@ -324,12 +326,21 @@ def run_gemma_check(text: str, model: str, api_key: str, timeout_seconds: float 
     else:
         diag.update({"decoded_json_type": "dict", "payload_shape": "canonical_object"})
     raw_count = raw_suggestion_count(parsed)
+    if diag.get("payload_shape") == "canonical_object" and parsed.get("requestId") != rid:
+        diag.update({"parse_stage": "request_id_check"})
+        return _result(model=model, status="invalid_schema", response_mode=response_mode, started=started, timeout_seconds=timeout_seconds, warning="gemma_request_id_mismatch", usage=usage, diagnostics=diag, parsed=True, ai_raw_suggestion_count=raw_count)
     try:
-        review = validate_ai_review_payload(parsed, rid, text)
+        review, rejected_count = validate_ai_review_payload_with_stats(parsed, rid, text)
     except Exception as exc:
         diag.update({"exception_class": type(exc).__name__, "parse_stage": "schema_validation"})
-        return _result(model=model, status="invalid_schema", response_mode=response_mode, started=started, timeout_seconds=timeout_seconds, warning="gemma_invalid_schema", usage=usage, diagnostics=diag, parsed=True, ai_raw_suggestion_count=raw_count)
+        return _result(model=model, status="invalid_schema", response_mode=response_mode, started=started, timeout_seconds=timeout_seconds, warning="gemma_invalid_schema", usage=usage, diagnostics=diag, parsed=True, ai_raw_suggestion_count=raw_count, ai_rejected_suggestion_count=raw_count)
+    if review.requestId != rid:
+        diag.update({"parse_stage": "request_id_check"})
+        return _result(model=model, status="invalid_schema", response_mode=response_mode, started=started, timeout_seconds=timeout_seconds, warning="gemma_request_id_mismatch", usage=usage, diagnostics=diag, parsed=True, ai_raw_suggestion_count=raw_count)
+    if rejected_count > 0:
+        diag["ai_rejected_suggestion_count"] = rejected_count
     return _result(model=model, status="completed" if review.suggestions else "completed_empty", response_mode=response_mode,
         started=started, timeout_seconds=timeout_seconds, warning="", usage=usage, diagnostics=diag, parsed=True,
         suggestions=[s.model_dump() for s in review.suggestions], correctedText=review.correctedText,
-        documentAssessment=review.documentAssessment.model_dump(), ai_raw_suggestion_count=raw_count)
+        documentAssessment=review.documentAssessment.model_dump(), ai_raw_suggestion_count=raw_count,
+        ai_rejected_suggestion_count=rejected_count)

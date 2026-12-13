@@ -103,3 +103,42 @@ def test_ai_exact_substring_resolves_span() -> None:
     assert warnings == []
     assert valid[0]["span_start"] == 4
     assert valid[0]["span_end"] == 7
+
+
+def test_validate_suggestion_allows_explicit_deletion_and_rejects_non_deletion_empty() -> None:
+    text = "আমি  বাড়ি যাই।"
+    deletion = Suggestion(
+        id="del-space",
+        rule_id="SPACE_001",
+        category=SuggestionCategory.SPACING,
+        subtype="extra_space",
+        span_start=3,
+        span_end=4,
+        original_text=" ",
+        replacement_options=[""],
+        confidence=0.98,
+        explanation_bn="অতিরিক্ত স্পেসটি বাদ দিন।",
+        explanation_en="",
+        source=SuggestionSource.RULE,
+        severity=SuggestionSeverity.LOW,
+        source_trace=["rule_engine", "spacing"],
+    )
+    assert validate_suggestion(text, deletion, mode=AnalyzeMode.STANDARD) is None
+
+    bad_empty = Suggestion(
+        id="bad-empty-spell",
+        rule_id="SPELL_001",
+        category=SuggestionCategory.SPELLING,
+        subtype="typo",
+        span_start=0,
+        span_end=3,
+        original_text="আমি",
+        replacement_options=[""],
+        confidence=0.98,
+        explanation_bn="বানান ‘আমি’ সংশোধন করুন।",
+        explanation_en="",
+        source=SuggestionSource.SPELL,
+        severity=SuggestionSeverity.HIGH,
+        source_trace=["spell_engine"],
+    )
+    assert validate_suggestion(text, bad_empty, mode=AnalyzeMode.STANDARD) == "empty_primary_replacement"

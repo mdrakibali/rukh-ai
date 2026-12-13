@@ -13,7 +13,7 @@
 | **03** | Safe Cleanup | Evidence-backed dead code removal, stale comment/doc reconciliation, test-runner/style hygiene | Bounded only |
 | **04** | Monorepo & Folder Architecture | Resolve `packages/coworker-client` -> `apps/web-editor` inversion, clarify `@shuddho/*` vs `@rukh/*` vs `shared/` boundaries | Yes |
 | **05** | Python & FastAPI Refactoring | Decompose `app.py`, `coworker/api.py`, oversized `*_repository.py`, `browser.py`, `sandbox.py` into cohesive <=250-line modules | Yes |
-| **06** | Frontend Refactoring | Decompose `App.tsx`, `client.ts`, `FlyWorkspace.tsx`, `ConversationWorkspace.tsx`, `apps/editor/src/App.tsx`; unify `--rukh-*` design tokens | Yes |
+| **06** | Frontend Refactoring | Separate Writing, Editor, Coworker and client responsibilities within the existing package boundaries; apply semantic focus tokens | Yes |
 | **07** | NLP, ML and LLM Optimization | Benchmark & optimize Bangla normalizer/analysis hot paths, span alignment, LLM payload/schema checks without weakening ML fallback | Yes |
 | **08** | AI Agent and Temporal Optimization | Harden Runtime v3 seams, repository/activity separation, replay coverage, and isolated worker lifecycle maintainability | Yes |
 | **09** | Security and Performance Audit | Full adversarial security review, SSRF/sandbox/JWT checks, DB query profiling, frontend bundle/CWV baselines | Audit + targeted fixes |
@@ -45,12 +45,13 @@
 - **Exit gate:** Route and OpenAPI parity, compatible SQLAlchemy and Alembic metadata, and no new regressions across the frozen lightweight and Coworker-extra suites. Track the PostgreSQL and Temporal integration gates in the [Phase 05 report](refactoring/PHASE-05-PYTHON-BACKEND-REFACTORING.md).
 
 ### 06. Frontend Refactoring
-- **Objective:** Split `packages/writing-editor/src/WritingAssistant.tsx` (2,381 lines), `packages/coworker-client/src/client.ts` (1,158 lines), `FlyWorkspace.tsx` (1,124), `ConversationWorkspace.tsx` (1,093), `packages/writing-editor/src/EditorWorkspace.tsx` (1,053), and large CSS files into cohesive hooks, domain clients, and UI components adhering to `--rukh-*` tokens.
-- **Exit gate:** Preserved Deep AI Review / cancellation / UTF-16 deletion / Coworker auth & approval boundaries; all frontend test suites and Vite builds pass.
+- **Objective** Separate Writing Assistant, Editor workspace, Coworker and Fly responsibilities into feature-owned modules. Keep the public clients, route shells, and design tokens stable.
+- **Exit gate** Verify the Deep AI Review lifecycle, UTF-16 deletion, owner and approval boundaries, workspace tests and Vite builds. Compare browser flows, screenshots and frozen suites against the pre-change baseline. See the [Phase 06 report](refactoring/PHASE-06-FRONTEND-REFACTORING.md).
 
 ### 07. NLP, ML and LLM Optimization
 - **Objective:** Establish latency/memory benchmarks on `shared/fixtures/`, optimize hot paths in `services/analysis/` (`detector.py`, `candidate_generator.py`, `pipeline.py`), verify DeepSeek/Gemma diagnostic parity, and keep optional ML non-blocking.
 - **Exit gate:** Verified before/after benchmarks + zero regressions in Bangla normalization, offsets, and LLM validation suites.
+- **Carry-forward** Investigate the local Python suggestion validator's rejection of explicit empty replacements. The frontend accepts validated empty options while preserving original-text and grapheme checks.
 
 ### 08. AI Agent and Temporal Optimization
 - **Objective:** Refine Runtime v3 coordinator seams, budget accounting clarity, Temporal replay isolation, and isolated sandbox/browser worker interfaces without altering workflow IDs, history replay compatibility, or default-off gates.
