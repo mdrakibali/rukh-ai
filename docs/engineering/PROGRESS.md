@@ -11,7 +11,8 @@
 | **01** | Agent Engineering Setup | **COMPLETED** (2026-12-13) | Rules, skills, subagents, `AGENTS.md`, and `docs/engineering/` established and validated; zero app files modified. |
 | **02** | Full Repository Audit | **COMPLETED** (2026-12-13) | 14 audit reports under `docs/engineering/audit/`, 9 native subagent runs, and offline verification baseline recorded. |
 | **03A** | Security Hardening, Agent Config & Test Baseline | **COMPLETED** (2026-12-13) | `SEC-01`, `CFG-01`..`CFG-03`, `TST-04` fixed; `npm ci` + full JS/TS `npm test` & `npm run build` baseline green. |
-| **03B** | Safe Cleanup | `NOT_STARTED` | Ready for explicit authorization; Python `DC-02`/`DEP-02` items remain gated on `uv` / `pytest`. |
+| **03B** | Safe Dead-Code & Documentation Cleanup | **COMPLETED** (2026-12-13) | Removed 3 `DC-01` frontend files (`-384` lines); archived `ROOT-CAUSE-REPORT.md` & `LOCAL_REFACTOR_PLAN.md` to `docs/archive/`; retained `DEPLOYMENT-QUICK-FIX.md` (`tests/test_repo_config.py:128`). |
+| **03C** | Python Cleanup & Manifest Hygiene | `NOT_STARTED` | Blocked on `uv` / `pytest` environment for `DC-02` (`cw0914_capability_registry.py`) & `DEP-02` (`pyproject.toml`). |
 | **04** | Monorepo Architecture Refactoring | `NOT_STARTED` | — |
 | **05** | Python Backend Refactoring | `NOT_STARTED` | — |
 | **06** | Frontend Refactoring | `NOT_STARTED` | — |
@@ -90,4 +91,21 @@ Completed Phase **03A** on 2026-12-13 (see below).
 - **Python / Blocked:** `py_compile`, `unittest tests/test_claude_workflow_security.py` (2/2), and `scripts.release_contract_check` passed; `uv` / `.venv` / `pytest` (276 test files) and Postgres/Temporal/Docker suites remain blocked until `uv` is installed.
 
 ### Recommended Next Step (Phase 03B)
-Wait for explicit user authorization, then execute **Phase 03B — Safe Cleanup** (`DC-01`, `DC-03` immediately verifiable with `npm test`/`npm run build`; `DC-02`/`DEP-02` after `uv` is available).
+Completed on 2026-12-13 (see below).
+
+---
+
+## Phase 03B — Safe Dead-Code & Documentation Cleanup (2026-12-13)
+
+### Deliverables & Changes
+- [cleanup/03B-DEAD-CODE-CLEANUP.md](cleanup/03B-DEAD-CODE-CLEANUP.md) — Candidate disposition ledger, 9-surface evidence, and regression comparison
+- [docs/archive/README.md](../archive/README.md) — Archive index for historical **Shuddho**-era documents
+- **Removed (`DC-01`, `-384` lines):** `apps/web-editor/src/lib/editorExtensions.ts` (32), `apps/web-editor/src/lib/highlight.ts` (86), `apps/web-editor/src/coworker/SandboxWorkspace.tsx` (266)
+- **Archived (`DC-03`, `36` lines relocated):** `ROOT-CAUSE-REPORT.md` (33) and `LOCAL_REFACTOR_PLAN.md` (3) -> `docs/archive/`, with [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) updated
+- **Retained:** `DEPLOYMENT-QUICK-FIX.md` (78 lines; required at root by `tests/test_repo_config.py:128`) and `services/coworker/cw0914_capability_registry.py` (95 lines; deferred until `uv`/`pytest` baseline)
+
+### Verification Summary
+- `npm test` (all workspaces, `0` fail / `0` skip), `npm run build` (all 10 workspaces), `browser_worker_policy.test.mjs` + `browser_pinned_proxy.test.mjs` (`30/30`), `scripts.release_contract_check`, and `tests/test_claude_workflow_security.py` (`2/2`) all passed.
+
+### Recommended Next Step (Phase 03C)
+Wait for explicit user authorization and `uv` / `pytest` environment provisioning, then execute **Phase 03C** (`DC-02`, `DEP-02`, and `DEPLOYMENT-QUICK-FIX.md` + `test_repo_config.py` reconciliation if desired).

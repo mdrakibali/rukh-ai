@@ -1,3 +1,9 @@
+> **ARCHIVED / SUPERSEDED DOCUMENT (Moved from repository root in Phase 03B, 2026-12-13)**
+>
+> This document is preserved for historical incident context (July 31, 2026) under the project's former **Shuddho** competition configuration. The current product is **Rukh AI**, where DeepSeek (`SHUDDHO_LLM_PROVIDER=deepseek`) is the default writing provider and Gemma remains an explicit rollback option. See [README.md](../../README.md) and [DEPLOYMENT.md](../../DEPLOYMENT.md) for active deployment guidance.
+
+---
+
 # Shuddho production root-cause report
 
 ## Current confirmed live failure (July 31, 2026)
