@@ -12,8 +12,8 @@
 | **02** | Full Repository Audit | **COMPLETED** (2026-12-13) | 14 audit reports under `docs/engineering/audit/`, 9 native subagent runs, and offline verification baseline recorded. |
 | **03A** | Security Hardening, Agent Config & Test Baseline | **COMPLETED** (2026-12-13) | `SEC-01`, `CFG-01`..`CFG-03`, `TST-04` fixed; `npm ci` + full JS/TS `npm test` & `npm run build` baseline green. |
 | **03B** | Safe Dead-Code & Documentation Cleanup | **COMPLETED** (2026-12-13) | Removed 3 `DC-01` frontend files (`-384` lines); archived `ROOT-CAUSE-REPORT.md` & `LOCAL_REFACTOR_PLAN.md` to `docs/archive/`; retained `DEPLOYMENT-QUICK-FIX.md` (`tests/test_repo_config.py:128`). |
-| **03C** | Python Cleanup & Manifest Hygiene | `NOT_STARTED` | Blocked on `uv` / `pytest` environment for `DC-02` (`cw0914_capability_registry.py`) & `DEP-02` (`pyproject.toml`). |
-| **04** | Monorepo Architecture Refactoring | `NOT_STARTED` | — |
+| **03C** | Python Cleanup & Manifest Hygiene | **COMPLETED** (2026-12-13, `uv` blocked) | Fixed `DEP-02` (`pyproject.toml:64` obsolete hyphenated exclude removed); retained `DC-02` (`cw0914_capability_registry.py`) & `ci-runtime-imports` vs `coworker` separation; deferred `DEP-01` npm pruning to Phase 04. |
+| **04** | Monorepo Architecture Refactoring | `NOT_STARTED` | Ready for explicit authorization (`ARCH-01`..`ARCH-08`, `DEP-01`); `uv` still required for full Python `pytest` & wheel verification. |
 | **05** | Python Backend Refactoring | `NOT_STARTED` | — |
 | **06** | Frontend Refactoring | `NOT_STARTED` | — |
 | **07** | NLP, ML and LLM Optimization | `NOT_STARTED` | — |
@@ -108,4 +108,18 @@ Completed on 2026-12-13 (see below).
 - `npm test` (all workspaces, `0` fail / `0` skip), `npm run build` (all 10 workspaces), `browser_worker_policy.test.mjs` + `browser_pinned_proxy.test.mjs` (`30/30`), `scripts.release_contract_check`, and `tests/test_claude_workflow_security.py` (`2/2`) all passed.
 
 ### Recommended Next Step (Phase 03C)
-Wait for explicit user authorization and `uv` / `pytest` environment provisioning, then execute **Phase 03C** (`DC-02`, `DEP-02`, and `DEPLOYMENT-QUICK-FIX.md` + `test_repo_config.py` reconciliation if desired).
+Completed on 2026-12-13 within host constraints (see below).
+
+---
+
+## Phase 03C — Python Environment, Safe Cleanup & Dependency Management (2026-12-13)
+
+### Deliverables & Decisions
+- [cleanup/03C-DEPENDENCY-AND-PYTHON-CLEANUP.md](cleanup/03C-DEPENDENCY-AND-PYTHON-CLEANUP.md) — `DC-02`, `DEP-02`, dependency group, and `DEP-01` decisions
+- **`DEP-02` Fixed:** Removed obsolete `"services.suggestion-manager*"` exclude from `pyproject.toml:64` (preserving active `services.suggestion_manager` wheel inclusion); `uv.lock` unchanged.
+- **Intentional Retention:** Preserved `[dependency-groups] ci-runtime-imports` vs `[project.optional-dependencies] coworker` separation (`pyproject.toml:24-47`).
+- **`DC-02` Deferred / Blocked:** Retained `services/coworker/cw0914_capability_registry.py` (95L) because `uv` / `pytest` are missing on host.
+- **`DEP-01` Deferred to Phase 04:** Retained `apps/{web-editor,coworker,editor}/package.json` & hoisted `playwright` until cross-app `../../web-editor/src/*` imports are broken in Phase 04.
+
+### Recommended Next Step (Phase 04)
+Wait for explicit user authorization, then begin **Phase 04 — Monorepo Architecture Refactoring** (and run `uv lock --check` + `uv run --frozen --group ci-runtime-imports pytest -q -rs` + wheel build check once `uv` is available).

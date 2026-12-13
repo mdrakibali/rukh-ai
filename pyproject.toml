@@ -60,8 +60,7 @@ exclude = [
   "docs*",
   "node_modules*",
   "scripts*",
-  "tests*",
-  "services.suggestion-manager*"
+  "tests*"
 ]
 
 [tool.pytest.ini_options]
