@@ -1,13 +1,13 @@
 ---
 name: python-fastapi
-description: Implement, debug, or refactor Rukh AI Python services and FastAPI endpoints (`services/api` and `services/coworker/api.py`). Use for backend route handlers, Pydantic schemas, dependency wiring, and lightweight-profile compliance; do not use for Temporal workflow determinism (use agent-temporal) or Alembic schema edits (use database-migration).
+description: Implement, debug, or refactor Rukh AI Python services and FastAPI endpoints (`services/api` and `services/coworker/routes/`). Use for backend route handlers, Pydantic schemas, dependency wiring, and lightweight-profile compliance; do not use for Temporal workflow determinism (use agent-temporal) or Alembic schema edits (use database-migration).
 ---
 
 # Python & FastAPI Engineering
 
 ## When to use / When not to use
 
-- **Use** when modifying `services/api/shuddho_api/*`, FastAPI route handlers in `services/coworker/api.py`, request/response Pydantic models in `shared/schemas/python_models.py` or `services/coworker/*_schemas.py`, or backend configuration/CORS/health endpoints.
+- **Use** when modifying `services/api/shuddho_api/*`, FastAPI route handlers in `services/coworker/routes/`, request/response Pydantic models in `shared/schemas/python_models.py` or `services/coworker/*_schemas.py`, or backend configuration/CORS/health endpoints.
 - **Do not use** for pure Bangla NLP algorithm tuning (`nlp-ml-engineering`), Temporal workflow changes (`agent-temporal`), or React frontend work (`react-vite`).
 
 ## Required context and rules

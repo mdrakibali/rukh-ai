@@ -15,7 +15,7 @@
 | **03C** | Python Cleanup & Manifest Hygiene | **COMPLETED** (2026-12-13, `uv` blocked) | Fixed `DEP-02` (`pyproject.toml:64` obsolete hyphenated exclude removed); retained `DC-02` (`cw0914_capability_registry.py`) & `ci-runtime-imports` vs `coworker` separation; deferred `DEP-01` npm pruning to Phase 04. |
 | **03** | Complete Repository Cleanup | **COMPLETED** (2026-12-13) | `uv` installed & `.venv` synced; `DC-02` (`cw0914_capability_registry.py`) & `apps/web` retired; `apps/api` retained; `DEP-02` wheel verified; `npm` & `pytest` baselines recorded. |
 | **04** | Monorepo & Folder Architecture | **REPOSITORY-VERIFIED** | Architecture and offline regression comparison complete. Infrastructure gates and the optional-ML boundary deferral are recorded in the [Phase 04 report](refactoring/PHASE-04-MONOREPO-ARCHITECTURE.md). |
-| **05** | Python & FastAPI Refactoring | `NOT_STARTED` | — |
+| **05** | Python & FastAPI Refactoring | **REPOSITORY-VERIFIED** | Route, OpenAPI, ORM and offline regression comparisons complete. Infrastructure gates are recorded in the [Phase 05 report](refactoring/PHASE-05-PYTHON-BACKEND-REFACTORING.md). |
 | **06** | Frontend Refactoring | `NOT_STARTED` | — |
 | **07** | NLP, ML and LLM Optimization | `NOT_STARTED` | — |
 | **08** | AI Agent and Temporal Optimization | `NOT_STARTED` | — |
@@ -144,3 +144,11 @@ Wait for explicit user authorization, then execute **Phase 04 — Monorepo & Fol
 - Established public Coworker and Writing frontend workspaces, the canonical Coworker client and shared browser transport. All five deployables remain.
 - Extracted provider config, buffered DeepSeek HTTP and the Fly stdio validation contract. Removed the two small Coworker reply and export dependency cycles. Documented the retained transactional and optional-ML boundaries.
 - Verified locked Node installation, all nine existing workspace builds, 457 Node tests, six Vite development and preview cases, and the lightweight Python baseline comparison. Compared the extended Coworker suite and reproduced its intermittent failures on pristine source. Results and blocked gates are in the [consolidated Phase 04 report](refactoring/PHASE-04-MONOREPO-ARCHITECTURE.md).
+
+
+## Phase 05 — Python and FastAPI Backend Refactoring (2026-12-13)
+
+- Separated Writing request orchestration and review jobs, Coworker domain routers, and shared persistence seams. Kept the existing ASGI entrypoints, deployed package boundaries, schema, and workflow definitions.
+- Verified the body cap and deadline for PATCH, bounded provider results, and deterministic SQLite and failed-startup cleanup.
+- The [Phase 05 report](refactoring/PHASE-05-PYTHON-BACKEND-REFACTORING.md) records route and ORM snapshots, offline regression evidence, and blocked qualification gates.
+- Final locked profiles reported 6,077 lightweight and 7,918 Coworker-extra passes. All final failures reproduced before the refactor. Node recorded 457 passes across the root test run and all nine workspace builds passed.

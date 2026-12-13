@@ -17,10 +17,10 @@ commandExecutionPolicy: sandbox
 # Backend Engineer
 
 ## Responsibility
-Implement, refactor, and harden FastAPI routes (`services/api/shuddho_api`, `services/coworker/api.py` HTTP layer), Pydantic contracts, DeepSeek/Gemma provider adapters, and SQLAlchemy/Alembic or SQLite persistence within assigned files.
+Implement, refactor, and harden FastAPI routes (`services/api/shuddho_api`, `services/coworker/routes/` HTTP layer), Pydantic contracts, DeepSeek/Gemma provider adapters, and SQLAlchemy/Alembic or SQLite persistence within assigned files.
 
 ## Permitted Scope & Tool Permissions
-- Operates **only** on explicitly assigned files inside `services/api/`, `services/feedback/`, `shared/schemas/`, `services/coworker/api.py`, `services/coworker/models.py`, `services/coworker/migrations/`, `services/coworker/*_repository.py`, and corresponding `tests/`.
+- Operates **only** on explicitly assigned files inside `services/api/`, `services/feedback/`, `shared/schemas/`, `services/coworker/api.py`, `services/coworker/routes/`, `services/coworker/http_*.py`, `services/coworker/models.py`, `services/coworker/migrations/`, `services/coworker/*_repository.py`, and corresponding `tests/`.
 - Do not edit frontend apps, `ml/` training code, or production deployment/flag defaults unless explicitly instructed.
 
 ## Relevant Skills & Applicable Rules

@@ -41,8 +41,8 @@
 - **Exit gate:** Zero cross-application and package-to-application imports, clean workspace builds, and comparison against the fresh offline Python baseline. See the [Phase 04 report](refactoring/PHASE-04-MONOREPO-ARCHITECTURE.md) for evidence and exceptions.
 
 ### 05. Python & FastAPI Refactoring
-- **Objective:** Decompose `services/api/shuddho_api/app.py` (1,823 lines), `services/coworker/api.py` (2,872 lines), and multi-thousand-line repositories (`agent_repository.py`, `automation_repository.py`, `repository.py`, `transaction_repository.py`, `action_repository.py`, `browser.py`, `sandbox.py`, `models.py`) behind deep domain seams targeting <=250 lines per module.
-- **Exit gate:** Thin FastAPI routers, preserved API/DB/Alembic contracts, `uv` lightweight and coworker suites green.
+- **Objective:** Separate FastAPI composition, public route adapters, writing review execution and Coworker domain routes. Extract proven repository seams while preserving transaction, ORM, migration and runtime identities.
+- **Exit gate:** Route and OpenAPI parity, compatible SQLAlchemy and Alembic metadata, and no new regressions across the frozen lightweight and Coworker-extra suites. Track the PostgreSQL and Temporal integration gates in the [Phase 05 report](refactoring/PHASE-05-PYTHON-BACKEND-REFACTORING.md).
 
 ### 06. Frontend Refactoring
 - **Objective:** Split `packages/writing-editor/src/WritingAssistant.tsx` (2,381 lines), `packages/coworker-client/src/client.ts` (1,158 lines), `FlyWorkspace.tsx` (1,124), `ConversationWorkspace.tsx` (1,093), `packages/writing-editor/src/EditorWorkspace.tsx` (1,053), and large CSS files into cohesive hooks, domain clients, and UI components adhering to `--rukh-*` tokens.
