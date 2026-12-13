@@ -1,0 +1,151 @@
+from __future__ import annotations
+
+from dataclasses import replace
+
+import pytest
+
+from services.coworker.agent_router import qualify_agent_goal
+from services.coworker.config import Settings
+
+
+def settings() -> Settings:
+    return Settings(
+        database_url="sqlite://",
+        auth_issuer="https://identity.example.test/auth/v1",
+        environment="development",
+        storage_backend="local",
+        work_services_enabled=True,
+        artifact_services_enabled=True,
+        research_services_enabled=True,
+        agent_runtime_enabled=True,
+        intelligent_planner_enabled=True,
+    )
+
+
+@pytest.mark.parametrize(
+    ("goal", "execution", "capability", "tools"),
+    [
+        ("What is a semiconductor?", "direct_answer", "chat", []),
+        ("Create a professional project document.", "agent_run", "document", ["document.create"]),
+        ("Draft a professional follow-up email to the team.", "agent_run", "email", ["email.draft"]),
+        (
+            "Research the latest AI coworker market and summarize the findings.",
+            "agent_run",
+            "agent_workflow",
+            ["research.search", "report.create"],
+        ),
+        ("Book a flight from Dhaka to Singapore next Friday.", "transactions", "transactions", []),
+        ("Remind me tomorrow at 8 AM to review the release.", "automation", "automation", []),
+        ("Send this on Slack.", "unsupported", "unregistered_connector_action", []),
+        ("Send it.", "clarify", "unknown_action", []),
+    ],
+)
+def test_core_agent_phase1_required_routes(goal, execution, capability, tools):
+    route = qualify_agent_goal(goal, settings())
+    assert route.execution == execution
+    assert route.capability == capability
+    assert route.tools == tools
+
+
+def test_report_route_uses_public_capability_not_legacy_task_skill():
+    from services.coworker.agent_tools import tool
+
+    spec = tool("report.create")
+    assert spec.capability == "report"
+    assert spec.skill_id == "report_email"  # Retain the durable legacy execution contract.
+
+    route = qualify_agent_goal("Create a concise project status report.", settings())
+    assert route.execution == "agent_run"
+    assert route.capability == spec.capability
+    assert route.tools == [spec.name]
+    assert route.consequential is False
+
+
+@pytest.mark.parametrize("goal", [
+    "সংযুক্ত তথ্যের ভিত্তিতে প্রকল্পের একটি বিস্তারিত প্রতিবেদন তৈরি করুন।",
+    "প্রকল্পের অগ্রগতি নিয়ে একটি রিপোর্ট লিখুন।",
+    "সংযুক্ত নথির একটি সারসংক্ষেপ তৈরি করুন।",
+])
+def test_bangla_report_requests_use_existing_private_report_tool(goal):
+    route = qualify_agent_goal(goal, settings())
+    assert route.execution == "agent_run"
+    assert route.capability == "report"
+    assert route.tools == ["report.create"]
+    assert route.consequential is False
+
+
+@pytest.mark.parametrize("question", ["প্রতিবেদন কী?", "রিপোর্ট কেন লেখা হয়?", "সারসংক্ষেপ কী?"])
+def test_bangla_report_questions_remain_tool_free(question):
+    route = qualify_agent_goal(question, settings())
+    assert route.execution == "direct_answer"
+    assert route.tools == []
+    assert route.consequential is False
+
+
+def test_current_sources_do_not_force_web_research_for_meeting_pack():
+    route = qualify_agent_goal(
+        "Prepare an investor meeting pack from my current sources.",
+        settings(),
+    )
+    assert route.execution == "agent_run"
+    assert route.capability == "meeting"
+    assert route.tools == ["meeting.prepare"]
+    assert route.provider == "coworker_model"
+
+
+def test_router_treats_email_suggestion_as_non_consequential_draft():
+    route = qualify_agent_goal(
+        "Draft a project update and suggest an email to recipient@example.org with subject Agent project update and body The project is ready for review.",
+        settings(),
+    )
+    assert route.execution == "agent_run"
+    assert route.tools == ["email.draft"]
+    assert route.capability == "email"
+    assert route.consequential is False
+
+
+def test_router_distinguishes_draft_from_consequential_send():
+    draft = qualify_agent_goal("Draft an email to the finance team.", settings())
+    send = qualify_agent_goal("Send this email to the finance team.", settings())
+    assert draft.execution == "agent_run"
+    assert draft.tools == ["email.draft"]
+    assert draft.consequential is False
+    assert send.execution == "actions"
+    assert send.capability == "email"
+    assert send.consequential is True
+
+
+def test_router_selects_current_server_owned_providers():
+    research = qualify_agent_goal("Research the latest market changes.", settings())
+    document = qualify_agent_goal("Create a project memo.", settings())
+    assert research.provider == "tavily"
+    assert document.provider == "coworker_model"
+
+
+def test_disabled_capability_fails_cleanly_instead_of_falling_back():
+    disabled = replace(settings(), artifact_services_enabled=False)
+    route = qualify_agent_goal("Create a presentation for the board.", disabled)
+    assert route.execution == "unsupported"
+    assert route.reason_code == "capability_disabled"
+    assert route.capability_available is False
+
+
+def test_unknown_imperative_does_not_become_document_tool():
+    route = qualify_agent_goal("Rotate the production encryption keys.", settings())
+    assert route.execution == "unsupported"
+    assert route.reason_code == "no_registered_capability"
+    assert route.tools == []
+
+
+def test_nonexistent_connector_cannot_be_selected_as_a_tool():
+    route = qualify_agent_goal("Send this message on Discord.", settings())
+    assert route.execution == "unsupported"
+    assert route.tools == []
+    assert route.provider == "none"
+    assert route.reason_code == "connector_not_registered"
+
+
+def test_informational_how_to_question_is_direct_not_transaction():
+    route = qualify_agent_goal("How do I book a flight safely?", settings())
+    assert route.execution == "direct_answer"
+    assert route.consequential is False

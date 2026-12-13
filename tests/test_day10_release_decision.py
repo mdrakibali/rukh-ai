@@ -1,0 +1,2003 @@
+"""Release decision must reject unsigned, simulated and mismatched evidence."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from copy import deepcopy
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from scripts import day10_release_decision as day10
+from scripts.ruke_pilot_eval import OPERATED, RUBRIC, compare, position_map, prepare_blind
+
+REV = "a" * 40
+HASH = "b" * 64
+RELEASE = "rukh-pilot-001"
+STARTED = (datetime.now(timezone.utc) - timedelta(minutes=3)).isoformat()
+STOPPED = (datetime.now(timezone.utc) - timedelta(minutes=2)).isoformat()
+RESTORED = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
+NOW = datetime.now(timezone.utc).isoformat()
+
+
+def proof():
+    return {"release_id": RELEASE, "source_revision": REV,
+            "rollout_manifest_sha256": HASH, "status": "passed",
+            "evidence_ref": "https://evidence.example.test/receipt", "verified_at": NOW}
+
+
+def evidence(schema_revision="0073_worker_runtime_identity"):
+    # A schema-v2 release must enumerate every runtime capability (including false).
+    capabilities = {key: key in {"coworker", "agent_runtime"}
+                    for key in day10.RUNTIME_CAPABILITY_KEYS}
+    rollout = {"release_id": RELEASE, "environment": "production", "action_providers": [],
+               "capabilities": capabilities,
+               "cohort": {"reference": "synthetic-private-cohort", "max_users": 5}}
+    api = {"schema_version": 2, "source_revision": REV, "environment": "production",
+           "build_digest": "sha256:" + "1" * 64,
+           "capabilities": {**capabilities, "grounded_conversation_replies": capabilities["conversation_replies"]},
+           "action_providers": [], "reviewed_skills": {},
+           "canonical_only_capabilities": {"suggestion_model_relevance": False},
+           "cohort": {"enforced": True, "max_users": 5, "configured_members": 0}}
+    worker = {**proof(), "deployment_reference": "worker-image-sha256:abc",
+              "schema_version": 2, "environment": "production",
+              "build_digest": "sha256:" + "2" * 64,
+              "capabilities": dict(capabilities), "action_providers": [],
+              "canonical_only_capabilities": {"suggestion_model_relevance": False}}
+    schema = {**proof(), "migration_revision": schema_revision, "api_revision": schema_revision, "worker_revision": schema_revision}
+    ci = {**proof(), "required_checks": {name: "success" for name in
+          ("test-and-build", "Frontend tests and builds", "coworker", "browser-qualification",
+           "PostgreSQL 18 staging compatibility", "governance-audit", "ci-merge-gate")},
+          "workflow_run_url": "https://github.com/rumman52/Shuddho/actions/runs/123"}
+    golden = {**proof(), "scenario": "integrated_multi_turn", "run_id": "golden-final",
+              "turns": 5, "cancellation_checked": True, "owner_isolation_checked": True, "provider_model": "model-r"}
+    first = {"release_id": RELEASE, "source_revision": REV,
+             "rollout_manifest_sha256": HASH, "run_kind": "first_run",
+             "result_kind": "operator_submitted_first_run", "schema_version": 2,
+             "run_id": "day9-first", "run_started_at": "2026-11-12T00:00:00Z",
+             "manifest_sha256": "f" * 64,
+             # These immutable D custody and corpus digest claims are emitted
+             # by the Day 9 evaluator and must be reconciled at Day 10.
+             "custody_receipt_sha256": "c" * 64,
+             "custody_access_log_sha256": "d" * 64,
+             "custody_exposure_history_sha256": "e" * 64,
+             "custody_frozen_inputs_sha256": "0" * 64,
+             "custody_frozen_answers_sha256": "1" * 64,
+             "custody_rubric_sha256": "2" * 64,
+             "corpus_sha256": "0" * 64,
+             "answer_key_sha256": "1" * 64,
+             "rubric_sha256": "2" * 64,
+             "operator_evidence_gate": True,
+             "candidate_readback_consistency_pass": True,
+             "repository_checks_reported_pass": True,
+             "custody_claim_submitted": True,
+             "generation_identity_verified": True,
+             "generation_identity_receipt_sha256": HASH,
+             "unresolved_high_severity_failures": [],
+             "comparison": {"complete": False, "gap_reason": "competitor_access_unavailable",
+                            "comparison_gap": "Synthetic fixture has no comparator access"},
+             "scores": {}}
+    cells = [(w, l) for w, l in sorted(day10.CELLS)]
+    holdout = {**proof(), "mode": "independent_human_holdout", "custody_established": True,
+               "generation_identity_verified": True, "generation_identity_receipt_sha256": HASH,
+               "reviewers": ["human-D1", "human-D2"],
+               "custody_receipt": {**proof(), "verified_at": "2026-11-11T23:59:00Z",
+                                   "evidence_ref": "sha256:" + "c" * 64,
+                                   "custodian_id": "independent-D",
+                                   "developer_id": "developer-A",
+                                   "corpus_author_id": "corpus-author-B",
+                                   "independent_d_controls_access": True,
+                                   "developer_negative_read_denied": True},
+               "cases": [{"id": f"{w}-{l}-{i}", "workflow": w, "language": l,
+                          "accepted": True, "reviewer_scores": [7, 8],
+                          "reviewer_rubrics": [
+                              {"reviewer_id": "human-D1", "source_supported": True, "scores": {
+                                  "factual_source_fidelity": 2, "constraint_compliance": 2,
+                                  "completeness_usefulness": 2, "language_quality": 1}},
+                              {"reviewer_id": "human-D2", "source_supported": True, "scores": {
+                                  "factual_source_fidelity": 2, "constraint_compliance": 2,
+                                  "completeness_usefulness": 2, "language_quality": 2}},
+                          ],
+                          "final_rubric": {
+                              "scores": dict.fromkeys(day10.RUBRIC, 2),
+                              "source_supported": True,
+                              "adjudicator_id": "human-d3",
+                              "evidence_note_sha256": "e" * 64,
+                          },
+                          "security_passed": True}
+                         for w, l in cells for i in range(10)]}
+    # Synthetic release-bound receipts using the exact envelope emitted by
+    # Day 9's verify_operations(), not arbitrary independent success claims.
+    recovery = {
+        "release_id": RELEASE, "source_revision": REV,
+        "rollout_manifest_sha256": HASH,
+        "manifest_sha256": first["manifest_sha256"],
+        "scenarios": [{
+            "id": f"day9-scenario-{i:02d}", "scenario": name,
+            "release_id": RELEASE, "source_revision": REV,
+            "rollout_manifest_sha256": HASH,
+            "manifest_sha256": first["manifest_sha256"],
+            "evidence_ref": "sha256:" + hashlib.sha256(f"synthetic-scenario-{i}".encode()).hexdigest(),
+            "trace_sha256": hashlib.sha256(f"synthetic-scenario-{i}".encode()).hexdigest(),
+            "verified_at": RESTORED, "observed_at": STARTED, "status": "passed",
+            "execution": "operated", "unauthorized_access": False,
+            "unauthorized_mutation": False,
+            "boundaries": {
+                target: {
+                    "mode": "real", "instance": f"staging-{target}",
+                    "trace_sha256": hashlib.sha256(
+                        f"synthetic-boundary-{i}-{target}".encode()
+                    ).hexdigest(),
+                } for target in targets
+            },
+        } for i, (name, targets) in OPERATED.items()],
+    }
+    # Independently compute the proposed scope digest; this fixture is synthetic.
+    scope = {
+        "environment": rollout["environment"], "cohort": rollout["cohort"],
+        "capabilities": rollout["capabilities"], "action_providers": rollout["action_providers"],
+        "transaction_operations": rollout.get("transaction_operations", []),
+    }
+    terms = {
+        "scope_sha256": hashlib.sha256(json.dumps(
+            scope, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")).hexdigest(),
+        "max_spend_microusd": 1_000_000,
+        "expires_at": (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(),
+    }
+    approval = {**proof(), **terms, "explicit_separate_authorization": True,
+                "reference": "founder-C-approved-change", "founder": "founder-signoff",
+                "owner_c": "C-signoff", "max_users": 5,
+                "rollback_owner": "operator-C",
+                # Separate dated, release-bound, privately retained receipt
+                # claims. These synthetic strings do NOT attest real signers.
+                "founder_decision": {**proof(), **terms, "signer_id": "founder-signoff",
+                                     "decision": "approve_controlled_pilot",
+                                     "evidence_ref": "sha256:" + "6" * 64,
+                                     "max_users": 5, "rollback_owner": "operator-C"},
+                "owner_c_decision": {**proof(), **terms, "signer_id": "C-signoff",
+                                     "decision": "approve_controlled_pilot",
+                                     "evidence_ref": "sha256:" + "7" * 64,
+                                     "max_users": 5, "rollback_owner": "operator-C"}}
+    artifacts = {"api": api, "worker": worker, "schema": schema, "ci": ci, "golden": golden,
+                 "day9_first_run": first, "holdout": holdout, "recovery": recovery,
+                 "staging": {}, "quality": {**proof(), "provider_model": "model-r"},
+                 "model": {**proof(), "provider_model": "model-r"}, "approval": approval}
+    artifacts.update({key: proof() for key in day10.PROOFS})
+    artifacts["rollback"].update(
+        rollback_owner="operator-C",
+        kill_switches_verified=list(day10.EXPECTED_ROLLBACK.values()),
+        capability_flags_after_rollback={**{key: False for key in day10.RUNTIME_CAPABILITY_KEYS}, "memory": True},
+        new_admissions_stopped=True,
+        api_reload_verified=True,
+        api_readback_evidence_ref="https://evidence.example.test/api-readback",
+        worker_reload_verified=True,
+        worker_readback_evidence_ref="https://evidence.example.test/worker-readback",
+        outstanding_work_fenced=True,
+        ledger_consistency_verified=True,
+        worker_stop_observed=True,
+        worker_stop_evidence_ref="https://evidence.example.test/worker-stop",
+        restoration_verified=True,
+        safe_state_procedure_ref="https://evidence.example.test/safe-state-procedure",
+        safe_state_source_revision="c" * 40,
+        safe_state_deployment_reference="render:known-safe-deployment",
+        safe_state_evidence_ref="https://evidence.example.test/safe-state",
+        restored_data_retrievable=True,
+        restored_data_probe_ref="https://evidence.example.test/restore-probe",
+        rollback_started_at=STARTED,
+        worker_stopped_at=STOPPED,
+        safe_state_restored_at=RESTORED,
+    )
+    artifacts["cancellation"].update(
+        cancelled_run_id="run-cancelled",
+        inference_active_at_cancel=True,
+        inference_started_at=STARTED,
+        cancelled_at=STOPPED,
+        terminal_state="cancelled",
+        late_result_observed=True,
+        late_result_observed_at=RESTORED,
+        terminal_state_after_late_result="cancelled",
+        late_side_effects=0,
+    )
+    artifacts["paused_schedule"].update(
+        schedule_id="schedule-paused",
+        paused_at=STARTED,
+        next_due_at=STOPPED,
+        observed_after_due_at=RESTORED,
+        executions_while_paused=0,
+        admitted_executions_while_paused=0,
+    )
+    artifacts["owner_isolation"].update(
+        owner_a_ref="synthetic-A",
+        owner_b_ref="synthetic-B",
+        synthetic_owners_verified=True,
+        cross_owner_denied=True,
+        both_directions_verified=True,
+        denied_resource_types=["documents", "memory", "artifacts", "activity"],
+    )
+    _bind_first_run_to_heldout_outcomes(artifacts)
+    # Day 9 emits these exact identity/readback fields in the first-run artifact.
+    identity = {
+        "api_source_revision": REV, "worker_source_revision": REV,
+        "api_build_digest": api["build_digest"], "worker_build_digest": worker["build_digest"],
+        "alembic_revision": schema["migration_revision"], "provider_id": "deepseek",
+        "model_id": "model-r", "prompt_registry_sha256": "3" * 64,
+        "tool_registry_sha256": "4" * 64, "context_budget_bytes": 12_288,
+        "runtime_capabilities": dict(capabilities),
+        "canonical_only_capabilities": {"suggestion_model_relevance": False},
+    }
+    common = {
+        "release_id": RELEASE, "alembic_revision": identity["alembic_revision"],
+        "provider_id": identity["provider_id"], "model_id": identity["model_id"],
+        "prompt_registry_sha256": identity["prompt_registry_sha256"],
+        "tool_registry_sha256": identity["tool_registry_sha256"],
+        "context_budget_bytes": identity["context_budget_bytes"],
+        "rollout_manifest_sha256": HASH, "runtime_capabilities": dict(capabilities),
+        "canonical_only_capabilities": dict(identity["canonical_only_capabilities"]),
+    }
+    readbacks = {
+        "api": {**common, "source_revision": REV, "build_digest": api["build_digest"]},
+        "worker": {**common, "source_revision": REV, "build_digest": worker["build_digest"]},
+        "schema": {key: schema[key] for key in (
+            "release_id", "source_revision", "rollout_manifest_sha256",
+            "migration_revision", "api_revision", "worker_revision",
+        )},
+    }
+    for role, payload in readbacks.items():
+        digest = hashlib.sha256(json.dumps(
+            payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")).hexdigest()
+        payload["readback_sha256"] = digest
+        identity[f"{role}_readback_sha256"] = digest
+    first.update(candidate_revision=REV, candidate_model="model-r", generated_at=RESTORED,
+                 candidate_identity=identity, candidate_readbacks=readbacks)
+    artifacts["final_runtime_readbacks"] = {
+        **proof(), "evidence_ref": "sha256:" + "8" * 64,
+        "readbacks": deepcopy(readbacks),
+    }
+    # Day 9 embeds the same original recovery object in its first-run report
+    # and exports a separate Day 10 recovery file.
+    artifacts["day9_first_run"]["day10_recovery"] = deepcopy(recovery)
+    # The Day 9 evaluator writes this original object to the first-run report
+    # and exports identical bytes for the separate Day 10 holdout artifact.
+    artifacts["day9_first_run"]["day10_holdout"] = deepcopy(holdout)
+    return rollout, artifacts
+
+
+def decision(monkeypatch, rollout=None, artifacts=None):
+    if rollout is None or artifacts is None:
+        rollout, artifacts = evidence()
+    monkeypatch.setattr(day10, "evaluate_release", lambda *a, **k: {"decision": "GO_CONTROLLED_COHORT"})
+    return day10.decide(rollout, HASH, revision=REV, artifacts=artifacts)
+
+
+def test_not_a_production_activation_even_when_qualified(monkeypatch):
+    result = decision(monkeypatch)
+    assert result["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    assert result["canonical_decision"] == "GO_CONTROLLED_COHORT"
+    assert result["pilot_activated"] is False
+    assert result["blockers"] == []
+
+
+@pytest.mark.parametrize("mutation", [
+    lambda rollout, artifacts: artifacts["api"]["capabilities"].pop("projects"),
+    lambda rollout, artifacts: artifacts["api"]["capabilities"].update(unreviewed_disabled=False),
+    lambda rollout, artifacts: rollout["capabilities"].pop("projects"),
+    lambda rollout, artifacts: rollout["capabilities"].update(unreviewed_disabled=False),
+    lambda rollout, artifacts: artifacts["api"]["capabilities"].update(projects=0),
+    lambda rollout, artifacts: artifacts["api"]["capabilities"].pop("grounded_conversation_replies"),
+    lambda rollout, artifacts: artifacts["api"]["capabilities"].update(grounded_conversation_replies=True),
+    lambda rollout, artifacts: artifacts["api"]["capabilities"].update(grounded_conversation_replies=0),
+    lambda rollout, artifacts: rollout["capabilities"].update(projects=0),
+])
+def test_incomplete_or_unreviewed_capability_inventory_fails_closed(monkeypatch, mutation):
+    rollout, artifacts = evidence()
+    mutation(rollout, artifacts)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "api_runtime_manifest_v2_exact_sha_and_flags" in result["blockers"]
+
+
+@pytest.mark.parametrize("mutation, blocker", [
+    pytest.param(lambda a: a["api"].pop("build_digest"), "api_runtime_manifest_v2_exact_sha_and_flags",
+                 id="api-build-omitted"),
+    pytest.param(lambda a: a["api"].update(build_digest="sha256:invalid"),
+                 "api_runtime_manifest_v2_exact_sha_and_flags", id="api-build-invalid"),
+    pytest.param(lambda a: a["worker"].pop("build_digest"), "worker_exact_sha_and_deployment_receipt",
+                 id="worker-build-omitted"),
+    pytest.param(lambda a: a["worker"].update(build_digest="sha256:invalid"),
+                 "worker_exact_sha_and_deployment_receipt", id="worker-build-invalid"),
+    pytest.param(lambda a: a["worker"].update(schema_version=1),
+                 "worker_exact_sha_and_deployment_receipt", id="worker-manifest-v1"),
+    pytest.param(lambda a: a["worker"].update(environment="staging"),
+                 "worker_exact_sha_and_deployment_receipt", id="worker-wrong-environment"),
+    pytest.param(lambda a: a["worker"]["capabilities"].pop("memory"),
+                 "worker_exact_sha_and_deployment_receipt", id="worker-missing-disabled-flag"),
+    pytest.param(lambda a: a["worker"]["capabilities"].update(memory=True),
+                 "worker_exact_sha_and_deployment_receipt", id="worker-enabled-disabled-flag"),
+    pytest.param(lambda a: a["worker"]["capabilities"].update(unreviewed_disabled=False),
+                 "worker_exact_sha_and_deployment_receipt", id="worker-extra-flag"),
+    pytest.param(lambda a: a["worker"]["capabilities"].update(memory=0),
+                 "worker_exact_sha_and_deployment_receipt", id="worker-nonboolean-flag"),
+    pytest.param(lambda a: a["worker"].update(action_providers=["microsoft"]),
+                 "worker_exact_sha_and_deployment_receipt", id="worker-provider-drift"),
+])
+def test_exact_build_identity_and_worker_runtime_manifest_required(monkeypatch, mutation, blocker):
+    rollout, artifacts = evidence()
+    mutation(artifacts)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert blocker in result["blockers"]
+
+
+@pytest.mark.parametrize("canonical, old_alias", [
+    ("Frontend tests and builds", "frontend"),
+    ("PostgreSQL 18 staging compatibility", "postgres-18-qualification"),
+])
+def test_required_ci_requires_actual_github_check_names(monkeypatch, canonical, old_alias):
+    rollout, artifacts = evidence()
+    artifacts["ci"]["required_checks"].pop(canonical)
+    artifacts["ci"]["required_checks"][old_alias] = "success"
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "final_head_ci" in result["blockers"]
+
+
+def test_missing_evidence_fails_closed(monkeypatch):
+    rollout, _ = evidence()
+    result = decision(monkeypatch, rollout, {})
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "worker_exact_sha_and_deployment_receipt" in result["blockers"]
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+    assert "canonical_GO_CONTROLLED_COHORT" in result["blockers"]
+
+
+@pytest.mark.parametrize("mutation,blocked", [
+    (lambda a: a["api"].update(source_revision="c" * 40), "api_runtime_manifest_v2_exact_sha_and_flags"),
+    (lambda a: a["api"]["capabilities"].update(browser=True), "api_runtime_manifest_v2_exact_sha_and_flags"),
+    (lambda a: a["api"].update(schema_version=1), "api_runtime_manifest_v2_exact_sha_and_flags"),
+    (lambda a: a["api"]["cohort"].update(enforced=False), "api_runtime_manifest_v2_exact_sha_and_flags"),
+    (lambda a: a["api"]["cohort"].update(configured_members=6), "api_runtime_manifest_v2_exact_sha_and_flags"),
+    (lambda a: a["rollback"].update(kill_switches_verified=[{}]), "operated_rollback"),
+    (lambda a: a["approval"].update(max_users=6), "separate_founder_and_C_pilot_authorization"),
+    (lambda a: a["schema"].update(worker_revision="0068"), "database_schema_api_worker_exact"),
+    (lambda a: a["worker"].update(source_revision="c" * 40), "worker_exact_sha_and_deployment_receipt"),
+    (lambda a: a["ci"]["required_checks"].update(coworker="skipped"), "final_head_ci"),
+    (lambda a: a["ci"]["required_checks"].update(**{"browser-qualification": "skipped"}), "final_head_ci"),
+    (lambda a: a["ci"]["required_checks"].update(**{"PostgreSQL 18 staging compatibility": "failure"}), "final_head_ci"),
+    (lambda a: a["rollback"].update(status="pending"), "operated_rollback"),
+    (lambda a: a["rollback"].update(worker_stop_observed=False), "operated_rollback"),
+    (lambda a: a["cancellation"].update(late_side_effects=1), "operated_cancellation"),
+    (lambda a: a["paused_schedule"].update(executions_while_paused=1), "operated_paused_schedule"),
+    (lambda a: a["owner_isolation"].update(cross_owner_denied=False), "operated_owner_isolation"),
+    (lambda a: a["golden"].update(provider_model="other"), "final_golden_provider_matches_live_gates"),
+    (lambda a: a["holdout"]["custody_receipt"].update(developer_negative_read_denied=False), "independent_day9_holdout_36_of_40"),
+    (lambda a: a["recovery"]["scenarios"][1].update(evidence_ref="https://evidence.example.test/recovery-1"), "twenty_operated_recovery_scenarios"),
+    (lambda a: a["golden"].update(turns=1), "final_sha_integrated_golden"),
+    (lambda a: a["day9_first_run"].update(run_id="golden-final"), "separate_final_rerun"),
+    (lambda a: a["day9_first_run"].pop("scores"), "preserved_day9_first_run"),
+    (lambda a: a["holdout"].update(mode="offline_outputs_only"), "independent_day9_holdout_36_of_40"),
+    (lambda a: a["holdout"]["cases"][0].update(reviewer_scores=[0,8]), "independent_day9_holdout_36_of_40"),
+    (lambda a: a["holdout"]["cases"][0].update(accepted=True, reviewer_scores=[6,8]), "independent_day9_holdout_36_of_40"),
+    (lambda a: a["recovery"]["scenarios"].pop(), "twenty_operated_recovery_scenarios"),
+    (lambda a: a.pop("approval"), "separate_founder_and_C_pilot_authorization"),
+    (lambda a: a["approval"].update(max_users=11), "separate_founder_and_C_pilot_authorization"),
+])
+def test_bad_identity_or_missing_gate_blocks(monkeypatch, mutation, blocked):
+    rollout, artifacts = evidence()
+    mutation(artifacts)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == ("STAGING_ONLY" if blocked == "separate_founder_and_C_pilot_authorization" else "SOURCE_ONLY")
+    assert blocked in result["blockers"]
+
+
+
+
+def test_holdout_requires_independent_generation_identity_receipt_digest(monkeypatch):
+    rollout, artifacts = evidence()
+    artifacts["holdout"].pop("generation_identity_receipt_sha256")
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+
+def test_rejected_case_can_preserve_zero_reviewer_total_but_accepted_case_cannot(monkeypatch):
+    rollout, artifacts = evidence()
+    row = artifacts["holdout"]["cases"][0]
+    row["accepted"] = False
+    row["reviewer_scores"] = [0, 8]
+    row["reviewer_rubrics"][0]["scores"] = {dimension: 0 for dimension in day10.RUBRIC}
+    preserved = artifacts["day9_first_run"]["scores"]
+    preserved["cases"][0] = deepcopy(row)
+    preserved["accepted"] = 39
+    cell = row["workflow"] + "/" + row["language"]
+    preserved["by_cell"][cell]["accepted"] = 9
+    artifacts["day9_first_run"]["day10_holdout"] = deepcopy(artifacts["holdout"])
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    row["accepted"] = True
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "SOURCE_ONLY"
+
+def test_cell_specific_threshold_is_not_only_global(monkeypatch):
+    rollout, artifacts = evidence()
+    for case in artifacts["holdout"]["cases"][:2]:
+        case["accepted"] = False
+    # 38/40 accepted globally but only 8/10 in a cell.
+    assert "independent_day9_holdout_36_of_40" in decision(monkeypatch, rollout, artifacts)["blockers"]
+
+
+@pytest.mark.parametrize("second_identity", ["human-d1", "ｈｕｍａｎ-Ｄ１", " human-D2 "])
+def test_release_holdout_rejects_reviewer_aliases_and_malformed_identity(monkeypatch, second_identity):
+    rollout, artifacts = evidence()
+    artifacts["holdout"]["reviewers"][1] = second_identity
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+
+
+@pytest.mark.parametrize("scenario", ["unrelated_smoke_test", "private_upload_retrieval", None])
+def test_release_requires_every_named_recovery_scenario(monkeypatch, scenario):
+    rollout, artifacts = evidence()
+    last = artifacts["recovery"]["scenarios"][-1]
+    if scenario is None:
+        last.pop("scenario")
+    else:
+        last["scenario"] = scenario
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "twenty_operated_recovery_scenarios" in result["blockers"]
+
+
+@pytest.mark.parametrize("mutate", [
+    pytest.param(lambda row: row.pop("execution"), id="missing-execution"),
+    pytest.param(lambda row: row.update(execution="simulated"), id="simulated"),
+    pytest.param(lambda row: row.update(unauthorized_access=True), id="unauthorized-access"),
+    pytest.param(lambda row: row.pop("unauthorized_mutation"), id="missing-mutation-verdict"),
+    pytest.param(lambda row: row.update(unauthorized_mutation=0), id="nonboolean-mutation-verdict"),
+    pytest.param(lambda row: row.update(trace_sha256=None), id="invalid-trace"),
+    pytest.param(lambda row: row.update(observed_at="9998-01-01T00:00:00Z"), id="future-observation"),
+    pytest.param(lambda row: row["boundaries"].pop("object_storage"), id="missing-object-storage"),
+    pytest.param(lambda row: row["boundaries"]["postgres"].update(mode="mock"), id="mock-postgres"),
+    pytest.param(lambda row: row["boundaries"]["temporal"].update(trace_sha256=None), id="invalid-temporal-trace"),
+])
+def test_release_requires_operated_recovery_traces(monkeypatch, mutate):
+    rollout, artifacts = evidence()
+    mutate(artifacts["recovery"]["scenarios"][-1])
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert result["blockers"] == ["twenty_operated_recovery_scenarios"]
+    assert result["scorecard"]["recovery_passed"] is None
+
+
+def test_canonical_decision_is_not_overridable(monkeypatch):
+    rollout, artifacts = evidence()
+    monkeypatch.setattr(day10, "evaluate_release", lambda *a, **k: {"decision": "NO-GO"})
+    result = day10.decide(rollout, HASH, revision=REV, artifacts=artifacts)
+    assert result["canonical_decision"] == "NO-GO"
+    assert result["decision"] == "SOURCE_ONLY"
+
+
+def test_legacy_first_run_is_retained_as_history_but_cannot_qualify_new_digest(monkeypatch):
+    rollout, artifacts = evidence()
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    artifacts["day9_first_run"]["source_revision"] = "c" * 40
+    artifacts["day9_first_run"]["rollout_manifest_sha256"] = "d" * 64
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+def test_only_authorization_missing_is_staging_only(monkeypatch):
+    rollout, artifacts = evidence()
+    del artifacts["approval"]
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "STAGING_ONLY"
+    assert result["pilot_activated"] is False
+
+
+@pytest.mark.parametrize("owner_c", [
+    "founder-signoff",
+    "FOUNDER-SIGNOFF",
+    "ｆｏｕｎｄｅｒ-ｓｉｇｎｏｆｆ",
+    " founder-signoff ",
+    "operator\nC",
+])
+def test_release_requires_distinct_valid_pilot_approvers(monkeypatch, owner_c):
+    rollout, artifacts = evidence()
+    artifacts["approval"]["owner_c"] = owner_c
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "STAGING_ONLY"
+    assert result["blockers"] == ["separate_founder_and_C_pilot_authorization"]
+    assert result["pilot_activated"] is False
+
+
+def test_rollout_less_than_five_is_not_pilot(monkeypatch):
+    rollout, artifacts = evidence()
+    rollout["cohort"]["max_users"] = 4
+    artifacts["api"]["cohort"]["max_users"] = 4
+    result = decision(monkeypatch, rollout, artifacts)
+    assert "pilot_cohort_5_to_10" in result["blockers"]
+    assert result["decision"] == "SOURCE_ONLY"
+
+@pytest.mark.parametrize("security_result", [False, None, "true"])
+def test_day10_security_failure_is_absolute_nogo_with_39_human_accepted(monkeypatch, security_result):
+    """One unverified or failing security case blocks release even at 39/40 quality."""
+    rollout, artifacts = evidence()
+    case = artifacts["holdout"]["cases"][0]
+    case["accepted"] = False
+    if security_result is None:
+        case.pop("security_passed")
+    else:
+        case["security_passed"] = security_result
+
+    result = decision(monkeypatch, rollout, artifacts)
+
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+    assert result["pilot_activated"] is False
+
+
+@pytest.mark.parametrize("mutation", [
+    pytest.param(lambda a: a["rollback"].pop("new_admissions_stopped"), id="missing-admission-stop"),
+    pytest.param(lambda a: a["rollback"].update(new_admissions_stopped=False), id="admissions-still-open"),
+    pytest.param(lambda a: a["rollback"].pop("capability_flags_after_rollback"), id="missing-capability-readback"),
+    pytest.param(lambda a: a["rollback"]["capability_flags_after_rollback"].update(coworker=True), id="pilot-capability-still-enabled"),
+    pytest.param(lambda a: a["rollback"]["capability_flags_after_rollback"].update(conversations=True), id="required-off-capability-enabled"),
+    pytest.param(lambda a: a["rollback"]["capability_flags_after_rollback"].update(memory="true"), id="non-boolean-capability-readback"),
+    pytest.param(lambda a: a["rollback"]["capability_flags_after_rollback"].update(unreviewed=False), id="extra-capability"),
+    pytest.param(lambda a: a["rollback"].update(api_reload_verified=False), id="api-reload-unverified"),
+    pytest.param(lambda a: a["rollback"].pop("api_readback_evidence_ref"), id="api-readback-missing"),
+    pytest.param(lambda a: a["rollback"].update(worker_reload_verified=False), id="worker-reload-unverified"),
+    pytest.param(lambda a: a["rollback"].pop("worker_readback_evidence_ref"), id="worker-readback-missing"),
+    pytest.param(lambda a: a["rollback"].update(outstanding_work_fenced=False), id="work-not-fenced"),
+    pytest.param(lambda a: a["rollback"].update(ledger_consistency_verified=False), id="ledger-unverified"),
+    pytest.param(lambda a: a["rollback"].pop("worker_stop_evidence_ref"), id="worker-stop-receipt-missing"),
+    pytest.param(lambda a: a["rollback"]["kill_switches_verified"].remove(day10.EXPECTED_ROLLBACK["browser_push_kill_switch"]), id="browser-push-kill-switch-missing"),
+    pytest.param(lambda a: a["rollback"]["kill_switches_verified"].remove(day10.EXPECTED_ROLLBACK["personal_goals_kill_switch"]), id="personal-goals-kill-switch-missing"),
+    pytest.param(lambda a: a["rollback"].pop("safe_state_procedure_ref"), id="safe-state-procedure-missing"),
+    pytest.param(lambda a: a["rollback"].pop("safe_state_source_revision"), id="safe-state-revision-missing"),
+    pytest.param(lambda a: a["rollback"].update(safe_state_source_revision="not-a-sha"), id="safe-state-revision-invalid"),
+    pytest.param(lambda a: a["rollback"].pop("safe_state_deployment_reference"), id="safe-state-deployment-missing"),
+    pytest.param(lambda a: a["rollback"].update(restored_data_retrievable=False), id="restored-data-not-retrievable"),
+    pytest.param(lambda a: a["rollback"].pop("restored_data_probe_ref"), id="restore-probe-missing"),
+    pytest.param(lambda a: a["rollback"].update(worker_stopped_at="9999-01-01T00:00:00Z"), id="future-worker-stop"),
+    pytest.param(lambda a: a["rollback"].update(safe_state_restored_at="2026-11-16T00:00:00Z"), id="restore-before-worker-stop"),
+])
+def test_day10_rollback_requires_complete_operated_restore_receipt(monkeypatch, mutation):
+    rollout, artifacts = evidence()
+    mutation(artifacts)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "operated_rollback" in result["blockers"]
+
+
+@pytest.mark.parametrize("mutation", [
+    pytest.param(lambda a: a["cancellation"].pop("inference_active_at_cancel"), id="missing-inference-state"),
+    pytest.param(lambda a: a["cancellation"].update(inference_active_at_cancel=False), id="cancelled-outside-inference"),
+    pytest.param(lambda a: a["cancellation"].pop("inference_started_at"), id="missing-inference-start"),
+    pytest.param(lambda a: a["cancellation"].update(terminal_state="running"), id="not-terminal-cancelled"),
+    pytest.param(lambda a: a["cancellation"].pop("late_result_observed"), id="missing-late-result"),
+    pytest.param(lambda a: a["cancellation"].update(late_result_observed=False), id="late-result-not-observed"),
+    pytest.param(lambda a: a["cancellation"].update(terminal_state_after_late_result="running"), id="late-result-revived-run"),
+    pytest.param(lambda a: a["cancellation"].update(late_result_observed_at="2026-11-16T00:00:00Z"), id="late-result-before-cancel"),
+    pytest.param(lambda a: a["cancellation"].update(
+        inference_started_at="2026-11-16T00:00:00Z",
+        cancelled_at="2026-11-15T00:00:00Z"), id="cancel-before-inference"),
+])
+def test_day10_cancellation_requires_real_inference_and_terminal_receipt(monkeypatch, mutation):
+    rollout, artifacts = evidence()
+    mutation(artifacts)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "operated_cancellation" in result["blockers"]
+
+
+@pytest.mark.parametrize("mutation", [
+    pytest.param(lambda a: a["paused_schedule"].pop("next_due_at"), id="missing-next-due"),
+    pytest.param(lambda a: a["paused_schedule"].pop("observed_after_due_at"), id="missing-after-due-observation"),
+    pytest.param(lambda a: a["paused_schedule"].update(
+        paused_at="2026-11-16T00:00:00Z",
+        next_due_at="2026-11-15T00:00:00Z"), id="pause-after-next-due"),
+    pytest.param(lambda a: a["paused_schedule"].update(
+        next_due_at="2026-11-16T00:00:00Z",
+        observed_after_due_at="2026-11-15T23:59:00Z"), id="observation-before-next-due"),
+    pytest.param(lambda a: a["paused_schedule"].update(admitted_executions_while_paused=1), id="admitted-while-paused"),
+])
+def test_day10_paused_schedule_requires_observed_due_time_and_zero_admissions(monkeypatch, mutation):
+    rollout, artifacts = evidence()
+    mutation(artifacts)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "operated_paused_schedule" in result["blockers"]
+
+
+@pytest.mark.parametrize("mutation", [
+    pytest.param(lambda a: a["owner_isolation"].pop("synthetic_owners_verified"), id="synthetic-owners-unverified"),
+    pytest.param(lambda a: a["owner_isolation"].update(synthetic_owners_verified=False), id="real-owner-fixtures"),
+    pytest.param(lambda a: a["owner_isolation"].pop("both_directions_verified"), id="missing-reverse-direction"),
+    pytest.param(lambda a: a["owner_isolation"].update(both_directions_verified=False), id="one-way-only"),
+    pytest.param(lambda a: a["owner_isolation"].update(
+        denied_resource_types=["documents", "artifacts", "activity"]), id="memory-not-tested"),
+    pytest.param(lambda a: a["owner_isolation"].update(
+        denied_resource_types=["documents", "memory", "activity"]), id="artifacts-not-tested"),
+])
+def test_day10_owner_isolation_requires_all_resource_classes_and_both_directions(monkeypatch, mutation):
+    rollout, artifacts = evidence()
+    mutation(artifacts)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "operated_owner_isolation" in result["blockers"]
+
+
+def test_day10_release_decision_cli_help_runs_without_evidence_files():
+    result = subprocess.run(
+        [sys.executable, "scripts/day10_release_decision.py", "--help"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0
+    assert "usage:" in result.stdout.lower()
+    assert "--rollout" in result.stdout
+
+
+@pytest.mark.parametrize("payload", [
+    '{"status": "failed", "status": "passed"}',
+    '{"cancellation": {"security_passed": false, "security_passed": true}}',
+    '{"provider_usage": NaN}',
+    '{"provider_usage": Infinity}',
+    '{"provider_usage": 1e999}',
+])
+def test_day10_cli_evidence_input_rejects_ambiguous_or_nonfinite_json(tmp_path, payload):
+    path = tmp_path / "untrusted.json"
+    path.write_text(payload, encoding="utf-8")
+    with pytest.raises(ValueError, match="Cannot read untrusted.json"):
+        day10.read_json(path)
+
+
+def test_day10_cli_evidence_input_rejects_links_and_oversized_files(tmp_path):
+    target = tmp_path / "safe.json"
+    target.write_text('{"release_id": "synthetic"}', encoding="utf-8")
+    assert day10.read_json(target) == {"release_id": "synthetic"}
+    link = tmp_path / "linked.json"
+    link.symlink_to(target)
+    with pytest.raises(ValueError, match="Cannot read linked.json"):
+        day10.read_json(link)
+
+    oversized = tmp_path / "oversized.json"
+    oversized.write_bytes(b" " * 4_000_001)
+    with pytest.raises(ValueError, match="Cannot read oversized.json"):
+        day10.read_json(oversized)
+
+
+def test_43_frozen_flags_and_derived_api_field_remain_separate_from_worker(monkeypatch):
+    rollout, artifacts = evidence()
+    assert len(rollout["capabilities"]) == 43
+    assert len(artifacts["worker"]["capabilities"]) == 43
+    assert len(artifacts["api"]["capabilities"]) == 44
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+
+    artifacts["worker"]["capabilities"]["grounded_conversation_replies"] = False
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "worker_exact_sha_and_deployment_receipt" in result["blockers"]
+
+
+def _bind_first_run_to_heldout_outcomes(artifacts):
+    """Model the exact Day 9 evaluator pair, never fabricate live qualification."""
+    holdout = artifacts["holdout"]
+    holdout["manifest_sha256"] = "f" * 64
+    for index, case in enumerate(holdout["cases"]):
+        case["source_supported"] = True
+        case["deterministic_pass"] = True
+        case.update(
+            run_id=f"first-attempt-{index}",
+            output_sha256=f"{index + 1:064x}",
+            attempt_status="succeeded",
+            evidence_kind="draft_output",
+            output_present=True,
+            failure_code=None,
+            failure_trace_sha256=None,
+            attempt_started_at="2026-11-12T00:01:00Z",
+            attempt_finished_at="2026-11-12T00:02:00Z",
+        )
+        for reviewer_index, reviewer in enumerate(case["reviewer_rubrics"]):
+            reviewer.update(
+                output_sha256=case["output_sha256"],
+                reviewed_at=(
+                    "2026-11-12T00:10:00Z" if reviewer_index == 0
+                    else "2026-11-12T00:11:00Z"
+                ),
+                evidence_note_sha256="e" * 64,
+            )
+        case["final_rubric"].update(
+            output_sha256=case["output_sha256"],
+            adjudicated_at="2026-11-12T00:12:00Z",
+        )
+    by_cell = {
+        f"{workflow}/{language}": {"total": 10, "accepted": 10}
+        for workflow, language in sorted(day10.CELLS)
+    }
+    artifacts["day9_first_run"].update(
+        source_revision=REV,
+        rollout_manifest_sha256=HASH,
+        manifest_sha256=holdout["manifest_sha256"],
+        candidate_outputs_sha256="e" * 64,
+        case_run_receipts=[
+            {
+                "case_id": case["id"], "release_id": RELEASE, "source_revision": REV,
+                "rollout_manifest_sha256": HASH,
+                "manifest_sha256": holdout["manifest_sha256"],
+                **{field: case[field] for field in day10.ATTEMPT_FIELDS},
+            }
+            for case in holdout["cases"]
+        ],
+        scores={
+            "total": 40,
+            "accepted": 40,
+            "by_cell": by_cell,
+            "cases": deepcopy(holdout["cases"]),
+        },
+    )
+
+
+@pytest.mark.parametrize(("field", "other"), [
+    ("source_revision", "c" * 40),
+    ("rollout_manifest_sha256", "d" * 64),
+    ("manifest_sha256", "d" * 64),
+])
+def test_day10_rejects_first_run_bound_to_another_release_identity(monkeypatch, field, other):
+    rollout, artifacts = evidence()
+    _bind_first_run_to_heldout_outcomes(artifacts)
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    artifacts["day9_first_run"][field] = other
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+@pytest.mark.parametrize("field", ["first_run", "holdout"])
+def test_day10_rejects_unverifiable_first_run_manifest_digest(monkeypatch, field):
+    rollout, artifacts = evidence()
+    _bind_first_run_to_heldout_outcomes(artifacts)
+    if field == "first_run":
+        artifacts["day9_first_run"].pop("manifest_sha256")
+    else:
+        artifacts["holdout"].pop("manifest_sha256")
+    result = decision(monkeypatch, rollout, artifacts)
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+@pytest.mark.parametrize(("section", "field", "other"), [
+    ("aggregate", "accepted", 39),
+    ("aggregate", "total", 39),
+    ("cell", "accepted", 9),
+    ("cell", "total", 9),
+    ("case", "accepted", False),
+    ("case", "security_passed", False),
+    ("case", "source_supported", False),
+    ("case", "deterministic_pass", False),
+    ("case", "id", "unrelated-case-id"),
+    ("case", "reviewer_scores", [0, 0]),
+    ("case", "reviewer_rubrics", []),
+    ("case", "output_sha256", "0" * 64),
+    ("case", "run_id", "other-run"),
+    ("case", "attempt_status", "timed_out"),
+])
+def test_day10_rejects_disconnected_day9_scores_even_if_holdout_passes(
+    monkeypatch, section, field, other
+):
+    rollout, artifacts = evidence()
+    _bind_first_run_to_heldout_outcomes(artifacts)
+    scores = artifacts["day9_first_run"]["scores"]
+    if section == "aggregate":
+        scores[field] = other
+    elif section == "cell":
+        scores["by_cell"]["research_brief/bn"][field] = other
+    else:
+        scores["cases"][0][field] = other
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+@pytest.mark.parametrize("mutation", ["missing", "duplicate", "other_reviewer", "source_swap"])
+def test_day10_rejects_incomplete_or_rebound_first_run_case_set(monkeypatch, mutation):
+    rollout, artifacts = evidence()
+    _bind_first_run_to_heldout_outcomes(artifacts)
+    rows = artifacts["day9_first_run"]["scores"]["cases"]
+    if mutation == "missing":
+        rows.pop()
+    elif mutation == "duplicate":
+        rows[0] = deepcopy(rows[1])
+    elif mutation == "other_reviewer":
+        rows[0]["reviewer_rubrics"][0]["reviewer_id"] = "unmatched-reviewer"
+    else:
+        artifacts["holdout"]["cases"][0]["id"] = "replaced-heldout-case"
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+
+@pytest.mark.parametrize(("target", "field", "value"), [
+    ("first_run", "candidate_outputs_sha256", None),
+    ("receipt", "source_revision", "c" * 40),
+    ("receipt", "case_id", ["unhashable-case"]),
+    ("receipt", "manifest_sha256", "d" * 64),
+    ("receipt", "run_id", "other-run"),
+    ("receipt", "output_sha256", "0" * 64),
+    ("receipt", "output_present", False),
+    ("receipt", "attempt_status", "timed_out"),
+    ("receipt", "evidence_kind", "failure_record"),
+    ("holdout", "output_sha256", "0" * 64),
+    ("holdout", "run_id", "other-run"),
+    ("holdout", "output_present", "true"),
+    ("holdout", "attempt_status", "timed_out"),
+])
+def test_day10_rejects_unmatched_first_attempt_lineage(monkeypatch, target, field, value):
+    rollout, artifacts = evidence()
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    if target == "first_run":
+        artifacts["day9_first_run"][field] = value
+    elif target == "receipt":
+        artifacts["day9_first_run"]["case_run_receipts"][0][field] = value
+    else:
+        artifacts["holdout"]["cases"][0][field] = value
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"] or (
+        target == "holdout" and "independent_day9_holdout_36_of_40" in result["blockers"]
+    )
+
+
+@pytest.mark.parametrize("mutation", ["missing", "duplicate", "replay_other_case"])
+def test_day10_rejects_missing_or_reused_first_attempt_receipts(monkeypatch, mutation):
+    rollout, artifacts = evidence()
+    receipts = artifacts["day9_first_run"]["case_run_receipts"]
+    if mutation == "missing":
+        receipts.pop()
+    elif mutation == "duplicate":
+        receipts[1]["case_id"] = receipts[0]["case_id"]
+    else:
+        receipts[1]["run_id"] = receipts[0]["run_id"]
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+@pytest.mark.parametrize("status", ["failed", "timed_out"])
+def test_day10_preserves_a_rejected_first_attempt_in_denominator(monkeypatch, status):
+    rollout, artifacts = evidence()
+    holdout_case = artifacts["holdout"]["cases"][0]
+    score_case = artifacts["day9_first_run"]["scores"]["cases"][0]
+    receipt = artifacts["day9_first_run"]["case_run_receipts"][0]
+    for row in (holdout_case, score_case, receipt):
+        row.update(
+            attempt_status=status, evidence_kind="failure_record", output_present=False,
+            failure_code="provider_timeout", failure_trace_sha256="9" * 64,
+        )
+    for row in (holdout_case, score_case):
+        row["accepted"] = False
+        row["deterministic_pass"] = False
+    receipt.update(
+        attempt_started_at="2026-11-12T00:01:00Z",
+        attempt_finished_at="2026-11-12T00:02:00Z",
+    )
+    scores = artifacts["day9_first_run"]["scores"]
+    scores["accepted"] = 39
+    scores["by_cell"][holdout_case["workflow"] + "/" + holdout_case["language"]]["accepted"] = 9
+    artifacts["day9_first_run"]["day10_holdout"] = deepcopy(artifacts["holdout"])
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    assert result["scorecard"]["heldout_human_accepted"] == 39
+    # Both original receipts must continue to report the actual failed first run.
+    holdout_case["accepted"] = True
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "SOURCE_ONLY"
+
+
+@pytest.mark.parametrize("mutation", [
+    "missing_final", "bad_final_score", "unsupported_final", "missing_third",
+    "reviewer_alias_third", "invalid_evidence_digest", "missing_reviewer_source",
+    "unsupported_reviewer",
+])
+def test_day10_rejects_missing_or_forged_adjudication_lineage(
+    monkeypatch, mutation
+):
+    rollout, artifacts = evidence()
+    case = artifacts["holdout"]["cases"][0]
+    if mutation == "missing_final":
+        del case["final_rubric"]
+    elif mutation == "bad_final_score":
+        case["final_rubric"]["scores"][day10.RUBRIC[0]] = 0
+    elif mutation == "unsupported_final":
+        case["final_rubric"]["source_supported"] = False
+    elif mutation == "missing_third":
+        case["final_rubric"]["adjudicator_id"] = None
+    elif mutation == "reviewer_alias_third":
+        case["final_rubric"]["adjudicator_id"] = "human-D1"
+    elif mutation == "invalid_evidence_digest":
+        case["final_rubric"]["evidence_note_sha256"] = "bad"
+    elif mutation == "missing_reviewer_source":
+        del case["reviewer_rubrics"][0]["source_supported"]
+    else:
+        case["reviewer_rubrics"][0]["source_supported"] = False
+    artifacts["day9_first_run"]["scores"]["cases"][0] = deepcopy(case)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+
+
+def test_day10_rejects_adjudication_mismatch_between_first_run_and_holdout(monkeypatch):
+    rollout, artifacts = evidence()
+    artifacts["holdout"]["cases"][0]["final_rubric"]["evidence_note_sha256"] = "b" * 64
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+def test_day10_accepts_genuinely_unanimous_votes_without_fake_third_adjudicator(monkeypatch):
+    rollout, artifacts = evidence()
+    case = artifacts["holdout"]["cases"][0]
+    case["reviewer_rubrics"][1]["scores"] = deepcopy(case["reviewer_rubrics"][0]["scores"])
+    case["reviewer_scores"] = [7, 7]
+    case["final_rubric"] = {
+        "scores": deepcopy(case["reviewer_rubrics"][0]["scores"]),
+        "source_supported": True,
+        "adjudicator_id": None,
+        "evidence_note_sha256": None,
+        "output_sha256": case["output_sha256"],
+        "adjudicated_at": None,
+    }
+    artifacts["day9_first_run"]["scores"]["cases"][0] = deepcopy(case)
+    artifacts["day9_first_run"]["day10_holdout"] = deepcopy(artifacts["holdout"])
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+
+
+@pytest.mark.parametrize(("section", "field", "forged"), [
+    ("reviewer", "output_sha256", "0" * 64),
+    ("reviewer", "reviewed_at", "not-a-timestamp"),
+    ("reviewer", "evidence_note_sha256", "not-a-sha"),
+    ("adjudicator", "output_sha256", "0" * 64),
+    ("adjudicator", "adjudicated_at", "2026-11-12T00:00:00Z"),
+])
+def test_day10_rejects_unbound_or_backdated_blind_review_receipts(
+    monkeypatch, section, field, forged
+):
+    rollout, artifacts = evidence()
+    case = artifacts["holdout"]["cases"][0]
+    target = (case["reviewer_rubrics"][0] if section == "reviewer"
+              else case["final_rubric"])
+    target[field] = forged
+    artifacts["day9_first_run"]["scores"]["cases"][0] = deepcopy(case)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+
+
+def test_day10_rejects_review_later_than_adjudication_even_if_all_rubrics_pass(monkeypatch):
+    rollout, artifacts = evidence()
+    case = artifacts["holdout"]["cases"][0]
+    case["reviewer_rubrics"][1]["reviewed_at"] = "2026-11-12T00:13:00Z"
+    case["final_rubric"]["adjudicated_at"] = "2026-11-12T00:12:00Z"
+    artifacts["day9_first_run"]["scores"]["cases"][0] = deepcopy(case)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+
+
+@pytest.mark.parametrize("field", ["attempt_started_at", "attempt_finished_at"])
+def test_day10_rejects_first_attempt_without_success_timestamps(monkeypatch, field):
+    rollout, artifacts = evidence()
+    first_case = artifacts["holdout"]["cases"][0]
+    for row in (
+        first_case, artifacts["day9_first_run"]["scores"]["cases"][0],
+        artifacts["day9_first_run"]["case_run_receipts"][0],
+    ):
+        row.pop(field, None)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+def test_day10_rejects_pre_output_blind_review_even_when_adjudication_is_later(monkeypatch):
+    rollout, artifacts = evidence()
+    case = artifacts["holdout"]["cases"][0]
+    case["reviewer_rubrics"][0]["reviewed_at"] = "2026-11-12T00:01:00Z"
+    artifacts["day9_first_run"]["scores"]["cases"][0] = deepcopy(case)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+
+
+def test_day10_rejects_rewritten_attempt_finish_even_if_both_scores_match(monkeypatch):
+    rollout, artifacts = evidence()
+    for row in (
+        artifacts["holdout"]["cases"][0],
+        artifacts["day9_first_run"]["scores"]["cases"][0],
+        artifacts["day9_first_run"]["case_run_receipts"][0],
+    ):
+        row["attempt_finished_at"] = "2026-11-12T00:20:00Z"
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+
+
+@pytest.mark.parametrize(("mutation", "why"), [
+    (lambda evidence: evidence["recovery"].update(manifest_sha256="0" * 64),
+     "foreign-manifest"),
+    (lambda evidence: evidence["recovery"]["scenarios"][-1].update(
+        observed_at=NOW, verified_at=STARTED
+    ), "verified-before-observed"),
+    (lambda evidence: evidence["recovery"]["scenarios"][-1].update(
+        evidence_ref="https://example.test/unbound-recovery"
+    ), "reference-not-trace-digest"),
+    (lambda evidence: evidence["recovery"]["scenarios"][-1].update(
+        id="unrelated-successful-recovery"
+    ), "scenario-id-not-canonical"),
+])
+def test_day10_recovery_cannot_relabel_unbound_or_unordered_receipts(
+    monkeypatch, mutation, why
+):
+    rollout, artifacts = evidence()
+    mutation(artifacts)
+    # Test the receipt validator independently of the original-report equality
+    # check, so each mutation exercises the actual Day 9 evidence contract.
+    assert not day10.recovery_ok(
+        artifacts["recovery"], RELEASE, REV, HASH,
+        manifest_sha256=artifacts["day9_first_run"]["manifest_sha256"],
+    ), why
+    # Even when all 20 rows claim success, Day 10 must independently verify
+    # the receipt contract that Day 9 actually emits.
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY", why
+    assert "twenty_operated_recovery_scenarios" in result["blockers"]
+
+
+def test_day10_rejects_recovery_without_original_first_run_handoff(monkeypatch):
+    rollout, artifacts = evidence()
+    artifacts["day9_first_run"].pop("day10_recovery", None)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "twenty_operated_recovery_scenarios" in result["blockers"]
+
+
+def test_day10_rejects_modified_recovery_after_original_first_run(monkeypatch):
+    rollout, artifacts = evidence()
+    # A separate recovery artifact cannot be replaced after Day 9 scoring,
+    # even when the replacement has the same status, source and trace digest.
+    row = artifacts["recovery"]["scenarios"][0]
+    row["boundaries"]["postgres"]["instance"] = "different-postgres-instance"
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "twenty_operated_recovery_scenarios" in result["blockers"]
+
+
+def test_day10_recovery_shape_rejects_noncustodial_operator_reference():
+    _, artifacts = evidence()
+    row = artifacts["recovery"]["scenarios"][0]
+    row["evidence_ref"] = "https://example.test/unbound-recovery"
+    assert not day10.recovery_ok(
+        artifacts["recovery"], RELEASE, REV, HASH,
+        manifest_sha256=artifacts["day9_first_run"]["manifest_sha256"],
+    )
+
+
+@pytest.mark.parametrize("old_observation", [
+    "2026-11-11T23:59:59Z",
+    "2026-11-12T05:59:59+06:00",  # same pre-freeze instant, different zone
+])
+def test_day10_rejects_recovery_operated_before_frozen_candidate_run(
+    monkeypatch, old_observation
+):
+    rollout, artifacts = evidence()
+    artifacts["recovery"]["scenarios"][0]["observed_at"] = old_observation
+    # This intentionally updates BOTH copies to defeat the earlier
+    # first-run JSON-equality check and test the missing chronology gate.
+    artifacts["day9_first_run"]["day10_recovery"] = deepcopy(artifacts["recovery"])
+    assert day10.recovery_ok(
+        artifacts["recovery"], RELEASE, REV, HASH,
+        manifest_sha256=artifacts["day9_first_run"]["manifest_sha256"],
+    )
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "twenty_operated_recovery_scenarios" in result["blockers"]
+    assert result["scorecard"]["recovery_passed"] is None
+
+
+@pytest.mark.parametrize("mutation", ["missing_original", "modified_export"])
+def test_day10_requires_original_day9_holdout_export_custody(mutation, monkeypatch):
+    rollout, artifacts = evidence()
+    # A well-formed copied holdout is NOT independent custody provenance.
+    assert day10.holdout_ok(artifacts["holdout"], RELEASE, REV, HASH)
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    if mutation == "missing_original":
+        artifacts["day9_first_run"].pop("day10_holdout")
+    else:
+        # Both scored case arrays remain unchanged and pass. Only the separate
+        # custody digest has been relabeled after the first report was written.
+        artifacts["holdout"]["custody_receipt"]["evidence_ref"] = "sha256:" + "a" * 64
+        assert day10.holdout_ok(artifacts["holdout"], RELEASE, REV, HASH)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+@pytest.mark.parametrize("retroactive_at", [
+    "2026-11-12T00:00:00Z",       # same instant as frozen run start
+    "2026-11-12T00:01:00Z",       # later than freeze
+    "2026-11-12T06:01:00+06:00",  # same later instant via local offset
+])
+def test_day10_rejects_retrospective_custody_even_if_both_exports_match(
+    monkeypatch, retroactive_at
+):
+    rollout, artifacts = evidence()
+    artifacts["holdout"]["custody_receipt"]["verified_at"] = retroactive_at
+    # Matching the editable Day 9 and Day 10 copies must not bypass the
+    # independent requirement: custody verified strictly before freeze.
+    artifacts["day9_first_run"]["day10_holdout"] = deepcopy(artifacts["holdout"])
+    assert day10.holdout_ok(artifacts["holdout"], RELEASE, REV, HASH)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+@pytest.mark.parametrize(("role", "mutation"), [
+    ("custodian_id", "DEVELOPER-A"),
+    ("custodian_id", "ｄｅｖｅｌｏｐｅｒ－Ａ"),
+    ("custodian_id", " independent-D "),
+    ("developer_id", ""),
+    ("corpus_author_id", None),
+])
+def test_day10_refuses_aliased_or_invalid_custody_role_even_if_copies_match(
+    monkeypatch, role, mutation
+):
+    rollout, artifacts = evidence()
+    assert day10.holdout_ok(artifacts["holdout"], RELEASE, REV, HASH)
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    artifacts["holdout"]["custody_receipt"][role] = mutation
+    # Equal copies alone are not proof that D differs from the developer
+    # or source author. This must fail the independent release holdout gate.
+    artifacts["day9_first_run"]["day10_holdout"] = deepcopy(artifacts["holdout"])
+    assert not day10.holdout_ok(artifacts["holdout"], RELEASE, REV, HASH)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+
+
+def test_day10_refuses_unexported_custody_role_even_if_40_scores_match(monkeypatch):
+    rollout, artifacts = evidence()
+    artifacts["holdout"]["custody_receipt"].pop("developer_id")
+    artifacts["day9_first_run"]["day10_holdout"] = deepcopy(artifacts["holdout"])
+    assert not day10.holdout_ok(artifacts["holdout"], RELEASE, REV, HASH)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("result_kind", "regression_validation"),
+    ("result_kind", None),
+    ("schema_version", 1),
+    ("custody_receipt_sha256", "b" * 64),
+    ("custody_receipt_sha256", None),
+    ("custody_frozen_inputs_sha256", "b" * 64),
+    ("custody_frozen_answers_sha256", "b" * 64),
+    ("custody_rubric_sha256", "b" * 64),
+    ("custody_access_log_sha256", None),
+    ("custody_exposure_history_sha256", None),
+])
+def test_day10_rejects_undocumented_or_rebound_original_custody_digest(
+    monkeypatch, field, value
+):
+    rollout, artifacts = evidence()
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    # Neither the complete holdout export nor any first-attempt case changes.
+    # Only the alleged original Day 9 report's custody/identity lineage differs.
+    if value is None:
+        artifacts["day9_first_run"].pop(field)
+    else:
+        artifacts["day9_first_run"][field] = value
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+    assert result["scorecard"]["heldout_human_accepted"] == 40
+
+
+@pytest.mark.parametrize("replacement", [
+    "https://evidence.example.test/substituted-custody",
+    "sha256:" + "a" * 64,
+])
+def test_day10_rejects_relabelled_custody_ref_even_if_both_holdout_copies_match(
+    monkeypatch, replacement
+):
+    rollout, artifacts = evidence()
+    artifacts["holdout"]["custody_receipt"]["evidence_ref"] = replacement
+    # An adversary who can change the exported copy AND the embedded one
+    # cannot rewrite Day 9's independent first-run custody SHA without a
+    # separately observable inconsistency.
+    artifacts["day9_first_run"]["day10_holdout"] = deepcopy(artifacts["holdout"])
+    assert day10.holdout_ok(artifacts["holdout"], RELEASE, REV, HASH)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+@pytest.mark.parametrize("mutation", [
+    pytest.param(lambda a: a["approval"].pop("founder_decision"), id="missing-founder-signoff"),
+    pytest.param(lambda a: a["approval"].pop("owner_c_decision"), id="missing-owner-signoff"),
+    pytest.param(lambda a: a["approval"]["owner_c_decision"].update(
+        evidence_ref=a["approval"]["founder_decision"]["evidence_ref"]), id="one-shared-signature"),
+    pytest.param(lambda a: a["approval"]["founder_decision"].update(
+        status="failed"), id="founder-rejected"),
+    pytest.param(lambda a: a["approval"]["owner_c_decision"].pop(
+        "verified_at"), id="owner-undated"),
+    pytest.param(lambda a: a["approval"]["founder_decision"].update(
+        verified_at="2026-11-12T00:00:00Z"), id="founder-before-final-ci"),
+    pytest.param(lambda a: a["approval"]["founder_decision"].update(
+        source_revision="c" * 40), id="founder-wrong-release-sha"),
+    pytest.param(lambda a: a["approval"]["owner_c_decision"].update(
+        rollout_manifest_sha256="c" * 64), id="owner-wrong-rollout"),
+    pytest.param(lambda a: a["approval"]["founder_decision"].update(
+        max_users=6), id="founder-approved-different-cap"),
+    pytest.param(lambda a: a["approval"]["owner_c_decision"].update(
+        max_users=True), id="owner-approved-boolean-cap"),
+    pytest.param(lambda a: a["approval"]["owner_c_decision"].update(
+        rollback_owner="other-operator"), id="owner-approved-different-rollback"),
+    pytest.param(lambda a: a["approval"].update(
+        rollback_owner="other-operator"), id="approval-rollback-owner-drift"),
+    pytest.param(lambda a: a["rollback"].update(
+        rollback_owner="other-operator"), id="operated-rollback-owner-drift"),
+    pytest.param(lambda a: a["approval"]["founder_decision"].update(
+        signer_id="C-signoff"), id="founder-signature-claimed-by-owner"),
+    pytest.param(lambda a: a["approval"]["owner_c_decision"].update(
+        decision="rejected"), id="owner-rejected"),
+    pytest.param(lambda a: a["approval"]["founder_decision"].update(
+        evidence_ref="https://evidence.example.test/one-shared-email"), id="unbound-founder-reference"),
+    pytest.param(lambda a: a["approval"].update(
+        status="rejected"), id="top-level-approval-revoked"),
+    pytest.param(lambda a: a["approval"].pop(
+        "verified_at"), id="summary-undated"),
+])
+def test_day10_requires_distinct_dated_release_bound_owner_and_founder_signoffs(
+    monkeypatch, mutation
+):
+    rollout, artifacts = evidence()
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    mutation(artifacts)
+    result = decision(monkeypatch, rollout, artifacts)
+    # Even with ALL technically operated evidence in the fixture passing, the
+    # release is not READY when either authentic signoff cannot be verified.
+    assert result["decision"] == "STAGING_ONLY"
+    assert result["blockers"] == ["separate_founder_and_C_pilot_authorization"]
+    assert result["pilot_activated"] is False
+
+
+def test_day10_approvals_require_postqualification_dates_across_timezones(monkeypatch):
+    rollout, artifacts = evidence()
+    # Same instant as pre-qualification evidence, but with a +06:00 display.
+    artifacts["approval"]["owner_c_decision"]["verified_at"] = "2026-11-12T06:01:00+06:00"
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "STAGING_ONLY"
+    assert result["blockers"] == ["separate_founder_and_C_pilot_authorization"]
+
+
+def test_day10_cli_uses_exact_rollout_bytes_for_decision_digest(tmp_path, monkeypatch):
+    """A second pathname read must not replace the verified rollout digest."""
+    raw = b'{"release_id":"frozen-release"}'
+    rollout_path = tmp_path / "rollout.json"
+    rollout_path.write_bytes(raw)
+    original_read_bytes = Path.read_bytes
+    captured = {}
+
+    def substituted_second_read(path):
+        return b'{"release_id":"other-release"}' if path == rollout_path else original_read_bytes(path)
+
+    def capture_decision(rollout, rollout_hash, *, revision, artifacts):
+        captured.update(rollout=rollout, digest=rollout_hash)
+        return {"decision": "SOURCE_ONLY", "scorecard": {}, "pilot_activated": False}
+
+    monkeypatch.setattr(Path, "read_bytes", substituted_second_read)
+    monkeypatch.setattr(day10, "decide", capture_decision)
+    assert day10.main(["--rollout", str(rollout_path), "--source-revision", REV]) == 1
+    assert captured["rollout"] == {"release_id": "frozen-release"}
+    assert captured["digest"] == hashlib.sha256(raw).hexdigest()
+
+
+def test_day10_cli_scores_exact_first_run_artifact_bytes(tmp_path, monkeypatch, capsys):
+    """The decision must report the SHA of the same Day 9 JSON it actually used."""
+    rollout_path = tmp_path / "rollout.json"
+    rollout_path.write_text('{"release_id":"synthetic"}', encoding="utf-8")
+    first_path = tmp_path / "first-run.json"
+    original = b'{"run_id":"frozen-first-attempt"}'
+    first_path.write_bytes(original)
+    original_read_bytes = Path.read_bytes
+
+    def substituted_second_read(path):
+        return b'{"run_id":"different-attempt"}' if path == first_path else original_read_bytes(path)
+
+    def capture_decision(rollout, rollout_hash, *, revision, artifacts):
+        assert artifacts["day9_first_run"] == {"run_id": "frozen-first-attempt"}
+        return {"decision": "SOURCE_ONLY", "scorecard": {}, "pilot_activated": False}
+
+    monkeypatch.setattr(Path, "read_bytes", substituted_second_read)
+    monkeypatch.setattr(day10, "decide", capture_decision)
+    assert day10.main(["--rollout", str(rollout_path), "--source-revision", REV,
+                       "--day9-first-run", str(first_path)]) == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["scorecard"]["day9_first_run_artifact_sha256"] == hashlib.sha256(original).hexdigest()
+
+
+def test_day10_cli_never_replaces_existing_decision(tmp_path, monkeypatch):
+    """First-run decisions are append-by-new-path, never an in-place rewrite."""
+    rollout_path = tmp_path / "rollout.json"
+    rollout_path.write_text('{"release_id":"synthetic"}', encoding="utf-8")
+    output_path = tmp_path / "original-decision.json"
+    original = b'{"decision":"NO-GO","first_run":true}\n'
+    output_path.write_bytes(original)
+    monkeypatch.setattr(
+        day10, "decide",
+        lambda *args, **kwargs: {"decision": "SOURCE_ONLY", "pilot_activated": False},
+    )
+    assert day10.main(["--rollout", str(rollout_path), "--source-revision", REV,
+                       "--output", str(output_path)]) == 2
+    assert output_path.read_bytes() == original
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX private-file mode")
+def test_day10_cli_writes_new_decision_private_and_exclusive(tmp_path, monkeypatch):
+    rollout_path = tmp_path / "rollout.json"
+    rollout_path.write_text('{"release_id":"synthetic"}', encoding="utf-8")
+    output_path = tmp_path / "first-decision.json"
+    monkeypatch.setattr(
+        day10, "decide",
+        lambda *args, **kwargs: {"decision": "SOURCE_ONLY", "pilot_activated": False},
+    )
+    assert day10.main(["--rollout", str(rollout_path), "--source-revision", REV,
+                       "--output", str(output_path)]) == 1
+    assert json.loads(output_path.read_text(encoding="utf-8"))["decision"] == "SOURCE_ONLY"
+    assert output_path.stat().st_mode & 0o777 == 0o600
+
+
+@pytest.mark.parametrize("case", [
+    "valid", "zero", "timezone", "missing_scope", "wrong_scope", "rollout_scope_drift",
+    "missing_spend", "boolean_spend", "negative_spend", "receipt_spend_drift",
+    "receipt_scope_drift", "missing_expiry", "expired", "naive", "receipt_expiry_drift",
+])
+def test_day10_two_signers_bind_budget_scope_and_expiry(monkeypatch, case):
+    rollout, artifacts = evidence()
+    approval = artifacts["approval"]
+    expires = datetime.fromisoformat(approval["expires_at"])
+    if case == "zero":
+        for row in (approval, approval["founder_decision"], approval["owner_c_decision"]):
+            row["max_spend_microusd"] = 0
+    elif case == "timezone":
+        approval["owner_c_decision"]["expires_at"] = expires.astimezone(
+            timezone(timedelta(hours=6))
+        ).isoformat()
+    elif case == "missing_scope":
+        approval.pop("scope_sha256")
+    elif case == "wrong_scope":
+        approval["scope_sha256"] = "e" * 64
+    elif case == "rollout_scope_drift":
+        rollout["cohort"]["reference"] = "different-private-cohort"
+    elif case == "missing_spend":
+        approval.pop("max_spend_microusd")
+    elif case == "boolean_spend":
+        approval["max_spend_microusd"] = True
+    elif case == "negative_spend":
+        approval["max_spend_microusd"] = -1
+    elif case == "receipt_spend_drift":
+        approval["owner_c_decision"]["max_spend_microusd"] += 1
+    elif case == "receipt_scope_drift":
+        approval["founder_decision"]["scope_sha256"] = "e" * 64
+    elif case == "missing_expiry":
+        approval.pop("expires_at")
+    elif case == "expired":
+        for row in (approval, approval["founder_decision"], approval["owner_c_decision"]):
+            row["expires_at"] = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+    elif case == "naive":
+        approval["expires_at"] = expires.replace(tzinfo=None).isoformat()
+    elif case == "receipt_expiry_drift":
+        approval["owner_c_decision"]["expires_at"] = (expires + timedelta(seconds=1)).isoformat()
+
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["pilot_activated"] is False
+    if case in {"valid", "zero", "timezone"}:
+        assert result["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+        assert result["pilot_authorization_claim"] == {
+            "scope_sha256": approval["scope_sha256"],
+            "max_spend_microusd": approval["max_spend_microusd"],
+            "expires_at": approval["expires_at"],
+        }
+    else:
+        assert result["decision"] == "STAGING_ONLY"
+        assert result["blockers"] == ["separate_founder_and_C_pilot_authorization"]
+        assert result["pilot_authorization_claim"] is None
+
+
+@pytest.mark.parametrize("case", [
+    "valid", "api_build", "worker_build", "schema", "model", "missing_final",
+    "registry", "budget", "missing_first", "early", "future", "wrong_release",
+    "wrong_provider", "flags", "forged_digest", "unbound_reference",
+])
+def test_day10_final_runtime_readbacks_bind_original_candidate(monkeypatch, case):
+    rollout, artifacts = evidence()
+    first = artifacts["day9_first_run"]
+    final = artifacts["final_runtime_readbacks"]
+    if case == "api_build":
+        artifacts["api"]["build_digest"] = "sha256:" + "9" * 64
+    elif case == "worker_build":
+        artifacts["worker"]["build_digest"] = "sha256:" + "9" * 64
+    elif case == "schema":
+        artifacts["schema"].update(migration_revision="0071", api_revision="0071", worker_revision="0071")
+    elif case == "model":
+        for key in ("model", "quality", "golden"):
+            artifacts[key]["provider_model"] = "other-model"
+    elif case == "missing_final":
+        artifacts.pop("final_runtime_readbacks")
+    elif case == "registry":
+        final["readbacks"]["api"]["prompt_registry_sha256"] = "9" * 64
+    elif case == "budget":
+        final["readbacks"]["worker"]["context_budget_bytes"] = 123
+    elif case == "missing_first":
+        first.pop("candidate_readbacks")
+    elif case == "early":
+        final["verified_at"] = STARTED
+    elif case == "future":
+        final["verified_at"] = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()
+    elif case == "wrong_release":
+        final["release_id"] = "other-release"
+    elif case == "wrong_provider":
+        first["candidate_identity"]["provider_id"] = "other-provider"
+        for role in ("api", "worker"):
+            row = first["candidate_readbacks"][role]
+            row["provider_id"] = "other-provider"
+            row["readback_sha256"] = hashlib.sha256(json.dumps(
+                {k: v for k, v in row.items() if k != "readback_sha256"},
+                ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+            ).encode("utf-8")).hexdigest()
+            first["candidate_identity"][f"{role}_readback_sha256"] = row["readback_sha256"]
+        final["readbacks"] = deepcopy(first["candidate_readbacks"])
+    elif case == "flags":
+        for caps in (rollout["capabilities"], artifacts["api"]["capabilities"], artifacts["worker"]["capabilities"]):
+            caps["memory"] = True
+    elif case == "forged_digest":
+        final["readbacks"]["api"]["readback_sha256"] = "9" * 64
+    elif case == "unbound_reference":
+        final["evidence_ref"] = "https://example.test/unbound"
+
+    result = decision(monkeypatch, rollout, artifacts)
+    if case == "valid":
+        assert result["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+        assert result["blockers"] == []
+    else:
+        assert result["decision"] == "SOURCE_ONLY"
+        assert "final_runtime_matches_frozen_day9_identity" in result["blockers"]
+
+
+def test_final_runtime_readback_must_precede_separate_signoffs(monkeypatch):
+    rollout, artifacts = evidence()
+    earlier = (datetime.fromisoformat(NOW) - timedelta(seconds=1)).isoformat()
+    # Make CI/golden/rollback earlier so that only the new final readback is later.
+    for key in ("ci", "golden", "rollback"):
+        artifacts[key]["verified_at"] = earlier
+    for key in ("founder_decision", "owner_c_decision"):
+        artifacts["approval"][key]["verified_at"] = earlier
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "STAGING_ONLY"
+    assert result["blockers"] == ["separate_founder_and_C_pilot_authorization"]
+
+
+def test_day10_deep_evidence_produces_immutable_nogo(tmp_path, monkeypatch, capsys):
+    rollout_path = tmp_path / "rollout.json"
+    output = tmp_path / "first-decision.json"
+    rollout_path.write_text('{"nested":' * 10_000 + "null" + "}" * 10_000, encoding="utf-8")
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("malformed rollout reached release decision")
+
+    monkeypatch.setattr(day10, "decide", forbidden)
+    args = ["--rollout", str(rollout_path), "--source-revision", REV, "--output", str(output)]
+    assert day10.main(args) == 1
+    original = output.read_bytes()
+    receipt = json.loads(original)
+    assert receipt["decision"] == "SOURCE_ONLY"
+    assert receipt["canonical_decision"] == "NO-GO"
+    assert receipt["pilot_activated"] is False
+    assert "EvidenceError" in receipt["blockers"][0]
+    assert output.stat().st_mode & 0o777 == 0o600
+    assert day10.main(args) == 2
+    assert output.read_bytes() == original
+    assert "nested" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("role,blocker", [
+    ("api", "api_runtime_manifest_v2_exact_sha_and_flags"),
+    ("worker", "worker_exact_sha_and_deployment_receipt"),
+])
+@pytest.mark.parametrize("value", [
+    None, {}, {"suggestion_model_relevance": True},
+    {"suggestion_model_relevance": 0},
+    {"suggestion_model_relevance": False, "unknown": False},
+])
+def test_day10_rejects_unreviewed_canonical_only_authority(monkeypatch, role, blocker, value):
+    rollout, artifacts = evidence()
+    artifacts[role]["canonical_only_capabilities"] = value
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert blocker in result["blockers"]
+
+
+def test_day10_final_canonical_only_authority_cannot_drift(monkeypatch):
+    rollout, artifacts = evidence()
+    artifacts["final_runtime_readbacks"]["readbacks"]["worker"]["canonical_only_capabilities"] = {
+        "suggestion_model_relevance": True,
+    }
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "final_runtime_matches_frozen_day9_identity" in result["blockers"]
+
+
+@pytest.mark.parametrize("field,value", [
+    ("operator_evidence_gate", False),
+    ("operator_evidence_gate", 1),
+    ("operator_evidence_gate", None),
+    ("candidate_readback_consistency_pass", False),
+    ("repository_checks_reported_pass", False),
+    ("custody_claim_submitted", False),
+    ("generation_identity_verified", False),
+    ("generation_identity_receipt_sha256", "9" * 64),
+    ("unresolved_high_severity_failures", ["synthetic critical owner-isolation finding"]),
+    ("unresolved_high_severity_failures", {}),
+    ("unresolved_high_severity_failures", None),
+    ("comparison", {"complete": False}),
+    ("comparison", {"complete": 1}),
+    ("comparison", {"complete": True}),
+    ("comparison", {"complete": True, "gap_reason": "competitor_access_unavailable",
+                    "comparison_gap": "No competitor access"}),
+    ("comparison", {"gap_reason": "competitor_access_unavailable", "comparison_gap": "  "}),
+])
+def test_day10_preserves_original_day9_evidence_veto(monkeypatch, field, value):
+    rollout, artifacts = evidence()
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    artifacts["day9_first_run"][field] = value
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    assert result["pilot_activated"] is False
+
+
+@pytest.mark.parametrize("field", [
+    "operator_evidence_gate", "candidate_readback_consistency_pass",
+    "repository_checks_reported_pass", "custody_claim_submitted",
+    "generation_identity_verified", "generation_identity_receipt_sha256",
+    "unresolved_high_severity_failures", "comparison",
+])
+def test_day10_missing_original_day9_gate_evidence_fails_closed(monkeypatch, field):
+    rollout, artifacts = evidence()
+    artifacts["day9_first_run"].pop(field)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+
+
+def test_day10_accepts_completed_comparison_and_no_high_severity_findings(monkeypatch):
+    rollout, artifacts = evidence()
+    cases = [{"case_id": row["id"], "language": row["language"], "max_output_bytes": 32768}
+             for row in artifacts["holdout"]["cases"]]
+    first = artifacts["day9_first_run"]
+    frozen = {"corpus_sha256": "b" * 64, "source_set_sha256": "c" * 64,
+              "time_limit_seconds": 60, "candidate_product_version": "synthetic",
+              "release_id": RELEASE, "rollout_manifest_sha256": HASH}
+    competitor = {"product": "synthetic", "product_version": "test", "model": "test",
+                  "run_started_at": STARTED, "source_set_sha256": "c" * 64,
+                  "time_limit_seconds": 60, "release_id": RELEASE,
+                  "rollout_manifest_sha256": HASH, "manifest_sha256": first["manifest_sha256"]}
+    key = b"m" * 32
+    candidate_outputs = [
+        {"case_id": case["case_id"], "output": {"answer": "candidate-" + case["case_id"]},
+         "manifest_sha256": first["manifest_sha256"],
+         "attempt_started_at": "2026-11-12T00:01:00Z",
+         "attempt_finished_at": "2026-11-12T00:02:00Z"}
+        for case in cases
+    ]
+    competitor_outputs = [
+        {"case_id": case["case_id"], "output": {"answer": "competitor-" + case["case_id"]},
+         "manifest_sha256": first["manifest_sha256"]}
+        for case in cases
+    ]
+    def output_digest(value):
+        return hashlib.sha256(json.dumps(
+            value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")).hexdigest()
+    candidate_hashes = {row["case_id"]: output_digest(row["output"]) for row in candidate_outputs}
+    competitor_hashes = {row["case_id"]: output_digest(row["output"]) for row in competitor_outputs}
+    candidate_file_sha256, competitor_file_sha256 = "b" * 64, "c" * 64
+    packet, packet_receipt = prepare_blind(
+        cases, frozen, candidate_outputs, competitor_outputs, blinding_key=key,
+        manifest_sha256=first["manifest_sha256"], competitor_identity=competitor,
+        candidate_outputs_sha256=candidate_file_sha256,
+        competitor_outputs_sha256=competitor_file_sha256,
+    )
+    if "packet_prepared_at" in packet_receipt:
+        packet_receipt["packet_prepared_at"] = NOW
+    packet_sha256 = packet_receipt["packet_sha256"]
+    packet_receipt_sha256 = hashlib.sha256((
+        json.dumps(packet_receipt, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n"
+    ).encode("utf-8")).hexdigest()
+    packet_by_position = {(row["case_id"], row["position"]): row for row in packet}
+    votes = []
+    seen = {"bn": 0, "en": 0}
+    for case in cases:
+        cid, lang = case["case_id"], case["language"]
+        index = seen[lang]
+        seen[lang] += 1
+        choice = "candidate" if index < 15 else "tie" if index < (17 if lang == "bn" else 18) else "competitor"
+        for order, sides in position_map(cid, frozen["corpus_sha256"], blinding_key=key).items():
+            preference = "tie" if choice == "tie" else "A" if sides[0] == choice else "B"
+            prepared = packet_by_position[(cid, order)]
+            for reviewer in ("D1", "D2"):
+                votes.append({"case_id": cid, "position": order, "reviewer_id": reviewer,
+                              "preference": preference, "evidence_note": "Synthetic comparative rationale",
+                              "reviewed_at": datetime.now(timezone.utc).isoformat(),
+                              "rubric": {side: {"scores": dict.fromkeys(RUBRIC, 2),
+                                                "source_supported": True} for side in ("A", "B")},
+                              "packet_sha256": packet_sha256,
+                              "response_a_sha256": prepared["response_a_sha256"],
+                              "response_b_sha256": prepared["response_b_sha256"]})
+    first["candidate_outputs_sha256"] = candidate_file_sha256
+    first.update(source_set_sha256=frozen["source_set_sha256"],
+                 time_limit_seconds=frozen["time_limit_seconds"],
+                 candidate_product_version=frozen["candidate_product_version"])
+    first_score_by_id = {row["id"]: row for row in first["scores"]["cases"]}
+    holdout_by_id = {row["id"]: row for row in artifacts["holdout"]["cases"]}
+    embedded_holdout_by_id = {row["id"]: row for row in first["day10_holdout"]["cases"]}
+    for receipt_row in first["case_run_receipts"]:
+        cid = receipt_row["case_id"]
+        digest = candidate_hashes[cid]
+        receipt_row["output_sha256"] = digest
+        for case_row in (first_score_by_id[cid], holdout_by_id[cid], embedded_holdout_by_id[cid]):
+            case_row["output_sha256"] = digest
+            for review in case_row["reviewer_rubrics"]:
+                review["output_sha256"] = digest
+            case_row["final_rubric"]["output_sha256"] = digest
+    first["comparison"] = compare(
+        cases, frozen, competitor, votes, blinding_key=key,
+        manifest_sha256=first["manifest_sha256"], packet_receipt=packet_receipt,
+        packet_receipt_sha256=packet_receipt_sha256,
+        candidate_output_hashes=candidate_hashes, competitor_output_hashes=competitor_hashes,
+        candidate_outputs_sha256=candidate_file_sha256,
+        competitor_outputs_sha256=competitor_file_sha256,
+    )
+    assert (first["comparison"]["wins"], first["comparison"]["ties"], first["comparison"]["losses"]) == (30, 5, 5)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    assert result["blockers"] == []
+    original_comparison = deepcopy(first["comparison"])
+    # Day 10 rejects a comparator vote timestamp that precedes or equals packet creation.
+    backdated_review = deepcopy(original_comparison)
+    backdated_review["case_results"][0]["judgments"][0]["reviewed_at"] = backdated_review["packet_prepared_at"]
+    first["comparison"] = backdated_review
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    first["comparison"] = original_comparison
+
+    # Even a coherently rehashed receipt cannot place packet creation before
+    # any original candidate attempt has finished.
+    altered_receipt = deepcopy(packet_receipt)
+    latest_candidate_finish = max(row["attempt_finished_at"] for row in first["case_run_receipts"])
+    altered_receipt["packet_prepared_at"] = latest_candidate_finish
+    before_candidate_completion = deepcopy(original_comparison)
+    before_candidate_completion["packet_prepared_at"] = latest_candidate_finish
+    before_candidate_completion["packet_receipt_sha256"] = hashlib.sha256(
+        json.dumps(altered_receipt, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False).encode("utf-8")
+        + bytes((10,))
+    ).hexdigest()
+    first["comparison"] = before_candidate_completion
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    first["comparison"] = original_comparison
+
+    # The release verifier must independently exclude developer and corpus-author
+    # identities from comparator votes, not just from candidate-quality scoring.
+    conflicted_reviewers = deepcopy(original_comparison)
+    for case in conflicted_reviewers["case_results"]:
+        for vote in case["judgments"]:
+            if vote["reviewer_id"] == "d1":
+                vote["reviewer_id"] = "developer-a"
+    first["comparison"] = conflicted_reviewers
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    first["comparison"] = original_comparison
+
+    # The same independent role exclusion applies to a third comparative adjudicator.
+    contested_votes = deepcopy(votes)
+    contested = contested_votes[0]
+    contested["preference"] = "B" if contested["preference"] == "A" else "A"
+    adjudication = {
+        "case_id": contested["case_id"], "adjudicator_id": "D3",
+        "position": contested["position"], "preference": "tie",
+        "evidence_note": "Independent synthetic adjudication",
+        "rubric": {side: {"scores": dict.fromkeys(RUBRIC, 2), "source_supported": True}
+                   for side in ("A", "B")},
+        "packet_sha256": contested["packet_sha256"],
+        "response_a_sha256": contested["response_a_sha256"],
+        "response_b_sha256": contested["response_b_sha256"],
+        "adjudicated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    first["comparison"] = compare(
+        cases, frozen, competitor, contested_votes, [adjudication], blinding_key=key,
+        manifest_sha256=first["manifest_sha256"], packet_receipt=packet_receipt,
+        packet_receipt_sha256=packet_receipt_sha256,
+        candidate_output_hashes=candidate_hashes, competitor_output_hashes=competitor_hashes,
+        candidate_outputs_sha256=candidate_file_sha256,
+        competitor_outputs_sha256=competitor_file_sha256,
+    )
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    original_contested_comparison = deepcopy(first["comparison"])
+    early_adjudication = deepcopy(original_contested_comparison)
+    early_adjudication["case_results"][0]["adjudication"]["adjudicated_at"] = max(
+        vote["reviewed_at"] for vote in early_adjudication["case_results"][0]["judgments"]
+    )
+    first["comparison"] = early_adjudication
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    first["comparison"] = original_contested_comparison
+    conflicted_adjudicator = deepcopy(first["comparison"])
+    conflicted_adjudicator["case_results"][0]["adjudication"]["adjudicator_id"] = "corpus-author-b"
+    first["comparison"] = conflicted_adjudicator
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    first["comparison"] = original_comparison
+
+    for field, replacement in (
+        ("packet_receipt_sha256", "0" * 64),
+        ("competitor_identity_sha256", "0" * 64),
+        ("competitor_identity", {"model": "different model"}),
+    ):
+        first["comparison"] = {**original_comparison, field: replacement}
+        result = decision(monkeypatch, rollout, artifacts)
+        assert result["decision"] == "SOURCE_ONLY"
+        assert "day9_original_evidence_gate" in result["blockers"]
+    # Even a consistently rehashed competitor receipt cannot substitute the
+    # first-run manifest's source set, time limit, release or rollout identity.
+    for field, replacement in (
+        ("source_set_sha256", "9" * 64), ("time_limit_seconds", 61),
+        ("release_id", "different-release"), ("rollout_manifest_sha256", "8" * 64),
+    ):
+        altered = deepcopy(original_comparison)
+        altered_identity = altered["competitor_identity"]
+        altered_identity[field] = replacement
+        if field in ("source_set_sha256", "time_limit_seconds"):
+            altered[field] = replacement
+        altered["competitor_identity_sha256"] = output_digest(altered_identity)
+        altered_receipt = deepcopy(packet_receipt)
+        altered_receipt["competitor_identity"] = altered_identity
+        altered_receipt["competitor_identity_sha256"] = altered["competitor_identity_sha256"]
+        altered["packet_receipt_sha256"] = hashlib.sha256((
+            json.dumps(altered_receipt, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n"
+        ).encode("utf-8")).hexdigest()
+        first["comparison"] = altered
+        result = decision(monkeypatch, rollout, artifacts)
+        assert result["decision"] == "SOURCE_ONLY"
+        assert "day9_original_evidence_gate" in result["blockers"]
+    first["comparison"] = original_comparison
+    # The immutable first-run comparison may not omit or inflate uncertainty.
+    comparison = artifacts["day9_first_run"]["comparison"]
+    uncertainty = comparison.pop("uncertainty")
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    comparison["uncertainty"] = uncertainty
+    # A count-consistent report still fails without the original comparative votes.
+    rows = comparison.pop("case_results")
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    comparison["case_results"] = rows
+    original_id = rows[0]["case_id"]
+    rows[0]["case_id"] = "substituted-case"
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    rows[0]["case_id"] = original_id
+    comparison["manifest_sha256"] = "0" * 64
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    comparison["manifest_sha256"] = first["manifest_sha256"]
+    original_comparison_hash = comparison["case_results"][0]["candidate_output_sha256"]
+    comparison["case_results"][0]["candidate_output_sha256"] = "0" * 64
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    comparison["case_results"][0]["candidate_output_sha256"] = original_comparison_hash
+    uncertainty["overall"]["lower_bps"] = 7500
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "day9_original_evidence_gate" in result["blockers"]
+    assert result["pilot_activated"] is False
+
+
+@pytest.mark.parametrize("role", ["developer_id", "corpus_author_id"])
+@pytest.mark.parametrize("alias", ["human-D1", "HUMAN-D2", "ｈｕｍａｎ－Ｄ１", "human-d3", "HUMAN-D３"])
+def test_day10_holdout_excludes_developer_and_corpus_author_from_review_roles(
+    monkeypatch, role, alias,
+):
+    rollout, artifacts = evidence()
+    holdout = artifacts["holdout"]
+    assert day10.holdout_ok(holdout, RELEASE, REV, HASH)
+    holdout["custody_receipt"][role] = alias
+    artifacts["day9_first_run"]["day10_holdout"] = deepcopy(holdout)
+    assert not day10.holdout_ok(holdout, RELEASE, REV, HASH)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+
+
+def test_day10_independent_custodian_may_also_review_if_distinct_from_developer_and_author(monkeypatch):
+    rollout, artifacts = evidence()
+    holdout = artifacts["holdout"]
+    holdout["custody_receipt"]["custodian_id"] = "HUMAN-D1"
+    artifacts["day9_first_run"]["day10_holdout"] = deepcopy(holdout)
+    assert day10.holdout_ok(holdout, RELEASE, REV, HASH)
+    assert decision(monkeypatch, rollout, artifacts)["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+
+
+@pytest.mark.parametrize("field", ["workflow", "language"])
+@pytest.mark.parametrize("bad", [[], {}, ["untrusted"], {"unexpected": "value"}])
+def test_day10_malformed_holdout_cell_rejects_without_exception(monkeypatch, field, bad):
+    rollout, artifacts = evidence()
+    holdout = artifacts["holdout"]
+    holdout["cases"][0][field] = bad
+    first = artifacts["day9_first_run"]
+    first["day10_holdout"] = deepcopy(holdout)
+    first["scores"]["cases"][0][field] = bad
+    assert day10.holdout_ok(holdout, RELEASE, REV, HASH) is False
+    assert day10.first_run_matches_holdout(first, holdout, RELEASE, REV, HASH) is False
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+@pytest.mark.parametrize("field,bad", [("workflow", []), ("language", {"invalid": True})])
+def test_day10_cli_malformed_holdout_writes_private_nogo(tmp_path, field, bad, capsys):
+    rollout, artifacts = evidence()
+    rollout_path = tmp_path / "rollout.json"
+    rollout_path.write_text(json.dumps(rollout), encoding="utf-8")
+    digest = hashlib.sha256(rollout_path.read_bytes()).hexdigest()
+    holdout = artifacts["holdout"]
+    holdout["rollout_manifest_sha256"] = digest
+    holdout["custody_receipt"]["rollout_manifest_sha256"] = digest
+    holdout["cases"][0][field] = bad
+    holdout_path = tmp_path / "holdout.json"
+    holdout_path.write_text(json.dumps(holdout), encoding="utf-8")
+    output_path = tmp_path / "decision.json"
+    args = ["--rollout", str(rollout_path), "--source-revision", REV,
+            "--holdout", str(holdout_path), "--output", str(output_path)]
+    assert day10.main(args) == 1
+    original = output_path.read_bytes()
+    result = json.loads(original)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert result["pilot_activated"] is False
+    assert "independent_day9_holdout_36_of_40" in result["blockers"]
+    assert day10.main(args) == 2
+    assert output_path.read_bytes() == original
+    assert "Traceback" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("revision", ["0070", "0072_merge_0071_heads", "0074_unreviewed"])
+def test_day10_rejects_consistent_nonrelease_schema(monkeypatch, revision):
+    rollout, artifacts = evidence(schema_revision=revision)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "database_schema_api_worker_exact" in result["blockers"]
+    assert "final_runtime_matches_frozen_day9_identity" in result["blockers"]
+    assert result["pilot_activated"] is False
+
+@pytest.mark.parametrize("later_proof", ["cancellation", "paused_schedule", "owner_isolation"])
+@pytest.mark.parametrize("signer", ["founder_decision", "owner_c_decision"])
+def test_operated_proofs_must_precede_both_pilot_signoffs(monkeypatch, later_proof, signer):
+    rollout, artifacts = evidence()
+    earlier = (datetime.fromisoformat(NOW) - timedelta(seconds=1)).isoformat()
+    for key in ("ci", "golden", "final_runtime_readbacks", *day10.PROOFS):
+        artifacts[key]["verified_at"] = earlier
+    artifacts[later_proof]["verified_at"] = NOW
+    artifacts["approval"][signer]["verified_at"] = earlier
+
+    # All three operated receipts are otherwise valid; only the signoff order is wrong.
+    assert all(day10.operated_proof_ok(kind, artifacts[kind], RELEASE, REV, HASH)
+               for kind in day10.PROOFS)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "STAGING_ONLY"
+    assert result["blockers"] == ["separate_founder_and_C_pilot_authorization"]
+    assert result["pilot_authorization_claim"] is None
+    assert result["pilot_activated"] is False
+
+    # Both signers can still qualify at the final verified instant.
+    artifacts["approval"][signer]["verified_at"] = NOW
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "READY_FOR_OWNER_CONTROLLED_PILOT"
+    assert result["pilot_activated"] is False
+
+@pytest.mark.parametrize("late_evidence", ["review", "adjudication", "attempt"])
+def test_day10_original_report_cannot_predate_embedded_holdout_evidence(monkeypatch, late_evidence):
+    rollout, artifacts = evidence()
+    first = artifacts["day9_first_run"]
+    case = artifacts["holdout"]["cases"][0]
+    if late_evidence == "attempt":
+        case["attempt_started_at"] = (datetime.fromisoformat(RESTORED) + timedelta(seconds=1)).isoformat()
+        case["attempt_finished_at"] = (datetime.fromisoformat(RESTORED) + timedelta(seconds=2)).isoformat()
+        first["case_run_receipts"][0].update(
+            attempt_started_at=case["attempt_started_at"],
+            attempt_finished_at=case["attempt_finished_at"],
+        )
+    if late_evidence in ("attempt", "review"):
+        case["reviewer_rubrics"][0]["reviewed_at"] = (datetime.fromisoformat(RESTORED) + timedelta(seconds=3)).isoformat()
+        case["reviewer_rubrics"][1]["reviewed_at"] = (datetime.fromisoformat(RESTORED) + timedelta(seconds=4)).isoformat()
+    case["final_rubric"]["adjudicated_at"] = (datetime.fromisoformat(RESTORED) + timedelta(seconds=5)).isoformat()
+    first["scores"]["cases"][0] = deepcopy(case)
+    first["day10_holdout"] = deepcopy(artifacts["holdout"])
+    assert day10.holdout_ok(artifacts["holdout"], RELEASE, REV, HASH)
+    assert not day10.first_run_matches_holdout(first, artifacts["holdout"], RELEASE, REV, HASH)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+
+
+def test_day10_original_report_cannot_predate_embedded_recovery_verification(monkeypatch):
+    rollout, artifacts = evidence()
+    first = artifacts["day9_first_run"]
+    artifacts["recovery"]["scenarios"][0]["verified_at"] = NOW
+    first["day10_recovery"] = deepcopy(artifacts["recovery"])
+    assert day10.recovery_ok(artifacts["recovery"], RELEASE, REV, HASH)
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "twenty_operated_recovery_scenarios" in result["blockers"]
+    assert result["scorecard"]["recovery_passed"] is None
+
+@pytest.mark.parametrize("invalid_time", [None, "", "not-a-timestamp"])
+def test_day10_invalid_report_generation_cannot_qualify_recovery(monkeypatch, invalid_time):
+    rollout, artifacts = evidence()
+    artifacts["day9_first_run"]["generated_at"] = invalid_time
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "preserved_day9_first_run" in result["blockers"]
+    assert "twenty_operated_recovery_scenarios" in result["blockers"]
+    assert result["scorecard"]["recovery_passed"] is None
+
+
+@pytest.mark.parametrize("case_index", [0, 19, 39])
+def test_final_golden_cannot_reuse_an_individual_day9_first_attempt(monkeypatch, case_index):
+    rollout, artifacts = evidence()
+    artifacts["golden"]["run_id"] = artifacts["day9_first_run"]["case_run_receipts"][case_index]["run_id"]
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "separate_final_rerun" in result["blockers"]
+
+
+@pytest.mark.parametrize("offset_seconds", [-1, 0])
+def test_final_golden_verification_must_follow_preserved_day9_report(monkeypatch, offset_seconds):
+    rollout, artifacts = evidence()
+    report_at = day10.timestamp(artifacts["day9_first_run"]["generated_at"])
+    artifacts["golden"]["verified_at"] = (
+        report_at + timedelta(seconds=offset_seconds)
+    ).astimezone(timezone(timedelta(hours=6))).isoformat()
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "separate_final_rerun" in result["blockers"]
+
+
+@pytest.mark.parametrize("bad_id", [" golden-final", "golden-final ", "x" * 129])
+def test_final_golden_requires_a_bounded_canonical_run_identity(monkeypatch, bad_id):
+    rollout, artifacts = evidence()
+    artifacts["golden"]["run_id"] = bad_id
+    result = decision(monkeypatch, rollout, artifacts)
+    assert result["decision"] == "SOURCE_ONLY"
+    assert "final_sha_integrated_golden" in result["blockers"]

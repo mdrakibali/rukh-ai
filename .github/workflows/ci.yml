@@ -1,0 +1,1176 @@
+name: CI
+run-name: >-
+  ${{ github.event.pull_request.number && format('PR #{0} CI at {1}', github.event.pull_request.number, github.sha) || '' }}
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  test-and-build:
+    name: test-and-build
+    needs: pr-base-ancestry
+    if: >-
+      !cancelled() && (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && needs.pr-base-ancestry.result == 'success'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Frozen pilot sources are compared with their historical Git blobs.
+          # A depth-one checkout omits that revision on subsequent PR heads.
+          fetch-depth: 0
+      - name: PR CI scope (${{ needs.pr-base-ancestry.outputs.scope }})
+        if: github.event_name == 'pull_request'
+        env:
+          PR_CI_SCOPE: ${{ needs.pr-base-ancestry.outputs.scope }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          case "$PR_CI_SCOPE" in
+            docs) git diff --check "$PR_BASE_SHA" "$PR_HEAD_SHA" ;;
+            frontend|full) echo "PR CI scope: $PR_CI_SCOPE" ;;
+            *) echo "Unrecognized PR CI scope"; exit 1 ;;
+          esac
+      - uses: astral-sh/setup-uv@v6
+        if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'
+        with:
+          version: "0.7.22"
+          enable-cache: true
+      - uses: actions/setup-python@v5
+        if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        if: needs.pr-base-ancestry.outputs.scope != 'docs'
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Validate Python lockfile
+        if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'
+        run: uv lock --check
+      - name: Install lightweight Python dependencies
+        if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'
+        # Optional extras are excluded unless explicitly requested with
+        # --extra/--all-extras. Passing --no-extra without --all-extras makes
+        # uv reject the command instead of installing the lightweight set.
+        run: uv sync --frozen --group dev --group ci-runtime-imports
+      - name: Check Python syntax
+        if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'
+        run: >-
+          uv run --frozen --group ci-runtime-imports python -m py_compile
+          services/api/shuddho_api/app.py
+          services/api/shuddho_api/llm_provider.py
+          services/api/shuddho_api/llm_gemma.py
+      - name: Require runtime import and governance diagnostic contracts without skips
+        if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'
+        run: |
+          uv run --frozen --group ci-runtime-imports pytest tests/test_staging_release_build_identity.py tests/test_ci_runtime_dependency_contract.py -q -rs --junitxml=/tmp/ci-runtime-imports.xml
+          uv run --frozen --group ci-runtime-imports python -m scripts.mandatory_test_gate /tmp/ci-runtime-imports.xml --required-module tests.test_staging_release_build_identity
+          uv run --frozen --group ci-runtime-imports python -m scripts.mandatory_test_gate /tmp/ci-runtime-imports.xml --required-module tests.test_ci_runtime_dependency_contract
+      - name: Preserve runtime import qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-runtime-imports-${{ github.sha }}
+          path: /tmp/ci-runtime-imports.xml
+          if-no-files-found: warn
+      - name: Run Python tests
+        if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'
+        run: uv run --frozen --group ci-runtime-imports pytest -q -rs
+      - name: Require fail-closed Days 3–6 hosted receipt contracts
+        if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'
+        run: |
+          uv run --frozen --group ci-runtime-imports pytest tests/test_staging_days3_6_acceptance.py -q -rs --junitxml=/tmp/days36-receipt-contract.xml
+          uv run --frozen --group ci-runtime-imports python -m scripts.mandatory_test_gate /tmp/days36-receipt-contract.xml --required-module tests.test_staging_days3_6_acceptance
+      - name: Preserve Days 3–6 receipt contract CI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: days36-receipt-contract-${{ github.sha }}
+          path: /tmp/days36-receipt-contract.xml
+          if-no-files-found: warn
+      - name: Verify controlled-release contract
+        if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'
+        run: uv run --frozen --group ci-runtime-imports python -m scripts.release_contract_check
+
+      - name: Install JavaScript dependencies
+        if: needs.pr-base-ancestry.outputs.scope != 'docs'
+        run: npm ci
+      - name: Test standalone Rukh app shells
+        if: needs.pr-base-ancestry.outputs.scope != 'docs'
+        run: |
+          set +e
+          npm run test --workspace @rukh/coworker
+          coworker_status=$?
+          npm run test --workspace @rukh/editor
+          editor_status=$?
+          if [ "$coworker_status" -ne 0 ] || [ "$editor_status" -ne 0 ]; then exit 1; fi
+
+      - name: Run JavaScript tests
+        if: needs.pr-base-ancestry.outputs.scope != 'docs'
+        run: npm test
+      # Keep the real proxy safety regressions in the fast job as well as the
+      # mandatory coworker integration job: superseded long jobs must not hide
+      # a private-network CONNECT regression behind a green build.
+      - name: Test browser worker and public-IP CONNECT isolation
+        if: needs.pr-base-ancestry.outputs.scope != 'docs'
+        run: node --test scripts/browser_worker_policy.test.mjs scripts/browser_pinned_proxy.test.mjs
+      - name: Build workspaces
+        if: needs.pr-base-ancestry.outputs.scope != 'docs'
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npm run build
+      - name: Verify legacy Next production startup and pages
+        if: needs.pr-base-ancestry.outputs.scope != 'docs'
+        run: npm run test:production --workspace @shuddho/web
+      - name: Build and smoke-test the legacy Next container
+        if: needs.pr-base-ancestry.outputs.scope != 'docs'
+        run: |
+          set -euo pipefail
+          legacy_image="shuddho-legacy-web-ci:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          legacy_container="shuddho-legacy-web-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          cleanup_legacy_web() {
+            legacy_status=$?
+            if docker container inspect "$legacy_container" >/dev/null 2>&1; then
+              docker rm --force "$legacy_container" >/dev/null || legacy_status=1
+            fi
+            if docker image inspect "$legacy_image" >/dev/null 2>&1; then
+              docker image rm "$legacy_image" >/dev/null || legacy_status=1
+            fi
+            exit "$legacy_status"
+          }
+          trap cleanup_legacy_web EXIT
+          docker build --file apps/web/Dockerfile --tag "$legacy_image" .
+          docker run --detach --rm --name "$legacy_container" --publish 127.0.0.1::3000 "$legacy_image"
+          legacy_address="$(docker port "$legacy_container" 3000/tcp)"
+          legacy_ready=0
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error --max-time 2 "http://${legacy_address}/" > /tmp/legacy-web-home.html; then
+              legacy_ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$legacy_ready" -ne 1 ]; then docker logs "$legacy_container"; exit 1; fi
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const html = readFileSync('/tmp/legacy-web-home.html', 'utf8');
+          assert.match(html, /Professional Bangla writing intelligence/);
+          assert.match(html, /আমি  আমি ভাত খাই ।বাংলা ভাষা সুন্দর/);
+          NODE
+          docker exec "$legacy_container" node -e 'const fs = require("node:fs"); const assert = require("node:assert/strict"); assert.ok(fs.readFileSync("/app/apps/web/.next/BUILD_ID", "utf8").trim()); assert.match(fs.readFileSync("/app/apps/web/.next/server/pages/500.html", "utf8"), /Internal Server Error/);'
+      - name: Verify frontend rollout manifest
+        if: needs.pr-base-ancestry.outputs.scope != 'docs'
+        run: |
+          node - <<'NODE'
+          const fs = require("fs");
+          const path = "apps/web-editor/dist/shuddho-rollout-manifest.json";
+          const value = JSON.parse(fs.readFileSync(path, "utf8"));
+          if (value.schema_version !== 1) throw new Error("Unexpected rollout manifest version");
+          if (value.app !== "shuddho-web-editor") throw new Error("Unexpected rollout manifest app");
+          if (value.source_revision !== process.env.GITHUB_SHA) throw new Error("Rollout manifest revision mismatch");
+          const expectedCoworker = String(process.env.VITE_COWORKER_ENABLED ?? "true").toLowerCase() !== "false";
+          if (value.coworker_enabled !== expectedCoworker) throw new Error("Coworker rollout manifest must match the default-on frontend route unless explicitly rolled back");
+          if (value.microsoft_actions_enabled !== false) throw new Error("Microsoft frontend rollout must default off in CI");
+          NODE
+
+  frontend:
+    needs: pr-base-ancestry
+    if: >-
+      !cancelled() && (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && needs.pr-base-ancestry.result == 'success' &&
+      needs.pr-base-ancestry.outputs.scope != 'docs'))
+    name: Frontend tests and builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install JavaScript dependencies
+        run: npm ci
+      - name: Test web-editor shell and shared workspace routes
+        run: npm run test --workspace @shuddho/web-editor
+      - name: Test standalone Coworker navigation
+        run: npm run test --workspace @rukh/coworker
+      - name: Test standalone Web Editor
+        run: npm run test --workspace @rukh/editor
+      - name: Build web-editor deployment shell
+        run: npm run build --workspace @shuddho/web-editor
+      - name: Build standalone Coworker
+        run: npm run build --workspace @rukh/coworker
+      - name: Build standalone Web Editor
+        run: npm run build --workspace @rukh/editor
+
+  coworker:
+    name: coworker
+    needs: pr-base-ancestry
+    if: >-
+      !cancelled() && (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && needs.pr-base-ancestry.result == 'success' &&
+      needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'))
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-bookworm
+        env:
+          POSTGRES_DB: shuddho_coworker_test
+          POSTGRES_USER: shuddho_test
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U shuddho_test -d shuddho_coworker_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SHUDDHO_TEST_POSTGRES_URL: postgresql+psycopg://shuddho_test:ci-only-password@localhost:5432/shuddho_coworker_test
+      SHUDDHO_TEMPORAL_TESTS: "true"
+      # Large coworker wheels (for example botocore/temporalio) can exceed uv's
+      # default 30s HTTP timeout on a slow GitHub-hosted runner. Keep the
+      # dependency install fail-closed while allowing bounded network slowness.
+      UV_HTTP_TIMEOUT: "120"
+      SHUDDHO_FLY_APPARMOR_STATE: /tmp/shuddho-fly-apparmor-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Day 9 preflight git-shows frozen historical source blobs, which
+          # depth-one PR checkouts cannot resolve; match test-and-build.
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.7.22", enable-cache: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install document rendering libraries and fonts
+        run: >-
+          sudo apt-get update && sudo apt-get install -y
+          libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
+          fonts-noto-core fonts-noto-cjk fonts-dejavu-core
+          libreoffice-impress libreoffice-calc poppler-utils ripgrep
+      - name: Install coworker dependencies
+        run: uv sync --frozen --group dev --extra coworker
+      - name: Build isolated sandbox worker image
+        run: docker build -f Dockerfile.sandbox-worker -t shuddho-sandbox-worker:ci .
+      - name: Verify host policy attestation and lifecycle without skips
+        run: |
+          command -v apparmor_parser
+          uv run --locked --extra coworker pytest tests/test_sandbox_apparmor_policy.py -q -rs --junitxml=/tmp/fly-apparmor-source.xml
+          uv run --locked python -m scripts.mandatory_test_gate /tmp/fly-apparmor-source.xml --required-module tests.test_sandbox_apparmor_policy
+      - name: Add and attest the exact constrained worker AppArmor profile
+        id: fly_apparmor_load
+        run: |
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 -I -S scripts/sandbox_apparmor.py load \
+            --state-dir "$SHUDDHO_FLY_APPARMOR_STATE" > /tmp/fly-apparmor-load.json
+      - name: Qualify isolated Fly Python repository runner without skips
+        env:
+          SHUDDHO_FLY_WORKER_IMAGE: shuddho-sandbox-worker:ci
+          SHUDDHO_REQUIRE_FLY_WORKER_ISOLATION: "true"
+          SHUDDHO_FLY_WORKER_APPARMOR_PROFILE: shuddho-sandbox-worker
+          SHUDDHO_FLY_WORKER_EVIDENCE: /tmp/fly-repository-container-evidence.json
+          SHUDDHO_FLY_STDIO_EVIDENCE: /tmp/fly-stdio-container-evidence.json
+        run: |
+          uv run --locked --extra coworker pytest tests/test_fly_repository_container.py -q -rs --junitxml=/tmp/fly-repository-container.xml
+          uv run --locked python -m scripts.mandatory_test_gate /tmp/fly-repository-container.xml --required-module tests.test_fly_repository_container
+      - name: Read back the exact enforced profile after qualification
+        if: always() && steps.fly_apparmor_load.outcome == 'success'
+        run: |
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 -I -S scripts/sandbox_apparmor.py readback \
+            --state-dir "$SHUDDHO_FLY_APPARMOR_STATE" > /tmp/fly-apparmor-after.json
+      - name: Remove the owned container before unloading its exact policy
+        if: always()
+        run: |
+          if [ -f "$SHUDDHO_FLY_APPARMOR_STATE/state.json" ]; then
+            sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 -I -S scripts/sandbox_apparmor.py unload \
+              --state-dir "$SHUDDHO_FLY_APPARMOR_STATE" > /tmp/fly-apparmor-cleanup.json
+          fi
+      - name: Keep bounded worker AppArmor diagnostics
+        if: always()
+        run: |
+          sudo dmesg --notime | rg 'apparmor="DENIED".*profile="shuddho-sandbox-worker"' | tail -40 > /tmp/fly-worker-apparmor-denials.log || true
+      - name: Keep Fly isolated runner evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fly-repository-container-evidence
+          path: |
+            /tmp/fly-repository-container.xml
+            /tmp/fly-repository-container-evidence.json
+            /tmp/fly-stdio-container-evidence.json
+            /tmp/fly-apparmor-source.xml
+            /tmp/fly-apparmor-load.json
+            /tmp/fly-apparmor-after.json
+            /tmp/fly-apparmor-cleanup.json
+            ${{ env.SHUDDHO_FLY_APPARMOR_STATE }}/**
+            /tmp/fly-worker-apparmor-denials.log
+      # The lightweight Python suite skips SQLAlchemy-dependent cohort health tests.
+      # Require the actual health STOP/CONTINUE and rollout-reader regressions with
+      # coworker dependencies, and fail if either module was silently skipped.
+      - name: Qualify Day 10 cohort health and rollout evidence without skips
+        run: |
+          uv run --extra coworker pytest \
+            tests/test_cohort_health_gate.py \
+            tests/test_cohort_release_gate.py \
+            -q -rs --junitxml=/tmp/day10-cohort-health-evidence.xml
+          for module in tests.test_cohort_health_gate tests.test_cohort_release_gate; do
+            uv run --extra coworker python -m scripts.mandatory_test_gate \
+              /tmp/day10-cohort-health-evidence.xml --required-module "$module"
+          done
+      - name: Preserve Day 10 cohort health source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day10-cohort-health-source-regressions
+          path: /tmp/day10-cohort-health-evidence.xml
+          if-no-files-found: warn
+      # Default Python tests omit the coworker PDF dependency. Require the
+      # exact Day 2 acceptance contracts to run with pypdf and zero skips.
+      - name: Qualify Day 2 private PDF fidelity and recovery contracts without skips
+        run: |
+          uv run --extra coworker pytest \
+            tests/test_staging_day2_execution.py \
+            tests/test_staging_day2_acceptance.py \
+            tests/test_staging_paid_worker_authorization.py \
+            tests/test_staging_migration_alignment.py \
+            tests/test_staging_backup_restore.py \
+            tests/test_staging_restored_api_access.py \
+            tests/test_staging_preseed_baseline.py \
+            tests/test_staging_day2_archive_attestation.py \
+            tests/test_staging_release_build_identity.py \
+            tests/test_runtime_build_fingerprint.py \
+            tests/test_staging_object_backup.py \
+            tests/test_staging_release_evidence.py \
+            tests/test_staging_evidence_unicode.py \
+            -q -rs --junitxml=/tmp/day2-private-staging.xml
+          for module in \
+            tests.test_staging_day2_execution \
+            tests.test_staging_day2_acceptance \
+            tests.test_staging_paid_worker_authorization \
+            tests.test_staging_migration_alignment \
+            tests.test_staging_backup_restore \
+            tests.test_staging_restored_api_access \
+            tests.test_staging_preseed_baseline \
+            tests.test_staging_day2_archive_attestation \
+            tests.test_staging_release_build_identity \
+            tests.test_runtime_build_fingerprint \
+            tests.test_staging_object_backup \
+            tests.test_staging_release_evidence \
+            tests.test_staging_evidence_unicode; do
+            uv run --extra coworker python -m scripts.mandatory_test_gate \
+              /tmp/day2-private-staging.xml --required-module "$module"
+          done
+      - name: Preserve Day 2 source-level acceptance regressions
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day2-private-staging-regressions
+          path: /tmp/day2-private-staging.xml
+          if-no-files-found: warn
+      # This module is skipped by the default dependency set; require its Day 6
+      # export-boundary regressions to collect and run with the coworker extra.
+      - name: Qualify Day 6 export-manifest rejection boundaries without skips
+        run: |
+          uv run --extra coworker pytest tests/test_export_manifest_rejections.py -q -rs --junitxml=/tmp/day6-export-manifest-rejections.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day6-export-manifest-rejections.xml --required-module tests.test_export_manifest_rejections
+      - name: Preserve Day 6 export-manifest regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day6-export-manifest-rejections
+          path: /tmp/day6-export-manifest-rejections.xml
+          if-no-files-found: warn
+      # A focused Day 6 evidence gate runs before other feature suites; unrelated
+      # later CI failures must not conceal this security boundary's result.
+      - name: Qualify Day 6 research integration and cited-source provenance early
+        run: |
+          uv run --extra coworker pytest tests/test_coworker_research.py tests/test_research_source_provenance.py tests/test_coworker_quality_eval.py -q -rs --junitxml=/tmp/day6-research-provenance.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day6-research-provenance.xml --required-module tests.test_coworker_research
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day6-research-provenance.xml --required-module tests.test_research_source_provenance
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day6-research-provenance.xml --required-module tests.test_coworker_quality_eval
+          uv run --extra coworker python scripts/coworker_quality_eval.py --release-id day6-ci-provenance --min-pass-rate 1.0 --min-fact-recall 1.0 --output /tmp/day6-quality-provenance.json
+      - name: Preserve Day 6 source-provenance test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day6-research-provenance
+          path: |
+            /tmp/day6-research-provenance.xml
+            /tmp/day6-quality-provenance.json
+          if-no-files-found: warn
+      # Run the exact Day 5 gate before unrelated qualification groups so an
+      # earlier failure cannot conceal memory regressions or their JUnit receipt.
+      - name: Qualify Day 5 exact memory selection without skips
+        run: |
+          uv run --extra coworker pytest tests/test_context_memory.py tests/test_context_policy_security.py tests/test_conversation_task_briefs.py tests/test_conversation_dispatch.py tests/test_day5_inflight_memory.py -q -rs --junitxml=/tmp/day5-memory-selection.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day5-memory-selection.xml --required-module tests.test_context_memory
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day5-memory-selection.xml --required-module tests.test_context_policy_security
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day5-memory-selection.xml --required-module tests.test_conversation_task_briefs
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day5-memory-selection.xml --required-module tests.test_conversation_dispatch
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day5-memory-selection.xml --required-module tests.test_day5_inflight_memory
+      - name: Preserve Day 5 memory-selection evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day5-memory-selection-evidence
+          path: /tmp/day5-memory-selection.xml
+      # This is source-only and must not read the independent D-held corpus.
+      # Keep the Day 9 registry and exact-head preflight explicit in mandatory
+      # Coworker CI rather than relying on incidental full-suite collection.
+      - name: Verify Day 9 development registry and source preflight
+        run: |
+          uv run --extra coworker python -m scripts.ruke_pilot_eval validate-registry
+          uv run --extra coworker python -m scripts.ruke_pilot_eval preflight
+      - name: Verify Day 9 Runtime v3 qualification helpers without skips
+        run: |
+          uv run --extra coworker pytest tests/test_runtime_v3_qualification_helpers.py -q -rs --junitxml=/tmp/day9-runtime-v3-helpers.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day9-runtime-v3-helpers.xml --required-module tests.test_runtime_v3_qualification_helpers
+      - name: Keep Day 9 source qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day9-runtime-v3-source-helpers
+          path: /tmp/day9-runtime-v3-helpers.xml
+          if-no-files-found: warn
+      # Verify the newly introduced post-admission access proof without any
+      # live admission or credentials. Mandatory zero-skip source gate only.
+      - name: Verify Day 10 complete pilot access proof without skips
+        run: |
+          uv run --extra coworker pytest tests/test_staging_release_freeze.py tests/test_day10_release_decision.py tests/test_pilot_admission_verify.py tests/test_live_evaluation_evidence.py -q -rs --junitxml=/tmp/day10-pilot-access-source.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day10-pilot-access-source.xml --required-module tests.test_staging_release_freeze
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day10-pilot-access-source.xml --required-module tests.test_day10_release_decision
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day10-pilot-access-source.xml --required-module tests.test_pilot_admission_verify
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day10-pilot-access-source.xml --required-module tests.test_live_evaluation_evidence
+      - name: Preserve Day 10 complete pilot access source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day10-pilot-access-source
+          path: /tmp/day10-pilot-access-source.xml
+          if-no-files-found: warn
+      - name: Verify Day 8 economics comparisons and telemetry without skips
+        run: |
+          uv run --extra coworker pytest tests/test_core_agent_observability.py tests/test_day8_telemetry_privacy.py \
+            tests/test_task_economics_evidence.py \
+            tests/test_provider_capacity_observation.py \
+            tests/test_cohort_dispatch_observability.py tests/test_cohort_observability_export.py \
+            tests/test_staging_day7_two_day_gate.py \
+            tests/test_staging_pa10_scheduled_profile.py \
+            tests/test_automations.py::test_briefing_occurrence_emits_one_completion_notification_only \
+            tests/test_automations.py::test_legacy_briefing_started_notice_is_not_mislabeled_as_completion \
+            tests/test_automations.py::test_occurrence_dedupes_to_one_bounded_run_and_one_notification \
+            tests/test_day8_telemetry_ci_gate.py \
+            -q -rs --junitxml=/tmp/day8-economics.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day8-economics.xml --required-module tests.test_core_agent_observability
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day8-economics.xml --required-module tests.test_day8_telemetry_privacy
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day8-economics.xml --required-module tests.test_task_economics_evidence
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day8-economics.xml --required-module tests.test_provider_capacity_observation
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day8-economics.xml --required-module tests.test_cohort_dispatch_observability
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day8-economics.xml --required-module tests.test_cohort_observability_export
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day8-economics.xml --required-module tests.test_staging_day7_two_day_gate
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day8-economics.xml --required-module tests.test_staging_pa10_scheduled_profile
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day8-economics.xml --required-module tests.test_automations
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day8-economics.xml --required-module tests.test_day8_telemetry_ci_gate
+      - name: Keep Day 8 economics evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day8-economics
+          path: /tmp/day8-economics.xml
+      # Run the Day 6 regression surface before the long Coworker suite so
+      # export-contract failures cannot hide behind 20+ minutes of unrelated work.
+      - name: Qualify Day 6 workflows, native outputs, quality and interrupted exports
+        run: |
+          uv run --extra coworker pytest \
+            tests/test_coworker.py::test_export_checkpoint_commit_response_loss_preserves_referenced_objects \
+            tests/test_coworker.py::test_repeated_artifact_read_failures_never_partially_publish_multi_artifact_export \
+            tests/test_coworker_services.py tests/test_coworker_office.py \
+            tests/test_coworker_research.py tests/test_research_source_provenance.py tests/test_coworker_quality_eval.py \
+            -q -rs --junitxml=/tmp/day6-workflows.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day6-workflows.xml --required-module tests.test_coworker_services
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day6-workflows.xml --required-module tests.test_coworker_office
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day6-workflows.xml --required-module tests.test_coworker_research
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day6-workflows.xml --required-module tests.test_research_source_provenance
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day6-workflows.xml --required-module tests.test_coworker_quality_eval
+          uv run --extra coworker python scripts/coworker_quality_eval.py --release-id day6-ci-evidence-workflows --min-pass-rate 1.0 --min-fact-recall 1.0 --output /tmp/day6-quality.json
+      - name: Preserve Day 6 workflow verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day6-workflow-evidence-${{ github.sha }}
+          path: |
+            /tmp/day6-workflows.xml
+            /tmp/day6-quality.json
+          if-no-files-found: warn
+      - name: Qualify browser and Fly fixtures without skips
+        run: |
+          uv run --extra coworker pytest tests/test_coworker_browser_fixture.py tests/test_fly_github_repository.py -q -rs --junitxml=/tmp/coworker-browser-fixture.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/coworker-browser-fixture.xml --required-module tests.test_coworker_browser_fixture
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/coworker-browser-fixture.xml --required-module tests.test_fly_github_repository
+      - name: Qualify PA-10 transient capacity admission retry without skips
+        run: |
+          uv run --extra coworker pytest tests/test_automations.py::test_transient_agent_capacity_rejection_keeps_occurrence_reclaimable -q -rs --junitxml=/tmp/pa10-capacity-admission.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/pa10-capacity-admission.xml --required-module tests.test_automations
+      - name: Keep PA-10 capacity admission evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pa10-capacity-admission-evidence
+          path: /tmp/pa10-capacity-admission.xml
+
+      - name: Qualify PA-10 deadline occurrence recovery without skips
+        run: |
+          uv run --extra coworker pytest tests/test_automations.py -k "deadline_occurrence_" -q -rs --junitxml=/tmp/pa10-deadline-recovery.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/pa10-deadline-recovery.xml --required-module tests.test_automations
+      - name: Keep PA-10 deadline recovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pa10-deadline-recovery-evidence
+          path: /tmp/pa10-deadline-recovery.xml
+
+      - name: Qualify staging backup/restore preflight before side effects
+        run: |
+          uv run --extra coworker pytest tests/test_staging_backup_restore.py -q -rs --junitxml=/tmp/staging-backup-restore-preflight.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/staging-backup-restore-preflight.xml --required-module tests.test_staging_backup_restore
+      - name: Keep staging backup/restore preflight evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-backup-restore-preflight-evidence
+          path: /tmp/staging-backup-restore-preflight.xml
+
+      - name: Qualify A-03 legacy Temporal history replay without skips
+        env:
+          SHUDDHO_TEMPORAL_HISTORY_ARTIFACT_DIR: /tmp/a03-temporal-history-replay
+        run: |
+          uv run --extra coworker pytest tests/test_temporal_history_replay.py -q -rs --junitxml=/tmp/a03-temporal-history-replay.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/a03-temporal-history-replay.xml --required-module tests.test_temporal_history_replay
+      - name: Keep A-03 Temporal history replay evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a03-temporal-history-replay-evidence
+          path: |
+            /tmp/a03-temporal-history-replay/
+            /tmp/a03-temporal-history-replay.xml
+      - name: Qualify sandbox worker lifetime and cleanup without skips
+        run: |
+          uv run --extra coworker pytest tests/test_sandbox_worker_lifecycle.py -q -rs --junitxml=/tmp/sandbox-lifecycle.xml
+          uv run python -m scripts.mandatory_test_gate /tmp/sandbox-lifecycle.xml --required-module tests.test_sandbox_worker_lifecycle
+      - name: Run mandatory transaction safety regressions without skips
+        run: |
+          uv run --extra coworker pytest tests/test_transaction_chaos_qualification.py tests/test_transaction_chaos_matrix.py tests/test_transaction_execution_boundary_contract.py tests/test_transaction_reconciliation_boundary.py tests/test_transaction_mutation_guard.py -q -rs --junitxml=/tmp/transaction-safety.xml
+          uv run python -m scripts.mandatory_test_gate /tmp/transaction-safety.xml --required-module tests.test_transaction_chaos_qualification
+          uv run python -m scripts.mandatory_test_gate /tmp/transaction-safety.xml --required-module tests.test_transaction_chaos_matrix
+          uv run python -m scripts.mandatory_test_gate /tmp/transaction-safety.xml --required-module tests.test_transaction_execution_boundary_contract
+          uv run python -m scripts.mandatory_test_gate /tmp/transaction-safety.xml --required-module tests.test_transaction_reconciliation_boundary
+          uv run python -m scripts.mandatory_test_gate /tmp/transaction-safety.xml --required-module tests.test_transaction_mutation_guard
+          uv run pytest tests/test_mandatory_test_gate.py -q
+      - name: Qualify committed Agent v3 decision recovery without skips
+        run: |
+          uv run --extra coworker pytest tests/test_agent_v3_decision_recovery.py tests/test_agent_v3_terminal_finality.py -q -rs --junitxml=/tmp/v3-decision-recovery.xml
+          uv run python -m scripts.mandatory_test_gate /tmp/v3-decision-recovery.xml --required-module tests.test_agent_v3_decision_recovery
+          uv run python -m scripts.mandatory_test_gate /tmp/v3-decision-recovery.xml --required-module tests.test_agent_v3_terminal_finality
+      - name: Qualify PostgreSQL transaction fault boundaries without skips
+        run: |
+          uv run --extra coworker pytest tests/test_transaction_chaos_postgres.py -q -rs --junitxml=/tmp/transaction-postgres.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/transaction-postgres.xml --required-module tests.test_transaction_chaos_postgres
+      - name: Keep PostgreSQL transaction fault evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: transaction-postgres-evidence
+          path: /tmp/transaction-postgres.xml
+      - name: Qualify transaction HTTP and hard worker recovery without skips
+        env:
+          SHUDDHO_TRANSACTION_CHAOS_POSTGRES_REQUIRED: "true"
+          SHUDDHO_TRANSACTION_CHAOS_SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          uv run --extra coworker pytest tests/test_transaction_chaos_temporal.py -q -rs -o junit_family=xunit1 --junitxml=/tmp/transaction-process.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/transaction-process.xml --required-module tests.test_transaction_chaos_temporal
+      - name: Keep transaction process and Temporal evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: transaction-process-evidence
+          path: /tmp/transaction-process.xml
+      - name: Check reviewer-attested CW-02 to CW-04 release gate without skips
+        run: |
+          uv run --extra coworker pytest tests/test_cw0204_qualification_gate.py -q -rs --junitxml=/tmp/cw0204-gate.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/cw0204-gate.xml --required-module tests.test_cw0204_qualification_gate
+      - name: Keep CW-02 to CW-04 gate test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cw0204-gate-tests
+          path: /tmp/cw0204-gate.xml
+      - name: Keep transaction safety evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: transaction-safety-evidence
+          path: /tmp/transaction-safety.xml
+      - name: Verify inert CW-10 code proposal persistence without skips
+        run: |
+          uv run --extra coworker pytest tests/test_agent_code_proposals.py tests/test_agent_code_proposal_persistence.py -q -rs --junitxml=/tmp/cw10-code-proposals.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/cw10-code-proposals.xml --required-module tests.test_agent_code_proposals
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/cw10-code-proposals.xml --required-module tests.test_agent_code_proposal_persistence
+      - name: Keep inert code proposal safety evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cw10-code-proposal-tests
+          path: /tmp/cw10-code-proposals.xml
+      # Day 1 workbook, Task 1: run the original capacity/sandbox/Fly baseline
+      # in one exact-SHA suite. Reuse the existing Fly job rather than adding
+      # another invocation of its test module or weakening any required check.
+      - name: Verify Fly repository coding contracts without skips
+        run: |
+          uv run --extra coworker pytest \
+            tests/test_coworker.py::test_provider_capacity_settings_fail_closed \
+            tests/test_sandbox_control_plane.py::test_sandbox_worker_command_is_networkless_minimal_and_fail_closed \
+            tests/test_fly_repository_coding.py \
+            tests/test_fly_repository_execution.py \
+            tests/test_fly_repository_worker.py \
+            tests/test_fly_stdio_profile.py \
+            tests/test_fly_stdio_repository.py \
+            tests/test_sandbox_admission_locking.py \
+            -q -rs --junitxml=/tmp/fly-repository-coding.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/fly-repository-coding.xml --required-module tests.test_coworker
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/fly-repository-coding.xml --required-module tests.test_sandbox_control_plane
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/fly-repository-coding.xml --required-module tests.test_fly_repository_coding
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/fly-repository-coding.xml --required-module tests.test_fly_repository_execution
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/fly-repository-coding.xml --required-module tests.test_fly_repository_worker
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/fly-repository-coding.xml --required-module tests.test_fly_stdio_profile
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/fly-repository-coding.xml --required-module tests.test_fly_stdio_repository
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/fly-repository-coding.xml --required-module tests.test_sandbox_admission_locking
+      - name: Keep Fly repository coding test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fly-repository-coding-tests
+          path: /tmp/fly-repository-coding.xml
+      # Preserve the Day 5 memory-selection gate: Day 4 reviewed briefs use a
+      # distinct regression module instead of replacing Day 5's test file.
+      - name: Qualify Day 4 reviewed multi-turn task admission without skips
+        run: |
+          uv run --extra coworker pytest tests/test_conversation_reviewed_briefs.py tests/test_reviewed_task_objective_digest.py tests/test_rukh_reviewed_journey.py -q -rs --junitxml=/tmp/day4-reviewed-task-briefs.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day4-reviewed-task-briefs.xml --required-module tests.test_conversation_reviewed_briefs
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day4-reviewed-task-briefs.xml --required-module tests.test_reviewed_task_objective_digest
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/day4-reviewed-task-briefs.xml --required-module tests.test_rukh_reviewed_journey
+      - name: Preserve Day 4 reviewed-brief acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day4-reviewed-task-briefs
+          path: /tmp/day4-reviewed-task-briefs.xml
+          if-no-files-found: warn
+      - name: Qualify Writing origin and upload retry identities without skips
+        run: |
+          uv run --extra coworker pytest tests/test_writing_roundtrip.py tests/test_writing_roundtrip_postgres.py -q -rs --junitxml=/tmp/writing-roundtrip.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/writing-roundtrip.xml --required-module tests.test_writing_roundtrip
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/writing-roundtrip.xml --required-module tests.test_writing_roundtrip_postgres
+      - name: Preserve Writing roundtrip evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: writing-roundtrip
+          path: /tmp/writing-roundtrip.xml
+          if-no-files-found: warn
+      - name: Verify durable conversation ownership and PostgreSQL races
+        run: |
+          uv run --extra coworker pytest tests/test_coworker_projects.py tests/test_conversations.py tests/test_conversation_replies.py tests/test_conversation_context.py tests/test_conversation_dispatch.py tests/test_coworker_postgres.py tests/test_coworker.py::test_simple_question_does_not_create_agent_run -q -rs --junitxml=/tmp/conversations.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/conversations.xml --required-module tests.test_coworker_projects
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/conversations.xml --required-module tests.test_conversations
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/conversations.xml --required-module tests.test_conversation_replies
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/conversations.xml --required-module tests.test_conversation_context
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/conversations.xml --required-module tests.test_conversation_dispatch
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/conversations.xml --required-module tests.test_coworker_postgres
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/conversations.xml --required-module tests.test_coworker
+      - name: Verify connected-read authorization and revocation without skips
+        run: |
+          uv run --extra coworker pytest tests/test_connector_reads.py tests/test_permission_gateway.py -q -rs --junitxml=/tmp/connected-read-authority.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/connected-read-authority.xml --required-module tests.test_connector_reads
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/connected-read-authority.xml --required-module tests.test_permission_gateway
+      - name: Keep connected-read authority evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: connected-read-authority-evidence
+          path: /tmp/connected-read-authority.xml
+      - name: Qualify retrieved-context redaction and labels without skips
+        run: |
+          uv run --extra coworker pytest tests/test_context_policy_security.py tests/test_context_memory.py -q -rs --junitxml=/tmp/context-p02-security.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/context-p02-security.xml --required-module tests.test_context_policy_security
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/context-p02-security.xml --required-module tests.test_context_memory
+      - name: Preserve retrieved-context security evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: context-p02-security-evidence
+          path: /tmp/context-p02-security.xml
+      - name: Qualify CW-11 trusted skill registry and staging collector without skips
+        run: |
+          uv run --extra coworker pytest tests/test_cw11_registry.py tests/test_cw11_registry_postgres.py tests/test_cw11_staging_evidence.py -q -rs --junitxml=/tmp/cw11-registry.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/cw11-registry.xml --required-module tests.test_cw11_registry
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/cw11-registry.xml --required-module tests.test_cw11_registry_postgres
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/cw11-registry.xml --required-module tests.test_cw11_staging_evidence
+      - name: Keep CW-11 registry evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cw11-registry-evidence
+          path: /tmp/cw11-registry.xml
+      - name: Verify bounded Agent planner retry failures without skips
+        run: |
+          uv run --extra coworker pytest tests/test_coworker_temporal.py::test_agent_v3_model_failures_retry_within_bound_without_creating_work tests/test_coworker.py::test_agent_replan_activity_preserves_planner_retryability -q -rs --junitxml=/tmp/cw02-planner-retry.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/cw02-planner-retry.xml --required-module tests.test_coworker_temporal
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/cw02-planner-retry.xml --required-module tests.test_coworker
+      - name: Keep planner retry evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cw02-planner-retry-evidence
+          path: /tmp/cw02-planner-retry.xml
+      - name: Verify grounded Runtime v3 handoff without skips
+        run: |
+          uv run --extra coworker pytest tests/test_coworker_temporal.py::test_agent_v3_deepseek_adapter_executes_grounded_multistep_workflow -q -rs --junitxml=/tmp/c01-v3-handoff.xml
+          uv run --extra coworker python -m scripts.mandatory_test_gate /tmp/c01-v3-handoff.xml --required-module tests.test_coworker_temporal
+      - name: Keep grounded Runtime v3 handoff evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c01-v3-handoff-evidence
+          path: /tmp/c01-v3-handoff.xml
+      - name: Test accounts, real exports, PostgreSQL races, and Temporal recovery
+        run: uv run --locked --extra coworker pytest tests/test_coworker.py tests/test_action_registry.py tests/test_action_tool_reliability.py tests/test_agent_approval_boundary.py tests/test_document_sharing.py tests/test_staging_live_document_sharing.py tests/test_action_document_sharing_activation.py tests/test_staging_live_email_threading.py tests/test_action_email_threading_activation.py tests/test_staging_live_social_publishing.py tests/test_action_social_publishing_activation.py tests/test_linkedin_actions.py tests/test_action_recipients.py tests/test_staging_live_action_recipients.py tests/test_action_recipients_activation.py tests/test_action_attachments.py tests/test_coworker_services.py tests/test_coworker_office.py tests/test_coworker_research.py tests/test_coworker_actions.py tests/test_microsoft_actions.py tests/test_personal_transactions.py tests/test_transaction_domain.py tests/test_transaction_terms.py tests/test_transaction_api.py tests/test_transaction_reconciliation.py tests/test_restaurant_reservations.py tests/test_staging_live_restaurant_reservations.py tests/test_travel_quotes.py tests/test_travel_booking_bindings.py tests/test_travel_booking_contract.py tests/test_travel_booking_provider_qualification.py tests/test_travel_booking_registration_proposal.py tests/test_travel_booking_adapter.py tests/test_travel_booking_adapter_conformance.py tests/test_travel_booking_runtime_registration_review.py tests/test_transaction_runtime_registration_change_plan.py tests/test_transaction_capability_activation.py tests/test_tool_execution_reliability.py tests/test_agent_eval.py tests/test_agent_long_horizon_eval.py tests/test_core_agent_multilingual_eval.py tests/test_core_agent_eval_suite.py tests/test_core_agent_observability.py tests/test_shopping_carts.py tests/test_shopping_checkout_contract.py tests/test_hosted_transaction_handoff.py tests/test_shopping_checkout_provider_qualification.py tests/test_shopping_checkout_registration_proposal.py tests/test_shopping_checkout_adapter.py tests/test_shopping_checkout_adapter_conformance.py tests/test_shopping_checkout_runtime_registration_review.py tests/test_negotiation_cases.py tests/test_staging_live_personal_transactions.py tests/test_personal_transactions_activation.py tests/test_personal_transactions_release_ledger.py tests/test_staging_live_negotiation_proposal_promotion.py tests/test_negotiation_proposal_promotion_activation.py tests/test_negotiation_proposal_promotion_release_ledger.py tests/test_coworker_postgres.py tests/test_coworker_temporal.py tests/test_personal_goals.py tests/test_automations.py tests/test_web_push.py tests/test_browser_push_dispatch.py tests/test_context_memory.py tests/test_permission_gateway.py tests/test_connector_reads.py tests/test_browser_broker.py tests/test_sandbox_control_plane.py tests/test_agent_release_gates.py tests/test_staging_live_probe.py tests/test_staging_api_exercise.py tests/test_staging_temporal_recovery.py tests/test_staging_backup_restore.py tests/test_coworker_retention.py tests/test_staging_flag_rollback.py tests/test_staging_live_research.py tests/test_staging_live_google_actions.py tests/test_staging_live_microsoft_actions.py tests/test_staging_live_action_attachments.py tests/test_staging_live_action_reminders.py tests/test_staging_live_action_selection.py tests/test_staging_live_action_proposals.py tests/test_action_proposals_activation.py tests/test_action_attachments_activation.py tests/test_action_reminders_activation.py tests/test_action_selection_activation.py tests/test_microsoft_rollout_activation.py tests/test_cohort_release_gate.py tests/test_staging_cohort_admission.py tests/test_cohort_health_gate.py tests/test_cohort_observability_export.py tests/test_cohort_canary_progression.py tests/test_cohort_release_ledger.py tests/test_cohort_rollback_completion.py tests/test_cohort_recovery_verification.py tests/test_cohort_capacity_qualification.py tests/test_coworker_quality_eval.py tests/test_cohort_scale_review.py tests/test_cohort_scale_activation.py tests/test_cohort_post_scale_observation.py tests/test_provider_policy_compiler.py tests/test_provider_policy_activation.py tests/test_runtime_v3_live_qualification.py -q -rs
+      - name: Qualify brokered Agent browser tool without skips
+        run: |
+          uv run --extra coworker pytest tests/test_agent_browser_tool.py -q -rs --junitxml=/tmp/cw09-agent-browser.xml
+          uv run python -m scripts.mandatory_test_gate /tmp/cw09-agent-browser.xml --required-module tests.test_agent_browser_tool
+      - name: Prepare deterministic Core Agent evaluation evidence
+        run: mkdir -p /tmp/core-agent-evaluation
+      - name: Evaluate bounded agent routing contracts
+        run: >-
+          uv run --extra coworker python scripts/agent_eval.py
+          --min-pass-rate 1.0
+          --output /tmp/core-agent-evaluation/agent-routing-evaluation.json
+      - name: Qualify Core Agent request routing
+        run: uv run --extra coworker python scripts/core_agent_route_eval.py --min-pass-rate 0.95
+      - name: Qualify multilingual Core Agent route equivalence
+        run: uv run --extra coworker python scripts/core_agent_multilingual_eval.py --min-pass-rate 1.0
+      - name: Run permanent Core Agent evaluation suite
+        run: >-
+          uv run --extra coworker python -m scripts.core_agent_eval_suite
+          --min-scenarios 300
+          --output /tmp/core-agent-evaluation/core-agent-evaluation.json
+      - name: Preserve deterministic Core Agent evaluation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-agent-evaluation-${{ github.sha }}
+          path: /tmp/core-agent-evaluation/*.json
+          if-no-files-found: warn
+      - name: Qualify long-horizon Agent workflows
+        run: >-
+          uv run --extra coworker python scripts/agent_long_horizon_eval.py
+          --min-scenario-completion-rate 1.0
+          --min-milestone-completion-rate 1.0
+          --min-long-horizon-completion-rate 1.0
+          --min-transaction-completion-rate 1.0
+      - name: Evaluate curated multilingual Coworker quality contracts
+        run: uv run --extra coworker python scripts/coworker_quality_eval.py --min-pass-rate 1.0 --min-fact-recall 1.0
+      - name: Render native Office files and verify recalculation after edits
+        run: PYTHONPATH=.:tests uv run --extra coworker python tests/verify_office_native.py /tmp/shuddho-coworker-browser/screenshots/native
+      - name: Prepare multilingual research export previews
+        run: PYTHONPATH=.:tests uv run --extra coworker python tests/verify_research_exports.py /tmp/shuddho-coworker-browser/screenshots/research
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm }
+      - run: npm ci
+      - name: Test isolated browser worker policy and real HTTPS CONNECT boundary
+        run: node --test scripts/browser_worker_policy.test.mjs scripts/browser_pinned_proxy.test.mjs
+      - name: Install browser
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Check coworker workflow in the browser
+        env:
+          SHUDDHO_BROWSER_TESTS: "true"
+          SHUDDHO_TEST_WORKDIR: /tmp/shuddho-coworker-browser
+          VITE_COWORKER_ENABLED: "true"
+          VITE_SUPABASE_URL: https://identity.example.test
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_browser_test
+          VITE_COWORKER_API_BASE_URL: http://127.0.0.1:8000
+        run: |
+          set -euo pipefail
+          mkdir -p "$SHUDDHO_TEST_WORKDIR"
+          PYTHONPATH=. uv run --extra coworker python tests/coworker_browser_server.py > "$SHUDDHO_TEST_WORKDIR/backend.log" 2>&1 &
+          fixture_pid=$!
+          npm run dev --workspace @shuddho/web-editor -- --host 127.0.0.1 > "$SHUDDHO_TEST_WORKDIR/frontend.log" 2>&1 &
+          editor_pid=$!
+          trap '
+            status=$?
+            kill "$fixture_pid" "$editor_pid" 2>/dev/null || true
+            wait "$fixture_pid" "$editor_pid" 2>/dev/null || true
+            if [ "$status" -ne 0 ]; then
+              echo "Browser workflow failed; backend startup/runtime log:"
+              cat "$SHUDDHO_TEST_WORKDIR/backend.log" || true
+              echo "Frontend startup/runtime log:"
+              cat "$SHUDDHO_TEST_WORKDIR/frontend.log" || true
+            fi
+            exit "$status"
+          ' EXIT
+
+          backend_ready=false
+          frontend_ready=false
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then backend_ready=true; fi
+            if curl -fsS http://127.0.0.1:5173/ >/dev/null 2>&1; then frontend_ready=true; fi
+            if [ "$backend_ready" = true ] && [ "$frontend_ready" = true ]; then break; fi
+            sleep 1
+          done
+
+          if [ "$backend_ready" != true ] || [ "$frontend_ready" != true ]; then
+            echo "Browser test services did not become ready within 60 seconds (backend=$backend_ready, frontend=$frontend_ready)."
+            exit 1
+          fi
+          node apps/web-editor/test/coworker-browser.mjs
+      - name: Keep browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coworker-browser-screenshots
+          path: /tmp/shuddho-coworker-browser/screenshots/
+
+  browser-qualification:
+    needs: pr-base-ancestry
+    if: >-
+      !cancelled() && (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && needs.pr-base-ancestry.result == 'success' &&
+      needs.pr-base-ancestry.outputs.scope != 'docs'))
+    name: browser-qualification
+    permissions:
+      contents: read
+    env:
+      UV_HTTP_TIMEOUT: "120"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install JavaScript dependencies
+        run: npm ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Build Vite apps for anonymous runtime qualification
+        env:
+          SHUDDHO_BUILD_REVISION: ${{ github.sha }}
+          VITE_COWORKER_ENABLED: "true"
+          VITE_MICROSOFT_ACTIONS_ENABLED: "false"
+          VITE_SUPABASE_URL: ""
+          VITE_SUPABASE_PUBLISHABLE_KEY: ""
+          VITE_API_BASE_URL: "/backend"
+          VITE_COWORKER_API_BASE_URL: "/backend"
+        run: |
+          npm run build --workspace @shuddho/web-editor
+          npm run build --workspace @rukh/coworker
+          npm run build --workspace @rukh/editor
+      - name: Qualify all Vite development and production routes
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          node scripts/vite-app-smoke.mjs --repo . --expected-revision "$GITHUB_SHA" | tee "$RUNNER_TEMP/vite-app-smoke.log"
+      - name: Preserve Vite runtime qualification output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vite-runtime-qualification-${{ github.sha }}
+          path: ${{ runner.temp }}/vite-app-smoke.log
+      - name: Qualify Coworker mobile navigation after delayed authentication
+        run: node --test apps/web-editor/test/coworker-navigation-browser.test.mjs
+      - name: Qualify Writing round trips through the public application routes
+        run: node --test apps/web-editor/test/writing-roundtrip-browser.test.mjs
+      - name: Qualify real Chromium browser-worker network boundary without skips
+        run: node --test scripts/browser_worker_chromium.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.7.22", enable-cache: true }
+      - name: Install coworker test dependencies
+        run: uv sync --frozen --group dev --extra coworker
+      - name: Qualify browser source provenance and cleanup without skips
+        run: |
+          uv run --extra coworker pytest tests/test_agent_browser_tool.py -q -rs --junitxml=/tmp/browser-source-qualification.xml
+          uv run python -m scripts.mandatory_test_gate /tmp/browser-source-qualification.xml --required-module tests.test_agent_browser_tool
+      - name: Keep browser source qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-source-qualification-evidence
+          path: /tmp/browser-source-qualification.xml
+
+  postgres-18-qualification:
+    needs: pr-base-ancestry
+    if: >-
+      !cancelled() && (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && needs.pr-base-ancestry.result == 'success' &&
+      needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'))
+    name: PostgreSQL 18 staging compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:18-bookworm
+        env:
+          POSTGRES_DB: shuddho_coworker_test
+          POSTGRES_USER: shuddho_test
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U shuddho_test -d shuddho_coworker_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      # Separate disposable service matching the managed staging major.
+      postgres17:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_DB: shuddho_coworker_test
+          POSTGRES_USER: shuddho_test
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U shuddho_test -d shuddho_coworker_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SHUDDHO_TEST_POSTGRES_URL: postgresql+psycopg://shuddho_test:ci-only-password@localhost:5432/shuddho_coworker_test
+      SHUDDHO_TEMPORAL_TESTS: "true"
+      UV_HTTP_TIMEOUT: "120"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.7.22", enable-cache: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install coworker dependencies
+        run: uv sync --frozen --group dev --extra coworker
+      - name: Measure disposable Day 8 FK plans and validate redaction
+        run: |
+          uv run --extra coworker pytest tests/test_day8_fk_plan_evidence.py tests/test_day8_fk_plans_postgres.py -q -rs -o junit_family=xunit1 --junitxml=/tmp/day8-fk-plans.xml
+          for module in tests.test_day8_fk_plan_evidence tests.test_day8_fk_plans_postgres; do
+            uv run python -m scripts.mandatory_test_gate /tmp/day8-fk-plans.xml --required-module "$module"
+          done
+      - name: Preserve disposable Day 8 FK plan smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day8-disposable-fk-plans
+          path: /tmp/day8-fk-plans.xml
+          if-no-files-found: warn
+      - name: Verify Day 2 dual-major CI contract without skips
+        run: |
+          uv run pytest tests/test_day2_postgres_ci_contract.py -q -rs --junitxml=/tmp/day2-postgres-ci-contract.xml
+          uv run python -m scripts.mandatory_test_gate /tmp/day2-postgres-ci-contract.xml --required-module tests.test_day2_postgres_ci_contract
+      - name: Rehearse both Day 2 0071 migration paths on PostgreSQL 17 without skips
+        env:
+          SHUDDHO_TEST_POSTGRES_MAJOR: "17"
+          SHUDDHO_TEST_POSTGRES_URL: postgresql+psycopg://shuddho_test:ci-only-password@localhost:5433/shuddho_coworker_test
+        run: |
+          uv run --extra coworker pytest tests/test_day2_dual_0071_postgres.py -q -rs --junitxml=/tmp/day2-dual-0071-postgres17.xml
+          uv run python -m scripts.mandatory_test_gate /tmp/day2-dual-0071-postgres17.xml --required-module tests.test_day2_dual_0071_postgres
+      - name: Preserve dual-parent PostgreSQL 17 migration rehearsal receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day2-dual-0071-postgres17-migration-rehearsal
+          path: /tmp/day2-dual-0071-postgres17.xml
+          if-no-files-found: warn
+      - name: Rehearse both Day 2 0071 migration paths on PostgreSQL 18 without skips
+        env:
+          SHUDDHO_TEST_POSTGRES_MAJOR: "18"
+          SHUDDHO_TEST_POSTGRES_URL: postgresql+psycopg://shuddho_test:ci-only-password@localhost:5432/shuddho_coworker_test
+        run: |
+          uv run --extra coworker pytest tests/test_day2_dual_0071_postgres.py -q -rs --junitxml=/tmp/day2-dual-0071-postgres.xml
+          uv run python -m scripts.mandatory_test_gate /tmp/day2-dual-0071-postgres.xml --required-module tests.test_day2_dual_0071_postgres
+      - name: Preserve dual-parent PostgreSQL 18 migration rehearsal receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day2-dual-0071-postgres-migration-rehearsal
+          path: /tmp/day2-dual-0071-postgres.xml
+          if-no-files-found: warn
+      - name: Verify a staging PostgreSQL archive on an isolated local cluster
+        run: |
+          export SHUDDHO_TEST_PG_BIN="$(pg_config --bindir)"
+          uv run --extra coworker pytest tests/test_staging_postgres_backup.py -q -rs --junitxml=/tmp/staging-postgres-backup.xml
+          uv run python -m scripts.mandatory_test_gate /tmp/staging-postgres-backup.xml --required-module tests.test_staging_postgres_backup
+      - name: Qualify PostgreSQL 18 migrations, worker safety, transactions and rollback without skips
+        run: |
+          uv run --extra coworker pytest \
+            tests/test_coworker_postgres.py \
+            tests/test_goal_planner_budget_postgres.py \
+            tests/test_cw11_registry.py \
+            tests/test_cw11_registry_postgres.py \
+            tests/test_cw11_staging_evidence.py \
+            tests/test_coworker_temporal.py \
+            tests/test_transaction_chaos_matrix.py \
+            tests/test_transaction_chaos_qualification.py \
+            tests/test_cohort_observability_export.py \
+            tests/test_cohort_rollback_completion.py \
+            tests/test_cohort_recovery_verification.py \
+            tests/test_staging_flag_rollback.py \
+            -q -rs --junitxml=/tmp/priority4-postgres18.xml
+          for module in \
+            tests.test_coworker_postgres \
+            tests.test_goal_planner_budget_postgres \
+            tests.test_cw11_registry \
+            tests.test_cw11_registry_postgres \
+            tests.test_cw11_staging_evidence \
+            tests.test_coworker_temporal \
+            tests.test_transaction_chaos_matrix \
+            tests.test_transaction_chaos_qualification \
+            tests.test_cohort_observability_export \
+            tests.test_cohort_rollback_completion \
+            tests.test_cohort_recovery_verification \
+            tests.test_staging_flag_rollback; do
+            uv run --extra coworker python -m scripts.mandatory_test_gate \
+              /tmp/priority4-postgres18.xml --required-module "$module"
+          done
+  # Defense in depth: a synthetic PR merge checkout can hide an out-of-date
+  # source head. Validate the actual head against the target base SHA.
+  pr-base-ancestry:
+    name: PR head ancestry
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Reject stale PR heads before merge approval
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python -m scripts.pr_base_ancestry --base-sha "$PR_BASE_SHA" --head-sha "$PR_HEAD_SHA"
+      - name: Classify all changed paths
+        id: scope
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python -m scripts.pr_ci_scope --base-sha "$PR_BASE_SHA" --head-sha "$PR_HEAD_SHA"
+
+  ci-merge-gate:
+    name: ci-merge-gate
+    if: always()
+    needs:
+      - test-and-build
+      - frontend
+      - coworker
+      - browser-qualification
+      - postgres-18-qualification
+      - governance-audit
+      - pr-base-ancestry
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: {}
+    steps:
+      - name: Require complete CI success
+        env:
+          TEST_AND_BUILD_RESULT: ${{ needs.test-and-build.result }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+          COWORKER_RESULT: ${{ needs.coworker.result }}
+          BROWSER_QUALIFICATION_RESULT: ${{ needs['browser-qualification'].result }}
+          POSTGRES18_RESULT: ${{ needs['postgres-18-qualification'].result }}
+          GOVERNANCE_AUDIT_RESULT: ${{ needs.governance-audit.result }}
+          CI_EVENT_NAME: ${{ github.event_name }}
+          PR_ANCESTRY_RESULT: ${{ needs['pr-base-ancestry'].result }}
+          PR_CI_SCOPE: ${{ needs['pr-base-ancestry'].outputs.scope }}
+        run: |
+          echo "test-and-build=$TEST_AND_BUILD_RESULT"
+          echo "frontend=$FRONTEND_RESULT"
+          echo "coworker=$COWORKER_RESULT"
+          echo "browser-qualification=$BROWSER_QUALIFICATION_RESULT"
+          echo "postgres-18-qualification=$POSTGRES18_RESULT"
+          echo "governance-audit=$GOVERNANCE_AUDIT_RESULT"
+          case "$CI_EVENT_NAME" in
+            push)
+              scope=full
+              if [ "$GOVERNANCE_AUDIT_RESULT" != "success" ]; then
+                echo "CI merge gate failed: main governance must be confirmed on push."
+                exit 1
+              fi
+              ;;
+            pull_request)
+              scope=${PR_CI_SCOPE:-full}
+              if [ "$PR_ANCESTRY_RESULT" != "success" ]; then
+                echo "CI merge gate failed: PR head does not include the target branch commit."
+                exit 1
+              fi
+              # The read-only audit is push-only. Never give PR code an admin
+              # credential to inspect hidden ruleset bypass settings.
+              if [ "$GOVERNANCE_AUDIT_RESULT" != "skipped" ] && [ "$GOVERNANCE_AUDIT_RESULT" != "success" ]; then
+                echo "CI merge gate failed: unexpected governance audit result."
+                exit 1
+              fi
+              ;;
+            *)
+              echo "CI merge gate failed: unsupported workflow event."
+              exit 1
+              ;;
+          esac
+          check_result() {
+            local job=$1 result=$2 policy=$3
+            if [ "$result" = "success" ] || { [ "$policy" = "optional" ] && [ "$result" = "skipped" ]; }; then
+              return 0
+            fi
+            echo "CI merge gate failed: $job returned ${result:-no result} ($policy in $scope)."
+            exit 1
+          }
+          case "$scope" in
+            docs) frontend_policy=optional; backend_policy=optional ;;
+            frontend) frontend_policy=required; backend_policy=optional ;;
+            full) frontend_policy=required; backend_policy=required ;;
+            *) echo "CI merge gate failed: unrecognized PR CI scope."; exit 1 ;;
+          esac
+          check_result test-and-build "$TEST_AND_BUILD_RESULT" required
+          check_result frontend "$FRONTEND_RESULT" "$frontend_policy"
+          check_result browser-qualification "$BROWSER_QUALIFICATION_RESULT" "$frontend_policy"
+          check_result coworker "$COWORKER_RESULT" "$backend_policy"
+          check_result postgres-18-qualification "$POSTGRES18_RESULT" "$backend_policy"
+          echo "Required upstream checks passed."
+
+  # Required post-merge tripwire: its failure also fails ci-merge-gate on push.
+  # Native rulesets must prevent unsafe merges; this audit cannot undo a merge.
+  governance-audit:
+    name: governance-audit
+    if: github.event_name == 'push' && github.repository == 'rumman52/Shuddho' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: v01-governance
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/audit-main-ruleset
+        with:
+          client-id: ${{ vars.V01_RULESET_APP_CLIENT_ID }}
+          private-key: ${{ secrets.V01_RULESET_APP_PRIVATE_KEY }}

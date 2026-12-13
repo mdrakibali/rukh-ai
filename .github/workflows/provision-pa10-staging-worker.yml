@@ -1,0 +1,406 @@
+name: Provision PA-10 staging worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type PROVISION to create or repair the paid PA-10 staging worker
+        required: true
+        default: "NO"
+permissions:
+  contents: read
+
+concurrency:
+  group: pa10-staging-worker-provision
+  cancel-in-progress: false
+
+jobs:
+  source_gate:
+    if: ${{ inputs.confirm == 'PROVISION' && github.repository == 'rumman52/Shuddho' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout candidate without persisted GitHub credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify protected exact-head CI before staging credentials
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -m scripts.pa10_source_gate \
+            --repository "${GITHUB_REPOSITORY}" \
+            --sha "${GITHUB_SHA}" --ci-only
+  ruleset_audit:
+    needs: source_gate
+    if: ${{ needs.source_gate.result == 'success' && inputs.confirm == 'PROVISION' && github.repository == 'rumman52/Shuddho' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: v01-governance
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/audit-main-ruleset
+        with:
+          client-id: ${{ vars.V01_RULESET_APP_CLIENT_ID }}
+          private-key: ${{ secrets.V01_RULESET_APP_PRIVATE_KEY }}
+  verify_database:
+    needs: [source_gate, ruleset_audit]
+    if: ${{ needs.source_gate.result == 'success' && needs.ruleset_audit.result == 'success' && inputs.confirm == 'PROVISION' && github.repository == 'rumman52/Shuddho' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: pa10-staging
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the qualified staging revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.7.22"
+          enable-cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install locked coworker dependencies
+        run: uv sync --frozen --no-dev --extra coworker
+      - name: Revalidate protected main after database-check approval
+        uses: ./.github/actions/audit-main-ruleset
+        with:
+          client-id: ${{ vars.V01_RULESET_APP_CLIENT_ID }}
+          private-key: ${{ secrets.V01_RULESET_APP_PRIVATE_KEY }}
+      - name: Verify live staging database before paid provisioning
+        shell: bash
+        env:
+          SHUDDHO_COWORKER_ENV: staging
+          SHUDDHO_COWORKER_DATABASE_URL: ${{ secrets.PA10_STAGING_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+
+          from scripts.staging_prerequisite_preflight import PreflightFailure, _validate_postgresql_url
+
+          try:
+              _validate_postgresql_url(os.environ.get("SHUDDHO_COWORKER_DATABASE_URL", ""))
+          except PreflightFailure as error:
+              raise SystemExit(str(error)) from None
+          PY
+          timeout 45s uv run --no-sync --extra coworker python -m services.coworker.migrate --check
+
+  provision:
+    if: ${{ needs.source_gate.result == 'success' && needs.ruleset_audit.result == 'success' && needs.verify_database.result == 'success' && inputs.confirm == 'PROVISION' && github.repository == 'rumman52/Shuddho' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    needs: [source_gate, ruleset_audit, verify_database]
+    environment: pa10-staging
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      RENDER_API_KEY: ${{ secrets.PA10_RENDER_API_KEY }}
+      RENDER_WORKSPACE: tea-d6ok4okhg0os73erkdv0
+      RENDER_WORKSPACE_ID: tea-d6ok4okhg0os73erkdv0
+      RENDER_CLI_DISABLE_ANALYTICS: "1"
+      SHUDDHO_COWORKER_ENV: staging
+      SHUDDHO_AUTH_ISSUER: https://bsmbvjenpvcyfjzwtuax.supabase.co/auth/v1
+      SHUDDHO_AUTH_AUDIENCE: authenticated
+      SHUDDHO_TEMPORAL_ADDRESS: ${{ secrets.PA10_TEMPORAL_ADDRESS }}
+      SHUDDHO_TEMPORAL_NAMESPACE: ${{ secrets.PA10_TEMPORAL_NAMESPACE }}
+      SHUDDHO_TEMPORAL_API_KEY: ${{ secrets.PA10_TEMPORAL_API_KEY }}
+      SHUDDHO_STAGING_S3_ACCESS_KEY_ID: ${{ secrets.PA10_STAGING_S3_ACCESS_KEY_ID }}
+      SHUDDHO_STAGING_S3_SECRET_ACCESS_KEY: ${{ secrets.PA10_STAGING_S3_SECRET_ACCESS_KEY }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.PA10_STAGING_S3_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.PA10_STAGING_S3_SECRET_ACCESS_KEY }}
+      SHUDDHO_TEMPORAL_TLS: "true"
+      SHUDDHO_TEMPORAL_TASK_QUEUE: shuddho-documents-v1
+      SHUDDHO_COWORKER_STORAGE: s3
+      SHUDDHO_COWORKER_BUCKET: shuddho-coworker-staging
+      SHUDDHO_COWORKER_S3_ENDPOINT: https://bsmbvjenpvcyfjzwtuax.storage.supabase.co/storage/v1/s3
+      AWS_DEFAULT_REGION: us-west-1
+      DEEPSEEK_API_KEY: ${{ secrets.PA10_DEEPSEEK_API_KEY }}
+
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Guard staging-only execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REPOSITORY}" != "rumman52/Shuddho" ]]; then
+            echo "::error::This workflow is restricted to rumman52/Shuddho."
+            exit 1
+          fi
+          if [[ "${GITHUB_REF_NAME}" != "main" ]]; then
+            echo "::error::PA-10 staging worker provisioning must run from main."
+            exit 1
+          fi
+
+      - name: Revalidate protected main before provider access
+        uses: ./.github/actions/audit-main-ruleset
+        with:
+          client-id: ${{ vars.V01_RULESET_APP_CLIENT_ID }}
+          private-key: ${{ secrets.V01_RULESET_APP_PRIVATE_KEY }}
+      - name: Require Render access before provisioning
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${RENDER_API_KEY:-}" ]]; then
+            echo "::error::BLOCKED_EXTERNAL — RENDER_API_KEY REQUIRED"
+            exit 1
+          fi
+
+      - name: Install pinned Render CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="2.28.0"
+          asset="cli_${version}_linux_amd64.zip"
+          base="https://github.com/render-oss/cli/releases/download/v${version}"
+          cli_dir="$(mktemp -d "${RUNNER_TEMP}/render-cli.XXXXXX")"
+          trap 'rm -rf "${cli_dir}"' EXIT
+          cd "${cli_dir}"
+          curl -fsSLO "${base}/${asset}"
+          curl -fsSLO "${base}/cli_${version}_SHA256SUMS"
+          grep "  ${asset}$" "cli_${version}_SHA256SUMS" | sha256sum -c -
+          unzip -q "${asset}"
+          sudo install -m 0755 "cli_v${version}" /usr/local/bin/render
+          render --version
+
+      - name: Select reviewed Render workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          render workspace set "${RENDER_WORKSPACE_ID}" --output text
+
+      - name: Validate reviewed staging Blueprint
+        shell: bash
+        run: |
+          set -euo pipefail
+          render blueprints validate infra/render.staging.yaml             --workspace "${RENDER_WORKSPACE_ID}"             --output text
+
+      - name: Validate staging prerequisites
+        shell: bash
+        env:
+          SHUDDHO_COWORKER_DATABASE_URL: ${{ secrets.PA10_STAGING_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          python3 scripts/staging_prerequisite_preflight.py
+
+      - name: Revalidate protected main immediately before paid worker mutation
+        uses: ./.github/actions/audit-main-ruleset
+        with:
+          client-id: ${{ vars.V01_RULESET_APP_CLIENT_ID }}
+          private-key: ${{ secrets.V01_RULESET_APP_PRIVATE_KEY }}
+      # Part 02 D02.T05/G05: the PROVISION input is never Founder/C consent.
+      # This must run before *any* paid Render service create/update. The
+      # pa10-staging environment's protected secret is intentionally absent
+      # until C records and D independently checks the two dated decisions.
+      - name: Verify dated Founder and C decision before paid worker mutation
+        shell: bash
+        env:
+          AUTHORIZATION_B64: ${{ secrets.PA10_DAY2_FOUNDER_C_AUTHORIZATION_B64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [[ -z "${AUTHORIZATION_B64:-}" ]]; then
+            echo "::error::BLOCKED_EXTERNAL — protected Founder/C paid-worker decision is not configured"
+            exit 1
+          fi
+          approval_file="$(mktemp "${RUNNER_TEMP}/day2-paid-worker-approval.XXXXXX")"
+          trap 'rm -f "$approval_file"' EXIT
+          if ! printf '%s' "${AUTHORIZATION_B64}" | base64 --decode > "${approval_file}"; then
+            echo "::error::BLOCKED_EXTERNAL — protected Founder/C decision is not valid base64"
+            exit 1
+          fi
+          chmod 600 "${approval_file}"
+          python3 -m scripts.staging_paid_worker_authorization \
+            --authorization-file "${approval_file}" \
+            --source-revision "${GITHUB_SHA}" \
+            --workspace-id "${RENDER_WORKSPACE_ID}" \
+            --api-service-id "srv-dav98otg1s2s73cod4gg" \
+            --worker-name "shuddho-worker-staging" \
+            --worker-region "oregon" \
+            --worker-plan "0.5c-512mb"
+          # No decision text or credentials may appear in the logs or outputs.
+          # C/D must verify original approval records and actual billing.
+      - name: Create or repair shuddho-worker-staging
+        id: worker
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          services_json="$(render services --output json)"
+          workers="$(jq '[.. | objects | select(.name? == "shuddho-worker-staging" and (.id? | type == "string"))] | unique_by(.id)' <<<"${services_json}")"
+          if [[ "$(jq 'length' <<<"${workers}")" -gt 1 ]]; then
+            echo "::error::Multiple staging workers match; refusing to choose a service."
+            exit 1
+          fi
+          worker_id="$(jq -r '.[0].id // empty' <<<"${workers}")"
+          worker_type="$(jq -r '.[0].type // empty' <<<"${workers}")"
+          if [[ -n "${worker_id}" ]] && ! jq -e --arg owner "${RENDER_WORKSPACE_ID}" '
+            .[0] | .type == "background_worker"
+            and .ownerId == $owner
+            and .repo == "https://github.com/rumman52/Shuddho"
+            and .serviceDetails.region == "oregon"
+          ' <<<"${workers}" >/dev/null; then
+            echo "::error::Existing worker does not match the reviewed type/workspace/repository/region."
+            exit 1
+          fi
+
+          common_args=(
+            --name shuddho-worker-staging
+            --repo https://github.com/rumman52/Shuddho
+            --branch main
+            --runtime python
+            --build-command "pip install uv==0.7.22 && uv sync --frozen --no-dev --extra coworker"
+            --start-command "uv run --no-sync --extra coworker python -m services.coworker.worker"
+            --pre-deploy-command "uv run --no-sync --extra coworker python -m services.coworker.migrate --check"
+            --plan 0.5c-512mb
+            --max-shutdown-delay 120
+            --auto-deploy=false
+          )
+
+          if [[ -z "${worker_id}" ]]; then
+            # Only inert/non-secret configuration is permitted at create time.
+            # Reconcile DB credentials and provider keys only AFTER the new
+            # service passes an independent Render configuration readback.
+            created="$(render services create               --type background_worker               --region oregon               "${common_args[@]}"               --env-var "SHUDDHO_COWORKER_ENV=${SHUDDHO_COWORKER_ENV}"               --env-var "SHUDDHO_AUTH_ISSUER=${SHUDDHO_AUTH_ISSUER}"               --env-var "SHUDDHO_AUTH_AUDIENCE=${SHUDDHO_AUTH_AUDIENCE}"               --env-var "SHUDDHO_COWORKER_STORAGE=s3"               --env-var "SHUDDHO_COWORKER_BUCKET=shuddho-coworker-staging"               --env-var "SHUDDHO_COWORKER_S3_ENDPOINT=https://bsmbvjenpvcyfjzwtuax.storage.supabase.co/storage/v1/s3"               --env-var "AWS_DEFAULT_REGION=us-west-1"               --env-var "SHUDDHO_TEMPORAL_ADDRESS=${SHUDDHO_TEMPORAL_ADDRESS}"               --env-var "SHUDDHO_TEMPORAL_NAMESPACE=${SHUDDHO_TEMPORAL_NAMESPACE}"               --env-var "SHUDDHO_TEMPORAL_TLS=true"               --env-var "SHUDDHO_TEMPORAL_TASK_QUEUE=shuddho-documents-v1"               --env-var "SHUDDHO_WORK_SERVICES_ENABLED=false"               --env-var "SHUDDHO_ARTIFACT_SERVICES_ENABLED=false"               --env-var "SHUDDHO_AGENT_RUNTIME_ENABLED=false"               --env-var "SHUDDHO_AGENT_RUNTIME_V3_ENABLED=false"               --env-var "SHUDDHO_PERSONAL_GOALS_ENABLED=false"               --env-var "SHUDDHO_AUTOMATIONS_ENABLED=false"               --env-var "SHUDDHO_AGENT_INTELLIGENT_PLANNER_ENABLED=false"               --env-var "SHUDDHO_CONTEXT_RETRIEVAL_ENABLED=false"               --env-var "SHUDDHO_ACTIONS_ENABLED=false"               --env-var "SHUDDHO_CONNECTOR_TRUST_BOUNDARY_ENABLED=false"               --env-var "SHUDDHO_CONNECTOR_READS_ENABLED=false"               --env-var "SHUDDHO_BROWSER_PUSH_ENABLED=false"               --env-var "SHUDDHO_BROWSER_ENABLED=false"               --env-var "SHUDDHO_CODE_EXECUTION_ENABLED=false"               --env-var "SHUDDHO_AGENT_SANDBOX_TOOL_ENABLED=false"               --env-var "SHUDDHO_PERSONAL_TRANSACTIONS_ENABLED=false"               --env-var "SHUDDHO_AGENT_ACTION_SELECTION_ENABLED=false"               --env-var "SHUDDHO_AGENT_ACTION_PROPOSALS_ENABLED=false"               --env-var "SHUDDHO_AGENT_LINKEDIN_PROPOSALS_ENABLED=false"               --env-var "SHUDDHO_ACTION_SOCIAL_PUBLISHING_ENABLED=false"               --env-var "SHUDDHO_COWORKER_COHORT_ENFORCED=false"               --env-var "SHUDDHO_MICROSOFT_ACTIONS_ENABLED=false"               --env-var "SHUDDHO_LOG_RAW_TEXT=false"               --output json               --confirm)"
+            worker_id="$(jq -er --arg owner "${RENDER_WORKSPACE_ID}" '
+              select(.name == "shuddho-worker-staging" and .type == "background_worker"
+                and .ownerId == $owner and .repo == "https://github.com/rumman52/Shuddho"
+                and .serviceDetails.region == "oregon") | .id | select(startswith("srv-"))
+            ' <<<"${created}")"
+          else
+            if [[ "${worker_type}" != "background_worker" ]]; then
+              echo "::error::Existing shuddho-worker-staging has unexpected type '${worker_type}'. Refusing to mutate it."
+              exit 1
+            fi
+            render services update "${worker_id}"               --branch main               --repo https://github.com/rumman52/Shuddho               --runtime python               --build-command "pip install uv==0.7.22 && uv sync --frozen --no-dev --extra coworker"               --start-command "uv run --no-sync --extra coworker python -m services.coworker.worker"               --pre-deploy-command "uv run --no-sync --extra coworker python -m services.coworker.migrate --check"               --plan 0.5c-512mb               --max-shutdown-delay 120               --auto-deploy=false               --output json               --confirm >/dev/null
+          fi
+
+          if [[ ! "${worker_id}" =~ ^srv-[a-z0-9]+$ ]]; then
+            echo "::error::Render did not return or expose the staging worker ID."
+            exit 1
+          fi
+          echo "worker_id=${worker_id}" >> "${GITHUB_OUTPUT}"
+
+      - name: Verify reconciled staging worker configuration
+        shell: bash
+        env:
+          WORKER_ID: ${{ steps.worker.outputs.worker_id }}
+        run: |
+          set -euo pipefail
+          # Read back Render's service inventory, not the response from an
+          # earlier create/update request, before reconciling credentials.
+          services_json="$(render services --output json)"
+          matching="$(jq -c --arg id "${WORKER_ID}" '
+            [.. | objects | select(.id? == $id)] | unique_by(.id)
+          ' <<<"${services_json}")"
+          if ! jq -e --arg owner "${RENDER_WORKSPACE_ID}" '
+            if length == 1 then
+              .[0] |
+              .name == "shuddho-worker-staging"
+              and .type == "background_worker"
+              and .ownerId == $owner
+              and .repo == "https://github.com/rumman52/Shuddho"
+              and .branch == "main"
+              and .autoDeployTrigger == "off"
+              and .serviceDetails.region == "oregon"
+              and .serviceDetails.plan == "0.5c-512mb"
+              and .serviceDetails.maxShutdownDelaySeconds == 120
+              and .serviceDetails.envSpecificDetails.buildCommand == "pip install uv==0.7.22 && uv sync --frozen --no-dev --extra coworker"
+              and .serviceDetails.envSpecificDetails.startCommand == "uv run --no-sync --extra coworker python -m services.coworker.worker"
+              and .serviceDetails.envSpecificDetails.preDeployCommand == "uv run --no-sync --extra coworker python -m services.coworker.migrate --check"
+            else
+              false
+            end
+          ' <<<"${matching}" >/dev/null; then
+            echo "::error::Staging worker configuration does not match the reviewed source, region, plan, auto-deploy or commands."
+            exit 1
+          fi
+
+      - name: Reconcile reviewed worker environment
+        shell: bash
+        env:
+          WORKER_ID: ${{ steps.worker.outputs.worker_id }}
+          SHUDDHO_COWORKER_DATABASE_URL: ${{ secrets.PA10_STAGING_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+
+          set_env() {
+            local key="$1"
+            local value="$2"
+            curl --fail --silent --show-error               --request PUT               --url "https://api.render.com/v1/services/${WORKER_ID}/env-vars/${key}"               --header "Authorization: Bearer ${RENDER_API_KEY}"               --header "Content-Type: application/json"               --data "$(jq -cn --arg value "${value}" '{value:$value}')"               >/dev/null
+          }
+
+          set_env SHUDDHO_COWORKER_ENV "${SHUDDHO_COWORKER_ENV}"
+          set_env SHUDDHO_COWORKER_DATABASE_URL "${SHUDDHO_COWORKER_DATABASE_URL}"
+          set_env SHUDDHO_AUTH_ISSUER "${SHUDDHO_AUTH_ISSUER}"
+          set_env SHUDDHO_AUTH_AUDIENCE "${SHUDDHO_AUTH_AUDIENCE}"
+          set_env SHUDDHO_COWORKER_STORAGE s3
+          set_env SHUDDHO_COWORKER_BUCKET shuddho-coworker-staging
+          set_env SHUDDHO_COWORKER_S3_ENDPOINT https://bsmbvjenpvcyfjzwtuax.storage.supabase.co/storage/v1/s3
+          set_env AWS_DEFAULT_REGION us-west-1
+          set_env AWS_ACCESS_KEY_ID "${AWS_ACCESS_KEY_ID}"
+          set_env AWS_SECRET_ACCESS_KEY "${AWS_SECRET_ACCESS_KEY}"
+          set_env SHUDDHO_TEMPORAL_ADDRESS "${SHUDDHO_TEMPORAL_ADDRESS}"
+          set_env SHUDDHO_TEMPORAL_NAMESPACE "${SHUDDHO_TEMPORAL_NAMESPACE}"
+          set_env SHUDDHO_TEMPORAL_API_KEY "${SHUDDHO_TEMPORAL_API_KEY}"
+          set_env SHUDDHO_TEMPORAL_TLS true
+          set_env SHUDDHO_TEMPORAL_TASK_QUEUE shuddho-documents-v1
+          if [[ -n "${DEEPSEEK_API_KEY:-}" ]]; then
+            set_env DEEPSEEK_API_KEY "${DEEPSEEK_API_KEY}"
+          fi
+
+          for key in             SHUDDHO_WORK_SERVICES_ENABLED             SHUDDHO_ARTIFACT_SERVICES_ENABLED             SHUDDHO_AGENT_RUNTIME_ENABLED             SHUDDHO_AGENT_RUNTIME_V3_ENABLED             SHUDDHO_PERSONAL_GOALS_ENABLED             SHUDDHO_AUTOMATIONS_ENABLED             SHUDDHO_AGENT_INTELLIGENT_PLANNER_ENABLED             SHUDDHO_CONTEXT_RETRIEVAL_ENABLED             SHUDDHO_ACTIONS_ENABLED             SHUDDHO_CONNECTOR_TRUST_BOUNDARY_ENABLED             SHUDDHO_CONNECTOR_READS_ENABLED             SHUDDHO_BROWSER_PUSH_ENABLED             SHUDDHO_BROWSER_ENABLED             SHUDDHO_CODE_EXECUTION_ENABLED             SHUDDHO_AGENT_SANDBOX_TOOL_ENABLED             SHUDDHO_PERSONAL_TRANSACTIONS_ENABLED             SHUDDHO_AGENT_ACTION_SELECTION_ENABLED             SHUDDHO_AGENT_ACTION_PROPOSALS_ENABLED             SHUDDHO_AGENT_LINKEDIN_PROPOSALS_ENABLED             SHUDDHO_ACTION_SOCIAL_PUBLISHING_ENABLED             SHUDDHO_COWORKER_COHORT_ENFORCED             SHUDDHO_MICROSOFT_ACTIONS_ENABLED             SHUDDHO_LOG_RAW_TEXT
+          do
+            set_env "${key}" false
+          done
+
+      - name: Revalidate protected main immediately before worker deployment
+        uses: ./.github/actions/audit-main-ruleset
+        with:
+          client-id: ${{ vars.V01_RULESET_APP_CLIENT_ID }}
+          private-key: ${{ secrets.V01_RULESET_APP_PRIVATE_KEY }}
+      - name: Deploy exact main revision and require database readiness
+        shell: bash
+        env:
+          WORKER_ID: ${{ steps.worker.outputs.worker_id }}
+        run: |
+          set -euo pipefail
+          deploy_file="${RUNNER_TEMP}/pa10-worker-deploy.json"
+          render deploys create "${WORKER_ID}" \
+            --commit "${GITHUB_SHA}" --wait --output json --confirm > "${deploy_file}"
+          if ! jq -e --arg sha "${GITHUB_SHA}" '
+            .status == "live" and .commit.id == $sha
+            and (.id | type == "string" and startswith("dep-"))
+          ' "${deploy_file}" >/dev/null; then
+            echo "::error::Worker deploy is not live on the exact requested revision."
+            exit 1
+          fi
+          jq '{id, status, commit: .commit.id}' "${deploy_file}"
+
+      - name: Emit non-secret worker reference
+        shell: bash
+        env:
+          WORKER_ID: ${{ steps.worker.outputs.worker_id }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### PA-10 staging worker provisioned"
+            echo ""
+            printf -- '- Worker: `%s`\n' 'shuddho-worker-staging'
+            printf -- '- Service ID: `%s`\n' "${WORKER_ID}"
+            printf -- '- Source revision: `%s`\n' "${GITHUB_SHA}"
+            printf -- '- Task queue: `%s`\n' 'shuddho-documents-v1'
+            echo "- Production/high-authority capability flags: OFF"
+            echo "- Temporal polling, storage, auth isolation, release freeze and PA-10 qualification: NOT VERIFIED by this workflow"
+          } >> "${GITHUB_STEP_SUMMARY}"
