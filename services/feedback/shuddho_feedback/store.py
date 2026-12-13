@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -64,8 +66,14 @@ class FeedbackStore:
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        with closing(sqlite3.connect(self.database_path)) as connection:
+            with connection:
+                yield connection
+
     def _initialize(self) -> None:
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connect() as connection:
             connection.execute(
                 "CREATE TABLE IF NOT EXISTS editor_preferences ("
                 "user_id TEXT PRIMARY KEY, payload_json TEXT NOT NULL)"
@@ -137,14 +145,14 @@ class FeedbackStore:
             connection.commit()
 
     def load_editor_preferences(self, user_id: str) -> dict | None:
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connect() as connection:
             row = connection.execute(
                 "SELECT payload_json FROM editor_preferences WHERE user_id = ?", (user_id,),
             ).fetchone()
         return json.loads(row[0]) if row is not None else None
 
     def save_editor_preferences(self, user_id: str, payload: dict) -> None:
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connect() as connection:
             connection.execute(
                 "INSERT INTO editor_preferences (user_id, payload_json) VALUES (?, ?) "
                 "ON CONFLICT(user_id) DO UPDATE SET payload_json = excluded.payload_json",
@@ -158,7 +166,7 @@ class FeedbackStore:
         rule_preference_key = self._resolve_rule_preference_key(payload, suppression_key=suppression_key)
         user_dictionary_entry = self._resolve_user_dictionary_entry(payload)
 
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connect() as connection:
             cursor = connection.execute(
                 """
                 INSERT INTO feedback (
@@ -229,7 +237,7 @@ class FeedbackStore:
         rule_ids = sorted({suggestion.rule_id for suggestion in suggestions if suggestion.rule_id})
         subtypes = sorted({suggestion.subtype for suggestion in suggestions if suggestion.subtype})
 
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connect() as connection:
             return FeedbackSignalIndex(
                 by_feedback_key=self._load_grouped_stats(connection, "feedback_key", feedback_keys),
                 by_rule_id=self._load_grouped_stats(connection, "rule_id", rule_ids),
@@ -237,7 +245,7 @@ class FeedbackStore:
             )
 
     def load_preference_index(self, user_id: str | None = None) -> FeedbackPreferenceIndex:
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connect() as connection:
             if user_id:
                 rows = connection.execute(
                     """
@@ -307,7 +315,7 @@ class FeedbackStore:
     def save_user_preferences(self, user_id: str, preferences: UserPreferences) -> UserPreferences:
         payload = preferences.model_copy(update={"user_id": user_id})
         updated_at = datetime.now(timezone.utc).isoformat()
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connect() as connection:
             connection.execute(
                 """
                 INSERT INTO user_preferences (
@@ -354,7 +362,7 @@ class FeedbackStore:
         return self.load_user_preferences(user_id)
 
     def _load_stored_user_preferences(self, user_id: str) -> UserPreferences:
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connect() as connection:
             row = connection.execute(
                 """
                 SELECT

@@ -8,7 +8,7 @@ from .models import (
     Account, AgentRun, AutomationRevision, Document, DocumentVersion,
     PersonalGoal, PersonalGoalRevision, Project, ProjectResource, utcnow,
 )
-from .repository import aware, not_found
+from .persistence_primitives import aware, not_found
 
 
 def validate_project_document_scope(

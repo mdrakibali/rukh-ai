@@ -17,7 +17,7 @@ from .errors import CoworkerError
 from .agent_schemas import AgentMemoryProposal
 from .memory_schemas import MemoryFactCreate, MemoryFactUpdate
 from .models import Account, AgentRun, AuditEvent, Document, DocumentVersion, MemoryFact, MemoryProposal, Workspace, utcnow
-from .repository import aware, iso, lock_account_reference, not_found
+from .persistence_primitives import aware, iso, lock_account_reference, not_found
 from .task_brief_schemas import MAX_TASK_MEMORY_PINS
 
 

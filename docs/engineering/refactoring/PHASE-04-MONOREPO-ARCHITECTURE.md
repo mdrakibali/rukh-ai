@@ -1,10 +1,10 @@
 # Phase 04 — Monorepo and folder architecture
 
-**Repository** `mdrakibali/rukh-ai`  
-**Baseline** `main` at `a5adb22b91b3bfdb4d1730372f7aed871dfa8ea9`  
-**Execution status** Architecture changes integrated. Regression comparison in progress.
+**Repository** `mdrakibali/rukh-ai`
+**Baseline** `main` at `a5adb22b91b3bfdb4d1730372f7aed871dfa8ea9`
+**Execution status** Complete within the repository-verified Phase 04 scope. Infrastructure qualification and the documented ML boundary deferral remain open.
 
-At the start, local HEAD, `origin/main`, and the remote `refs/heads/main` matched. The index and worktree were clean, including untracked files. Verification used Node 24.24.0, npm 11.21.3, uv 0.13.15 and Python 3.13.5. The pristine Python checkout was exported from the observed baseline with Git metadata available to repository tests. Lightweight verification uses the frozen `dev` and `ci-runtime-imports` groups, and the extended run adds the existing `coworker` extra. The original in-place extended run was superseded by the pristine run before integrated changes could affect its results.
+At the start, local HEAD, `origin/main`, and the remote `refs/heads/main` matched. The index and worktree were clean, including untracked files. During execution, external Git updates advanced local and remote main through `2a6640a` to `51c0d93dd40ac199d0382d80d67564796dad132f`. These commits include the architecture edits and initial documentation. The assistant made no Git commit, push, reset, stash or branch change. The latest report edits remain in the worktree. Verification used Node 24.24.0, npm 11.21.3, uv 0.13.15 and Python 3.13.5. The pristine Python checkout was exported from the observed baseline with Git metadata available to repository tests. Lightweight verification uses the frozen `dev` and `ci-runtime-imports` groups, and the extended run adds the existing `coworker` extra. The original in-place extended run was superseded by the pristine run before integrated changes could affect its results.
 
 ## Folder and dependency architecture
 
@@ -44,7 +44,7 @@ flowchart LR
   Web --> Writing["@rukh/writing-editor"]
   CW["Coworker shell"] --> UI
   ED["Editor shell"] --> Writing
-  Writing -->|workspace navigation and shared design styles| UI
+  Writing -->|workspace navigation| UI
   Writing --> Client["@rukh/coworker-client"]
   UI --> Client
   UI --> Design["@rukh/design-system"]
@@ -65,6 +65,10 @@ flowchart LR
   ML -->|temporary span dependency| Analysis
 ```
 
+Static source analysis covered 119 JavaScript, TypeScript and CSS production files with 204 resolved internal edges before, and 128 files with 223 internal edges after. The original cycles were at the application and workspace boundary. The file-level scan found no strongly connected component in either frontend source set.
+
+The Python import scan covered 430 modules and 1,015 static internal edges before, and 435 modules and 1,020 edges after. It found four multi-module components before and two after. In addition to the retained Coworker persistence component, the operational pair `scripts.staging_day7_two_day_gate` and `scripts.staging_pa10_scheduled_profile` remains. Dynamic imports and production flag-dependent execution are outside the static cycle count.
+
 The Node gateway and MV3 Chrome Extension remain separate deployables. The gateway consumes the existing `@shuddho/*` workspaces and the extension retains its HTTP integration. Existing writing contracts remain under `shared/schemas`. The legacy gateway adapter and UI-specific suggestion model have distinct contracts and offset translation responsibilities.
 
 ## Dispositions
@@ -83,14 +87,16 @@ The Node gateway and MV3 Chrome Extension remain separate deployables. The gatew
 
 `@rukh/design-system` owns tokens, ErrorBoundary, theme state and persistence, ThemeToggle, and the companion mark. Feature CSS moves with the layouts and retains import order, including the approved-design stylesheet's existing priority. The production home stylesheet remains within Web Editor. The two standalone App modules expose feature entries at their existing local paths, and the old private app client path has no remaining consumers.
 
-### Module size
+### File inventory and module size
+
+The tracked file count grew from 1,804 to 1,825. Git recognizes 108 relocations, 21 additions and 66 modifications relative to the original baseline, with no standalone file deletions after rename detection.
 
 | Module | Before | After |
 | --- | ---: | ---: |
 | Coworker client | 1,570 | 1,158 in the request class and protocol helpers, plus five wire-type modules of 48–241 lines |
 | Writing Assistant | 2,381 | Existing feature body relocated |
 | Editor workspace | 1,053 | Existing feature body relocated, plus a small standalone entry |
-| Fly stdio | One combined operational module | Separate pure contract and existing operational execution |
+| Fly stdio | One combined operational module | 167-line pure contract and 276-line worker profile, including standalone import wiring |
 
 The request class and large feature modules are deliberate exceptions to the 250-line target. Preserving the method surface and UI behavior drove the extraction. Phase 05 still owns writing and Coworker FastAPI handlers, repositories and models. Phase 06 still owns the large Writing Assistant, Editor, Coworker workspace components, client internals and CSS. Phase 08 still owns larger replay-sensitive modules.
 
@@ -110,10 +116,43 @@ All roles were launched through the native Codex subagent tool and followed thei
 | Rukh code reviewer | `01a26f0a-9340-71b0-9876-911f6e94f7f3` | Independent extraction review. Runner JSX configuration, auth-test placement and source references were corrected. |
 | Verifier | `01a26f08-5289-7591-8041-7a15884b9a17` | Suite, build, image and wheel verification plan. |
 | Follow-up verifier | `01a26f10-72bd-71c1-ba49-7fbc160bcca7` | Confirmed preserved retained versions, package links and the lockfile platform entries. Identified scanner cases addressed by AST traversal. |
-| Follow-up reviewer | `01a26f10-7221-72c3-8848-5b019dffb806` | Integrated Python boundary review. |
+| Follow-up reviewer | `01a26f10-7221-72c3-8848-5b019dffb806` | Detected missing Fly metadata and checkout import wiring. Both paths were repaired and exercised. Reviewed writing-module compatibility aliases. |
 
 ## Verification
 
-The initial Node run reported 454 passes. The architecture draft passed all nine existing workspace builds and 457 Node test cases, including the three new architecture tests. Final integrated results are recorded after the verification runs settle.
+| Check | Fresh baseline | Integrated result |
+| --- | --- | --- |
+| Node regression | 454 passed | 457 passed, including three architecture checks |
+| Node clean install and builds | Existing locked installation | `npm ci --offline` and all nine existing workspace builds passed. Web Editor, Editor and Coworker build scripts ran `tsc --noEmit` before Vite. The Node gateway and MV3 extension also built. |
+| Full lightweight Python | 6,063 passed, 187 skipped, 7 failed | 6,069 passed, 187 skipped, 6 failed. Five architecture checks were added. All six failures match baseline node IDs. |
+| Full Python with Coworker extra | 7,901 passed, 201 skipped, 5 failed across six shards | 7,904 passed, 201 skipped, 7 failed across eight shards. Five failure IDs match the first extended baseline. The two additional IDs were reproduced on pristine source with the same locked extra. |
+| Python package and release | Frozen lock used | `uv lock --offline --check`, wheel build and isolated imports, and `python3 -m scripts.release_contract_check` passed. The wheel contains the shared LLM and Fly contracts. Coworker and writing-adapter imports resolved from the installed target without the scripts package. With the deployment lexicon staged beside the installed package, in-process `/health` and local-only Bangla `/api/check` passed. |
+| Local Chromium | Responsive chat fixture timed out on the `Chat with Rukh` button | Six Vite development and preview cases passed, with direct navigation and reload on eight route entries per mode, including `/fly`. Writing document handoff passed 7/7 and delayed-auth navigation passed 2/2. The separate responsive chat fixture reproduced the baseline timeout. |
+| Targeted Python architecture and worker checks | — | 189 passed and one AppArmor parser skip. The broader affected suite passed 373 tests, with one AppArmor and five Temporal replay skips. |
+| Browser proxy fixtures with system Chromium | 31 passed, 2 failed | 32 passed, one failed. The loopback redirect fixture hit the same checked-host assertion on the pristine source. The baseline-only DNS revalidation failure did not recur. This run does not satisfy the browser-worker qualification gate. |
+| CI configuration and documentation | — | Parsed six workflow YAML files and checked relative links in the four Phase 04 documents. The repository diff passed the whitespace check. |
 
-Repository verification is independent of PostgreSQL 17/18, a live Temporal server, Docker/AppArmor enforcement, optional checkpoint-backed ML, staging, external provider calls, and GitHub governance credentials. The archived Phase 03 count is historical. The two fresh lightweight runs and the optional-extra runs provide Phase 04 comparison evidence.
+The initial integrated test run caught a Fly receipt regression during extraction. The worker referenced the old metadata symbol and could not resolve the shared contract from checkout script mode. Phase 04 restored both paths before the final run. The two startup layouts reached the existing missing-configuration rejection with no API calls. Existing Python module aliases preserve imported objects and the writing adapter's `_post_review` patch point. The canonical config and transport modules own provider defaults and bounds.
+
+### Fresh failure identities
+
+| Test node ID | Reason |
+| --- | --- |
+| `tests/test_pilot_admission_verify.py::test_private_member_token_capture_rejects_in_place_mutation[same_size]` | The same-size mutation did not raise the expected pilot-verification error. |
+| `tests/test_pilot_workflow_eval.py::test_snapshot_bytes_match_the_claimed_historical_git_revision` | Git object `602f76f73ad845fe3ac4b4cb133fd8a07dbd20a8` is unavailable in the checkout. |
+| `tests/test_ruke_pilot_eval.py::test_day9_evidence_read_rejects_in_place_change[same_size]` | The same-size rewrite did not raise the expected evidence error. |
+| `tests/test_staging_day2_archive_attestation.py::test_postgres_dump_hash_rejects_mutation_during_stream[overwrite_same_length]` | The same-length overwrite did not raise the expected archive-attestation error. |
+| `tests/test_staging_object_backup.py::test_private_object_blob_rejects_mutation_during_read[same_length]` | The read rejected the object on digest mismatch. The assertion expects a changed-or-size error. |
+| `tests/test_staging_release_evidence.py::test_rollout_manifest_rejects_in_place_mutation_during_single_descriptor_read[after_eof]` | The expected read-mutation error was absent. |
+| `tests/test_staging_release_evidence.py::test_rollout_manifest_rejects_in_place_mutation_during_single_descriptor_read[equal_length_rewrite]` | The expected error was absent in the baseline. The final lightweight run passed this case. The extended final run reproduced it. |
+
+The Phase 03 report records 6,054 passes, 187 skips and 16 failures before final cleanup. Its three `test_v01_*no_auth_redirect*` and governance-redirect failure groups did not recur in the fresh Phase 04 lightweight baseline. The current counts use fresh node IDs, including the object-backup failure absent from the historical list. Same-length mutation assertions vary across repeat runs. The extended runs matched on the pilot token capture, historical Git snapshot, Day 9 evidence, dump overwrite and rollout-after-EOF failures. The two extended-final-only IDs were the object-backup same-length and rollout equal-length cases in the table. Both reproduced on the pristine checkout in the same Coworker-extra environment. Three targeted pristine reruns returned two failures, one failure, and one failure respectively. All remaining failure identities are supported by pre-change evidence. The source and assertions for release and governance tests were preserved.
+
+### Qualification limits
+
+PostgreSQL integration and version qualification, a live Temporal test server and replay gate, Docker image execution, kernel-enforced AppArmor, and checkpoint-backed ML require unavailable local infrastructure or dependencies. Local Chromium and host supervisor runs exercise fixtures. The Vite smoke run used the supported `unknown` local-build revision and recorded no release identity. The GitHub App governance setup and staged/live provider checks remain external gates. No database schema, workflow identity, feature activation or deployment change is part of Phase 04.
+
+
+## Phase 05 readiness
+
+The repository boundaries and regression evidence support a scoped Phase 05 kickoff after authorization. The manual and infrastructure gates above remain prerequisites for qualification claims. The large FastAPI handlers, repository and ORM decomposition, frontend component decomposition, and replay-sensitive workflow changes remain in their assigned phases. Phase 05 and Phase 06 have no implementation changes in this phase.

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import time
 from collections import OrderedDict
+from threading import Lock
 from typing import Callable, Generic, TypeVar
 
 T = TypeVar("T")
@@ -12,31 +13,35 @@ class ContentHashCache(Generic[T]):
     def __init__(self, *, ttl_seconds: float = 20.0, max_entries: int = 256) -> None:
         self.ttl_seconds = ttl_seconds
         self.max_entries = max_entries
+        self._lock = Lock()
         self._entries: OrderedDict[str, tuple[float, T]] = OrderedDict()
 
     def build_key(self, *, namespace: str, payload: object) -> str:
         serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=_json_default)
         return f"{namespace}:{serialized}"
 
-    def get(self, key: str) -> T | None:
-        self._purge_expired()
-        entry = self._entries.get(key)
-        if entry is None:
-            return None
-        created_at, value = entry
-        if time.monotonic() - created_at > self.ttl_seconds:
-            self._entries.pop(key, None)
-            return None
-        self._entries.move_to_end(key)
-        return _clone(value)
+    def get(self, key: str, *, ttl_seconds: float | None = None) -> T | None:
+        with self._lock:
+            self._purge_expired(self.ttl_seconds if ttl_seconds is None else ttl_seconds)
+            entry = self._entries.get(key)
+            if entry is None:
+                return None
+            self._entries.move_to_end(key)
+        return _clone(entry[1])
 
-    def set(self, key: str, value: T) -> T:
-        self._purge_expired()
-        self._entries[key] = (time.monotonic(), _clone(value))
-        self._entries.move_to_end(key)
-        while len(self._entries) > self.max_entries:
-            self._entries.popitem(last=False)
-        return _clone(value)
+    def set(self, key: str, value: T, *, ttl_seconds: float | None = None) -> T:
+        stored = _clone(value)
+        with self._lock:
+            self._purge_expired(self.ttl_seconds if ttl_seconds is None else ttl_seconds)
+            self._entries[key] = (time.monotonic(), stored)
+            self._entries.move_to_end(key)
+            while len(self._entries) > self.max_entries:
+                self._entries.popitem(last=False)
+        return _clone(stored)
+
+    def clear(self) -> None:
+        with self._lock:
+            self._entries.clear()
 
     def get_or_create(self, key: str, factory: Callable[[], T]) -> T:
         cached = self.get(key)
@@ -44,14 +49,14 @@ class ContentHashCache(Generic[T]):
             return cached
         return self.set(key, factory())
 
-    def _purge_expired(self) -> None:
+    def _purge_expired(self, ttl_seconds: float) -> None:
         if not self._entries:
             return
         now = time.monotonic()
         expired_keys = [
             key
             for key, (created_at, _) in self._entries.items()
-            if now - created_at > self.ttl_seconds
+            if now - created_at > ttl_seconds
         ]
         for key in expired_keys:
             self._entries.pop(key, None)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from sqlalchemy import func, or_, select
@@ -17,6 +17,12 @@ from .models import (
     DocumentVersion, ModelAttempt, Outbox, ReviewedSkillPublication,
     ReviewedSkillRegistryEvent, ReviewedSkillSelection, Step, Task, TaskEvent,
     ToolInvocation, ToolReceipt, WorkerClaim, WorkerInstance, Workspace, utcnow,
+)
+from .persistence_primitives import (
+    aware as aware,
+    iso as iso,
+    lock_account_reference as lock_account_reference,
+    not_found as not_found,
 )
 from .provider_capacity import acquire_provider_lease, release_provider_lease, settle_provider_lease
 from .worker_claims import (
@@ -45,25 +51,6 @@ from .task_workflow_versions import (
 )
 
 TERMINAL = {"completed", "failed", "cancelled", "needs_input"}
-
-
-def aware(value: datetime) -> datetime:
-    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
-
-
-def iso(value: datetime) -> str:
-    return aware(value).isoformat()
-
-
-def not_found():
-    return CoworkerError("not_found", "This item was not found in your workspace.", 404)
-
-
-def lock_account_reference(db, owner: str) -> bool:
-    """Hold the account FK reference before taking subordinate row locks."""
-    return db.scalar(select(Account.id).where(
-        Account.id == owner,
-    ).with_for_update(read=True, key_share=True)) is not None
 
 
 class Repository:

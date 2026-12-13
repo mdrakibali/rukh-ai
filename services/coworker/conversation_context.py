@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from .errors import CoworkerError
 from .models import AgentRun, Artifact, Conversation, ConversationMessage, Document, DocumentVersion, utcnow
-from .repository import aware
+from .persistence_primitives import aware
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _MAX_SELECTED = 10
