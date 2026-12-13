@@ -81,14 +81,14 @@ def _canonical_llm_job_payload(
 
 
 def _active_job_key(text: str, local_suggestions: list[dict], provider: str, model: str, fallback_provider: str | None, fallback_model: str, mode: str) -> str:
-    from services.api.shuddho_api.ai_review_schema import PROMPT_SCHEMA_VERSION
+    from services.api.rukh_api.ai_review_schema import PROMPT_SCHEMA_VERSION
     normalized = " ".join(text.split())
     blob = json.dumps({"text": normalized, "provider": provider, "model": model, "fallback_provider": fallback_provider, "fallback_model": fallback_model, "mode": mode, "local": local_suggestions, "schema": PROMPT_SCHEMA_VERSION}, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
 def _cache_key(text: str, local_suggestions: list[dict], candidates: list[dict], provider: str, model: str, fallback_provider: str | None = None, fallback_model: str = "") -> str:
-    from services.api.shuddho_api.ai_review_schema import PROMPT_SCHEMA_VERSION
+    from services.api.rukh_api.ai_review_schema import PROMPT_SCHEMA_VERSION
     normalized = " ".join(text.split())
     blob = normalized + json.dumps(local_suggestions, sort_keys=True, ensure_ascii=False) + json.dumps(candidates, sort_keys=True, ensure_ascii=False) + provider + model + str(fallback_provider or "") + fallback_model + PROMPT_SCHEMA_VERSION + "v2"
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()

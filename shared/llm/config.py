@@ -4,6 +4,8 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
+from shared.env import resolve_prefixed_env
+
 DEFAULT_GEMMA_MODEL = "gemma-4-26b-a4b-it"
 DEFAULT_DEEPSEEK_MODEL = "deepseek-flash"
 
@@ -31,8 +33,10 @@ def _truthy(value: str | None) -> bool | None:
 
 def resolve_llm_config(env: dict[str, str] | None = None) -> LlmProviderConfig:
     environ = env if env is not None else os.environ
-    provider = (environ.get("SHUDDHO_LLM_PROVIDER") or "deepseek").strip().lower()
-    enabled_flag = _truthy(environ.get("SHUDDHO_ENABLE_LLM"))
+    provider = (
+        resolve_prefixed_env("LLM_PROVIDER", default="deepseek", environ=environ) or "deepseek"
+    ).strip().lower()
+    enabled_flag = _truthy(resolve_prefixed_env("ENABLE_LLM", environ=environ))
     if provider in {"disabled", "none", "off"}:
         return LlmProviderConfig(False, "disabled", "", None, False, ["llm_disabled"], "disabled")
     if provider not in {"gemma", "deepseek"}:

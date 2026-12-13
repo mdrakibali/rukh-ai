@@ -1,7 +1,7 @@
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { parseCheckRequest, parseEventRequest, parseRewriteRequest, parseToneRequest } from '@shuddho/shared';
-import { logger } from '@shuddho/observability';
+import { parseCheckRequest, parseEventRequest, parseRewriteRequest, parseToneRequest } from '@rukh/shared';
+import { logger } from '@rukh/observability';
 import { SuggestionOrchestrator } from './services/orchestrator.js';
 import { InMemoryEventSink } from './services/events.js';
 import { DocumentStore } from './services/documents.js';

@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from services.normalizer.shuddho_normalizer.normalizer import BanglaNormalizer
+from services.normalizer.rukh_normalizer.normalizer import BanglaNormalizer
 
 
 def main() -> None:

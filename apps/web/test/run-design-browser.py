@@ -17,7 +17,7 @@ processes = []
 try:
     for name, command in [
         ("api", ["uv", "run", "--extra", "coworker", "python", "tests/coworker_design_server.py"]),
-        ("frontend", ["npm", "run", "dev", "--workspace", "@shuddho/web-editor", "--", "--host", "127.0.0.1", "--port", "5174", "--strictPort"]),
+        ("frontend", ["npm", "run", "dev", "--workspace", "@rukh/web", "--", "--host", "127.0.0.1", "--port", "5174", "--strictPort"]),
     ]:
         output = open(folder / (name + ".log"), "w")
         processes.append(subprocess.Popen(command, cwd=root, env=env, stdout=output, stderr=subprocess.STDOUT, start_new_session=True))
@@ -31,7 +31,7 @@ try:
             except Exception:
                 time.sleep(.2)
         else: raise RuntimeError("Fixture startup timed out for " + url)
-    result = subprocess.run(["node", "apps/web-editor/test/coworker-design-browser.mjs"], cwd=root, env=env)
+    result = subprocess.run(["node", "apps/web/test/coworker-design-browser.mjs"], cwd=root, env=env)
     raise SystemExit(result.returncode)
 finally:
     import signal

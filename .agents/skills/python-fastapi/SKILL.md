@@ -7,7 +7,7 @@ description: Implement, debug, or refactor Rukh AI Python services and FastAPI e
 
 ## When to use / When not to use
 
-- **Use** when modifying `services/api/shuddho_api/*`, FastAPI route handlers in `services/coworker/routes/`, request/response Pydantic models in `shared/schemas/python_models.py` or `services/coworker/*_schemas.py`, or backend configuration/CORS/health endpoints.
+- **Use** when modifying `services/api/rukh_api/*`, FastAPI route handlers in `services/coworker/routes/`, request/response Pydantic models in `shared/schemas/python_models.py` or `services/coworker/*_schemas.py`, or backend configuration/CORS/health endpoints.
 - **Do not use** for pure Bangla NLP algorithm tuning (`nlp-ml-engineering`), Temporal workflow changes (`agent-temporal`), or React frontend work (`react-vite`).
 
 ## Required context and rules

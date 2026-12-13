@@ -11,7 +11,7 @@ QUICK_JOBS = ("test-and-build", "PR head ancestry")
 FRONTEND_JOBS = (*QUICK_JOBS, "Frontend tests and builds", "browser-qualification")
 TEST_JOBS = (*FRONTEND_JOBS, "coworker", "PostgreSQL 18 staging compatibility")
 JOBS_BY_SCOPE = {"docs": QUICK_JOBS, "frontend": FRONTEND_JOBS, "full": TEST_JOBS}
-FRONTEND_PATH = re.compile(r"apps/(?:web-editor|editor|coworker)/(?:src|test|public)/.+\Z")
+FRONTEND_PATH = re.compile(r"apps/(?:web|writing|coworker)/(?:src|test|public)/.+\Z")
 COMMIT = re.compile(r"[0-9a-f]{40}\Z")
 
 

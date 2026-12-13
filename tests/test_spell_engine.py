@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from services.spell.shuddho_spell.engine import SpellCandidate, SpellEngine
-from services.spell.shuddho_spell.runtime_lexicon import load_runtime_lexicon
+from services.spell.rukh_spell.engine import SpellCandidate, SpellEngine
+from services.spell.rukh_spell.runtime_lexicon import load_runtime_lexicon
 from shared.schemas.python_models import AnalyzeMode, SuggestionCategory, SuggestionKind
 
 

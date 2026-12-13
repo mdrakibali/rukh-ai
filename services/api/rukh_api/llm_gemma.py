@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from collections.abc import Mapping
 from typing import Any
 
-from services.api.shuddho_api.ai_review_schema import (
+from services.api.rukh_api.ai_review_schema import (
     build_review_messages,
     decode_json_payload,
     normalize_legacy_top_level,
@@ -17,9 +17,9 @@ from services.api.shuddho_api.ai_review_schema import (
     raw_suggestion_count,
     validate_ai_review_payload_with_stats,
 )
-from services.api.shuddho_api.gemma_response_mode import resolve_gemma_response_mode
-from services.api.shuddho_api.llm_candidates import split_bangla_sentences
-from services.api.shuddho_api.llm_provider import DEFAULT_GEMMA_MODEL, LlmProviderResult
+from services.api.rukh_api.gemma_response_mode import resolve_gemma_response_mode
+from services.api.rukh_api.llm_candidates import split_bangla_sentences
+from services.api.rukh_api.llm_provider import DEFAULT_GEMMA_MODEL, LlmProviderResult
 
 
 def _sentences_for_prompt(text: str) -> list[dict[str, Any]]:

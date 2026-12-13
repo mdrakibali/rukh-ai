@@ -102,9 +102,9 @@ async function httpServer(handler) {
 }
 
 const apps = [
-  { directory: "web-editor", routes: ["/workspaces", "/coworker", "/fly", "/writing"], kinds: ["home", "coworker", "fly", "writing"] },
+  { directory: "web", routes: ["/workspaces", "/coworker", "/fly", "/writing"], kinds: ["home", "coworker", "fly", "writing"] },
   { directory: "coworker", routes: ["/", "/coworker"], kinds: ["coworker", "coworker"] },
-  { directory: "editor", routes: ["/", "/writing"], kinds: ["writing", "writing"] },
+  { directory: "writing", routes: ["/", "/writing"], kinds: ["writing", "writing"] },
 ];
 const bilingualDraft = "A local draft. বাংলা খসড়া।";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -141,7 +141,7 @@ try {
     assert.equal(appRequire.resolve("vite/package.json"), vitePackagePath,
       `The smoke must use the Vite package resolved by ${app.directory}`);
   }
-  const manifestBytes = await readFile(join(repository, "apps/web-editor/dist/shuddho-rollout-manifest.json"));
+  const manifestBytes = await readFile(join(repository, "apps/web/dist/shuddho-rollout-manifest.json"));
   const manifest = JSON.parse(manifestBytes);
   assert.equal(manifest.schema_version, 1);
   assert.equal(manifest.app, "shuddho-web-editor");
@@ -272,7 +272,7 @@ try {
         }, { token, text: bilingualDraft }), 7000, "Browser proxy echo");
         assert.deepEqual(echo, { path: "/__vite_probe", token, text: bilingualDraft });
         assert.equal(received.filter(value => value.token === token).length, 1);
-        if (mode === "preview" && app.directory === "web-editor") {
+        if (mode === "preview" && app.directory === "web") {
           const bytes = Buffer.from(await bounded(page.evaluate(async () => {
             const response = await fetch("/shuddho-rollout-manifest.json", { signal: AbortSignal.timeout(5000) });
             if (!response.ok) throw new Error(`Manifest returned ${response.status}`);

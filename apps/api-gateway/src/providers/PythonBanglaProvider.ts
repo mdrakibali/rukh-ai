@@ -1,4 +1,4 @@
-import { legacyAnalyzeToCheckResponse, type CheckRequest, type CheckResponse } from '@shuddho/shared';
+import { legacyAnalyzeToCheckResponse, type CheckRequest, type CheckResponse } from '@rukh/shared';
 import type { BanglaSuggestionProvider } from './BanglaProvider.js';
 
 export class PythonBanglaProvider implements BanglaSuggestionProvider {

@@ -1,4 +1,4 @@
-from services.api.shuddho_api.llm_provider import DEFAULT_DEEPSEEK_MODEL, DEFAULT_GEMMA_MODEL, resolve_llm_config
+from services.api.rukh_api.llm_provider import DEFAULT_DEEPSEEK_MODEL, DEFAULT_GEMMA_MODEL, resolve_llm_config
 
 
 def test_default_runtime_is_deepseek_with_configurable_model() -> None:
@@ -46,7 +46,7 @@ def test_deepseek_never_uses_a_google_key_or_an_unrelated_model() -> None:
 
 def test_gemma_rollback_rejects_all_malformed_tracks_partial_and_checks_request_id(monkeypatch) -> None:
     from types import SimpleNamespace
-    from services.api.shuddho_api import llm_gemma
+    from services.api.rukh_api import llm_gemma
 
     empty_res = llm_gemma.run_gemma_check("   ", DEFAULT_GEMMA_MODEL, "test-key", request_id="req-empty")
     assert empty_res["status"] == "skipped"

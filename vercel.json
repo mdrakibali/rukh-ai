@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "buildCommand": "npm run build:web-editor",
-  "outputDirectory": "apps/web-editor/dist",
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "apps/web/dist",
   "installCommand": "npm install",
   "rewrites": [
     {

@@ -13,7 +13,7 @@ description: Perform an evidence-backed read-only audit of Rukh AI monorepo modu
 ## Required context and rules
 
 - Read `AGENTS.md`, `.agents/rules/00-project-overview.md`, `.agents/rules/01-architecture.md`, `.agents/rules/03-code-quality.md`, `.agents/rules/13-security.md`, and `docs/engineering/PROJECT_CONTEXT.md`.
-- Respect active vs. legacy boundaries (`apps/web-editor` + `services/api` + `services/coworker` vs. `apps/web` / `apps/api`).
+- Respect active vs. legacy boundaries (`apps/web` + `services/api` + `services/coworker` vs. `apps/web` / `apps/api-gateway`).
 
 ## Workflow
 

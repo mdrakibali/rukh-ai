@@ -8,8 +8,8 @@ import pytest
 NOW = datetime(2026, 12, 12, tzinfo=timezone.utc)
 BASE = "a" * 40
 HEAD = "b" * 40
-PATH = "apps/web-editor/src/lib/suggestionAdapter.ts"
-TEST = "apps/web-editor/src/lib/suggestionAdapter.test.ts"
+PATH = "apps/web/src/lib/suggestionAdapter.ts"
+TEST = "apps/web/src/lib/suggestionAdapter.test.ts"
 
 
 def candidate():

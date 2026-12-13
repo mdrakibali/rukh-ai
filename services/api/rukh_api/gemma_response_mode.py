@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Mapping
 
+from shared.env import resolve_prefixed_env
+
 
 @dataclass(frozen=True)
 class GemmaResponseMode:
@@ -17,8 +19,13 @@ def resolve_gemma_response_mode(environ: Mapping[str, str]) -> GemmaResponseMode
     Legacy modes are deliberately gated for local compatibility tests. Merely
     setting the old response-mode variable is not enough to enable them.
     """
-    requested = (environ.get("SHUDDHO_GEMMA_RESPONSE_MODE") or "function_call").strip().lower()
-    allow_legacy = (environ.get("SHUDDHO_ALLOW_LEGACY_GEMMA_RESPONSE_MODE") or "").strip().lower() in {
+    requested = (
+        resolve_prefixed_env("GEMMA_RESPONSE_MODE", default="function_call", environ=environ)
+        or "function_call"
+    ).strip().lower()
+    allow_legacy = (
+        resolve_prefixed_env("ALLOW_LEGACY_GEMMA_RESPONSE_MODE", default="", environ=environ) or ""
+    ).strip().lower() in {
         "1", "true", "yes", "on",
     }
     if requested == "function_call":

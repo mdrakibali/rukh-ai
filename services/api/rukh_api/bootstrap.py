@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 ALLOWED_ORIGINS_ENV_VAR = "SHUDDHO_ALLOWED_ORIGINS"
-logger = logging.getLogger("services.api.shuddho_api.app")
+logger = logging.getLogger("services.api.rukh_api.app")
 
 DEFAULT_ALLOWED_ORIGINS = [
     "http://127.0.0.1:5173",

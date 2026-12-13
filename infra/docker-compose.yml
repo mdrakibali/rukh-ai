@@ -13,7 +13,7 @@ services:
   api:
     build:
       context: ..
-      dockerfile: apps/api/Dockerfile
+      dockerfile: apps/api-gateway/Dockerfile
     environment:
       PORT: 4000
       DATABASE_URL: postgresql://shuddho:shuddho@postgres:5432/shuddho

@@ -3,10 +3,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from services.normalizer.shuddho_normalizer.normalizer import BanglaNormalizer
-from services.rules.shuddho_rules.engine import RuleEngine
-from services.spell.shuddho_spell.engine import SpellEngine
-from services.suggestion_manager.shuddho_suggestion_manager.manager import SuggestionManager
+from services.normalizer.rukh_normalizer.normalizer import BanglaNormalizer
+from services.rules.rukh_rules.engine import RuleEngine
+from services.spell.rukh_spell.engine import SpellEngine
+from services.suggestion_manager.rukh_suggestion_manager.manager import SuggestionManager
 
 
 def evaluate_fixture(path: str | Path) -> dict[str, float]:

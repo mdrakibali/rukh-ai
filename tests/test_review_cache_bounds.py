@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 
-from services.analysis.shuddho_analysis import incremental_cache
-from services.analysis.shuddho_analysis.incremental_cache import ContentHashCache
+from services.analysis.rukh_analysis import incremental_cache
+from services.analysis.rukh_analysis.incremental_cache import ContentHashCache
 
 
 def test_review_cache_expires_and_evicts_least_recently_used(monkeypatch):

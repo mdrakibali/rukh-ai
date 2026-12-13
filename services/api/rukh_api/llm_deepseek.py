@@ -17,8 +17,8 @@ from typing import Any
 import httpx
 from pydantic import ValidationError
 
-from services.api.shuddho_api.ai_review_schema import AIReviewResponse, build_review_messages
-from services.api.shuddho_api.llm_provider import DEFAULT_DEEPSEEK_MODEL, LlmProviderResult
+from services.api.rukh_api.ai_review_schema import AIReviewResponse, build_review_messages
+from services.api.rukh_api.llm_provider import DEFAULT_DEEPSEEK_MODEL, LlmProviderResult
 
 from shared.llm.deepseek_transport import (
     DEEPSEEK_ENDPOINT as DEEPSEEK_ENDPOINT,

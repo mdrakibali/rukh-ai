@@ -1,4 +1,4 @@
-from services.analysis.shuddho_analysis.span_resolution import SentenceSpan, resolve_sentence_span, split_sentences
+from services.analysis.rukh_analysis.span_resolution import SentenceSpan, resolve_sentence_span, split_sentences
 
 
 def test_split_sentences_returns_absolute_offsets() -> None:

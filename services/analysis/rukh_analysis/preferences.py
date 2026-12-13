@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from services.feedback.shuddho_feedback.store import FeedbackStore
+from services.feedback.rukh_feedback.store import FeedbackStore
 from shared.schemas.python_models import Suggestion, SuggestionDensity, UserPreferences
 
 

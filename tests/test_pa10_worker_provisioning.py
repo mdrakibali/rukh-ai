@@ -390,7 +390,7 @@ class LockedStagingCommandsTests(unittest.TestCase):
     MIGRATE = "uv run --no-sync --extra coworker python -m services.coworker.migrate --check"
     API = (
         MIGRATE + " && uv run --no-sync --extra coworker uvicorn "
-        "services.api.shuddho_api.app:app --host 0.0.0.0 --port $PORT"
+        "services.api.rukh_api.app:app --host 0.0.0.0 --port $PORT"
     )
 
     def test_blueprint_build_and_start_commands_are_locked(self):

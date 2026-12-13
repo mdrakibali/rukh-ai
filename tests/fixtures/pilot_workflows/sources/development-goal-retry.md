@@ -16,9 +16,9 @@ The existing `GoalWorkspace.runNow` passed `crypto.randomUUID()` directly to `cl
 5. Preserve the intentional distinction between “recover the previous uncertain request” and “start another explicitly requested bounded run.”
 
 ## Test and evidence contract
-- `apps/web-editor/src/coworker/goalRunIdentity.test.tsx` covers four cases: two intentional confirmed starts; lost response accepted once then same-key retry; selection of a different goal after unknown response; accepted run followed by goal-refresh error and fresh next click.
+- `apps/web/src/coworker/goalRunIdentity.test.tsx` covers four cases: two intentional confirmed starts; lost response accepted once then same-key retry; selection of a different goal after unknown response; accepted run followed by goal-refresh error and fresh next click.
 - Tests and runner registration committed before implementation: `8d19c491c2ea697797fca9ed805513c6c78c06c7`, `422a8be8a27a1136eb60eca44978358d9bd0dc03`, `6526f242f55177d76ae7d8e3093d2eebbdeb1d80`. Source fix: `0130fff4a3bff1398d82486c33da947900ce8590`.
-- No executed **RED** claim is made from commit ordering. Require exact-head `npm run test --workspace @shuddho/web-editor`, `npm run build --workspace @shuddho/web-editor`, `test-and-build`, `coworker`, `ci-merge-gate` and independent human approval. A PR code test is not operated live duplicate-effect evidence.
+- No executed **RED** claim is made from commit ordering. Require exact-head `npm run test --workspace @rukh/web`, `npm run build --workspace @rukh/web`, `test-and-build`, `coworker`, `ci-merge-gate` and independent human approval. A PR code test is not operated live duplicate-effect evidence.
 
 ## Release boundary
 Implemented on a separate review branch; repository CI pending; staging and real network-loss recovery unverified; production qualification not established; activation not requested. V-01 native policy remains unconfirmed: unprotected merge capability does not authorize bypassing final-head review/check requirements. No provider sends, purchases, billing, privileged config or production flag changes.

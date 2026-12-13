@@ -4,7 +4,7 @@ import hashlib
 import re
 from typing import Any
 
-from services.api.shuddho_api.llm_candidates import split_bangla_sentences
+from services.api.rukh_api.llm_candidates import split_bangla_sentences
 
 SAFE_CHANGE_TYPES = {"punctuation", "spacing"}
 HIGH_CONFIDENCE = 0.75

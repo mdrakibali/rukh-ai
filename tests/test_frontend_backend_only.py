@@ -37,7 +37,7 @@ def test_frontend_status_copy_disables_fake_browser_suggestions_by_default() -> 
     app_source += _read_typescript_tree(WRITING_SOURCE / "features/assistant")
     runtime_status_source = Path("packages/writing-editor/src/lib/runtimeStatus.ts").read_text(encoding="utf-8")
     api_source = WRITING_SOURCE.joinpath("lib/api/configuration.ts").read_text(encoding="utf-8")
-    web_env_example = Path("apps/web-editor/.env.example").read_text(encoding="utf-8")
+    web_env_example = Path("apps/web/.env.example").read_text(encoding="utf-8")
 
     assert "frontend_local_fallback_enabled" in app_source
     assert "apiConfiguration.localFallbackEnabled" in app_source

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from services.feedback.shuddho_feedback.store import FeedbackStats, FeedbackStore
+from services.feedback.rukh_feedback.store import FeedbackStats, FeedbackStore
 from shared.schemas.python_models import (
     FeedbackAction,
     FeedbackRequest,

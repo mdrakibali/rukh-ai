@@ -1,6 +1,6 @@
 ---
 name: llm-integration
-description: Build, debug, or optimize DeepSeek and Gemma LLM adapters, review schemas, deadlines, capacity governors, and AI failure diagnostics. Use for `services/api/shuddho_api/llm_*.py`, `ai_review_schema.py`, `suggestion_merge.py`, and `provider_capacity.py`; do not use for pure local Bangla rules (`nlp-ml-engineering`) or Coworker workflow orchestration (`agent-temporal`).
+description: Build, debug, or optimize DeepSeek and Gemma LLM adapters, review schemas, deadlines, capacity governors, and AI failure diagnostics. Use for `services/api/rukh_api/llm_*.py`, `ai_review_schema.py`, `suggestion_merge.py`, and `provider_capacity.py`; do not use for pure local Bangla rules (`nlp-ml-engineering`) or Coworker workflow orchestration (`agent-temporal`).
 ---
 
 # LLM Integration Engineering
@@ -24,7 +24,7 @@ description: Build, debug, or optimize DeepSeek and Gemma LLM adapters, review s
 
 ## Verification
 
-- `uv run --frozen --group ci-runtime-imports python -m py_compile services/api/shuddho_api/llm_provider.py services/api/shuddho_api/llm_deepseek.py services/api/shuddho_api/llm_gemma.py`
+- `uv run --frozen --group ci-runtime-imports python -m py_compile services/api/rukh_api/llm_provider.py services/api/rukh_api/llm_deepseek.py services/api/rukh_api/llm_gemma.py`
 - `uv run --frozen --group ci-runtime-imports pytest tests/test_api_app.py tests/test_llm_pipeline.py -q -rs` (plus touched provider/capacity tests).
 
 ## Failure and blocker handling

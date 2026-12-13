@@ -8,7 +8,7 @@ from typing import Any
 
 from ml.detector.labels import DETECTOR_LABEL_TO_CATEGORY, normalize_detector_label
 from ml.detector.runtime import BanglaDetectorRuntime, DetectorPrediction
-from services.normalizer.shuddho_normalizer.normalizer import NormalizedText
+from services.normalizer.rukh_normalizer.normalizer import NormalizedText
 from shared.schemas.python_models import Suggestion, SuggestionSeverity, SuggestionSource
 
 from .detector_backends import (

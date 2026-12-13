@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Shuddho",
-  "description": "Bangla writing assistant extension scaffold",
+  "name": "Rukh AI",
+  "description": "Rukh AI multilingual & Bangla writing assistant extension",
   "version": "0.1.0",
   "permissions": ["storage", "activeTab", "tabs"],
   "host_permissions": [
@@ -22,7 +22,7 @@
     }
   ],
   "action": {
-    "default_title": "Shuddho",
+    "default_title": "Rukh AI",
     "default_popup": "popup.html"
   }
 }

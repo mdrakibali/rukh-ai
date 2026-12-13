@@ -97,7 +97,7 @@ test("deriveApiConfiguration uses the same-origin proxy when production VITE_API
 test("Vercel configuration proxies backend routes before the SPA fallback", () => {
   const candidates = [
     join(process.cwd(), "vercel.json"),
-    join(process.cwd(), "apps/web-editor/vercel.json"),
+    join(process.cwd(), "apps/web/vercel.json"),
   ];
   const configPath = candidates.find(existsSync);
   assert.ok(configPath, "expected a web-editor Vercel configuration");
@@ -254,7 +254,7 @@ test("request diagnostics classify timeout and CORS/network failures", () => {
 });
 
 test("frontend source does not reference private LLM API key variable names", () => {
-  const app = existsSync(join(process.cwd(), "vite.config.ts")) ? process.cwd() : join(process.cwd(), "apps/web-editor");
+  const app = existsSync(join(process.cwd(), "vite.config.ts")) ? process.cwd() : join(process.cwd(), "apps/web");
   const writing = join(app, "../../packages/writing-editor/src");
   const files = ["src/main.tsx", "vite.config.ts"].map(file => join(app, file));
   files.push(...readdirSync(writing, { recursive: true, withFileTypes: true })

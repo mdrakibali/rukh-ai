@@ -1,4 +1,4 @@
-from services.normalizer.shuddho_normalizer.normalizer import BanglaNormalizer
+from services.normalizer.rukh_normalizer.normalizer import BanglaNormalizer
 
 
 def test_normalizer_collapses_whitespace_and_space_before_punctuation() -> None:

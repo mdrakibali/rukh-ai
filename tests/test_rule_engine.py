@@ -1,4 +1,4 @@
-from services.rules.shuddho_rules.engine import RuleEngine
+from services.rules.rukh_rules.engine import RuleEngine
 
 
 def test_rule_engine_detects_repeated_word() -> None:

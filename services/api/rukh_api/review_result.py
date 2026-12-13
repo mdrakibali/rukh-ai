@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import Any
-from services.api.shuddho_api.llm_candidates import split_bangla_sentences
-from services.api.shuddho_api.suggestion_merge import build_canonical_preview, merge_suggestions, validate_ai_suggestions
+from services.api.rukh_api.llm_candidates import split_bangla_sentences
+from services.api.rukh_api.suggestion_merge import build_canonical_preview, merge_suggestions, validate_ai_suggestions
 from .diagnostic_values import _dedupe_strings
 
 

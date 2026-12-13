@@ -20,26 +20,27 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 from fastapi.middleware.cors import CORSMiddleware
 
-from services.analysis.shuddho_analysis.candidate_generator import CandidateGenerator
-from services.analysis.shuddho_analysis.corrector_service import CorrectorRuntimeStatus, CorrectorService
-from services.analysis.shuddho_analysis.detector import DetectorRuntimeStatus, DetectorService
-from services.analysis.shuddho_analysis.incremental_cache import ContentHashCache
-from services.analysis.shuddho_analysis.pipeline import AnalysisPipeline, build_corrected_text
-from services.analysis.shuddho_analysis.preferences import UserPreferencesService
-from services.analysis.shuddho_analysis.ranking import SuggestionRankingPipeline
-from services.analysis.shuddho_analysis.rewrite_service import RewriteService
-from services.analysis.shuddho_analysis.tone import ToneAnalyzer
-from services.feedback.shuddho_feedback.store import FeedbackStore
-from services.normalizer.shuddho_normalizer.normalizer import BanglaNormalizer
-from services.rules.shuddho_rules.engine import RuleEngine
-from services.spell.shuddho_spell.engine import SpellEngine
-from services.suggestion_manager.shuddho_suggestion_manager.manager import SuggestionManager
-from services.api.shuddho_api.adapters import analyze_to_check_response
-from services.api.shuddho_api.llm_gemma import DEFAULT_GEMMA_MODEL, run_gemma_check
-from services.api.shuddho_api.llm_deepseek import DEEPSEEK_ENDPOINT, max_output_tokens as deepseek_max_output_tokens, run_deepseek_check
-from services.api.shuddho_api.llm_candidates import build_llm_candidates, split_bangla_sentences
-from services.api.shuddho_api.llm_provider import resolve_llm_config, resolve_llm_response_mode, LlmProviderResult
-from services.api.shuddho_api.suggestion_merge import build_canonical_preview, merge_suggestions, validate_ai_suggestions
+from services.analysis.rukh_analysis.candidate_generator import CandidateGenerator
+from services.analysis.rukh_analysis.corrector_service import CorrectorRuntimeStatus, CorrectorService
+from services.analysis.rukh_analysis.detector import DetectorRuntimeStatus, DetectorService
+from services.analysis.rukh_analysis.incremental_cache import ContentHashCache
+from services.analysis.rukh_analysis.pipeline import AnalysisPipeline, build_corrected_text
+from services.analysis.rukh_analysis.preferences import UserPreferencesService
+from services.analysis.rukh_analysis.ranking import SuggestionRankingPipeline
+from services.analysis.rukh_analysis.rewrite_service import RewriteService
+from services.analysis.rukh_analysis.tone import ToneAnalyzer
+from services.feedback.rukh_feedback.store import FeedbackStore
+from services.normalizer.rukh_normalizer.normalizer import BanglaNormalizer
+from services.rules.rukh_rules.engine import RuleEngine
+from services.spell.rukh_spell.engine import SpellEngine
+from services.suggestion_manager.rukh_suggestion_manager.manager import SuggestionManager
+from services.api.rukh_api.adapters import analyze_to_check_response
+from services.api.rukh_api.llm_gemma import DEFAULT_GEMMA_MODEL, run_gemma_check
+from services.api.rukh_api.llm_deepseek import DEEPSEEK_ENDPOINT, max_output_tokens as deepseek_max_output_tokens, run_deepseek_check
+from services.api.rukh_api.llm_candidates import build_llm_candidates, split_bangla_sentences
+from services.api.rukh_api.llm_provider import resolve_llm_config, resolve_llm_response_mode, LlmProviderResult
+from services.api.rukh_api.suggestion_merge import build_canonical_preview, merge_suggestions, validate_ai_suggestions
+from shared.env import resolve_prefixed_env
 from shared.schemas.python_models import (
     AnalysisProfile,
     AnalyzeMode,
@@ -131,14 +132,14 @@ ALLOWED_ORIGIN_REGEX = (
     r"^(chrome-extension://[a-p]{32}|https?://(localhost|127\.0\.0\.1)(:\d+)?|"
     + SHUDDHO_VERCEL_PREVIEW_REGEX
     + r")$"
-    if os.environ.get("SHUDDHO_ALLOW_VERCEL_PREVIEWS", "false").strip().lower() in {"1", "true", "yes", "on"}
+    if (resolve_prefixed_env("ALLOW_VERCEL_PREVIEWS", default="false") or "false").strip().lower() in {"1", "true", "yes", "on"}
     else r"^(chrome-extension://[a-p]{32}|https?://(localhost|127\.0\.0\.1)(:\d+)?)$"
 )
 STARTUP_TIMESTAMP = datetime.now(timezone.utc)
 LLM_PROVIDER_ENV_VAR = "SHUDDHO_LLM_PROVIDER"
 LLM_ENABLED_ENV_VAR = "SHUDDHO_ENABLE_LLM"
 LOG_RAW_TEXT_ENV_VAR = "SHUDDHO_LOG_RAW_TEXT"
-MAX_AI_CHECK_CHARS = int(os.environ.get("SHUDDHO_MAX_AI_TEXT_CHARS", "5000"))
+MAX_AI_CHECK_CHARS = int(resolve_prefixed_env("MAX_AI_TEXT_CHARS", default="5000") or "5000")
 
 
 class AiCheckRequest(BaseModel):
@@ -186,9 +187,9 @@ logger.info(
     ENV_FILE_PATH.is_file(),
     ENV_FILE_LOADED,
 )
-ALLOWED_ORIGINS = _parse_allowed_origins(os.environ.get(ALLOWED_ORIGINS_ENV_VAR))
+ALLOWED_ORIGINS = _parse_allowed_origins(resolve_prefixed_env("ALLOWED_ORIGINS"))
 
-app = FastAPI(title="Shuddho API", version="0.1.0")
+app = FastAPI(title="Rukh AI API", version="0.1.0")
 BACKEND_VERSION = _resolve_backend_version(app.version)
 
 

@@ -2,10 +2,19 @@ import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { build } from "vite";
 
+function resolveEnvAlias(rukhName, shuddhoName) {
+  const rukhVal = process.env[rukhName]?.trim() || undefined;
+  const shuddhoVal = process.env[shuddhoName]?.trim() || undefined;
+  if (rukhVal && shuddhoVal && rukhVal !== shuddhoVal) {
+    throw new Error(`Conflicting environment variables set: ${rukhName} and ${shuddhoName}`);
+  }
+  return rukhVal ?? shuddhoVal;
+}
+
 const extensionRoot = process.cwd();
 const distRoot = resolve(extensionRoot, "dist");
-const apiBaseUrl = process.env.SHUDDHO_EXTENSION_API_BASE_URL
-  ?? process.env.SHUDDHO_API_BASE_URL
+const apiBaseUrl = resolveEnvAlias("RUKH_EXTENSION_API_BASE_URL", "SHUDDHO_EXTENSION_API_BASE_URL")
+  ?? resolveEnvAlias("RUKH_API_BASE_URL", "SHUDDHO_API_BASE_URL")
   ?? "http://127.0.0.1:4000";
 const endpoint = new URL(apiBaseUrl);
 if (!["http:", "https:"].includes(endpoint.protocol) || endpoint.username || endpoint.password) {

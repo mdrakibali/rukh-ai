@@ -16,7 +16,7 @@ def route_inventory(app: FastAPI) -> list:
 
 
 def test_writing_routes_and_openapi_are_compatible():
-    from services.api.shuddho_api.app import app
+    from services.api.rukh_api.app import app
 
     # Writing fixtures can also exercise the optional mounted profile.
     if any(route.path.startswith("/api/v1/") for route in app.routes):

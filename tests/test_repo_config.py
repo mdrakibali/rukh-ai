@@ -44,8 +44,8 @@ def test_vercel_config_deploys_web_editor_spa_from_repo_root() -> None:
 
     assert config["version"] == 2
     assert config["installCommand"] == "npm install"
-    assert config["buildCommand"] == "npm run build:web-editor"
-    assert config["outputDirectory"] == "apps/web-editor/dist"
+    assert config["buildCommand"] == "npm run build:web"
+    assert config["outputDirectory"] == "apps/web/dist"
     assert config["git"] == {"deploymentEnabled": {"*": False, "main": True}}
     assert config["rewrites"] == [
         {
@@ -60,7 +60,7 @@ def test_vercel_config_deploys_web_editor_spa_from_repo_root() -> None:
         "main": True,
     }
 
-    app_config = json.loads(Path("apps/web-editor/vercel.json").read_text(encoding="utf-8"))
+    app_config = json.loads(Path("apps/web/vercel.json").read_text(encoding="utf-8"))
     assert "ignoreCommand" not in app_config
     assert app_config["git"]["deploymentEnabled"] == {
         "*": False,
@@ -74,7 +74,7 @@ def test_windows_backend_script_uses_repo_root_before_starting_uvicorn() -> None
     assert "Python 3.11 is the recommended Windows happy path" in script
     assert "repo-root .env was not found" in script
     assert "detector or corrector config" in script
-    assert "-m uvicorn services.api.shuddho_api.app:app --host 0.0.0.0 --port 8000 --reload" in script
+    assert "-m uvicorn services.api.rukh_api.app:app --host 0.0.0.0 --port 8000 --reload" in script
 
 
 def test_pyproject_keeps_hosted_runtime_lightweight_and_ml_optional() -> None:
@@ -95,7 +95,7 @@ def test_pyproject_keeps_hosted_runtime_lightweight_and_ml_optional() -> None:
 
 def test_lock_metadata_matches_current_dependency_groups() -> None:
     lock = tomllib.loads(Path("uv.lock").read_text(encoding="utf-8"))
-    project = next(package for package in lock["package"] if package["name"] == "shuddho")
+    project = next(package for package in lock["package"] if package["name"] == "rukh-ai")
 
     base = {dependency["name"] for dependency in project["dependencies"]}
     optional_ml = {dependency["name"] for dependency in project["optional-dependencies"]["ml"]}
@@ -134,7 +134,7 @@ def test_render_docs_use_lightweight_native_install() -> None:
 
 
 def test_disabled_corrector_skips_optional_model_download(monkeypatch) -> None:
-    from services.analysis.shuddho_analysis.corrector_service import CorrectorService
+    from services.analysis.rukh_analysis.corrector_service import CorrectorService
 
     monkeypatch.setattr(
         CorrectorService,
@@ -156,10 +156,10 @@ def test_root_workspace_includes_gateway_web_and_packages() -> None:
     root_package = json.loads(Path("package.json").read_text(encoding="utf-8"))
 
     assert root_package["workspaces"] == [
-        "apps/api",
-        "apps/web-editor",
+        "apps/api-gateway",
+        "apps/web",
         "apps/coworker",
-        "apps/editor",
+        "apps/writing",
         "apps/chrome-extension",
         "packages/*",
     ]
@@ -169,5 +169,5 @@ def test_root_workspace_includes_gateway_web_and_packages() -> None:
 
 
 def test_app_local_vercel_config_matches_production_only_git_policy() -> None:
-    config = json.loads(Path("apps/web-editor/vercel.json").read_text(encoding="utf-8"))
+    config = json.loads(Path("apps/web/vercel.json").read_text(encoding="utf-8"))
     assert config["git"] == {"deploymentEnabled": {"*": False, "main": True}}

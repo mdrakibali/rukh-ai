@@ -5,12 +5,12 @@ import types
 import pytest
 from collections import UserDict
 
-from services.api.shuddho_api.ai_review_schema import (
+from services.api.rukh_api.ai_review_schema import (
     PROMPT_SCHEMA_VERSION, build_review_messages, extract_json_payload,
 )
-from services.api.shuddho_api.llm_gemma import run_gemma_check
-from services.api.shuddho_api.llm_provider import DEFAULT_GEMMA_MODEL, resolve_llm_config
-from services.api.shuddho_api.gemma_response_mode import resolve_gemma_response_mode
+from services.api.rukh_api.llm_gemma import run_gemma_check
+from services.api.rukh_api.llm_provider import DEFAULT_GEMMA_MODEL, resolve_llm_config
+from services.api.rukh_api.gemma_response_mode import resolve_gemma_response_mode
 
 
 def test_explicit_gemma_and_default_model() -> None:

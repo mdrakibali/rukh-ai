@@ -18,7 +18,7 @@ description: Plan, execute, and verify Rukh AI Python, JavaScript, browser, and 
 
 1. **Select exact checks for changed scope** (mirroring `scripts/pr_ci_scope.py` & `.github/workflows/ci.yml`):
    - **Docs-only**: validate file links, metadata/frontmatter, and patch cleanliness (`git diff --check` if in Git).
-   - **Frontend**: `npm run test --workspace @shuddho/web-editor`, `@rukh/coworker`, `@rukh/editor`, `npm run build` for touched workspaces, and `npm test` / browser smoke if available.
+   - **Frontend**: `npm run test --workspace @rukh/web`, `@rukh/coworker`, `@rukh/writing`, `npm run build` for touched workspaces, and `npm test` / browser smoke if available.
    - **Backend / shared / full**: `uv lock --check`, `py_compile`, `uv run --frozen --group ci-runtime-imports pytest -q -rs`, `python -m scripts.release_contract_check`, plus `--extra coworker` suites when coworker modules changed.
 2. **Inspect skips and environment dependencies**: Run pytest with `-rs` so every skip reason is visible. Never report a suite as clean if a mandatory module was skipped or deselected.
 3. **Verify red-to-green on fixes**: When verifying a bug fix, confirm a targeted regression test fails before the fix and passes after the final edit.

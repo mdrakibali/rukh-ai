@@ -1,5 +1,5 @@
-import type { CheckRequest, CheckResponse } from '@shuddho/shared';
-import { logger, measure } from '@shuddho/observability';
+import type { CheckRequest, CheckResponse } from '@rukh/shared';
+import { logger, measure } from '@rukh/observability';
 import { applyDlpPlaceholder } from './privacy.js';
 import type { BanglaSuggestionProvider } from '../providers/BanglaProvider.js';
 import { PythonBanglaProvider } from '../providers/PythonBanglaProvider.js';

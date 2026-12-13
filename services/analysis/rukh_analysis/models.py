@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from services.normalizer.shuddho_normalizer.normalizer import NormalizedText
+from services.normalizer.rukh_normalizer.normalizer import NormalizedText
 from shared.schemas.python_models import AnalysisProfile, Suggestion, SuggestionCategory, SuggestionSeverity, SuggestionSource
 
 from .span_resolution import SentenceSpan

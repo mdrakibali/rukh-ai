@@ -1,10 +1,10 @@
 import re
 from pathlib import Path
 
-from services.normalizer.shuddho_normalizer.normalizer import BanglaNormalizer
-from services.rules.shuddho_rules.engine import RuleEngine
-from services.spell.shuddho_spell.engine import SpellEngine
-from services.suggestion_manager.shuddho_suggestion_manager.manager import SuggestionManager
+from services.normalizer.rukh_normalizer.normalizer import BanglaNormalizer
+from services.rules.rukh_rules.engine import RuleEngine
+from services.spell.rukh_spell.engine import SpellEngine
+from services.suggestion_manager.rukh_suggestion_manager.manager import SuggestionManager
 
 
 def test_analyze_flow_merges_rule_and_spell_outputs(tmp_path: Path) -> None:

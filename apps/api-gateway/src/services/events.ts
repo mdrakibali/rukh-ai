@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { ShuddhoEvent } from '@shuddho/shared';
-import { sanitizeEventMetadata } from '@shuddho/shared';
+import type { ShuddhoEvent } from '@rukh/shared';
+import { sanitizeEventMetadata } from '@rukh/shared';
 export interface EventSink { record(events: ShuddhoEvent[], context?: { requestId: string; userId?: string }): Promise<void>; }
 export class InMemoryEventSink implements EventSink {
   readonly events: ShuddhoEvent[] = [];

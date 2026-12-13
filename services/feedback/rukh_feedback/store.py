@@ -62,7 +62,7 @@ class FeedbackPreferenceIndex:
 
 class FeedbackStore:
     def __init__(self, database_path: Path | None = None) -> None:
-        self.database_path = database_path or Path(__file__).resolve().parents[3] / "data" / "shuddho_feedback.db"
+        self.database_path = database_path or Path(__file__).resolve().parents[3] / "data" / "rukh_feedback.db"
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 

@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from services.api.shuddho_api.app import (
+from services.api.rukh_api.app import (
     app,
     ALLOWED_ORIGIN_REGEX,
     ALLOWED_ORIGINS,
@@ -37,13 +37,13 @@ from shared.schemas.python_models import (
     FeedbackRecord,
 )
 
-app_module = importlib.import_module("services.api.shuddho_api.app")
+app_module = importlib.import_module("services.api.rukh_api.app")
 client = TestClient(app)
 
 
 @pytest.fixture(autouse=True)
 def isolate_feedback_database(monkeypatch, tmp_path):
-    from services.feedback.shuddho_feedback.store import FeedbackStore
+    from services.feedback.rukh_feedback.store import FeedbackStore
     monkeypatch.setattr(app_module, "feedback_store", FeedbackStore(tmp_path / "feedback.db"))
 
 

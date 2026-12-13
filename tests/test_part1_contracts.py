@@ -7,11 +7,11 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from services.api.shuddho_api.llm_deepseek import run_deepseek_check
-from services.feedback.shuddho_feedback.store import FeedbackStore
+from services.api.rukh_api.llm_deepseek import run_deepseek_check
+from services.feedback.rukh_feedback.store import FeedbackStore
 from shared.schemas.python_models import AnalyzeMode, AnalyzeResponse
 
-runtime = importlib.import_module("services.api.shuddho_api.app")
+runtime = importlib.import_module("services.api.rukh_api.app")
 
 
 @pytest.fixture

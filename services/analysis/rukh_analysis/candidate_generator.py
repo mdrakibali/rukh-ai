@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Sequence
 
-from services.spell.shuddho_spell.engine import SpellEngine
+from services.spell.rukh_spell.engine import SpellEngine
 from shared.constants.bangla import (
     BANGLA_WORD_PATTERN,
     COMMON_POSTPOSITIONS,

@@ -1,8 +1,8 @@
 from pathlib import Path
 
 from ml.ranking.pipeline import NeuralRankerInterface
-from services.analysis.shuddho_analysis.ranking import SuggestionRankingPipeline
-from services.feedback.shuddho_feedback.store import FeedbackStore
+from services.analysis.rukh_analysis.ranking import SuggestionRankingPipeline
+from services.feedback.rukh_feedback.store import FeedbackStore
 from shared.schemas.python_models import (
     AnalyzeMode,
     FeedbackAction,

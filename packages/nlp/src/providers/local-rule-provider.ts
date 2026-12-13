@@ -1,4 +1,4 @@
-import { makeStableSuggestionId, makeSuppressionKey, snapSpanToGraphemeBoundary, type CheckRequest, type CheckResponse, type Suggestion, type SuggestionType } from '@shuddho/shared';
+import { makeStableSuggestionId, makeSuppressionKey, snapSpanToGraphemeBoundary, type CheckRequest, type CheckResponse, type Suggestion, type SuggestionType } from '@rukh/shared';
 import type { BanglaSuggestionProvider } from './types.js';
 
 function createSuggestion(request: CheckRequest, provider: string, ruleId: string, type: SuggestionType, start: number, end: number, suggestedText: string, explanationBn: string, confidence = 0.86): Suggestion {

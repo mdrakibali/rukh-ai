@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 
-from services.normalizer.shuddho_normalizer.normalizer import NormalizedText
+from services.normalizer.rukh_normalizer.normalizer import NormalizedText
 from shared.schemas.python_models import Suggestion, SuggestionSource
 from shared.utils.suggestions import ensure_feedback_key
 

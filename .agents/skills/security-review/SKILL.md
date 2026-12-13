@@ -23,7 +23,7 @@ Inspect the target diff or modules across these mandatory security gates:
 3. **Untrusted input & prompt injection**: Check that file/email/web contents stay labeled as data and cannot alter tool permissions, destinations, or approval terms.
 4. **Approvals & transactions**: Verify immutable preview/terms/source hash bindings, exact action allowlists, idempotent duplicate handling, and `outcome_unknown` reconciliation (no blind resend).
 5. **Egress, SSRF & worker isolation**: Inspect `follow_redirects=False`, pinned DNS/private-IP blocking (`browser_pinned_proxy.mjs`), AppArmor/no-network sandbox constraints, preview-origin isolation, and exact CORS origins.
-6. **Dependency & supply-chain posture**: Check `apps/web-editor/test/dependency-security.test.mjs`, lockfile integrity, and workflow permissions.
+6. **Dependency & supply-chain posture**: Check `apps/web/test/dependency-security.test.mjs`, lockfile integrity, and workflow permissions.
 
 ## Verification
 

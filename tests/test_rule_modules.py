@@ -1,6 +1,6 @@
-from services.rules.shuddho_rules import RuleConfig, RuleEngine
-from services.rules.shuddho_rules.rules.postposition import fused_postposition_rule
-from services.rules.shuddho_rules.rules.punctuation import duplicate_punctuation_rule
+from services.rules.rukh_rules import RuleConfig, RuleEngine
+from services.rules.rukh_rules.rules.postposition import fused_postposition_rule
+from services.rules.rukh_rules.rules.punctuation import duplicate_punctuation_rule
 
 
 def test_punctuation_module_exposes_duplicate_punctuation_rule() -> None:

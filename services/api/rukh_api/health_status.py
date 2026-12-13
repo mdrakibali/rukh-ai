@@ -4,10 +4,10 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from services.analysis.shuddho_analysis.corrector_service import CorrectorRuntimeStatus, CorrectorService
-from services.analysis.shuddho_analysis.detector import DetectorRuntimeStatus, DetectorService
-from services.spell.shuddho_spell.engine import SpellEngine
-from services.api.shuddho_api.llm_provider import resolve_llm_config
+from services.analysis.rukh_analysis.corrector_service import CorrectorRuntimeStatus, CorrectorService
+from services.analysis.rukh_analysis.detector import DetectorRuntimeStatus, DetectorService
+from services.spell.rukh_spell.engine import SpellEngine
+from services.api.rukh_api.llm_provider import resolve_llm_config
 from shared.schemas.python_models import AnalysisProfile, CorrectorHealth, DetectorHealth, HealthDeepResponse, HealthResponse, LexiconHealth
 
 

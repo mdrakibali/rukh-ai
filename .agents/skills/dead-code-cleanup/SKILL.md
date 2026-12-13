@@ -8,7 +8,7 @@ description: Identify and safely remove genuinely unused files, symbols, routes,
 ## When to use / When not to use
 
 - **Use** when auditing suspected dead code or removing confirmed obsolete helpers, unused exports, or stale artifacts in an authorized cleanup slice.
-- **Do not use** on retained CI-tested legacy surfaces (`apps/api`, `llm_gemma.py`), Alembic migrations, or feature-flagged Coworker modules merely because flags default to `false`.
+- **Do not use** on retained CI-tested legacy surfaces (`apps/api-gateway`, `llm_gemma.py`), Alembic migrations, or feature-flagged Coworker modules merely because flags default to `false`.
 
 ## Required context and rules
 
@@ -17,8 +17,8 @@ description: Identify and safely remove genuinely unused files, symbols, routes,
 ## Mandatory evidence checklist (must check ALL before proposing deletion)
 
 1. **Static imports**: `rg` symbol/module imports across `apps/`, `packages/`, `services/`, `shared/`, `ml/`, `scripts/`, `tests/`.
-2. **Dynamic imports & reflection**: `importlib`, `getattr`, lazy function imports inside `app.py`/`llm_provider.py`, Vite/Next dynamic imports, `esbuild` test runners (`apps/web-editor/test/run-tests.mjs`).
-3. **Route registries & rewrites**: FastAPI `@app.*` / `@router.*` routes, `apps/web-editor/src/appRoutes.mjs`, `packages/coworker-ui/src/navigation.mjs`, `vercel.json`.
+2. **Dynamic imports & reflection**: `importlib`, `getattr`, lazy function imports inside `app.py`/`llm_provider.py`, Vite/Next dynamic imports, `esbuild` test runners (`apps/web/test/run-tests.mjs`).
+3. **Route registries & rewrites**: FastAPI `@app.*` / `@router.*` routes, `apps/web/src/appRoutes.mjs`, `packages/coworker-ui/src/navigation.mjs`, `vercel.json`.
 4. **Package exports & workspaces**: `package.json` workspaces/scripts/exports, `pyproject.toml` `[tool.setuptools.packages.find]` & extras (`ml`, `coworker`), `uv.lock`.
 5. **Scripts & CLI entrypoints**: `scripts/*.py` / `scripts/*.mjs`, `python -m scripts.*` calls.
 6. **Configuration & feature flags**: `.env.example`, `.env.coworker.example`, `services/coworker/config.py`, `scripts/release_contract.py` (disabled-by-default is NOT dead!).

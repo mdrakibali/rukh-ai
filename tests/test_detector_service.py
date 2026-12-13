@@ -4,14 +4,14 @@ from pathlib import Path
 import pytest
 
 from ml.detector.runtime import DetectorPrediction
-from services.analysis.shuddho_analysis.detector import (
+from services.analysis.rukh_analysis.detector import (
     DEFAULT_CHECKPOINT_DISPLAY_PATH,
     DEFAULT_CONFIDENCE_THRESHOLD,
     BanglaBertTokenClassifierScaffold,
     DetectorService,
     DetectorTokenPrediction,
 )
-from services.normalizer.shuddho_normalizer.normalizer import BanglaNormalizer
+from services.normalizer.rukh_normalizer.normalizer import BanglaNormalizer
 from shared.schemas.python_models import Suggestion, SuggestionCategory, SuggestionSeverity, SuggestionSource
 
 
@@ -239,8 +239,8 @@ def test_detector_service_auto_loads_default_checkpoint_when_available(
         assert Path(checkpoint_path) == default_checkpoint_dir
         return runtime
 
-    monkeypatch.setattr("services.analysis.shuddho_analysis.detector.REPO_ROOT", tmp_path)
-    monkeypatch.setattr("services.analysis.shuddho_analysis.detector.BanglaDetectorRuntime.load", fake_load)
+    monkeypatch.setattr("services.analysis.rukh_analysis.detector.REPO_ROOT", tmp_path)
+    monkeypatch.setattr("services.analysis.rukh_analysis.detector.BanglaDetectorRuntime.load", fake_load)
 
     service = DetectorService.from_environment({})
     runtime_status = service.runtime_status()
@@ -319,7 +319,7 @@ def test_detector_service_reads_threshold_from_environment(
         assert Path(checkpoint_path) == checkpoint_dir
         return runtime
 
-    monkeypatch.setattr("services.analysis.shuddho_analysis.detector.BanglaDetectorRuntime.load", fake_load)
+    monkeypatch.setattr("services.analysis.rukh_analysis.detector.BanglaDetectorRuntime.load", fake_load)
 
     service = DetectorService.from_environment(
         {
@@ -339,7 +339,7 @@ def test_detector_service_invalid_threshold_falls_back_without_crashing(
     tmp_path: Path,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    monkeypatch.setattr("services.analysis.shuddho_analysis.detector.REPO_ROOT", tmp_path)
+    monkeypatch.setattr("services.analysis.rukh_analysis.detector.REPO_ROOT", tmp_path)
     with caplog.at_level(logging.WARNING):
         service = DetectorService.from_environment(
             {
@@ -374,7 +374,7 @@ def test_detector_service_supports_legacy_threshold_environment_variable(
         assert Path(checkpoint_path) == checkpoint_dir
         return runtime
 
-    monkeypatch.setattr("services.analysis.shuddho_analysis.detector.BanglaDetectorRuntime.load", fake_load)
+    monkeypatch.setattr("services.analysis.rukh_analysis.detector.BanglaDetectorRuntime.load", fake_load)
 
     service = DetectorService.from_environment(
         {

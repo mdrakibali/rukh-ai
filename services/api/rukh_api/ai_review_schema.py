@@ -286,6 +286,6 @@ def validate_ai_review_payload(parsed: dict[str, Any], request_id: str, original
 # Backward-compatible validator export for callers that expect validation helpers
 # near the AI review schema definitions.
 def validate_ai_suggestions(text: str, ai_suggestions: list[dict[str, Any]], sentences: list[dict[str, Any]] | None = None) -> tuple[list[dict[str, Any]], list[str]]:
-    from services.api.shuddho_api.suggestion_merge import validate_ai_suggestions as _validate_ai_suggestions
+    from services.api.rukh_api.suggestion_merge import validate_ai_suggestions as _validate_ai_suggestions
 
     return _validate_ai_suggestions(text, ai_suggestions, sentences)

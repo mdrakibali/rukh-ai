@@ -1,12 +1,12 @@
 ---
 trigger: glob
-globs: "**/apps/web-editor/**/*, **/apps/coworker/**/*, **/apps/editor/**/*"
+globs: "**/apps/web/**/*, **/apps/coworker/**/*, **/apps/writing/**/*"
 description: "React 18 / Vite frontend architecture, editor state, coworker boundaries, and UX invariants."
 ---
 
 # React & Vite Frontend Rules
 
-- **React runtime alignment**: Active Vite apps (`apps/web-editor`, `apps/coworker`, `apps/editor`) use **React 18** (`^18.3.1`) and **Vite 6** (`^6.4.6`). Do not introduce React 19-only APIs into Vite apps or `@rukh/*` packages.
+- **React runtime alignment**: Active Vite apps (`apps/web`, `apps/coworker`, `apps/writing`) use **React 18** (`^18.3.1`) and **Vite 6** (`^6.4.6`). Do not introduce React 19-only APIs into Vite apps or `@rukh/*` packages.
 - **Writing editor UX invariants**:
   - Provide Deep AI Review trigger, explicit loading indicator, debounced quick local checks, and `AbortController` cancellation for stale/superseded requests.
   - Render explicit AI status states (Ready, Checking, Complete, Warning, Error) and never show a confusing empty/clean result when AI failed.

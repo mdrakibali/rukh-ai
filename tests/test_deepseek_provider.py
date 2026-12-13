@@ -5,7 +5,7 @@ import json
 import httpx
 import pytest
 
-from services.api.shuddho_api.llm_deepseek import MAX_RESPONSE_BYTES, run_deepseek_check
+from services.api.rukh_api.llm_deepseek import MAX_RESPONSE_BYTES, run_deepseek_check
 
 
 def review_payload(text="She go home.", request_id="review-1"):

@@ -40,11 +40,11 @@ def test_runtime_has_no_operational_script_dependencies():
 
 
 def test_coworker_does_not_import_writing_api():
-    assert_no_imports("services/coworker", "services.api.shuddho_api", "shuddho_api")
+    assert_no_imports("services/coworker", "services.api.rukh_api", "rukh_api")
 
 
 def test_shared_llm_has_no_service_dependencies():
-    assert_no_imports("shared/llm", "services", "shuddho_api")
+    assert_no_imports("shared/llm", "services", "rukh_api")
 
 
 def test_fly_worker_uses_canonical_contract_at_a_trusted_image_path():
@@ -58,11 +58,11 @@ def test_fly_worker_uses_canonical_contract_at_a_trusted_image_path():
 
 def test_ml_inference_reverse_dependency_is_limited_to_existing_span_helpers():
     allowed = {
-        "services.analysis.shuddho_analysis.span_resolution",
-        "services.analysis.shuddho_analysis.span_resolution.SentenceSpan",
-        "services.analysis.shuddho_analysis.span_resolution.build_anchor_context",
-        "services.analysis.shuddho_analysis.span_resolution.find_sentence_local_matches",
-        "services.analysis.shuddho_analysis.span_resolution.split_sentences",
+        "services.analysis.rukh_analysis.span_resolution",
+        "services.analysis.rukh_analysis.span_resolution.SentenceSpan",
+        "services.analysis.rukh_analysis.span_resolution.build_anchor_context",
+        "services.analysis.rukh_analysis.span_resolution.find_sentence_local_matches",
+        "services.analysis.rukh_analysis.span_resolution.split_sentences",
     }
     for source in (ROOT / "ml").rglob("*.py"):
         if source.is_relative_to(ROOT / "ml/evaluation"):

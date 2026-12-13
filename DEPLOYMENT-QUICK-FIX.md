@@ -10,7 +10,7 @@ Configure the existing service in the Render dashboard; this repository does not
 - Branch: **main**
 - Root Directory: **blank / repository root**
 - Build command: `python -m pip install --upgrade pip && python -m pip install --no-cache-dir .`
-- Start command: `python -m uvicorn services.api.shuddho_api.app:app --host 0.0.0.0 --port "$PORT"`
+- Start command: `python -m uvicorn services.api.rukh_api.app:app --host 0.0.0.0 --port "$PORT"`
 - Health Check Path: `/health`
 
 Render supplies `$PORT`; do not hard-code it. The base package intentionally excludes PyTorch, CUDA, SentencePiece, and optional ML engines.
@@ -42,7 +42,7 @@ A plain `docker build .` and `docker build --target production .` both select th
 
 ## Vercel
 
-- Root Directory: `apps/web-editor`
+- Root Directory: `apps/web`
 - Framework: Vite
 - Install Command: `npm install`
 - Build Command: `npm run build`

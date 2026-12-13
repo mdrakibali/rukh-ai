@@ -9,11 +9,11 @@ from scripts.pr_ci_scope import classify_paths
 
 @pytest.mark.parametrize(("paths", "expected"), [
     (["README.md", "docs/guides/quickstart.md"], "docs"),
-    (["apps/web-editor/src/App.tsx", "docs/guides/quickstart.md"], "frontend"),
-    (["apps/coworker/test/navigation.test.mjs", "apps/editor/public/logo.png"], "frontend"),
-    (["apps/web-editor/src/App.tsx", "package-lock.json"], "full"),
-    (["apps/web-editor/vite.config.ts"], "full"),
-    (["services/api/shuddho_api/app.py"], "full"),
+    (["apps/web/src/App.tsx", "docs/guides/quickstart.md"], "frontend"),
+    (["apps/coworker/test/navigation.test.mjs", "apps/writing/public/logo.png"], "frontend"),
+    (["apps/web/src/App.tsx", "package-lock.json"], "full"),
+    (["apps/web/vite.config.ts"], "full"),
+    (["services/api/rukh_api/app.py"], "full"),
     (["docs/staging-evidence.template.json"], "full"),
     (["infra/render.staging.yaml", ".github/workflows/ci.yml"], "full"),
     ([], "full"),

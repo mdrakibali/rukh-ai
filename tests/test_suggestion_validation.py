@@ -1,4 +1,4 @@
-from services.analysis.shuddho_analysis.suggestion_validation import validate_suggestion, validate_suggestions
+from services.analysis.rukh_analysis.suggestion_validation import validate_suggestion, validate_suggestions
 from shared.schemas.python_models import AnalyzeMode, Suggestion, SuggestionCategory, SuggestionSeverity, SuggestionSource
 
 
@@ -90,7 +90,7 @@ def test_validate_suggestions_keeps_only_high_confidence_contextual_edits() -> N
 
 
 def test_ai_original_not_found_rejected_count_warning() -> None:
-    from services.api.shuddho_api.suggestion_merge import validate_ai_suggestions
+    from services.api.rukh_api.suggestion_merge import validate_ai_suggestions
     valid, warnings = validate_ai_suggestions("আমি ভাত খাই।", [{"id":"ai1","sentenceId":"s_0","original":"ডাল","replacement":"ভাত","confidence":0.8}])
     assert valid == []
     assert "ai_suggestion_original_not_found" in warnings
@@ -98,7 +98,7 @@ def test_ai_original_not_found_rejected_count_warning() -> None:
 
 
 def test_ai_exact_substring_resolves_span() -> None:
-    from services.api.shuddho_api.suggestion_merge import validate_ai_suggestions
+    from services.api.rukh_api.suggestion_merge import validate_ai_suggestions
     valid, warnings = validate_ai_suggestions("আমি ভাত খাই।", [{"id":"ai1","sentenceId":"s_0","original":"ভাত","replacement":"ডাল","confidence":0.8}])
     assert warnings == []
     assert valid[0]["span_start"] == 4

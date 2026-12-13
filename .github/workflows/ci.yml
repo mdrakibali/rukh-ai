@@ -71,10 +71,10 @@ jobs:
         if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'
         run: >-
           uv run --frozen --group ci-runtime-imports python -m py_compile
-          services/api/shuddho_api/app.py
-          services/api/shuddho_api/llm_provider.py
-          services/api/shuddho_api/llm_deepseek.py
-          services/api/shuddho_api/llm_gemma.py
+          services/api/rukh_api/app.py
+          services/api/rukh_api/llm_provider.py
+          services/api/rukh_api/llm_deepseek.py
+          services/api/rukh_api/llm_gemma.py
       - name: Require runtime import and governance diagnostic contracts without skips
         if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'
         run: |
@@ -116,7 +116,7 @@ jobs:
           set +e
           npm run test --workspace @rukh/coworker
           coworker_status=$?
-          npm run test --workspace @rukh/editor
+          npm run test --workspace @rukh/writing
           editor_status=$?
           if [ "$coworker_status" -ne 0 ] || [ "$editor_status" -ne 0 ]; then exit 1; fi
 
@@ -137,7 +137,7 @@ jobs:
         run: |
           node - <<'NODE'
           const fs = require("fs");
-          const path = "apps/web-editor/dist/shuddho-rollout-manifest.json";
+          const path = "apps/web/dist/shuddho-rollout-manifest.json";
           const value = JSON.parse(fs.readFileSync(path, "utf8"));
           if (value.schema_version !== 1) throw new Error("Unexpected rollout manifest version");
           if (value.app !== "shuddho-web-editor") throw new Error("Unexpected rollout manifest app");
@@ -165,17 +165,17 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm ci
       - name: Test web-editor shell and shared workspace routes
-        run: npm run test --workspace @shuddho/web-editor
+        run: npm run test --workspace @rukh/web
       - name: Test standalone Coworker navigation
         run: npm run test --workspace @rukh/coworker
       - name: Test standalone Web Editor
-        run: npm run test --workspace @rukh/editor
+        run: npm run test --workspace @rukh/writing
       - name: Build web-editor deployment shell
-        run: npm run build --workspace @shuddho/web-editor
+        run: npm run build --workspace @rukh/web
       - name: Build standalone Coworker
         run: npm run build --workspace @rukh/coworker
       - name: Build standalone Web Editor
-        run: npm run build --workspace @rukh/editor
+        run: npm run build --workspace @rukh/writing
 
   coworker:
     name: coworker
@@ -776,7 +776,7 @@ jobs:
           mkdir -p "$SHUDDHO_TEST_WORKDIR"
           PYTHONPATH=. uv run --extra coworker python tests/coworker_browser_server.py > "$SHUDDHO_TEST_WORKDIR/backend.log" 2>&1 &
           fixture_pid=$!
-          npm run dev --workspace @shuddho/web-editor -- --host 127.0.0.1 > "$SHUDDHO_TEST_WORKDIR/frontend.log" 2>&1 &
+          npm run dev --workspace @rukh/web -- --host 127.0.0.1 > "$SHUDDHO_TEST_WORKDIR/frontend.log" 2>&1 &
           editor_pid=$!
           trap '
             status=$?
@@ -804,7 +804,7 @@ jobs:
             echo "Browser test services did not become ready within 60 seconds (backend=$backend_ready, frontend=$frontend_ready)."
             exit 1
           fi
-          node apps/web-editor/test/coworker-browser.mjs
+          node apps/web/test/coworker-browser.mjs
       - name: Keep browser screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -845,9 +845,9 @@ jobs:
           VITE_API_BASE_URL: "/backend"
           VITE_COWORKER_API_BASE_URL: "/backend"
         run: |
-          npm run build --workspace @shuddho/web-editor
+          npm run build --workspace @rukh/web
           npm run build --workspace @rukh/coworker
-          npm run build --workspace @rukh/editor
+          npm run build --workspace @rukh/writing
       - name: Qualify all Vite development and production routes
         timeout-minutes: 6
         run: |
@@ -860,9 +860,9 @@ jobs:
           name: vite-runtime-qualification-${{ github.sha }}
           path: ${{ runner.temp }}/vite-app-smoke.log
       - name: Qualify Coworker mobile navigation after delayed authentication
-        run: node --test apps/web-editor/test/coworker-navigation-browser.test.mjs
+        run: node --test apps/web/test/coworker-navigation-browser.test.mjs
       - name: Qualify Writing round trips through the public application routes
-        run: node --test apps/web-editor/test/writing-roundtrip-browser.test.mjs
+        run: node --test apps/web/test/writing-roundtrip-browser.test.mjs
       - name: Qualify real Chromium browser-worker network boundary without skips
         run: node --test scripts/browser_worker_chromium.test.mjs
       - uses: actions/setup-python@v5

@@ -2,8 +2,8 @@ from __future__ import annotations
 from collections.abc import Callable
 import os
 from typing import Any
-from services.api.shuddho_api.llm_deepseek import DEEPSEEK_ENDPOINT, max_output_tokens as deepseek_max_output_tokens
-from services.api.shuddho_api.llm_provider import resolve_llm_config, resolve_llm_response_mode
+from services.api.rukh_api.llm_deepseek import DEEPSEEK_ENDPOINT, max_output_tokens as deepseek_max_output_tokens
+from services.api.rukh_api.llm_provider import resolve_llm_config, resolve_llm_response_mode
 
 
 def provider_safe_state(

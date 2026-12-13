@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
-import { loadApiEnv } from '@shuddho/config';
-import { logger } from '@shuddho/observability';
+import { loadApiEnv } from '@rukh/config';
+import { logger } from '@rukh/observability';
 import { createApp } from './app.js';
 import { attachDocumentSync } from './ws/document-sync.js';
 

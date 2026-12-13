@@ -1,13 +1,13 @@
 from pathlib import Path
 
-from services.analysis.shuddho_analysis.corrector_service import CorrectorService
-from services.analysis.shuddho_analysis.detector import DetectorService
-from services.analysis.shuddho_analysis.models import DetectorFinding
-from services.analysis.shuddho_analysis.pipeline import AnalysisPipeline
-from services.normalizer.shuddho_normalizer.normalizer import BanglaNormalizer
-from services.rules.shuddho_rules.engine import RuleEngine
-from services.spell.shuddho_spell.engine import SpellEngine
-from services.suggestion_manager.shuddho_suggestion_manager.manager import SuggestionManager
+from services.analysis.rukh_analysis.corrector_service import CorrectorService
+from services.analysis.rukh_analysis.detector import DetectorService
+from services.analysis.rukh_analysis.models import DetectorFinding
+from services.analysis.rukh_analysis.pipeline import AnalysisPipeline
+from services.normalizer.rukh_normalizer.normalizer import BanglaNormalizer
+from services.rules.rukh_rules.engine import RuleEngine
+from services.spell.rukh_spell.engine import SpellEngine
+from services.suggestion_manager.rukh_suggestion_manager.manager import SuggestionManager
 from shared.schemas.python_models import AnalyzeMode, Suggestion, SuggestionCategory, SuggestionKind, SuggestionSeverity, SuggestionSource
 
 

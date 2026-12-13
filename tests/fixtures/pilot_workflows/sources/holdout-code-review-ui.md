@@ -19,11 +19,11 @@ The signed-in owner can discover reviewable proposals from a selected Agent run,
 
 `services/coworker/agent_repository.py`: bounded metadata listing with live admission checks.
 `services/coworker/api.py`: authenticated no-store list route.
-`apps/web-editor/src/coworker/client.ts`: typed list/detail/review/revoke methods.
-`apps/web-editor/src/coworker/CodeProposalReview.tsx`: explicit owner inspection and decision.
-`apps/web-editor/src/coworker/AgentWorkspace.tsx`: actual Agent workspace integration.
+`apps/web/src/coworker/client.ts`: typed list/detail/review/revoke methods.
+`apps/web/src/coworker/CodeProposalReview.tsx`: explicit owner inspection and decision.
+`apps/web/src/coworker/AgentWorkspace.tsx`: actual Agent workspace integration.
 `tests/test_agent_code_proposal_persistence.py`: owner isolation, source omission, tamper and revoke tests.
-`apps/web-editor/src/coworker/client.test.ts`: exact transport, auth and no execution route.
+`apps/web/src/coworker/client.test.ts`: exact transport, auth and no execution route.
 
 **Acceptance:** final PR-head mandatory `test-and-build`, no-skip `coworker` (CW-10 and PostgreSQL), and `ci-merge-gate`; React/web-editor test/build must pass. Independent security and browser UI inspection remain required for qualification. Do not mistake passing unit tests for operated staging or activation.
 

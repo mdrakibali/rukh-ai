@@ -1,10 +1,10 @@
 from pathlib import Path
 
 from ml.ranking.pipeline import NeuralRankerInterface
-from services.analysis.shuddho_analysis.candidate_generator import CandidateGenerator
-from services.analysis.shuddho_analysis.models import DetectorFinding
-from services.analysis.shuddho_analysis.ranking import SuggestionRankingPipeline
-from services.spell.shuddho_spell.engine import SpellEngine
+from services.analysis.rukh_analysis.candidate_generator import CandidateGenerator
+from services.analysis.rukh_analysis.models import DetectorFinding
+from services.analysis.rukh_analysis.ranking import SuggestionRankingPipeline
+from services.spell.rukh_spell.engine import SpellEngine
 from shared.schemas.python_models import Suggestion, SuggestionCategory, SuggestionSeverity, SuggestionSource
 
 

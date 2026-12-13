@@ -6,9 +6,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import parse_qs, parse_qsl, urlencode, urlparse, urlunparse
 
+from shared.env import resolve_bool_env, resolve_prefixed_env
+
 
 def enabled() -> bool:
-    return os.getenv("SHUDDHO_COWORKER_ENABLED", "false").lower() == "true"
+    return resolve_bool_env("COWORKER_ENABLED", default=False)
 
 
 def _normalize_database_url(value: str, environment: str) -> str:
@@ -227,37 +229,38 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        env_name = resolve_prefixed_env("COWORKER_ENV", default="production") or "production"
         value = cls(
             database_url=_normalize_database_url(
-                os.getenv("SHUDDHO_COWORKER_DATABASE_URL", ""),
-                os.getenv("SHUDDHO_COWORKER_ENV", "production"),
+                resolve_prefixed_env("COWORKER_DATABASE_URL", default="") or "",
+                env_name,
             ),
-            auth_issuer=os.getenv("SHUDDHO_AUTH_ISSUER", "").rstrip("/"),
-            auth_audience=os.getenv("SHUDDHO_AUTH_AUDIENCE", "authenticated"),
-            storage_backend=os.getenv("SHUDDHO_COWORKER_STORAGE", "s3"),
-            storage_bucket=os.getenv("SHUDDHO_COWORKER_BUCKET", ""),
-            storage_endpoint=os.getenv("SHUDDHO_COWORKER_S3_ENDPOINT") or None,
+            auth_issuer=(resolve_prefixed_env("AUTH_ISSUER", default="") or "").rstrip("/"),
+            auth_audience=resolve_prefixed_env("AUTH_AUDIENCE", default="authenticated") or "authenticated",
+            storage_backend=resolve_prefixed_env("COWORKER_STORAGE", default="s3") or "s3",
+            storage_bucket=resolve_prefixed_env("COWORKER_BUCKET", default="") or "",
+            storage_endpoint=resolve_prefixed_env("COWORKER_S3_ENDPOINT") or None,
             storage_region=os.getenv("AWS_DEFAULT_REGION", "us-east-1"),
-            local_storage_path=Path(os.getenv("SHUDDHO_COWORKER_LOCAL_STORAGE", "data/coworker-files")),
-            environment=os.getenv("SHUDDHO_COWORKER_ENV", "production"),
+            local_storage_path=Path(resolve_prefixed_env("COWORKER_LOCAL_STORAGE", default="data/coworker-files") or "data/coworker-files"),
+            environment=env_name,
             source_revision=(
                 (
-                    os.getenv("SHUDDHO_SOURCE_REVISION")
-                    if os.getenv("SHUDDHO_COWORKER_ENV", "production") == "development"
+                    resolve_prefixed_env("SOURCE_REVISION")
+                    if env_name == "development"
                     else (
                         os.getenv("RENDER_GIT_COMMIT")
                         or os.getenv("GITHUB_SHA")
-                        or os.getenv("SHUDDHO_SOURCE_REVISION")
+                        or resolve_prefixed_env("SOURCE_REVISION")
                     )
                 )
                 or ""
             ).strip().lower() or None,
-            temporal_address=os.getenv("SHUDDHO_TEMPORAL_ADDRESS", "localhost:7233"),
-            temporal_namespace=os.getenv("SHUDDHO_TEMPORAL_NAMESPACE", "default"),
-            temporal_api_key=os.getenv("SHUDDHO_TEMPORAL_API_KEY", ""),
-            temporal_tls=os.getenv("SHUDDHO_TEMPORAL_TLS", "true").lower() == "true",
-            task_queue=os.getenv("SHUDDHO_TEMPORAL_TASK_QUEUE", "shuddho-documents-v1"),
-            work_services_enabled=os.getenv("SHUDDHO_WORK_SERVICES_ENABLED", "false").lower() == "true",
+            temporal_address=resolve_prefixed_env("TEMPORAL_ADDRESS", default="localhost:7233") or "localhost:7233",
+            temporal_namespace=resolve_prefixed_env("TEMPORAL_NAMESPACE", default="default") or "default",
+            temporal_api_key=resolve_prefixed_env("TEMPORAL_API_KEY", default="") or "",
+            temporal_tls=resolve_bool_env("TEMPORAL_TLS", default=True),
+            task_queue=resolve_prefixed_env("TEMPORAL_TASK_QUEUE", default="shuddho-documents-v1") or "shuddho-documents-v1",
+            work_services_enabled=resolve_bool_env("WORK_SERVICES_ENABLED", default=False),
             artifact_services_enabled=os.getenv("SHUDDHO_ARTIFACT_SERVICES_ENABLED", "false").lower() == "true",
             research_services_enabled=os.getenv("SHUDDHO_RESEARCH_SERVICES_ENABLED", "false").lower() == "true",
             agent_reviewed_research_skill_enabled=os.getenv("SHUDDHO_AGENT_REVIEWED_RESEARCH_SKILL_ENABLED", "false").lower() == "true",
@@ -317,9 +320,9 @@ class Settings:
             intelligent_planner_enabled=os.getenv("SHUDDHO_AGENT_INTELLIGENT_PLANNER_ENABLED", "false").lower() == "true",
             suggestion_model_relevance_enabled=os.getenv("SHUDDHO_SUGGESTION_MODEL_RELEVANCE_ENABLED", "false").lower() == "true",
             browser_push_enabled=os.getenv("SHUDDHO_BROWSER_PUSH_ENABLED", "false").lower() == "true",
-            web_push_vapid_private_key=os.getenv("SHUDDHO_WEB_PUSH_VAPID_PRIVATE_KEY", ""),
-            web_push_vapid_subject=os.getenv("SHUDDHO_WEB_PUSH_VAPID_SUBJECT", ""),
-            web_push_encryption_key=os.getenv("SHUDDHO_WEB_PUSH_ENCRYPTION_KEY", ""),
+            web_push_vapid_private_key=resolve_prefixed_env("WEB_PUSH_VAPID_PRIVATE_KEY", default="") or "",
+            web_push_vapid_subject=resolve_prefixed_env("WEB_PUSH_VAPID_SUBJECT", default="") or "",
+            web_push_encryption_key=resolve_prefixed_env("WEB_PUSH_ENCRYPTION_KEY", default="") or "",
             max_browser_push_subscriptions=int(os.getenv("SHUDDHO_BROWSER_PUSH_MAX_SUBSCRIPTIONS", "5")),
             browser_push_max_in_flight=int(os.getenv("SHUDDHO_BROWSER_PUSH_MAX_IN_FLIGHT", "4")),
             agent_handoffs_enabled=os.getenv("SHUDDHO_AGENT_HANDOFFS_ENABLED", "false").lower() == "true",
@@ -364,7 +367,7 @@ class Settings:
             github_timeout_seconds=int(os.getenv("SHUDDHO_GITHUB_TIMEOUT_SECONDS", "15")),
             github_max_file_bytes=int(os.getenv("SHUDDHO_GITHUB_MAX_FILE_BYTES", "262144")),
             github_max_tree_files=int(os.getenv("SHUDDHO_GITHUB_MAX_TREE_FILES", "500")),
-            connector_encryption_key=os.getenv("SHUDDHO_CONNECTOR_ENCRYPTION_KEY", ""),
+            connector_encryption_key=resolve_prefixed_env("CONNECTOR_ENCRYPTION_KEY", default="") or "",
             max_daily_actions=int(os.getenv("SHUDDHO_COWORKER_DAILY_ACTIONS", "20")),
             max_action_recipients=int(os.getenv("SHUDDHO_ACTION_RECIPIENTS_MAX", "100")),
             max_active_agent_runs=int(os.getenv("SHUDDHO_COWORKER_ACTIVE_AGENT_RUNS", "2")),
@@ -373,7 +376,7 @@ class Settings:
             browser_worker_lease_seconds=int(os.getenv("SHUDDHO_BROWSER_WORKER_LEASE_SECONDS", "30")),
             browser_takeover_affinity_seconds=int(os.getenv("SHUDDHO_BROWSER_TAKEOVER_AFFINITY_SECONDS", "90")),
             browser_command_max_attempts=int(os.getenv("SHUDDHO_BROWSER_COMMAND_MAX_ATTEMPTS", "2")),
-            browser_worker_token=os.getenv("SHUDDHO_BROWSER_WORKER_TOKEN", ""),
+            browser_worker_token=resolve_prefixed_env("BROWSER_WORKER_TOKEN", default="") or "",
             max_active_sandbox_sessions=int(os.getenv("SHUDDHO_SANDBOX_MAX_ACTIVE_SESSIONS", "2")),
             sandbox_session_ttl_seconds=int(os.getenv("SHUDDHO_SANDBOX_SESSION_TTL_SECONDS", "900")),
             sandbox_max_source_bytes=int(os.getenv("SHUDDHO_SANDBOX_MAX_SOURCE_BYTES", "20000")),
@@ -385,12 +388,12 @@ class Settings:
             sandbox_max_output_bytes=int(os.getenv("SHUDDHO_SANDBOX_MAX_OUTPUT_BYTES", "65536")),
             sandbox_worker_lease_seconds=int(os.getenv("SHUDDHO_SANDBOX_WORKER_LEASE_SECONDS", "30")),
             sandbox_execution_max_attempts=int(os.getenv("SHUDDHO_SANDBOX_EXECUTION_MAX_ATTEMPTS", "2")),
-            sandbox_worker_token=os.getenv("SHUDDHO_SANDBOX_WORKER_TOKEN", ""),
+            sandbox_worker_token=resolve_prefixed_env("SANDBOX_WORKER_TOKEN", default="") or "",
             sandbox_artifact_max_bytes=int(os.getenv("SHUDDHO_SANDBOX_ARTIFACT_MAX_BYTES", "65536")),
             sandbox_artifact_ttl_seconds=int(os.getenv("SHUDDHO_SANDBOX_ARTIFACT_TTL_SECONDS", "3600")),
             sandbox_preview_url_ttl_seconds=int(os.getenv("SHUDDHO_SANDBOX_PREVIEW_URL_TTL_SECONDS", "60")),
-            sandbox_preview_origin=os.getenv("SHUDDHO_SANDBOX_PREVIEW_ORIGIN", "").rstrip("/"),
-            sandbox_preview_secret=os.getenv("SHUDDHO_SANDBOX_PREVIEW_SECRET", ""),
+            sandbox_preview_origin=(resolve_prefixed_env("SANDBOX_PREVIEW_ORIGIN", default="") or "").rstrip("/"),
+            sandbox_preview_secret=resolve_prefixed_env("SANDBOX_PREVIEW_SECRET", default="") or "",
             agent_run_timeout_seconds=int(os.getenv("SHUDDHO_AGENT_RUN_TIMEOUT_SECONDS", "1800")),
             max_personal_goals=int(os.getenv("SHUDDHO_PERSONAL_GOALS_MAX", "100")),
             max_automations=int(os.getenv("SHUDDHO_AUTOMATIONS_MAX", "100")),
@@ -419,7 +422,7 @@ class Settings:
             max_agent_parallel_steps=int(os.getenv("SHUDDHO_AGENT_MAX_PARALLEL_STEPS", "2")),
             search_provider=os.getenv("SHUDDHO_SEARCH_PROVIDER", "tavily"),
             search_api_key=os.getenv("TAVILY_API_KEY", ""),
-            chat_provider=os.getenv("SHUDDHO_LLM_PROVIDER", "deepseek").strip().lower(),
+            chat_provider=(resolve_prefixed_env("LLM_PROVIDER", default="deepseek") or "deepseek").strip().lower(),
             gemma_model=os.getenv("GEMMA_MODEL", "gemma-4-26b-a4b-it"),
             gemma_api_key=os.getenv("GOOGLE_API_KEY", ""),
             deepseek_model=os.getenv("DEEPSEEK_MODEL", "deepseek-flash"),

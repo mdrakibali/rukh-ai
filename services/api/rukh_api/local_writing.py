@@ -1,14 +1,14 @@
 from __future__ import annotations
 from collections.abc import Callable
-from services.analysis.shuddho_analysis.corrector_service import CorrectorService
-from services.analysis.shuddho_analysis.detector import DetectorService
-from services.analysis.shuddho_analysis.incremental_cache import ContentHashCache
-from services.analysis.shuddho_analysis.pipeline import AnalysisPipeline, build_corrected_text
-from services.analysis.shuddho_analysis.preferences import UserPreferencesService
-from services.analysis.shuddho_analysis.rewrite_service import RewriteService
-from services.analysis.shuddho_analysis.tone import ToneAnalyzer
-from services.feedback.shuddho_feedback.store import FeedbackStore
-from services.spell.shuddho_spell.engine import SpellEngine
+from services.analysis.rukh_analysis.corrector_service import CorrectorService
+from services.analysis.rukh_analysis.detector import DetectorService
+from services.analysis.rukh_analysis.incremental_cache import ContentHashCache
+from services.analysis.rukh_analysis.pipeline import AnalysisPipeline, build_corrected_text
+from services.analysis.rukh_analysis.preferences import UserPreferencesService
+from services.analysis.rukh_analysis.rewrite_service import RewriteService
+from services.analysis.rukh_analysis.tone import ToneAnalyzer
+from services.feedback.rukh_feedback.store import FeedbackStore
+from services.spell.rukh_spell.engine import SpellEngine
 from shared.schemas.python_models import AnalyzeRequest, AnalyzeResponse, RewriteRequest, RewriteResponse, Suggestion, ToneAnalysisRequest, ToneAnalysisResponse
 from .diagnostic_values import _dedupe_strings
 from .health_status import _derive_degraded_reasons

@@ -13,18 +13,17 @@
 
 | Path | Package Name | Stack | Status & Role |
 | --- | --- | --- | --- |
-| `apps/web-editor/` | `@shuddho/web-editor` | React 18, Vite 6, TypeScript 5.6, Tiptap 2.27, Playwright | **Active primary production/staging web app.** Deployed via root `vercel.json` (`outputDirectory: apps/web-editor/dist`) with `/backend/*` proxy rewrite. Composes Coworker and Writing through their public feature packages. |
+| `apps/web/` | `@rukh/web` | React 18, Vite 6, TypeScript 5.6, Tiptap 2.27, Playwright | **Active primary production/staging web app.** Deployed via root `vercel.json` (`outputDirectory: apps/web/dist`) with `/backend/*` proxy rewrite. Composes Coworker and Writing through their public feature packages. |
 | `apps/coworker/` | `@rukh/coworker` | React 18, Vite 6, TypeScript 5.6 | **Active split Coworker frontend shell.** Independently buildable shell for `@rukh/coworker-ui`. |
-| `apps/editor/` | `@rukh/editor` | React 18, Vite 6, TypeScript 5.6, Tiptap | **Active split Writing Editor shell.** Independently buildable app consuming `@rukh/*` packages. |
-| `apps/web/` *(retired in Phase 03)* | `@shuddho/web` | Next.js 15.5.29, React 19, Zustand 5 | **Retired in Phase 03.** Superseded by `apps/web-editor`; WebSocket `/ws/docs` had no other consumer. |
-| `apps/api/` | `@shuddho/api` | Node.js >=22, TypeScript | **Retained legacy TypeScript HTTP/WS gateway.** Consumed as local default (`127.0.0.1:4000`) by `apps/chrome-extension` and `apps/web-editor`, and tested in root `npm test` (`apps/api/test/check-api.test.mjs`). |
-| `apps/chrome-extension/` | `@shuddho/chrome-extension` | Manifest V3, TypeScript | **Secondary browser extension scaffold.** Built via `npm run build:extension`; not part of core CI frontend job. |
+| `apps/writing/` | `@rukh/writing` | React 18, Vite 6, TypeScript 5.6, Tiptap | **Active split Writing Editor shell.** Independently buildable app consuming `@rukh/*` packages. |
+| `apps/api-gateway/` | `@rukh/api-gateway` | Node.js >=22, TypeScript | **Retained legacy TypeScript HTTP/WS gateway.** Consumed as local default (`127.0.0.1:4000`) by `apps/chrome-extension` and tested in root `npm test` (`apps/api-gateway/test/check-api.test.mjs`). |
+| `apps/chrome-extension/` | `@rukh/chrome-extension` | Manifest V3, TypeScript | **Secondary browser extension scaffold.** Built via `npm run build:extension`; not part of core CI frontend job. |
 
 ### Workspace Packages (`packages/`)
 
-- `@shuddho/shared` (`packages/shared/`): Shared TypeScript contracts, Bangla Unicode helpers, suggestion IDs, and legacy/canonical adapters.
-- `@shuddho/nlp` (`packages/nlp/`): TypeScript local fallback rule provider and mock LLM provider.
-- `@shuddho/config` (`packages/config/`) & `@shuddho/observability` (`packages/observability/`): Config and logging helpers used by `apps/api`.
+- `@rukh/shared` (`packages/shared/`): Shared TypeScript contracts, Bangla Unicode helpers, suggestion IDs, and legacy/canonical adapters.
+- `@rukh/nlp` (`packages/nlp/`): TypeScript local fallback rule provider and mock LLM provider.
+- `@rukh/config` (`packages/config/`) & `@rukh/observability` (`packages/observability/`): Config and logging helpers used by `apps/api-gateway`.
 - `@rukh/design-system` (`packages/design-system/`): Shared CSS tokens, theme persistence, ErrorBoundary, marks, Button, Badge and Icon.
 - `@rukh/auth` (`packages/auth/`): Browser Supabase auth client wrapper (`@supabase/supabase-js`).
 - `@rukh/coworker-client` (`packages/coworker-client/`): Canonical Coworker HTTP client and TypeScript wire records.
@@ -36,7 +35,7 @@
 
 | Component | Package / Entrypoint | LOC (approx.) | Role & Runtime Profile |
 | --- | --- | --- | --- |
-| Writing API | `services/api/shuddho_api/app.py` | `app.py`: 602 | **Active Render Python FastAPI service.** Exposes `/health`, `/health/deep`, `/api/check`, `/api/llm/debug`, `/api/feedback`, `/feedback`, `/api/preferences`, `/api/rewrite`, `/api/tone`, and mounts Coworker `/api/v1` when `SHUDDHO_COWORKER_ENABLED=true`. |
+| Writing API | `services/api/rukh_api/app.py` | `app.py`: 602 | **Active Render Python FastAPI service.** Exposes `/health`, `/health/deep`, `/api/check`, `/api/llm/debug`, `/api/feedback`, `/feedback`, `/api/preferences`, `/api/rewrite`, `/api/tone`, and mounts Coworker `/api/v1` when `RUKH_COWORKER_ENABLED=true` (or `SHUDDHO_COWORKER_ENABLED=true`). |
 | Bangla Analysis Stack | `services/normalizer`, `rules`, `spell`, `analysis`, `suggestion_manager`, `feedback` | 6,431 total | Core deterministic Bangla normalization (`BanglaNormalizer`), rules, runtime lexicon (`data/runtime/lexicon/runtime_words.csv`), spell engine, span resolution, ranking, and SQLite preference/feedback persistence. |
 | Coworker Runtime | `services/coworker/` | 55,482 total | Authenticated FastAPI router (`api.py`: 78 plus domain routers), SQLAlchemy models (`models.py`: 2,044), Alembic migrations (`0001`–`0073`), Supabase JWKS auth (`auth.py`), Temporal workflows/worker (`workflow.py`, `worker.py`), Runtime v3 (`agent_runtime.py`), goals, automations, notifications, browser/sandbox control planes, Fly coding, and transaction/action ledgers. |
 | Shared Contracts | `shared/` | — | Cross-language Bangla constants, Pydantic schemas (`python_models.py`), TS contracts (`contracts.ts`), JSON schema (`suggestion.schema.json`), evaluation fixtures, shared LLM configuration and buffered transport, and the Fly stdio plan and receipt contract. |
@@ -93,3 +92,7 @@ GPU-free FastAPI (`127.0.0.1:8000`), Vite dev servers (`5173`/`5174`/`5175`), `/
 ## 8. MVP Stabilization Step 02
 
 Expanded evaluation datasets under `data/datasets/{development,held_out}` (`981` dev + `653` frozen held-out = `1,634` unique examples) with provenance in `data/provenance/`, 1-to-1 matching in `ml/evaluation/`, and GPU-free Bangla NLP improvements (ZWJ/ZWNJ token boundaries, duplicate-terminator spacing, NFC/`য়` verb agreement, and `seed_lexicon` merge). See the [MVP Step 02 report](mvp-stabilization/STEP-02-DATASET-AND-AI-QUALITY.md).
+
+## 9. MVP Stabilization Step 03
+
+Standardized product identity to **Rukh AI**: renamed `apps/{web,writing,api-gateway}`, npm workspaces (`rukh-ai`, `@rukh/{web,writing,api-gateway,chrome-extension,shared,nlp,config,observability}`), Python distribution `rukh-ai` and `services/*/{rukh_*}` packages, centralized `RUKH_*` over `SHUDDHO_*` env resolution (`shared/env.py`), and preserved PostgreSQL/Temporal/dataset/Render compatibility contracts. See the [MVP Step 03 report](mvp-stabilization/STEP-03-NAMING-AND-FOLDER-STANDARDIZATION.md).

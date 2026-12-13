@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from services.analysis.shuddho_analysis.incremental_cache import ContentHashCache
+from services.analysis.rukh_analysis.incremental_cache import ContentHashCache
 from shared.llm.config import LlmProviderConfig
 
 from .diagnostic_values import _dedupe_strings, _safe_timings

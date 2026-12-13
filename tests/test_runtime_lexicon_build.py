@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 
 from scripts.build_runtime_lexicon import RuntimeLexiconBuildPaths, build_runtime_lexicon
-from services.spell.shuddho_spell.engine import SpellEngine
-from services.spell.shuddho_spell.repository import LexiconRepository
-from services.spell.shuddho_spell.runtime_lexicon import load_runtime_lexicon
+from services.spell.rukh_spell.engine import SpellEngine
+from services.spell.rukh_spell.repository import LexiconRepository
+from services.spell.rukh_spell.runtime_lexicon import load_runtime_lexicon
 
 
 def test_build_runtime_lexicon_creates_layered_runtime_outputs(tmp_path: Path) -> None:

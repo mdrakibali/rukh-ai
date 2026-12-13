@@ -2,7 +2,7 @@ from pathlib import Path
 
 import importlib
 
-from services.feedback.shuddho_feedback.store import FeedbackStore
+from services.feedback.rukh_feedback.store import FeedbackStore
 from shared.schemas.python_models import (
     AnalyzeMode,
     AnalyzeResponse,
@@ -17,7 +17,7 @@ from shared.schemas.python_models import (
     UserPreferences,
 )
 
-app_module = importlib.import_module("services.api.shuddho_api.app")
+app_module = importlib.import_module("services.api.rukh_api.app")
 
 
 def test_preferences_round_trip_and_feedback_merge(tmp_path: Path, monkeypatch) -> None:

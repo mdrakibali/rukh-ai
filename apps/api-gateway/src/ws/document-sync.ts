@@ -1,7 +1,7 @@
 import type { Server } from 'node:http';
 import { createHash } from 'node:crypto';
-import { logger } from '@shuddho/observability';
-import { parseDocumentDelta } from '@shuddho/shared';
+import { logger } from '@rukh/observability';
+import { parseDocumentDelta } from '@rukh/shared';
 import type { DocumentStore } from '../services/documents.js';
 
 function acceptKey(key: string): string {

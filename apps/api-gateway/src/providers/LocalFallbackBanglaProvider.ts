@@ -1,5 +1,5 @@
-import { LocalRuleProvider } from '@shuddho/nlp';
-import type { CheckRequest, CheckResponse } from '@shuddho/shared';
+import { LocalRuleProvider } from '@rukh/nlp';
+import type { CheckRequest, CheckResponse } from '@rukh/shared';
 import type { BanglaSuggestionProvider } from './BanglaProvider.js';
 export class LocalFallbackBanglaProvider implements BanglaSuggestionProvider {
   readonly name = 'local-bangla-fallback';

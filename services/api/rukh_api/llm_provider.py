@@ -60,7 +60,7 @@ class LlmResponseMode:
 
 def resolve_llm_response_mode(config: LlmProviderConfig, env: dict[str, str] | None = None) -> LlmResponseMode:
     if config.provider == "gemma":
-        from services.api.shuddho_api.gemma_response_mode import resolve_gemma_response_mode
+        from services.api.rukh_api.gemma_response_mode import resolve_gemma_response_mode
         mode = resolve_gemma_response_mode(env if env is not None else os.environ)
         return LlmResponseMode(mode.requested, mode.effective, mode.warnings)
     if config.provider == "deepseek":

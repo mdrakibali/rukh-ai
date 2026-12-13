@@ -18,7 +18,7 @@ coverage/
 apps/chrome-extension/dist/
 apps/chrome-extension/apps/
 apps/web/.next/
-apps/web-editor/dist/
+apps/web/dist/
 data/corpus/cleaned/*.txt
 test-artifacts/
 # Model checkpoint binaries are intentionally excluded from normal commits.
@@ -33,5 +33,5 @@ test-artifacts/
 !artifacts/**/README.md
 !artifacts/**/.gitkeep
 
-apps/web-editor/.env.local
-apps/web-editor/.env.*.local
+apps/web/.env.local
+apps/web/.env.*.local

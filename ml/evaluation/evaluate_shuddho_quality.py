@@ -5,17 +5,17 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from services.analysis.shuddho_analysis.candidate_generator import CandidateGenerator
-from services.analysis.shuddho_analysis.corrector_service import CorrectorService
-from services.analysis.shuddho_analysis.detector import DetectorService
-from services.analysis.shuddho_analysis.pipeline import AnalysisPipeline
-from services.analysis.shuddho_analysis.ranking import SuggestionRankingPipeline
-from services.analysis.shuddho_analysis.suggestion_validation import looks_generic_explanation
-from services.feedback.shuddho_feedback.store import FeedbackStore
-from services.normalizer.shuddho_normalizer.normalizer import BanglaNormalizer
-from services.rules.shuddho_rules.engine import RuleEngine
-from services.spell.shuddho_spell.engine import SpellEngine
-from services.suggestion_manager.shuddho_suggestion_manager.manager import SuggestionManager
+from services.analysis.rukh_analysis.candidate_generator import CandidateGenerator
+from services.analysis.rukh_analysis.corrector_service import CorrectorService
+from services.analysis.rukh_analysis.detector import DetectorService
+from services.analysis.rukh_analysis.pipeline import AnalysisPipeline
+from services.analysis.rukh_analysis.ranking import SuggestionRankingPipeline
+from services.analysis.rukh_analysis.suggestion_validation import looks_generic_explanation
+from services.feedback.rukh_feedback.store import FeedbackStore
+from services.normalizer.rukh_normalizer.normalizer import BanglaNormalizer
+from services.rules.rukh_rules.engine import RuleEngine
+from services.spell.rukh_spell.engine import SpellEngine
+from services.suggestion_manager.rukh_suggestion_manager.manager import SuggestionManager
 from shared.schemas.python_models import Suggestion
 
 from .dataset_schema import GoldExample, GoldSuggestion, load_dataset_dir, load_gold_examples, validate_examples

@@ -8,11 +8,11 @@ from typing import Any
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
-from services.analysis.shuddho_analysis.corrector_service import CorrectorService
-from services.analysis.shuddho_analysis.detector import DetectorService
-from services.api.shuddho_api.adapters import analyze_to_check_response
-from services.api.shuddho_api.llm_provider import resolve_llm_config
-from services.api.shuddho_api.suggestion_merge import build_canonical_preview, merge_suggestions, validate_ai_suggestions
+from services.analysis.rukh_analysis.corrector_service import CorrectorService
+from services.analysis.rukh_analysis.detector import DetectorService
+from services.api.rukh_api.adapters import analyze_to_check_response
+from services.api.rukh_api.llm_provider import resolve_llm_config
+from services.api.rukh_api.suggestion_merge import build_canonical_preview, merge_suggestions, validate_ai_suggestions
 from shared.schemas.python_models import AnalyzeRequest, AnalyzeResponse, CanonicalCheckRequest, CanonicalCheckResponse
 from .http_models import AiCheckResponse, ApiCheckRequest
 from .diagnostic_values import _safe_timings, _dedupe_strings

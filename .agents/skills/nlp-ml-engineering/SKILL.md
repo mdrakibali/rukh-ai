@@ -16,7 +16,7 @@ description: Develop, debug, or evaluate Bangla NLP pipelines, normalizer offset
 
 ## Workflow
 
-1. **Preserve text & offset contracts**: Inspect `BanglaNormalizer` (`services/normalizer/shuddho_normalizer/normalizer.py`), `span_resolution.py`, and `suggestion_validation.py`. Verify character indices round-trip accurately with emojis, ZWJ/ZWNJ, whitespace collapses, and empty-string deletions.
+1. **Preserve text & offset contracts**: Inspect `BanglaNormalizer` (`services/normalizer/rukh_normalizer/normalizer.py`), `span_resolution.py`, and `suggestion_validation.py`. Verify character indices round-trip accurately with emojis, ZWJ/ZWNJ, whitespace collapses, and empty-string deletions.
 2. **Protect local fallback**: Ensure rules (`services/rules`), runtime lexicon (`data/runtime/lexicon/runtime_words.csv`), and spell checks execute deterministically without network or GPU/PyTorch.
 3. **Gate heavy ML dependencies**: Keep `torch` and `sentencepiece` behind lazy imports in `ml/detector/runtime.py` and `ml/corrector/infer.py`; missing checkpoints must produce health warnings, never startup crashes.
 4. **Evaluate honestly**: Run `tests/test_suggestion_validation.py`, normalizer/rules/spell tests, and `ml/evaluation/*` fixtures; report precision/recall and multilingual cases without tuning to game synthetic fixtures.

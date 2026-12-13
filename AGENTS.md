@@ -5,10 +5,10 @@
 **Rukh AI** is a global multilingual writing platform with a foundational Bangla linguistic engine and an authenticated AI coworker foundation.
 
 - **Canonical repository**: `https://github.com/mdrakibali/rukh-ai` (`mdrakibali/rukh-ai`).
-- **Active primary frontend**: `apps/web-editor` (`@shuddho/web-editor`, React 18, Vite 6, TypeScript, Tiptap), deployed to Vercel with `/backend/*` proxy rewrites (`vercel.json`).
-- **Split standalone frontends**: `apps/coworker` (`@rukh/coworker`) and `apps/editor` (`@rukh/editor`), composing `@rukh/coworker-ui` and `@rukh/writing-editor` with shared design, auth, and Coworker API packages.
-- **Legacy/secondary JS surfaces**: `apps/api` (`@shuddho/api`, Node TS gateway) and `apps/chrome-extension`. (`apps/web` was retired in Phase 03.)
-- **Active backend API**: FastAPI in [services/api/shuddho_api/app.py](services/api/shuddho_api/app.py), orchestrating deterministic Bangla pipelines (`normalizer`, `rules`, `spell`, `analysis`, `suggestion_manager`, `feedback`) and conditionally mounting the authenticated Coworker router ([services/coworker/api.py](services/coworker/api.py) under `/api/v1`) when `SHUDDHO_COWORKER_ENABLED=true`.
+- **Active primary frontend**: `apps/web` (`@rukh/web`, React 18, Vite 6, TypeScript, Tiptap), deployed to Vercel with `/backend/*` proxy rewrites (`vercel.json`).
+- **Split standalone frontends**: `apps/coworker` (`@rukh/coworker`) and `apps/writing` (`@rukh/writing`), composing `@rukh/coworker-ui` and `@rukh/writing-editor` with shared design, auth, and Coworker API packages.
+- **Legacy/secondary JS surfaces**: `apps/api-gateway` (`@rukh/api-gateway`, Node TS gateway) and `apps/chrome-extension`. (`apps/web` was retired in Phase 03.)
+- **Active backend API**: FastAPI in [services/api/rukh_api/app.py](services/api/rukh_api/app.py), orchestrating deterministic Bangla pipelines (`normalizer`, `rules`, `spell`, `analysis`, `suggestion_manager`, `feedback`) and conditionally mounting the authenticated Coworker router ([services/coworker/api.py](services/coworker/api.py) under `/api/v1`) when `SHUDDHO_COWORKER_ENABLED=true`.
 - **Coworker runtime**: PostgreSQL (`shuddho_coworker` schema, `cw_*` tables, Alembic migrations `0001`–`0073`), Supabase JWKS auth, private S3 object storage, Temporal workflows/workers (`services/coworker/workflow.py`, `worker.py`), and isolated browser/sandbox workers (`scripts/browser_worker.mjs`, `scripts/sandbox_worker.py`).
 - **Optional ML**: `ml/` (PyTorch/SentencePiece detector & corrector) is offline/opt-in; production runs lightweight without `.[ml]`.
 
@@ -92,7 +92,7 @@ Antigravity automatically enforces rules via YAML `trigger` modes (`always_on`, 
 | [security-reviewer.md](.agents/agents/security-reviewer.md) | Read-only | Adversarial review of auth, secrets, SSRF/sandbox, approval bindings |
 | [rukh-code-reviewer.md](.agents/agents/rukh-code-reviewer.md) | Read-only | Defect, type, modularity, and regression-coverage review |
 | [verifier.md](.agents/agents/verifier.md) | Non-editing | Executes test, build, syntax, and contract checks cleanly |
-| [frontend-engineer.md](.agents/agents/frontend-engineer.md) | Scoped write | Assigned `apps/web-editor`, `apps/coworker`, `apps/editor`, `packages/*` slices |
+| [frontend-engineer.md](.agents/agents/frontend-engineer.md) | Scoped write | Assigned `apps/web`, `apps/coworker`, `apps/writing`, `packages/*` slices |
 | [backend-engineer.md](.agents/agents/backend-engineer.md) | Scoped write | Assigned `services/api`, `services/feedback`, DB/migration/LLM slices |
 | [nlp-ml-engineer.md](.agents/agents/nlp-ml-engineer.md) | Scoped write | Assigned Bangla normalizer, spell/rules, `services/analysis`, `ml/` slices |
 | [agent-engineer.md](.agents/agents/agent-engineer.md) | Scoped write | Assigned `services/coworker` workflows, Runtime v3, workers, transactions |
@@ -118,7 +118,7 @@ Antigravity automatically enforces rules via YAML `trigger` modes (`always_on`, 
 ### Backend (CI / `uv` locked — preferred)
 ```bash
 uv lock --check
-uv run --frozen --group ci-runtime-imports python -m py_compile services/api/shuddho_api/app.py services/api/shuddho_api/llm_provider.py services/api/shuddho_api/llm_deepseek.py services/api/shuddho_api/llm_gemma.py
+uv run --frozen --group ci-runtime-imports python -m py_compile services/api/rukh_api/app.py services/api/rukh_api/llm_provider.py services/api/rukh_api/llm_deepseek.py services/api/rukh_api/llm_gemma.py
 uv run --frozen --group ci-runtime-imports pytest tests/test_api_app.py tests/test_frontend_backend_only.py tests/test_suggestion_validation.py -q -rs
 uv run --frozen --group ci-runtime-imports pytest -q -rs
 uv run --frozen --group ci-runtime-imports python -m scripts.release_contract_check
@@ -127,18 +127,18 @@ uv run --frozen --group ci-runtime-imports python -m scripts.release_contract_ch
 
 ### Backend (Legacy direct Python fallback)
 ```bash
-python -m py_compile services/api/shuddho_api/app.py
-python -m py_compile services/api/shuddho_api/llm_provider.py services/api/shuddho_api/llm_deepseek.py services/api/shuddho_api/llm_gemma.py
+python -m py_compile services/api/rukh_api/app.py
+python -m py_compile services/api/rukh_api/llm_provider.py services/api/rukh_api/llm_deepseek.py services/api/rukh_api/llm_gemma.py
 python -m pytest tests/test_api_app.py tests/test_frontend_backend_only.py tests/test_suggestion_validation.py -q
 ```
 
 ### Frontend & Root JS Workspaces
 ```bash
 npm ci   # or npm install when explicitly updating dependencies
-npm run test --workspace @shuddho/web-editor
-npm run build --workspace @shuddho/web-editor
+npm run test --workspace @rukh/web
+npm run build --workspace @rukh/web
 npm run test --workspace @rukh/coworker
-npm run test --workspace @rukh/editor
+npm run test --workspace @rukh/writing
 npm test
 npm run build
 ```

@@ -1,4 +1,4 @@
-import type { DocumentDelta, DocumentRecord } from '@shuddho/shared';
+import type { DocumentDelta, DocumentRecord } from '@rukh/shared';
 
 export class DocumentStore {
   private documents = new Map<string, DocumentRecord>();

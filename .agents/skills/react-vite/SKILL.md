@@ -1,13 +1,13 @@
 ---
 name: react-vite
-description: Develop, debug, or refactor Rukh AI React 18 TypeScript frontends (`apps/web-editor`, `apps/coworker`, `apps/editor`, `@rukh/*`). Use for editor UI, Coworker views, Tiptap suggestion transactions, AbortController/timeout handling, and design-token compliance; do not use for Python FastAPI code (`python-fastapi`).
+description: Develop, debug, or refactor Rukh AI React 18 TypeScript frontends (`apps/web`, `apps/coworker`, `apps/writing`, `@rukh/*`). Use for editor UI, Coworker views, Tiptap suggestion transactions, AbortController/timeout handling, and design-token compliance; do not use for Python FastAPI code (`python-fastapi`).
 ---
 
 # React & Vite Frontend Engineering
 
 ## When to use / When not to use
 
-- **Use** when working in `apps/web-editor/`, `apps/coworker/`, `apps/editor/`, `packages/design-system/`, `packages/auth/`, `packages/coworker-client/`, or frontend CSS/TS tests.
+- **Use** when working in `apps/web/`, `apps/coworker/`, `apps/writing/`, `packages/design-system/`, `packages/auth/`, `packages/coworker-client/`, or frontend CSS/TS tests.
 - **Do not use** for backend Python changes (`python-fastapi`) or introducing Next.js/shadcn/Zod/React 19 patterns into the Vite React 18 apps.
 
 ## Required context and rules
@@ -16,7 +16,7 @@ description: Develop, debug, or refactor Rukh AI React 18 TypeScript frontends (
 
 ## Workflow
 
-1. **Verify target app & package boundaries**: Confirm whether the task affects `apps/web-editor` (production shell), `apps/coworker`/`apps/editor` (split apps), or `@rukh/*`/`@shuddho/shared`.
+1. **Verify target app & package boundaries**: Confirm whether the task affects `apps/web` (production shell), `apps/coworker`/`apps/writing` (split apps), or `@rukh/*`/`@rukh/shared`.
 2. **Preserve UX & safety invariants**:
    - Writing editor: preserve Deep AI Review trigger, debounced local check, `AbortController` cancellation for stale requests, explicit AI status chips, UTF-16 span safety & empty-string deletion, apply/dismiss/accept-all, and diagnostics panel.
    - Coworker UI: preserve explicit user dispatch/approval controls, idempotent request keys, snapshot guards against stale A–B–A responses, and token-free URLs.
@@ -26,8 +26,8 @@ description: Develop, debug, or refactor Rukh AI React 18 TypeScript frontends (
 
 ## Verification
 
-- `npm run test --workspace @shuddho/web-editor` (and `@rukh/coworker` / `@rukh/editor` when touched)
-- `npm run build --workspace @shuddho/web-editor` (and touched workspaces)
+- `npm run test --workspace @rukh/web` (and `@rukh/coworker` / `@rukh/writing` when touched)
+- `npm run build --workspace @rukh/web` (and touched workspaces)
 - Report Playwright browser checks separately if Chromium/fixture server is unavailable.
 
 ## Failure and blocker handling

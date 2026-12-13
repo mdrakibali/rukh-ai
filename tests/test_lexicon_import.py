@@ -4,7 +4,7 @@ import sqlite3
 from pathlib import Path
 from textwrap import dedent
 
-from services.spell.shuddho_spell.lexicon_import import LexiconImportPaths, export_seed_lexicon, import_lexicon_to_sqlite
+from services.spell.rukh_spell.lexicon_import import LexiconImportPaths, export_seed_lexicon, import_lexicon_to_sqlite
 
 
 def test_import_lexicon_to_sqlite_creates_expected_tables_and_indexes(tmp_path: Path) -> None:
