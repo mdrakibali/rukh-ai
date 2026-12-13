@@ -73,6 +73,7 @@ jobs:
           uv run --frozen --group ci-runtime-imports python -m py_compile
           services/api/shuddho_api/app.py
           services/api/shuddho_api/llm_provider.py
+          services/api/shuddho_api/llm_deepseek.py
           services/api/shuddho_api/llm_gemma.py
       - name: Require runtime import and governance diagnostic contracts without skips
         if: needs.pr-base-ancestry.outputs.scope != 'docs' && needs.pr-base-ancestry.outputs.scope != 'frontend'

@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: "**/services/api/**/*.py, **/services/coworker/api.py, **/apps/api/**/*.ts"
+globs: "**/services/api/**/*.py, **/services/coworker/api.py"
 description: "FastAPI route, validation, CORS, error-handling, and HTTP lifetime rules."
 ---
 

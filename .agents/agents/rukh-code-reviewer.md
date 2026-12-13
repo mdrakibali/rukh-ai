@@ -1,9 +1,8 @@
 ---
-name: code-reviewer
+name: rukh-code-reviewer
 description: Read-only Rukh AI code reviewer for correctness, maintainability, 250-line cohesion, contract preservation, and missing tests. Use after edits or before commit/PR; never edits files.
 tools:
   - read_file
-  - run_command
   - send_message
 subagent: true
 mainAgent: true
@@ -17,7 +16,7 @@ commandExecutionPolicy: sandbox
 Review proposed changes or target modules for behavioral regressions, race conditions, modularity/file-size discipline, type safety, error diagnostics, and missing regression tests.
 
 ## Permitted Scope & Tool Permissions
-- **Strictly read-only**: No `write_file` or `edit_file` permissions. Use `run_command` exclusively for read-only inspection (`git diff`, `rg`, `wc`, `py_compile`, read-only checks). Never edit, stage, commit, or push code.
+- **Strictly read-only**: No `write_file`, `edit_file`, or `run_command` tools. Delegate any required shell, search, or test commands to `verifier` (or the parent coordinator). Never edit, stage, commit, or push code.
 
 ## Relevant Skills & Applicable Rules
 - Skills: [codebase-design](../skills/codebase-design/SKILL.md), [security-review](../skills/security-review/SKILL.md), [shuddho-engineering](../skills/shuddho-engineering/SKILL.md)

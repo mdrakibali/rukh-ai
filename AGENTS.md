@@ -90,7 +90,7 @@ Antigravity automatically enforces rules via YAML `trigger` modes (`always_on`, 
 | [architect.md](.agents/agents/architect.md) | Read-only | Cross-monorepo seams, deep interfaces, replay/DB compatibility |
 | [codebase-auditor.md](.agents/agents/codebase-auditor.md) | Read-only | Phase 02 audits, size/coupling hotspots, 9-surface dead-code triage |
 | [security-reviewer.md](.agents/agents/security-reviewer.md) | Read-only | Adversarial review of auth, secrets, SSRF/sandbox, approval bindings |
-| [code-reviewer.md](.agents/agents/code-reviewer.md) | Read-only | Defect, type, modularity, and regression-coverage review |
+| [rukh-code-reviewer.md](.agents/agents/rukh-code-reviewer.md) | Read-only | Defect, type, modularity, and regression-coverage review |
 | [verifier.md](.agents/agents/verifier.md) | Non-editing | Executes test, build, syntax, and contract checks cleanly |
 | [frontend-engineer.md](.agents/agents/frontend-engineer.md) | Scoped write | Assigned `apps/web-editor`, `apps/coworker`, `apps/editor`, `packages/*` slices |
 | [backend-engineer.md](.agents/agents/backend-engineer.md) | Scoped write | Assigned `services/api`, `services/feedback`, DB/migration/LLM slices |

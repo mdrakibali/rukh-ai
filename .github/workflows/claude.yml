@@ -9,14 +9,17 @@ on:
 
 jobs:
   claude:
-    if: contains(github.event.comment.body, '@claude') || contains(github.event.issue.body, '@claude')
+    # Disabled by default: anthropics/claude-code-action@beta cannot be verified
+    # to an immutable 40-char commit SHA offline. Before re-enabling, maintainers
+    # must:
+    # (a) pin anthropics/claude-code-action to a verified 40-char commit SHA,
+    # (b) gate execution on author_association (OWNER, MEMBER, COLLABORATOR),
+    # (c) sanitize/isolate untrusted issue/comment body content against prompt injection, and
+    # (d) scope permissions and secrets minimally.
+    if: false
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
-      issues: write
-      id-token: write
-      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: anthropics/claude-code-action@beta

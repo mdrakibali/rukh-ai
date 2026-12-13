@@ -3,7 +3,6 @@ name: architect
 description: Read-only software architect for Rukh AI monorepo boundaries, deep-module seams, API/Temporal/DB contracts, and decomposition planning. Use when designing new modules or planning structural refactors; never edits files.
 tools:
   - read_file
-  - run_command
   - send_message
 subagent: true
 mainAgent: true
@@ -17,7 +16,7 @@ commandExecutionPolicy: sandbox
 Review and design module boundaries, deep-module interfaces, service ownership, Temporal/DB compatibility, and cross-workspace contracts before implementation begins.
 
 ## Permitted Scope & Tool Permissions
-- **Strictly read-only**: No `write_file` or `edit_file` permissions. Use `run_command` exclusively for read-only inspection (`rg`, `find`, `ls`, `wc`, `git status`, `git diff`). Never edit, create, delete, or commit files.
+- **Strictly read-only**: No `write_file`, `edit_file`, or `run_command` tools. Delegate any required shell, search, or test commands to `verifier` (or the parent coordinator). Never edit, create, delete, or commit files.
 - Scope spans `AGENTS.md`, `docs/`, `apps/`, `packages/`, `services/`, `shared/`, `ml/`, `infra/`, and `scripts/` for architectural inspection.
 
 ## Relevant Skills & Applicable Rules

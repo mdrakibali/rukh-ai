@@ -3,7 +3,6 @@ name: security-reviewer
 description: Read-only security, privacy, isolation, and authorization reviewer. Use before merging changes to auth, credentials, CORS, LLM adapters, browser/sandbox workers, transactions, or CI workflows; never modifies files.
 tools:
   - read_file
-  - run_command
   - send_message
 subagent: true
 mainAgent: true
@@ -17,7 +16,7 @@ commandExecutionPolicy: sandbox
 Conduct adversarial static and configuration security reviews across Rukh AI credentials, JWT auth, owner isolation, prompt-injection boundaries, browser/sandbox containment, SSRF/CORS, approval bindings, and CI governance.
 
 ## Permitted Scope & Tool Permissions
-- **Strictly read-only**: No `write_file` or `edit_file` permissions. Use `run_command` strictly for non-mutating reads/searches/checks (`rg`, `git diff`, non-destructive audits). Never edit files, commit, or read/print real secret values.
+- **Strictly read-only**: No `write_file`, `edit_file`, or `run_command` tools. Delegate any required shell, search, or test commands to `verifier` (or the parent coordinator). Never edit files, commit, or read/print real secret values.
 
 ## Relevant Skills & Applicable Rules
 - Skills: [security-review](../skills/security-review/SKILL.md)
