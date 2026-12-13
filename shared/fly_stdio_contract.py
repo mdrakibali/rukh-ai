@@ -17,7 +17,7 @@ MAX_MANIFEST_BYTES = 262144
 _SHA = re.compile(r"^[a-f0-9]{64}$")
 _EMPTY_SHA = hashlib.sha256(b"").hexdigest()
 _PLAN_KEYS = {"version", "profile", "entrypoint", "cases"}
-_PLAN_METADATA = {"case_manifest_path", "case_manifest_sha256", "plan_sha256"}
+PLAN_METADATA_FIELDS = {"case_manifest_path", "case_manifest_sha256", "plan_sha256"}
 _CASE_KEYS = {"id", "stdin", "expected_stdout"}
 _RESULT_KEYS = {"version", "profile", "tests_run", "failures", "errors", "skipped", "outcome",
                 "declared_cases", "case_manifest_path", "case_manifest_sha256", "plan_sha256",
@@ -120,7 +120,7 @@ def validate_stdio_receipt(receipt: object, plan: dict, snapshot_sha256: str,
     supplies its current verified plan, stored snapshot/attempt and policy limit.
     Returns a canonical defensive copy; inconsistent/missing evidence raises ValueError.
     """
-    _require(type(plan) is dict and set(plan) == _PLAN_KEYS | _PLAN_METADATA,
+    _require(type(plan) is dict and set(plan) == _PLAN_KEYS | PLAN_METADATA_FIELDS,
              "A parsed functional plan is required.")
     _require(plan["plan_sha256"] == hashlib.sha256(canonical_bytes(
         {key: plan[key] for key in _PLAN_KEYS})).hexdigest(), "Functional plan digest changed.")

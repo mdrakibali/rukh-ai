@@ -37,15 +37,15 @@
 - **Exit gate:** All root + workspace builds and Python/JS tests pass after every bounded cleanup slice.
 
 ### 04. Monorepo & Folder Architecture
-- **Objective:** Eliminate cross-application private imports (especially inverting `packages/coworker-client` -> `apps/web-editor/src/coworker/client` so apps depend on packages, never packages on apps), clarify shared contract ownership between `shared/` and `packages/shared/`.
-- **Exit gate:** Zero package-to-app imports, clean workspace builds across `@shuddho/*` and `@rukh/*`.
+- **Objective:** Establish application shells and shared feature, client, transport and service boundaries. Keep canonical writing contracts in `shared/schemas` and gateway adapters in `packages/shared`.
+- **Exit gate:** Zero cross-application and package-to-application imports, clean workspace builds, and comparison against the fresh offline Python baseline. See the [Phase 04 report](refactoring/PHASE-04-MONOREPO-ARCHITECTURE.md) for evidence and exceptions.
 
 ### 05. Python & FastAPI Refactoring
 - **Objective:** Decompose `services/api/shuddho_api/app.py` (1,823 lines), `services/coworker/api.py` (2,872 lines), and multi-thousand-line repositories (`agent_repository.py`, `automation_repository.py`, `repository.py`, `transaction_repository.py`, `action_repository.py`, `browser.py`, `sandbox.py`, `models.py`) behind deep domain seams targeting <=250 lines per module.
 - **Exit gate:** Thin FastAPI routers, preserved API/DB/Alembic contracts, `uv` lightweight and coworker suites green.
 
 ### 06. Frontend Refactoring
-- **Objective:** Split `apps/web-editor/src/App.tsx` (2,381 lines), `client.ts` (1,570 lines), `FlyWorkspace.tsx` (1,124), `ConversationWorkspace.tsx` (1,093), `apps/editor/src/App.tsx` (1,053), and large CSS files into cohesive hooks, domain clients, and UI components adhering to `--rukh-*` tokens.
+- **Objective:** Split `packages/writing-editor/src/WritingAssistant.tsx` (2,381 lines), `packages/coworker-client/src/client.ts` (1,158 lines), `FlyWorkspace.tsx` (1,124), `ConversationWorkspace.tsx` (1,093), `packages/writing-editor/src/EditorWorkspace.tsx` (1,053), and large CSS files into cohesive hooks, domain clients, and UI components adhering to `--rukh-*` tokens.
 - **Exit gate:** Preserved Deep AI Review / cancellation / UTF-16 deletion / Coworker auth & approval boundaries; all frontend test suites and Vite builds pass.
 
 ### 07. NLP, ML and LLM Optimization

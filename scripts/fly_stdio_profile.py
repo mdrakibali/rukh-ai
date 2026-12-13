@@ -8,10 +8,15 @@ from pathlib import Path
 import resource
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
 
+
+if not __package__ and Path(__file__).resolve().parent.name == "scripts":
+    # Direct checkout execution, parallel to the image's trusted sibling copy.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "shared"))
 
 if __package__:
     from shared.fly_stdio_contract import (
@@ -20,6 +25,7 @@ if __package__:
         MAX_CASES,
         MAX_CASE_BYTES,
         MAX_MANIFEST_BYTES,
+        PLAN_METADATA_FIELDS,
         PROFILE,
         canonical_bytes,
         parse_stdio_plan,
@@ -34,6 +40,7 @@ else:
         MAX_CASES,
         MAX_CASE_BYTES,
         MAX_MANIFEST_BYTES,
+        PLAN_METADATA_FIELDS,
         PROFILE,
         canonical_bytes,
         parse_stdio_plan,
@@ -258,7 +265,7 @@ def execute_stdio_snapshot(snapshot: dict, plan: dict, policy: dict, *, snapshot
     receipt = {"version": 2, "profile": PROFILE, "tests_run": count,
         "failures": failures, "errors": errors, "skipped": 0,
         "outcome": "failed" if failures or errors else "passed", "declared_cases": count,
-        **{key: plan[key] for key in _PLAN_METADATA}, "entrypoint": plan["entrypoint"],
+        **{key: plan[key] for key in PLAN_METADATA_FIELDS}, "entrypoint": plan["entrypoint"],
         "snapshot_sha256": snapshot_sha256, "attempt": attempt, "cases": observations}
     stdout = b"".join(stdout_parts).decode("utf-8", errors="replace")
     stderr = b"".join(stderr_parts).decode("utf-8", errors="replace")

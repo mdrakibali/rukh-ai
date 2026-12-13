@@ -102,7 +102,7 @@ async function httpServer(handler) {
 }
 
 const apps = [
-  { directory: "web-editor", routes: ["/workspaces", "/coworker", "/writing"], kinds: ["home", "coworker", "writing"] },
+  { directory: "web-editor", routes: ["/workspaces", "/coworker", "/fly", "/writing"], kinds: ["home", "coworker", "fly", "writing"] },
   { directory: "coworker", routes: ["/", "/coworker"], kinds: ["coworker", "coworker"] },
   { directory: "editor", routes: ["/", "/writing"], kinds: ["writing", "writing"] },
 ];
@@ -119,6 +119,9 @@ async function visibleSurface(page, kind) {
     assert.equal(await composer.inputValue(), bilingualDraft);
     await page.waitForFunction(() => document.querySelector('[aria-label="Continue to sign in"]')?.disabled === false);
     // Keep the draft local: never activate the sign-in/send button.
+  } else if (kind === "fly") {
+    await page.getByRole("heading", { name: "Build, run and review code.", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Sign in to open Fly", exact: true }).waitFor();
   } else {
     await page.getByRole("heading", { name: "Documents", exact: true }).waitFor();
     await page.getByRole("button", { name: "New document", exact: true }).first().click();

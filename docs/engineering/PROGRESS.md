@@ -14,7 +14,7 @@
 | **03B** | Safe Dead-Code & Documentation Cleanup | **COMPLETED** (2026-12-13) | Removed 3 `DC-01` frontend files (`-384` lines); archived `ROOT-CAUSE-REPORT.md` & `LOCAL_REFACTOR_PLAN.md` to `docs/archive/`; retained `DEPLOYMENT-QUICK-FIX.md` (`tests/test_repo_config.py:128`). |
 | **03C** | Python Cleanup & Manifest Hygiene | **COMPLETED** (2026-12-13, `uv` blocked) | Fixed `DEP-02` (`pyproject.toml:64` obsolete hyphenated exclude removed); retained `DC-02` (`cw0914_capability_registry.py`) & `ci-runtime-imports` vs `coworker` separation; deferred `DEP-01` npm pruning to Phase 04. |
 | **03** | Complete Repository Cleanup | **COMPLETED** (2026-12-13) | `uv` installed & `.venv` synced; `DC-02` (`cw0914_capability_registry.py`) & `apps/web` retired; `apps/api` retained; `DEP-02` wheel verified; `npm` & `pytest` baselines recorded. |
-| **04** | Monorepo & Folder Architecture | `NOT_STARTED` | Ready for explicit authorization (`ARCH-01`..`ARCH-08`, `DEP-01`). |
+| **04** | Monorepo & Folder Architecture | **IN VERIFICATION** | Shared application, client, transport and Python runtime boundaries integrated. See the [Phase 04 report](refactoring/PHASE-04-MONOREPO-ARCHITECTURE.md). |
 | **05** | Python & FastAPI Refactoring | `NOT_STARTED` | — |
 | **06** | Frontend Refactoring | `NOT_STARTED` | — |
 | **07** | NLP, ML and LLM Optimization | `NOT_STARTED` | — |
@@ -137,3 +137,10 @@ Completed full **Phase 03** on 2026-12-13 (see below).
 
 ### Recommended Next Step (Phase 04)
 Wait for explicit user authorization, then execute **Phase 04 — Monorepo & Folder Architecture** (`ARCH-01`..`ARCH-08`, `DEP-01`), followed by **Phase 05 — Python & FastAPI Refactoring**.
+
+
+## Phase 04 — Monorepo and Folder Architecture (2026-12-13)
+
+- Established public Coworker and Writing frontend workspaces, the canonical Coworker client and shared browser transport. All five deployables remain.
+- Extracted provider config, buffered DeepSeek HTTP and the Fly stdio validation contract. Removed the two small Coworker reply and export dependency cycles. Documented the retained transactional and optional-ML boundaries.
+- Verified locked Node installation, all nine existing workspace builds, 457 Node tests, six Vite development and preview cases, and the lightweight Python baseline comparison. Extended Coworker verification is tracked in the [consolidated Phase 04 report](refactoring/PHASE-04-MONOREPO-ARCHITECTURE.md).

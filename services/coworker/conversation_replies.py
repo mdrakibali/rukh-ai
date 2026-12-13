@@ -8,9 +8,9 @@ import httpx
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 
-from .conversation_reply_limits import MAX_OUTPUT_BYTES, MAX_OUTPUT_TOKENS
-
 from shared.llm.deepseek_transport import DEEPSEEK_ENDPOINT, post_deepseek_chat
+
+from .conversation_reply_limits import MAX_OUTPUT_BYTES, MAX_OUTPUT_TOKENS
 from .errors import CoworkerError
 from .conversation_context import require_current_selected_sources
 from .conversation_grounding import check_grounded_citations
