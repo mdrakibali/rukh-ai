@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
   analyzeText,
+  analyzeTone,
   buildCheckRequestBody,
   checkBackendHealth,
   describeRequestFailure,
@@ -17,6 +18,7 @@ import {
   gatewayCheckToAnalyzeResponse,
   friendlyLlmWarning,
   readStoredApiBaseUrl,
+  rewriteText,
   setApiBaseUrlOverride,
 } from "./api";
 import { DEFAULT_PREFERENCES } from "./preferences";
@@ -252,22 +254,59 @@ test("request diagnostics classify timeout and CORS/network failures", () => {
 });
 
 test("frontend source does not reference private LLM API key variable names", () => {
-  const files = [
-    "../../packages/writing-editor/src/WritingAssistant.tsx",
-    "src/main.tsx",
-    "../../packages/writing-editor/src/lib/api.ts",
-    "vite.config.ts",
-  ];
-
-  for (const file of files) {
-    const path = existsSync(join(process.cwd(), file))
-      ? join(process.cwd(), file)
-      : join(process.cwd(), "apps/web-editor", file);
+  const app = existsSync(join(process.cwd(), "vite.config.ts")) ? process.cwd() : join(process.cwd(), "apps/web-editor");
+  const writing = join(app, "../../packages/writing-editor/src");
+  const files = ["src/main.tsx", "vite.config.ts"].map(file => join(app, file));
+  files.push(...readdirSync(writing, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile() && /\.tsx?$/.test(entry.name) && !/\.test\./.test(entry.name))
+    .map(entry => join(entry.parentPath, entry.name)));
+  for (const path of files) {
     const contents = readFileSync(path, "utf8");
     const privateKeyPattern = new RegExp(`${"OPENAI"}_API_KEY|${"OPENROUTER"}_API_KEY`);
     assert.doesNotMatch(contents, privateKeyPattern);
   }
 });
+
+const writingToolCases = [
+  { path: "/api/rewrite", run: (signal?: AbortSignal) => rewriteText({ text: "আমি লিখি।", intent: "formal" }, { signal }) },
+  { path: "/api/tone", run: (signal?: AbortSignal) => analyzeTone({ text: "আমি লিখি।" }, { signal }) },
+];
+
+for (const { path, run } of writingToolCases) {
+  test(`${path} preserves request shape and forwards cancellation through a pending response`, async context => {
+    const controller = new AbortController();
+    let requestSignal: AbortSignal | undefined;
+    let requestBody: object | undefined;
+    const originalFetch = globalThis.fetch;
+    context.after(() => { globalThis.fetch = originalFetch; });
+    globalThis.fetch = (url, init) => {
+      assert.ok(String(url).endsWith(path));
+      assert.equal(init?.method, "POST");
+      requestBody = JSON.parse(String(init?.body));
+      requestSignal = init?.signal ?? undefined;
+      return new Promise<Response>((_resolve, reject) => {
+        requestSignal?.addEventListener("abort", () => reject(requestSignal?.reason), { once: true });
+      });
+    };
+
+    const pending = run(controller.signal);
+    controller.abort();
+    await assert.rejects(pending, { name: "AbortError" });
+    assert.equal(requestSignal?.aborted, true);
+    assert.deepEqual(requestBody, { text: "আমি লিখি।", ...(path === "/api/rewrite" ? { intent: "formal" } : {}) });
+  });
+
+  test(`${path} discards a late result even if fetch ignores cancellation`, async context => {
+    const controller = new AbortController();
+    const originalFetch = globalThis.fetch;
+    context.after(() => { globalThis.fetch = originalFetch; });
+    globalThis.fetch = async () => {
+      controller.abort();
+      return Response.json({ result: { warnings: [] } });
+    };
+    await assert.rejects(run(controller.signal), { name: "AbortError" });
+  });
+}
 
 test("buildCheckRequestBody returns clean JSON payload", () => {
   const quick = buildCheckRequestBody("আমি ভাত খাই।", {

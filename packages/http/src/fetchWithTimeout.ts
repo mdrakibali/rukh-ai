@@ -19,6 +19,21 @@ export async function fetchWithTimeout(
   options: RequestInit = {},
   timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
 ): Promise<Response> {
+  return consumeResponseWithTimeout(url, options, timeoutMs, async response => {
+    // Buffered callers need the deadline to cover the whole body and still
+    // expect the original response to be available for their own decoding.
+    await response.clone().arrayBuffer();
+    return response;
+  });
+}
+
+/** Keeps the deadline active while a caller consumes the response. */
+export async function consumeResponseWithTimeout<T>(
+  url: string,
+  options: RequestInit,
+  timeoutMs: number,
+  consume: (response: Response, signal: AbortSignal) => Promise<T>,
+): Promise<T> {
   const timeoutController = new AbortController();
   const timeoutId = globalThis.setTimeout(
     () => timeoutController.abort(),
@@ -39,11 +54,7 @@ export async function fetchWithTimeout(
       ...options,
       signal: timeoutController.signal,
     });
-    // These endpoints return bounded JSON, not streaming task events. Read the
-    // complete body before releasing the deadline/cancellation listener. Keep
-    // the original Response unconsumed so existing callers can still use json().
-    await response.clone().arrayBuffer();
-    return response;
+    return await consume(response, timeoutController.signal);
   } catch (error) {
     if (timeoutController.signal.aborted && !upstreamSignal?.aborted) {
       throw new FetchTimeoutError(timeoutMs);

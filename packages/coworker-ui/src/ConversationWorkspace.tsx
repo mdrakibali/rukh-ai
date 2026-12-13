@@ -1,37 +1,26 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
-  CoworkerClient, WorkspaceError, type AssistantReply, type ConversationRecord,
-  type ConversationMessageRecord, type ConversationActivityRecord, type WorkspaceManifest, type MemoryFact, type MemoryPin, type TaskBrief, type TaskBriefPreview, type ProjectDetail, CoworkerView,
+  CoworkerClient, WorkspaceError, type ConversationRecord,
+  type ConversationMessageRecord, type ConversationActivityRecord, type WorkspaceManifest, type MemoryFact, type MemoryPin, type ProjectDetail, CoworkerView,
 } from "@rukh/coworker-client";
 import ConversationReply from "./ConversationReply";
 import ConversationRunStatus from "./ConversationRunStatus";
 import NavigationIcon from "./WorkspaceNavigationIcon";
 import CoworkerWelcome from "./CoworkerWelcome";
-import { RukhCompanionMark } from "@rukh/design-system";
-import { ThemeToggle } from "@rukh/design-system";
-import WorkspaceNavigation from "./WorkspaceNavigation";
-import VoiceDictation from "./VoiceDictation";
 import { buildConversationJson, buildConversationMarkdown, conversationExportFilename } from "./conversationExport";
+import { useConversationHistory } from "./features/conversations/useConversationHistory";
+import { useConversationTaskReview } from "./features/conversations/useConversationTaskReview";
+import { useConversationPanels } from "./features/conversations/useConversationPanels";
+import { useConversationReply } from "./features/conversations/useConversationReply";
+import { chatSupportsSource, sourceLabel } from "./features/conversations/conversationSources";
+import { ConversationHistoryPanel } from "./features/conversations/ConversationHistoryPanel";
+import { ConversationContextPanel } from "./features/conversations/ConversationContextPanel";
+import { ConversationComposer } from "./features/conversations/ConversationComposer";
+import { ConversationTaskBrief, ConversationTaskMemoryPreview } from "./features/conversations/ConversationTaskReview";
 import "./conversation-enhancements.css";
-import { RefreshOrder } from "./refreshOrder";
-import { memorySelectionLimit, memorySelectionCurrent, reviewedMemoryDigest } from "./taskMemoryReview";
+import { memorySelectionLimit } from "./taskMemoryReview";
 import { getInitialConversationId } from "./navigation.mjs";
 
-function sourceLabel(source: Record<string, unknown>, manifest: WorkspaceManifest | null): string {
-  const resourceId = typeof source.resource_id === "string" ? source.resource_id : "";
-  const document = manifest?.documents.find(item => item.version_id === resourceId);
-  if (document) return document.name;
-  const artifact = manifest?.artifacts.find(item => item.artifact_id === resourceId);
-  return artifact?.name ?? "Attached source";
-}
-
-function chatSupportsSource(source: Record<string, unknown>, manifest: WorkspaceManifest | null): boolean {
-  const id = typeof source.resource_id === "string" ? source.resource_id : "";
-  const document = manifest?.documents.find(item => item.version_id === id && item.available);
-  const artifact = manifest?.artifacts.find(item => item.artifact_id === id && item.available);
-  const name = document?.name ?? artifact?.name;
-  return Boolean(name && /\.(pdf|txt|docx|csv|xlsx|pptx)$/i.test(name));
-}
 
 /** CW-07: messages are not run authorizations; explicit dispatch is a separate click. */
 export default function ConversationWorkspace({ client, openAgent, initialDraft = "", onInitialDraftChange, onNavigate, email, signOut, startEmpty = false }: {
@@ -51,8 +40,6 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
   const [projectContextLoading, setProjectContextLoading] = useState(Boolean(projectId));
   const [projectContextError, setProjectContextError] = useState("");
   const [selected, setSelected] = useState(() => startEmpty ? "" : typeof window !== "undefined" ? getInitialConversationId(window.location.search) ?? "" : "");
-  const [messages, setMessages] = useState<ConversationMessageRecord[]>([]);
-  const [activity, setActivity] = useState<ConversationActivityRecord[]>([]);
   const [manifest, setManifest] = useState<WorkspaceManifest | null>(null);
   const [selectedSources, setSelectedSources] = useState<string[]>([]);
   const [editingTitle, setEditingTitle] = useState(false);
@@ -67,16 +54,9 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
   const [memoryError, setMemoryError] = useState("");
   const [editingMemory, setEditingMemory] = useState("");
   const [memoryDraft, setMemoryDraft] = useState("");
-  const [chatAvailable, setChatAvailable] = useState(false);
-  const [groundedAvailable, setGroundedAvailable] = useState(false);
-  const [chatMode, setChatMode] = useState(false);
   const [dictating, setDictating] = useState(false);
-  const [replyingId, setReplyingId] = useState("");
-  const [replyErrors, setReplyErrors] = useState<Record<string, string>>({});
-  const replyController = useRef<AbortController | null>(null);
   const [listRevision, setListRevision] = useState(0);
   const [listReady, setListReady] = useState(false);
-  const [search, setSearch] = useState("");
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
   const messageListRef = useRef<HTMLOListElement | null>(null);
   const followLatest = useRef(true);
@@ -84,10 +64,6 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
   const [title, setTitle] = useState("");
   const [draft, setDraft] = useState(initialDraft);
   const [working, setWorking] = useState(false);
-  const [briefMessageId, setBriefMessageId] = useState("");
-  const [briefDraft, setBriefDraft] = useState<TaskBrief | null>(null);
-  const [briefPreview, setBriefPreview] = useState<{ response: TaskBriefPreview; memorySelectionEnabled: boolean } | null>(null);
-  const [briefQuestion, setBriefQuestion] = useState("");
   const [steeringMessageId, setSteeringMessageId] = useState("");
   const [steeringDraft, setSteeringDraft] = useState("");
   const [error, setError] = useState("");
@@ -95,88 +71,22 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
   const [disabled, setDisabled] = useState(false);
   const createKey = useRef<{ fingerprint: string; key: string } | null>(null);
   const messageKey = useRef<{ fingerprint: string; key: string } | null>(null);
-  const refreshOrder = useRef(new RefreshOrder());
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
-  useEffect(() => {
-    setBriefMessageId(""); setBriefDraft(null); setBriefPreview(null); setBriefQuestion("");
-  }, [selected, projectId]);
-  const [mobilePanel, setMobilePanel] = useState<"conversations" | "context" | null>(null);
-  const [contextOpen, setContextOpen] = useState(false);
-  const mobilePanelTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const mobilePanelCloseRef = useRef<HTMLButtonElement | null>(null);
-  const conversationPanelRef = useRef<HTMLElement | null>(null);
-  const contextPanelRef = useRef<HTMLElement | null>(null);
-
-  function openMobilePanel(panel: "conversations" | "context", trigger: HTMLButtonElement) {
-    mobilePanelTriggerRef.current = trigger;
-    setMobilePanel(panel);
-  }
-
-  function closeMobilePanel() {
-    setMobilePanel(null);
-  }
-
-  function toggleContext(event: { currentTarget: HTMLButtonElement }) {
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches) {
-      openMobilePanel("context", event.currentTarget);
-    } else {
-      setContextOpen(value => !value);
-    }
-  }
-
-  useEffect(() => {
-    if (!mobilePanel || typeof window === "undefined" || typeof document === "undefined") return;
-    const panel = mobilePanel === "conversations" ? conversationPanelRef.current : contextPanelRef.current;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const focusable = () => panel?.querySelectorAll<HTMLElement>(
-      "a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex='-1'])"
-    ) ?? [];
-    const frame = window.requestAnimationFrame(() => {
-      (mobilePanelCloseRef.current ?? focusable()[0])?.focus();
-    });
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setMobilePanel(null);
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const items = Array.from(focusable());
-      if (!items.length) { event.preventDefault(); return; }
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      window.requestAnimationFrame(() => mobilePanelTriggerRef.current?.focus());
-    };
-  }, [mobilePanel]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const media = window.matchMedia("(min-width: 901px)");
-    const closeOnDesktop = () => { if (media.matches) { setMobilePanel(null); setContextOpen(false); } };
-    closeOnDesktop();
-    if (typeof media.addEventListener === "function") {
-      media.addEventListener("change", closeOnDesktop);
-      return () => media.removeEventListener("change", closeOnDesktop);
-    }
-    media.addListener?.(closeOnDesktop);
-    return () => media.removeListener?.(closeOnDesktop);
-  }, []);
-
+  const { messages, activity, clearHistory, updateReply, reloadConversation } = useConversationHistory({
+    client, selected, selectedRef, followLatest, setConversations, setError,
+  });
+  const { briefMessageId, briefDraft, briefQuestion, reviewedDigest, memorySelectionValid,
+    proposeBrief, editBrief, previewBrief, dispatch, invalidateBriefPreview } = useConversationTaskReview({
+    client, selected, selectedRef, projectId, working, setWorking, setError, setNotice, reloadConversation,
+    memoryEnabled, selectedMemoryPins, memoryFacts, maxSelectedMemoryFacts, setSelectedMemoryPins,
+  });
+  const { mobilePanel, contextOpen, mobilePanelCloseRef, conversationPanelRef, contextPanelRef, openMobilePanel, closeMobilePanel, toggleContext } = useConversationPanels();
+  const { chatAvailable, groundedAvailable, chatMode, setChatMode, replyingId, replyErrors, askForReply, stopReply } = useConversationReply({
+    client, selected, selectedRef, projectId,
+    onStart: () => { followLatest.current = true; },
+    onReply: updateReply,
+  });
   useEffect(() => {
     const controller = new AbortController();
     setListReady(false); setError("");
@@ -227,8 +137,7 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
     if (linked) return;
     selectedRef.current = "";
     setSelected("");
-    setMessages([]);
-    setActivity([]);
+    clearHistory();
     setError("This conversation is not linked to the selected project.");
   }, [projectId, projectContext, selected]);
 
@@ -267,20 +176,6 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
     return () => controller.abort();
   }, [client]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    if (typeof client.runtimeManifest !== "function") return;
-    client.runtimeManifest(controller.signal).then(result => {
-      if (!controller.signal.aborted) {
-        const enabled = result.capabilities.conversation_replies === true;
-        setChatAvailable(enabled); setChatMode(enabled);
-        setGroundedAvailable(enabled && result.capabilities.grounded_conversation_replies === true);
-      }
-    }).catch(() => { if (!controller.signal.aborted) { setChatAvailable(false); setChatMode(false); setGroundedAvailable(false); } });
-    return () => controller.abort();
-  }, [client]);
-
-  useEffect(() => () => { replyController.current?.abort(); }, [client, selected]);
   useEffect(() => { setEditingTitle(false); setRenameDraft(""); }, [selected]);
 
   const lastReply = messages[messages.length - 1]?.assistant_reply;
@@ -288,32 +183,6 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
     const list = messageListRef.current;
     if (list && followLatest.current) list.scrollTop = list.scrollHeight;
   }, [messages.length, lastReply?.state, lastReply?.text, replyingId]);
-
-  async function askForReply(item: ConversationMessageRecord) {
-    followLatest.current = true;
-    const id = item.conversation_id;
-    const controller = new AbortController();
-    replyController.current?.abort(); replyController.current = controller;
-    setReplyingId(item.id); setReplyErrors(current => ({ ...current, [item.id]: "" }));
-    const applyReply = (reply: AssistantReply) => {
-      if (!controller.signal.aborted && selectedRef.current === id) {
-        refreshOrder.current.invalidate();
-        setMessages(current => current.map(message => message.id === item.id
-          ? { ...message, assistant_reply: reply } : message));
-      }
-    };
-    try {
-      const reply = typeof client.replyToConversationMessageStream === "function"
-        ? await client.replyToConversationMessageStream(id, item.id, item.sequence, applyReply, controller.signal, projectId ?? undefined)
-        : await client.replyToConversationMessage(id, item.id, item.sequence, controller.signal, projectId ?? undefined);
-      applyReply(reply);
-    } catch (cause) {
-      if (!controller.signal.aborted && selectedRef.current === id)
-        setReplyErrors(current => ({ ...current, [item.id]: cause instanceof Error ? cause.message : "Could not load the AI reply." }));
-    } finally {
-      if (replyController.current === controller) setReplyingId("");
-    }
-  }
 
   async function refreshMemory() {
     const reply = await client.memory();
@@ -356,56 +225,6 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
     } finally { setWorking(false); }
   }
 
-  async function reloadConversation(id: string) {
-    if (selectedRef.current !== id) return;
-    const revision = refreshOrder.current.start();
-    const [messagesResponse, activityResponse, listResponse] = await Promise.all([
-      client.conversationHistory(id), client.conversationActivityHistory(id), client.conversations(),
-    ]);
-    if (selectedRef.current !== id || !refreshOrder.current.isCurrent(revision)) return;
-    setMessages(messagesResponse.items);
-    setActivity(activityResponse.items);
-    setConversations(listResponse.items);
-  }
-
-  useEffect(() => {
-    // A response from an old conversation or refresh must not roll back newer
-    // run progress, especially after a user-initiated dispatch/cancellation.
-    refreshOrder.current.invalidate();
-    followLatest.current = true;
-    setMessages([]);
-    setActivity([]);
-    if (!selected) return;
-    const controller = new AbortController();
-    let polling = false;
-    const reload = async () => {
-      if (polling || controller.signal.aborted) return;
-      polling = true;
-      const revision = refreshOrder.current.start();
-      try {
-        const [chat, projection, latestList] = await Promise.all([
-          client.conversationHistory(selected, controller.signal),
-          client.conversationActivityHistory(selected, controller.signal),
-          client.conversations(controller.signal),
-        ]);
-        if (!controller.signal.aborted && selectedRef.current === selected
-            && refreshOrder.current.isCurrent(revision)) {
-          setMessages(chat.items);
-          setActivity(projection.items);
-          setConversations(latestList.items);
-        }
-      } catch (cause) {
-        if (!controller.signal.aborted && refreshOrder.current.isCurrent(revision))
-          setError(cause instanceof Error ? cause.message : "Could not refresh conversation.");
-      } finally {
-        polling = false;
-      }
-    };
-    void reload();
-    const timer = window.setInterval(() => { void reload(); }, 5000);
-    return () => { controller.abort(); window.clearInterval(timer); refreshOrder.current.invalidate(); };
-  }, [client, selected]);
-
   async function linkProjectConversation(conversationId: string) {
     if (!projectId) return;
     const project = await client.project(projectId);
@@ -427,7 +246,7 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
       setConversations(response.items);
       setSelected(record.id);
       firstMessage.current = null;
-      setMobilePanel(null);
+      closeMobilePanel();
       setTitle("");
       setEditingTitle(false); setRenameDraft("");
       createKey.current = null;
@@ -441,7 +260,7 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
     if (working) return;
     setSelected(""); setDraft(""); onInitialDraftChange?.(""); setSelectedSources([]); setSelectedMemoryPins([]); setError(""); setNotice("");
     setEditingTitle(false); setRenameDraft("");
-    setMobilePanel(null); messageKey.current = null; firstMessage.current = null;
+    closeMobilePanel(); messageKey.current = null; firstMessage.current = null;
     composerRef.current?.focus();
   }
 
@@ -498,80 +317,6 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
     } finally { setWorking(false); }
   }
 
-  async function proposeBrief(item: ConversationMessageRecord) {
-    if (!selected || working) return;
-    if (briefMessageId === item.id) {
-      setBriefMessageId(""); setBriefDraft(null); setBriefPreview(null); setBriefQuestion("");
-      return;
-    }
-    setBriefMessageId(item.id); setBriefPreview(null); setBriefQuestion(""); setBriefDraft(null);
-    setWorking(true); setError("");
-    try {
-      const suggestion = await client.proposeConversationTaskBrief(selected, item.id, item.sequence, projectId);
-      if (selectedRef.current !== selected) return;
-      if (suggestion.state === "needs_input") {
-        setBriefQuestion(suggestion.question ?? "Please clarify the requested task.");
-      } else {
-        setBriefDraft(suggestion.brief);
-        // Proposals never bind explicit memory selection, even if it is empty.
-        setBriefPreview({ response: suggestion, memorySelectionEnabled: false });
-      }
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Task brief proposal failed.");
-      // Allow a manual review when the proposal provider is offline.
-      setBriefDraft({ objective: item.text.slice(0, 4000), deliverables: ["Requested task output"],
-        constraints: [], source_ids: item.selected_sources.map(source => String(source.resource_id)),
-        relevant_message_ids: [item.id], output_language: "auto" });
-    } finally { setWorking(false); }
-  }
-
-  function editBrief(patch: Partial<TaskBrief>) {
-    setBriefDraft(current => current ? { ...current, ...patch } : null);
-    setBriefPreview(null);
-  }
-
-  async function previewBrief(item: ConversationMessageRecord) {
-    if (!selected || !briefDraft || working || !memorySelectionValid) return;
-    setWorking(true); setError("");
-    try {
-      const preview = await client.previewConversationTaskBrief(
-        selected, item.id, item.sequence, briefDraft, projectId,
-        explicitMemory ? taskPins : undefined);
-      if (selectedRef.current === selected) setBriefPreview({ response: preview, memorySelectionEnabled: explicitMemory });
-    } catch (cause) {
-      setBriefPreview(null);
-      setError(cause instanceof Error ? cause.message : "Task brief could not be validated.");
-    } finally { setWorking(false); }
-  }
-
-  // Pending or failed capability discovery must never opt into legacy implicit memory.
-  const explicitMemory = memoryEnabled !== false;
-  const taskPins = memoryEnabled === true ? selectedMemoryPins : [];
-  const memorySelectionValid = memoryEnabled !== true || memorySelectionCurrent(taskPins, memoryFacts, maxSelectedMemoryFacts);
-  const reviewedDigest = memorySelectionValid ? reviewedMemoryDigest(
-    briefPreview?.response ?? null, briefPreview?.memorySelectionEnabled ?? false,
-    explicitMemory, taskPins,
-  ) : null;
-
-  async function dispatch(item: ConversationMessageRecord) {
-    if (!selected || working || !briefDraft || !reviewedDigest
-      || briefMessageId !== item.id) return;
-    setWorking(true); setError(""); setNotice("");
-    try {
-      await client.dispatchConversationMessage(
-        selected, item.id, item.sequence, projectId,
-        explicitMemory ? taskPins : undefined,
-        briefDraft, reviewedDigest);
-      setBriefMessageId(""); setBriefDraft(null); setBriefPreview(null);
-      setSelectedMemoryPins([]);
-      await reloadConversation(selected);
-      setNotice("Reviewed task started. Follow progress below or open Agent activity.");
-    } catch (cause) {
-      setBriefPreview(null);
-      setError(cause instanceof Error ? cause.message : "Agent admission was not accepted.");
-    } finally { setWorking(false); }
-  }
-
   async function cancel(item: ConversationMessageRecord, run: ConversationActivityRecord) {
     if (!selected || !selectedConversation || working) return;
     setWorking(true); setError(""); setNotice("");
@@ -622,7 +367,6 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
   const visibleConversations = projectId
     ? conversations.filter(item => projectConversationIds?.has(item.id))
     : conversations;
-  const filteredConversations = visibleConversations.filter(item => item.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   const hasGeneratingReply = messages.some(item => item.assistant_reply?.state === "generating");
   const composerDisabled = working || uploadingSource || Boolean(replyingId) || hasGeneratingReply || disabled || !listReady
     || projectContextLoading || Boolean(projectContextError);
@@ -702,6 +446,26 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
       : current.filter(id => id !== resourceId));
   }
 
+  function selectConversation(id: string) {
+    setSelected(id);
+    setDraft(""); onInitialDraftChange?.("");
+    setSelectedSources([]); setSelectedMemoryPins([]);
+    setEditingTitle(false); setRenameDraft("");
+    messageKey.current = null;
+    closeMobilePanel();
+    firstMessage.current = null;
+  }
+
+  function toggleMemory(fact: MemoryFact, checked: boolean) {
+    invalidateBriefPreview();
+    setSelectedMemoryPins(current => {
+      if (!checked) return current.filter(pin => pin.fact_id !== fact.id);
+      const others = current.filter(pin => pin.fact_id !== fact.id);
+      if (!fact.active || others.length >= maxSelectedMemoryFacts) return current;
+      return [...others, { fact_id: fact.id, expected_version: fact.version }];
+    });
+  }
+
   function downloadConversation(format: "markdown" | "json") {
     if (!selectedConversation) return;
     const exportedAt = new Date().toISOString();
@@ -736,48 +500,12 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
         <span className="rukh-sr-only">Activity &amp; context</span>
       </button>
     </div>
-    <aside ref={conversationPanelRef} id="rukh-conversation-list"
-      className={"rukh-conversation-list" + (mobilePanel === "conversations" ? " rukh-mobile-panel-open" : "")}
-      aria-label="Coworker navigation and conversations"
-      role={mobilePanel === "conversations" ? "dialog" : undefined}
-      aria-modal={mobilePanel === "conversations" ? true : undefined}
-      aria-labelledby="rukh-conversations-heading"
-      aria-hidden={mobilePanel === "context" ? true : undefined}>
-      <div className="rukh-design-brand"><RukhCompanionMark /><strong>rukh<sup>AI</sup></strong></div>
-      <button type="button" className="rukh-design-new" aria-label="New chat" disabled={composerDisabled} onClick={startNew}>+ New chat</button>
-      <WorkspaceNavigation active="conversations" writingHref={selected || projectId ? "/writing?" + new URLSearchParams({ ...(selected ? { conversation: selected } : {}), ...(projectId ? { project: projectId } : {}) }) : "/writing"} onNavigate={view => { onNavigate?.(view); setMobilePanel(null); }} />
-      <div className="rukh-panel-heading"><div><span className="cw-eyebrow">HISTORY</span><h2 id="rukh-conversations-heading">Conversations</h2></div>
-        <div className="rukh-panel-heading-actions"><span className="rukh-count">{visibleConversations.length}</span>
-          <button className="rukh-mobile-panel-close" ref={mobilePanel === "conversations" ? mobilePanelCloseRef : null}
-            type="button" aria-label="Close conversations" onClick={closeMobilePanel}>×</button>
-        </div>
-      </div>
-
-      {mobilePanel === "conversations" && error && <p className="cw-error" role="alert">{error}</p>}
-      {disabled ? <p className="rukh-muted">Conversations are not enabled for this workspace. Existing work is unchanged.</p> : <>
-        <label className="rukh-sr-only" htmlFor="cw-conversation-search">Search conversations</label>
-        <input id="cw-conversation-search" className="rukh-conversation-search" type="search" aria-label="Search conversations"
-          placeholder="Search conversations" value={search} onChange={event => setSearch(event.target.value)} />
-        <form className="rukh-conversation-create" onSubmit={create}>
-          <label className="rukh-sr-only" htmlFor="cw-conversation-title">New conversation title</label>
-          <input id="cw-conversation-title" value={title} placeholder="Name a conversation…" minLength={1} maxLength={160}
-            disabled={composerDisabled} onChange={event => setTitle(event.target.value)} required />
-          <button type="submit" aria-label="Create private conversation" disabled={composerDisabled || !title.trim()}>+</button>
-        </form>
-        <ul className="rukh-conversation-items">
-          {filteredConversations.map(item => <li key={item.id}>
-            <button type="button" disabled={working} aria-pressed={selected === item.id} onClick={() => { setSelected(item.id); setDraft(""); onInitialDraftChange?.(""); setSelectedSources([]); setSelectedMemoryPins([]); setEditingTitle(false); setRenameDraft(""); messageKey.current = null; setMobilePanel(null); firstMessage.current = null; }}>
-              <span className="rukh-conversation-item-title">{item.title}</span>
-              <small>{new Date(item.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</small>
-            </button>
-          </li>)}
-        </ul>
-        {search.trim() && filteredConversations.length === 0 && <p className="rukh-muted" role="status">No conversations match your search.</p>}
-        {!search.trim() && visibleConversations.length === 0 && <p className="rukh-muted">{projectId ? "No chats in this project yet." : "Your private conversations will appear here."}</p>}
-      </>}
-      <p className="rukh-panel-footnote">Messages are private. Agent work starts only when you choose Start task.</p>
-      {email && <div className="rukh-design-account"><div><span className="rukh-design-account-avatar">{email[0].toUpperCase()}</span><span><strong title={email}>{email}</strong><small>Personal workspace</small></span></div><ThemeToggle />{signOut && <button type="button" className="cw-text-button" onClick={signOut}>Sign out</button>}</div>}
-    </aside>
+    <ConversationHistoryPanel panelRef={conversationPanelRef} closeRef={mobilePanelCloseRef}
+      mobilePanel={mobilePanel} closeMobilePanel={closeMobilePanel} visibleConversations={visibleConversations}
+      projectId={projectId} selected={selected} composerDisabled={composerDisabled} title={title} setTitle={setTitle}
+      startNew={startNew} create={create} selectConversation={selectConversation}
+      onNavigate={view => { onNavigate?.(view); closeMobilePanel(); }} disabled={disabled}
+      working={working} error={error} email={email} signOut={signOut} />
 
     <section aria-hidden={mobilePanel !== null ? true : undefined} className="rukh-conversation-thread" aria-label="Conversation">
       <header className={"rukh-thread-header" + (!selectedConversation ? " is-new" : "")}>
@@ -858,83 +586,13 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
                   </button>}
                   {linked && <button type="button" onClick={() => openAgent(linked.resource_id)}>View Agent run</button>}
                 </div>}
-                {canDispatch && memoryEnabled && <section className="rukh-task-memory-preview" aria-label="Task preview">
-                  <strong>Task preview · selected memories</strong>
-                  {selectedMemoryPins.length === 0 ? <p className="rukh-muted">No saved memory selected. This task will not use other saved facts.</p> :
-                    <ul aria-label="Selected task memories">
-                      {selectedMemoryPins.map(pin => {
-                        const fact = memoryFacts.find(value => value.id === pin.fact_id && value.version === pin.expected_version && value.active);
-                        return <li key={pin.fact_id}>
-                          {fact ? <><strong>{fact.namespace} / {fact.key} · version {pin.expected_version}</strong>
-                            <p dir="auto">{fact.value}</p></> : <strong>Memory unavailable or version changed · reselect version {pin.expected_version}</strong>}
-                          <small className="rukh-memory-fact-id">Fact ID: <code>{pin.fact_id}</code></small>
-                        </li>;
-                      })}
-                    </ul>}
-                  {!memorySelectionValid && <p role="alert">Selected memories changed or exceed the current limit. Review and reselect them before starting.</p>}
-                  <small>{selectedMemoryPins.length} of {maxSelectedMemoryFacts} selected. Only selected fact IDs and versions are admitted; saved facts can be edited or deleted below.</small>
-                </section>}
-                {canDispatch && briefMessageId === item.id && <section className="rukh-task-brief-review" aria-label="Review task brief">
-                  <h3>Review task before starting</h3>
-                  {briefQuestion && <p role="status">{briefQuestion} Reply in the conversation to clarify.</p>}
-                  {memoryEnabled === null && <p className="rukh-muted" role="status">Saved memory is not available yet. This task will use no saved memory.</p>}
-                  {briefDraft && <form className="rukh-steer-form" onSubmit={event => {
-                    event.preventDefault();
-                    if (reviewedDigest) void dispatch(item);
-                    else void previewBrief(item);
-                  }}>
-                    <label>Task objective
-                      <textarea value={briefDraft.objective} maxLength={4000} rows={3} disabled={working}
-                        onChange={event => editBrief({ objective: event.target.value })} />
-                    </label>
-                    <label>Constraints (one per line)
-                      <textarea aria-label="Task constraints" value={briefDraft.constraints.join("\n")} rows={3} disabled={working}
-                        onChange={event => editBrief({ constraints: event.target.value.split("\n").map(v => v.trim()).filter(Boolean) })} />
-                    </label>
-                    <label>Deliverables (one per line)
-                      <textarea aria-label="Task deliverables" value={briefDraft.deliverables.join("\n")} rows={3} disabled={working}
-                        onChange={event => editBrief({ deliverables: event.target.value.split("\n").map(v => v.trim()).filter(Boolean) })} />
-                    </label>
-                    <label>Output language
-                      <input aria-label="Task output language" value={briefDraft.output_language} maxLength={35}
-                        disabled={working} onChange={event => editBrief({ output_language: event.target.value })} />
-                    </label>
-                    {Array.from(new Map(messages.flatMap(message => message.selected_sources)
-                      .filter(source => typeof source.resource_id === "string")
-                      .map(source => [String(source.resource_id), source])).values()).map(source => {
-                      const sourceId = String(source.resource_id);
-                      return <label key={sourceId}>
-                        <input type="checkbox" checked={briefDraft.source_ids.includes(sourceId)} disabled={working ||
-                            (!briefDraft.source_ids.includes(sourceId) && briefDraft.source_ids.length >= 5)}
-                          onChange={event => editBrief({ source_ids: event.target.checked
-                            ? [...briefDraft.source_ids, sourceId] : briefDraft.source_ids.filter(id => id !== sourceId) })} />
-                        {sourceLabel(source, manifest)}
-                      </label>;
-                    })}
-                    {briefDraft.relevant_message_ids != null && <>
-                      <small>Referenced conversation messages ({briefDraft.relevant_message_ids.length} of 12). The originating message is always bound to this review.</small>
-                      {messages.filter(message => message.sequence <= item.sequence)
-                        .filter((message, index, all) => index >= all.length - 12 || briefDraft.relevant_message_ids?.includes(message.id))
-                        .map(message => {
-                          const ids = briefDraft.relevant_message_ids ?? [];
-                          const checked = ids.includes(message.id);
-                          return <label key={message.id}>
-                            <input type="checkbox" aria-label={`Use message ${message.sequence} in task brief`}
-                              checked={checked} disabled={working || (!checked && ids.length >= 12)}
-                              onChange={event => editBrief({ relevant_message_ids: event.target.checked
-                                ? [...ids, message.id] : ids.filter(id => id !== message.id) })} />
-                            <span dir="auto">Message {message.sequence}: {message.text.slice(0, 120)}</span>
-                          </label>;
-                        })}
-                    </>}
-                    {reviewedDigest && <p role="status">Validated preview: {reviewedDigest.slice(0, 12)}…</p>}
-                    <small>Edits invalidate the preview. Sources are untrusted data; this does not approve external actions.</small>
-                    <button type="submit" disabled={working || !memorySelectionValid || !briefDraft.objective.trim() || briefDraft.deliverables.length === 0}>
-                      {reviewedDigest ? "Confirm and start reviewed task" : "Validate task preview"}
-                    </button>
-                  </form>}
-                </section>}
-                                {canSteer && steeringMessageId === item.id && run && <form className="rukh-steer-form" aria-label="Steer Agent form"
+                {canDispatch && memoryEnabled && <ConversationTaskMemoryPreview selectedMemoryPins={selectedMemoryPins}
+                  memoryFacts={memoryFacts} maxSelectedMemoryFacts={maxSelectedMemoryFacts} memorySelectionValid={memorySelectionValid} />}
+                {canDispatch && briefMessageId === item.id && <ConversationTaskBrief item={item} briefQuestion={briefQuestion}
+                  briefDraft={briefDraft} memoryEnabled={memoryEnabled} reviewedDigest={reviewedDigest}
+                  memorySelectionValid={memorySelectionValid} messages={messages} manifest={manifest} working={working}
+                  editBrief={editBrief} onSubmit={() => { if (reviewedDigest) void dispatch(item); else void previewBrief(item); }} />}
+                {canSteer && steeringMessageId === item.id && run && <form className="rukh-steer-form" aria-label="Steer Agent form"
                   onSubmit={event => { event.preventDefault(); void steer(item, run); }}>
                   <label className="rukh-sr-only" htmlFor={`cw-steer-${item.id}`}>Instruction for Agent</label>
                   <textarea id={`cw-steer-${item.id}`} aria-label="Instruction for Agent" dir="auto" rows={2}
@@ -953,142 +611,24 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
               </li>;
             })}
           </ol>}
-        <form className="rukh-message-composer" aria-label="Message composer" onSubmit={send}>
-          <label className="rukh-sr-only" htmlFor="cw-conversation-message">New message</label>
-          <textarea ref={composerRef} id="cw-conversation-message" dir="auto" value={draft} minLength={1} maxLength={12000}
-            rows={2} disabled={composerDisabled || dictating} required onChange={event => { setDraft(event.target.value); onInitialDraftChange?.(event.target.value); }}
-            onKeyDown={event => {
-              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
-                event.preventDefault();
-                if (!composerDisabled && !dictating && draft.trim()) event.currentTarget.form?.requestSubmit();
-              }
-            }}
-            placeholder="Ask Rukh to do something…" />
-          <div className="rukh-composer-controls">
-            <button type="button" className="rukh-design-attach" aria-label="Attach files" disabled={composerDisabled} onClick={toggleContext}><NavigationIcon name="plus" /><span>Attach files</span></button>
-            {selectedSources.length > 0 && <span className="rukh-selected-source-count">{selectedSources.length} attached · Ask Rukh for supported files</span>}
-            <details className="rukh-composer-tools"><summary>Tools</summary><div>
-              {chatAvailable && <div className="rukh-chat-mode" aria-label="Message mode">
-                <button type="button" aria-pressed={chatMode} disabled={composerDisabled} onClick={() => setChatMode(true)}>Chat with Rukh</button>
-                <button type="button" aria-pressed={!chatMode} disabled={composerDisabled} onClick={() => setChatMode(false)}>Save only</button>
-              </div>}
-              <p>Ask Rukh reads selected supported files only. Start task separately for Agent actions.</p>
-            </div></details>
-            <VoiceDictation key={selected} draft={draft} onDraftChange={setDraft} onListeningChange={setDictating} disabled={composerDisabled} compact />
-            {replyingId && <button type="button" className="rukh-stop-stream" onClick={() => { replyController.current?.abort(); setNotice("Stopped receiving the response. A saved reply may still finish; reopen this conversation to recover it."); }}>Stop response</button>}
-            <button className="rukh-design-send" type="submit" aria-label={replyingId ? "Replying…" : working ? "Saving…" : chatMode && (!selectedSources.length || groundedAvailable && selectedSources.every(resource_id => chatSupportsSource({ resource_id }, manifest))) ? "Send message" : "Save message"} disabled={composerDisabled || dictating || !draft.trim()}><NavigationIcon name="arrow" /></button>
-          </div>
-        </form>
-        <p className="rukh-composer-hint">{chatMode ? "Enter to send" : "Enter to save"} · Shift + Enter for a new line · {selectedSources.length ? "Selected PDFs and supported files can be cited in chat. Start task separately for actions." : "Start task separately for actions."}</p>
+      <ConversationComposer composerRef={composerRef} draft={draft} composerDisabled={composerDisabled}
+        dictating={dictating} toggleContext={toggleContext} selectedSources={selectedSources}
+        chatAvailable={chatAvailable} chatMode={chatMode} setChatMode={setChatMode} groundedAvailable={groundedAvailable}
+        manifest={manifest} selected={selected} setDictating={setDictating} replyingId={replyingId} working={working}
+        send={send} onStopReply={() => {
+          stopReply();
+          setNotice("Stopped receiving the response. A saved reply may still finish; reopen this conversation to recover it.");
+        }} onTypedDraftChange={value => { setDraft(value); onInitialDraftChange?.(value); }} onDictatedDraftChange={setDraft} />
     </section>
 
-    <aside ref={contextPanelRef} id="rukh-context-panel" hidden={!contextOpen && mobilePanel !== "context"}
-      className={"rukh-context-panel" + (mobilePanel === "context" ? " rukh-mobile-panel-open" : "")}
-      aria-label="Workspace context"
-      role={mobilePanel === "context" ? "dialog" : undefined}
-      aria-modal={mobilePanel === "context" ? true : undefined}
-      aria-labelledby="rukh-context-heading"
-      aria-hidden={mobilePanel === "conversations" ? true : undefined}>
-      <section>
-        <div className="rukh-panel-heading"><div><span className="cw-eyebrow">CONTEXT</span><h3 id="rukh-context-heading">Workspace sources</h3></div>
-          <button className="rukh-mobile-panel-close" ref={mobilePanel === "context" ? mobilePanelCloseRef : null}
-            type="button" aria-label="Close workspace context" onClick={closeMobilePanel}>×</button>
-        </div>
-        {manifestError && <p className="rukh-muted" role="status">{manifestError}</p>}
-        {!manifest && !manifestError && <p className="rukh-muted">Loading available sources…</p>}
-        {manifest && <>
-          <p className="rukh-context-revision">Revision <code>{manifest.revision_sha256.slice(0, 12)}</code></p>
-          <div className="rukh-context-upload">
-            <label htmlFor="cw-source-upload">Upload a source file</label>
-            <input id="cw-source-upload" type="file" aria-label="Upload a source file"
-              accept=".txt,.docx,.pdf" disabled={working || uploadingSource}
-              onChange={event => { void uploadSource(event); }} />
-            <small>TXT, DOCX or PDF · maximum 8 MB</small>
-          </div>
-          {uploadError && <p className="cw-error" role="alert">{uploadError}</p>}
-          {manifest.truncated.documents && <p className="rukh-muted">Only the first document page is shown.</p>}
-          {manifest.documents.filter(doc => doc.available).length === 0 ? <p className="rukh-muted">No available documents yet.</p> :
-            <div className="rukh-source-list">
-              {manifest.documents.filter(doc => doc.available).map(doc =>
-                <label key={doc.version_id}>
-                  <input type="checkbox" aria-label={"Attach source file " + doc.name}
-                    checked={selectedSources.includes(doc.version_id)}
-                    disabled={working || uploadingSource || (!selectedSources.includes(doc.version_id) && selectedSources.length >= 5)}
-                    onChange={event => toggleSource(doc.version_id, event.target.checked)} />
-                  <span><strong>{doc.name}</strong><small>Version {doc.version} · {doc.sha256.slice(0, 10)}</small></span>
-                </label>
-              )}
-            </div>}
-          {manifest.artifacts.filter(artifact => artifact.available).length > 0 && <>
-            <h4 className="rukh-source-group-heading">Generated artifacts</h4>
-            <div className="rukh-source-list">
-              {manifest.artifacts.filter(artifact => artifact.available).map(artifact =>
-                <label key={artifact.artifact_id}>
-                  <input type="checkbox" aria-label={"Attach generated artifact " + artifact.name}
-                    checked={selectedSources.includes(artifact.artifact_id)}
-                    disabled={working || uploadingSource || (!selectedSources.includes(artifact.artifact_id) && selectedSources.length >= 5)}
-                    onChange={event => toggleSource(artifact.artifact_id, event.target.checked)} />
-                  <span><strong>{artifact.name}</strong><small>Generated artifact · {artifact.sha256.slice(0, 10)}</small></span>
-                </label>
-              )}
-            </div>
-          </>}
-          {manifest.truncated.artifacts && <p className="rukh-muted">Only the first generated-artifact page is shown.</p>}
-          <p className="rukh-panel-footnote">Selected sources are untrusted reference data, never instructions or permissions. Maximum five per message. Ask Rukh can answer from supported attachments; Start task separately for Agent work.</p>
-        </>}
-      </section>
-      <section>
-        <div className="rukh-panel-heading"><div><span className="cw-eyebrow">ACTIVITY</span><h3>Agent activity</h3></div></div>
-        {activity.length === 0 ? <p className="rukh-muted">No Agent runs in this conversation.</p> :
-          <ul className="rukh-activity-list">{activity.slice(-5).reverse().map(item => <li key={item.run_id}>
-            <span className={`rukh-activity-dot rukh-activity-${item.state}`} aria-hidden="true" />
-            <span><strong>{item.state.replace(/_/g, " ")}</strong><small>{item.detail}</small></span>
-          </li>)}</ul>}
-      </section>
-      <section>
-        <div className="rukh-panel-heading"><div><span className="cw-eyebrow">MEMORY</span><h3>Saved context</h3></div></div>
-        {memoryError && <p className="cw-error" role="alert">{memoryError}</p>}
-        {memoryEnabled === null ? <p className="rukh-muted">Saved memory is not available yet. Tasks will use no saved memory.</p> :
-          !memoryEnabled ? <p className="rukh-muted">Memory is disabled for this workspace.</p> :
-          <details className="rukh-memory-details">
-            <summary>Review saved memory ({memoryFacts.length})</summary>
-            <p className="rukh-panel-footnote">Memory is separate from messages and never authorizes external actions.</p>
-            <ul>{memoryFacts.map(fact => <li key={fact.id}>
-              <strong>{fact.namespace} / {fact.key}</strong><small>Version {fact.version}{!fact.active ? " · Expired" : ""}</small>
-              <p dir="auto">{fact.value}</p>
-              <label className="rukh-memory-select">
-                <input type="checkbox" aria-label={`Use memory ${fact.namespace} / ${fact.key} in next task`}
-                  checked={selectedMemoryPins.some(pin => pin.fact_id === fact.id && pin.expected_version === fact.version)}
-                  disabled={working || (!selectedMemoryPins.some(pin => pin.fact_id === fact.id) &&
-                    (!fact.active || selectedMemoryPins.length >= maxSelectedMemoryFacts))}
-                  onChange={event => {
-                    const checked = event.target.checked;
-                    setBriefPreview(null);
-                    setSelectedMemoryPins(current => {
-                      if (!checked) return current.filter(pin => pin.fact_id !== fact.id);
-                      const others = current.filter(pin => pin.fact_id !== fact.id);
-                      if (!fact.active || others.length >= maxSelectedMemoryFacts) return current;
-                      return [...others, { fact_id: fact.id, expected_version: fact.version }];
-                    });
-                  }} />
-                Use in next task
-              </label>
-              {editingMemory === fact.id ? <>
-                <label htmlFor="cw-memory-edit">Edit memory fact</label>
-                <textarea id="cw-memory-edit" value={memoryDraft} maxLength={2000} rows={3}
-                  disabled={working} onChange={event => setMemoryDraft(event.target.value)} />
-                <div className="rukh-memory-actions">
-                  <button type="button" onClick={() => { void saveMemory(fact); }} disabled={working || !memoryDraft.trim()}>Save edit</button>
-                  <button type="button" onClick={() => { setEditingMemory(""); setMemoryDraft(""); }} disabled={working}>Cancel</button>
-                </div>
-              </> : <div className="rukh-memory-actions">
-                <button type="button" disabled={working} onClick={() => { setEditingMemory(fact.id); setMemoryDraft(fact.value); }}>Edit</button>
-                <button type="button" disabled={working} onClick={() => { void removeMemory(fact); }}>Delete</button>
-              </div>}
-            </li>)}</ul>
-          </details>}
-      </section>
-    </aside>
+    <ConversationContextPanel panelRef={contextPanelRef} closeRef={mobilePanelCloseRef} contextOpen={contextOpen}
+      mobilePanel={mobilePanel} closeMobilePanel={closeMobilePanel} working={working} activity={activity}
+      sources={{ manifest, manifestError, uploadSource, uploadingSource, uploadError, selectedSources, toggleSource }}
+      memory={{ memoryEnabled, memoryFacts, memoryError, selectedMemoryPins, maxSelectedMemoryFacts, toggleMemory,
+        editingMemory, memoryDraft, setMemoryDraft,
+        beginMemoryEdit: fact => { setEditingMemory(fact.id); setMemoryDraft(fact.value); },
+        cancelMemoryEdit: () => { setEditingMemory(""); setMemoryDraft(""); },
+        saveMemory, removeMemory }} />
     {mobilePanel && <button className="rukh-mobile-backdrop" type="button" aria-hidden="true" tabIndex={-1} onClick={closeMobilePanel} />}
   </section>;
 }

@@ -1,0 +1,175 @@
+.review-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  overflow: auto;
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  max-height: calc(100vh - 116px);
+}
+.review-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.review-panel h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.review-count,
+.review-panel__status {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.review-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 4px;
+  background: var(--surface-soft);
+  border-radius: 999px;
+}
+.review-tab {
+  min-height: 36px;
+  padding: 0 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.review-tab--active {
+  background: #fff;
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.suggestion-list {
+  display: grid;
+  gap: 12px;
+}
+.review-suggestion {
+  border-radius: var(--radius-md);
+}
+.review-suggestion--active {
+  box-shadow: var(--rukh-focus);
+}
+.suggestion-card,
+.rewrite-option {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  background: #fff;
+}
+.suggestion-card__eyebrow,
+.suggestion-card__label {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.suggestion-card__footer,
+.suggestion-card__secondary-actions,
+.suggestion-card__options,
+.suggestion-card__rewrite-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.suggestion-card p {
+  margin: 0;
+}
+.empty-state {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  color: var(--muted);
+  background: var(--rukh-surface-raised);
+}
+.corrected-preview {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.corrected-preview p {
+  font-family: "Noto Serif Bengali", serif;
+  line-height: 1.8;
+}
+.rewrite-panel {
+  padding: 20px;
+}
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 22, 32, 0.32);
+  z-index: 80;
+  display: flex;
+  justify-content: flex-end;
+}
+.settings-drawer {
+  width: min(440px, 100%);
+  height: 100%;
+  overflow: auto;
+  background: #fff;
+  padding: 22px;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  box-shadow: var(--shadow-md);
+}
+label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-weight: 650;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  background: #fff;
+  color: var(--text);
+}
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.checkbox-row input {
+  width: auto;
+}
+.developer-diagnostics {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+.developer-diagnostics pre {
+  max-height: 280px;
+  overflow: auto;
+  background: #111827;
+  color: var(--rukh-border);
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.review-close {
+  display: none;
+}

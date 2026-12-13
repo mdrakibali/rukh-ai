@@ -709,6 +709,46 @@ test("conversation reply stream rejects malformed or incomplete events", async (
   } finally { globalThis.fetch = original; }
 });
 
+test("conversation reply publishes its snapshot before EOF and aborts the pending body read", { timeout: 1000 }, async context => {
+  const controller = new AbortController();
+  const snapshot = { state: "generating", text: "বাংলা", context_truncated: false };
+  const bodyBytes = new TextEncoder().encode(`event: snapshot\ndata: ${JSON.stringify(snapshot)}\n\n`);
+  let requestSignal: AbortSignal | null | undefined;
+  let receiveSnapshot!: (text: string) => void;
+  const firstUpdate = new Promise<string>(resolve => { receiveSnapshot = resolve; });
+  context.mock.method(globalThis, "fetch", (_url: string, options: RequestInit) => {
+    requestSignal = options.signal;
+    const body = new ReadableStream<Uint8Array>({
+      start(stream) {
+        stream.enqueue(bodyBytes);
+        requestSignal?.addEventListener("abort", () => stream.error(requestSignal?.reason), { once: true });
+      },
+    });
+    return Promise.resolve(new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+  });
+  const client = new CoworkerClient("/backend", async () => "fixture-token");
+  const pending = client.replyToConversationMessageStream(
+    "00000001-0000-4000-8000-000000000000", "00000002-0000-4000-8000-000000000000", 1,
+    reply => receiveSnapshot(reply.text), controller.signal,
+  );
+  const aborts = assert.rejects(pending, { name: "AbortError" });
+  const deadline = AbortSignal.timeout(100);
+  try {
+    const update = await Promise.race([
+      firstUpdate,
+      new Promise<string>((_resolve, reject) => deadline.addEventListener(
+        "abort", () => reject(new Error("Snapshot did not arrive while the response body was open.")), { once: true },
+      )),
+    ]);
+    assert.equal(update, snapshot.text);
+    assert.equal(requestSignal?.aborted, false);
+  } finally {
+    controller.abort();
+    await aborts;
+  }
+  assert.equal(requestSignal?.aborted, true);
+});
+
 
 test("conversation reply stream enforces the 16 KB UTF-8 response limit", async () => {
   const original = globalThis.fetch;

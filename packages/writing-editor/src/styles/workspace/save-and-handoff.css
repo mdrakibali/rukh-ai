@@ -1,0 +1,88 @@
+.rukh-editor-top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-width: 0;
+}
+
+.rukh-save-workspace-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border: 1px solid #245A43;
+  border-radius: 999px;
+  background: #245A43;
+  color: #FFFFFF;
+  padding: 8px 13px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.rukh-save-workspace-button:disabled {
+  cursor: default;
+  opacity: .72;
+}
+
+.rukh-editor-save-status {
+  max-width: 180px;
+  overflow: hidden;
+  color: #687064;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rukh-editor-save-error {
+  max-width: 230px;
+  color: #A33B31;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+@media (max-width: 760px) {
+  .rukh-editor-top-actions {
+    justify-content: flex-start;
+    gap: 7px;
+  }
+
+  .rukh-editor-save-status,
+  .rukh-editor-save-error {
+    flex: 1 1 100%;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .rukh-save-workspace-button {
+    min-height: 42px;
+  }
+}
+/* Writing Assistant canvas sizing. */
+.rukh-writing-mode { height: 100%; }
+.rukh-writing-mode > .app-shell { height: 100%; min-height: 0; }
+
+.rukh-editor-app { font-family: Inter,system-ui,sans-serif; }
+.rukh-editor-app:has(.rukh-editor-library) { display: grid; grid-template-columns: 248px minmax(0,1fr); grid-template-rows: 83px minmax(0,1fr); }
+.rukh-editor-app:has(.rukh-editor-library) .rukh-editor-topbar { grid-column: 2; grid-row: 1; padding: 16px 24px; min-height: 83px; background: var(--rukh-bg); }
+.rukh-editor-app:has(.rukh-editor-library) .rukh-editor-content { display: contents; }
+.rukh-editor-app:has(.rukh-editor-library) .rukh-editor-library { grid-column: 1; grid-row: 1 / 3; height: 100%; min-height: 0; padding: 24px 12px 20px; border: 0; border-right: 1px solid var(--rukh-border); border-radius: 0; background: var(--rukh-surface-soft); }
+.rukh-editor-app:has(.rukh-editor-library) .rukh-editor-canvas { grid-column: 2; grid-row: 2; height: 100%; min-height: 0; border: 0; border-radius: 0; }
+.rukh-editor-topbar .rukh-companion-mark { display: none; }
+.rukh-editor-new-chat { display: grid; place-items: center; text-decoration: none; }
+.rukh-editor-library .rukh-library-heading { margin-top: 24px; }
+.rukh-editor-library .rukh-library-heading h2 { font-size: 13px; }
+@media (max-width: 900px) {
+ .rukh-editor-app:has(.rukh-editor-library) { display: flex; }
+ .rukh-editor-app:has(.rukh-editor-library) .rukh-editor-topbar { min-height: 64px; padding: 8px 12px; }
+ .rukh-editor-app:has(.rukh-editor-library) .rukh-editor-content { display: block; min-height: 0; flex: 1; overflow-y: auto; }
+ .rukh-editor-app:has(.rukh-editor-library) .rukh-editor-library { position: fixed; height: 100dvh; }
+ .rukh-editor-app:has(.rukh-editor-library) .rukh-editor-canvas { height: auto; min-height: 100%; }
+ .rukh-editor-top-actions { flex-wrap: wrap; justify-content: flex-end; }
+ .rukh-editor-top-actions > .rukh-theme-toggle, .rukh-editor-top-actions > .rukh-workspace-home { display: none; }
+ .rukh-editor-brand { flex-shrink: 0; }
+}
+

@@ -1,0 +1,110 @@
+import { useMemo, useRef, type KeyboardEvent } from "react";
+import { MAX_FILE_BYTES, languageOptions, safeFilename, type FlyFile, type FlyLanguage } from "./flyDraft";
+
+const pythonKeywords = new Set("and as assert async await break class continue def del elif else except False finally for from global if import in is lambda nonlocal not or pass raise return True try while with yield None".split(" "));
+const scriptKeywords = new Set("async await break case catch class const continue default delete do else export extends false finally for from function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while".split(" "));
+
+/** Source is emitted only as React text children. Token classes are code-owned. */
+export function highlightSource(source: string, language: FlyLanguage) {
+  const keywords = language === "python" ? pythonKeywords : scriptKeywords;
+  const pattern = /(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b)/g;
+  const result: Array<string | JSX.Element> = [];
+  let offset = 0;
+  for (const match of source.matchAll(pattern)) {
+    const index = match.index ?? 0;
+    const token = match[0];
+    let tokenClass = "";
+    if (token.startsWith("//") || token.startsWith("#") || token.startsWith("/*")) tokenClass = "fly-token-comment";
+    else if (/^["']/.test(token)) tokenClass = "fly-token-string";
+    else if (/^\d/.test(token)) tokenClass = "fly-token-number";
+    else if (keywords.has(token)) tokenClass = "fly-token-keyword";
+    else if (source[index + token.length] === "(") tokenClass = "fly-token-function";
+    if (tokenClass) {
+      if (offset < index) result.push(source.slice(offset, index));
+      result.push(<span key={index} className={tokenClass}>{token}</span>);
+      offset = index + token.length;
+    }
+  }
+  return [...result, source.slice(offset) + "\n"];
+}
+
+function htmlPreviewDocument(source: string) {
+  const policy = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'none'; font-src data:; form-action 'none'; base-uri 'none'; object-src 'none';\">";
+  if (/<head[^>]*>/i.test(source)) return source.replace(/<head([^>]*)>/i, "$&" + policy);
+  if (/<html[^>]*>/i.test(source)) return source.replace(/<html([^>]*)>/i, "$&<head>" + policy + "</head>");
+  return "<!doctype html><html><head>" + policy + "</head><body>" + source + "</body></html>";
+}
+
+interface FlySourceEditorProps {
+  active?: FlyFile;
+  previewOpen: boolean;
+  togglePreview(): void;
+  busy: string;
+  onContentChange(content: string): void;
+  onLanguageChange(language: FlyLanguage): void;
+  saveFile(): Promise<void>;
+  runPython(): Promise<void>;
+}
+
+export function FlySourceEditor({ active, previewOpen, togglePreview, busy, onContentChange, onLanguageChange, saveFile, runPython }: FlySourceEditorProps) {
+  const lineGutter = useRef<HTMLPreElement>(null);
+  const highlightLayer = useRef<HTMLPreElement>(null);
+  const lineNumbers = useMemo(() => Array.from({ length: Math.max(1, (active?.content ?? "").split("\n").length) }, (_, index) => String(index + 1)).join("\n"), [active?.content]);
+  const highlightedSource = useMemo(() => highlightSource(active?.content ?? "", active?.language ?? "text"), [active?.content, active?.language]);
+  const previewDocument = useMemo(() => active?.language === "html" ? htmlPreviewDocument(active.content) : "", [active?.content, active?.language]);
+
+  function downloadFile() {
+    if (!active) return;
+    const url = URL.createObjectURL(new Blob([active.content], { type: "text/plain;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = safeFilename(active.name);
+    anchor.rel = "noreferrer";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  function editorKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (!active) return;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") { event.preventDefault(); void saveFile(); return; }
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); void runPython(); return; }
+    if (event.key === "Tab") {
+      event.preventDefault();
+      const target = event.currentTarget;
+      const start = target.selectionStart;
+      const end = target.selectionEnd;
+      onContentChange(active.content.slice(0, start) + "    " + active.content.slice(end));
+      window.requestAnimationFrame(() => target.setSelectionRange(start + 4, start + 4));
+    }
+  }
+
+  return <>
+    <div className="rukh-fly-v2-editor-header">
+      <div className="rukh-fly-v2-file-tab"><span />{active?.name ?? "No file"}<small>{active?.saved?.sha256 ? "Saved snapshot" : "Local draft"}</small></div>
+      <label>Language<select aria-label="Language" value={active?.language ?? "text"} onChange={event => onLanguageChange(event.target.value as FlyLanguage)} disabled={Boolean(busy)}>
+        {languageOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select></label>
+      <button type="button" onClick={downloadFile} disabled={!active}>Download</button>
+      {active?.language === "html" && <button type="button" onClick={togglePreview}>{previewOpen ? "Hide preview" : "Preview"}</button>}
+    </div>
+    <div className="rukh-fly-code-shell rukh-fly-v2-code-shell">
+      <pre ref={lineGutter} className="rukh-fly-line-numbers" aria-hidden="true">{lineNumbers}</pre>
+      <div className="rukh-fly-code-layer">
+        <pre ref={highlightLayer} className="rukh-fly-code-highlight" aria-hidden="true">{highlightedSource}</pre>
+        <textarea aria-label="Code editor" dir="ltr" autoCapitalize="off" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={MAX_FILE_BYTES} value={active?.content ?? ""} disabled={Boolean(busy)} onChange={event => onContentChange(event.target.value)} onKeyDown={editorKeyDown} onScroll={event => {
+          if (lineGutter.current) lineGutter.current.scrollTop = event.currentTarget.scrollTop;
+          if (highlightLayer.current) {
+            highlightLayer.current.scrollTop = event.currentTarget.scrollTop;
+            highlightLayer.current.scrollLeft = event.currentTarget.scrollLeft;
+          }
+        }} />
+      </div>
+    </div>
+    {previewOpen && active?.language === "html" && <section className="rukh-fly-preview" aria-label="HTML preview">
+      <header><strong>Isolated HTML preview</strong><span>Scripts, network and form submission are disabled.</span></header>
+      <iframe title="Fly HTML preview" sandbox="" referrerPolicy="no-referrer" srcDoc={previewDocument} />
+    </section>}
+  </>;
+}

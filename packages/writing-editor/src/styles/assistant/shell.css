@@ -1,0 +1,181 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap");
+:root {
+  color-scheme: light;
+  --bg: var(--rukh-bg);
+  --surface: var(--rukh-surface, #fff);
+  --surface-soft: var(--rukh-surface-soft);
+  --text: var(--rukh-text, #20221f);
+  --muted: var(--rukh-muted);
+  --border: var(--rukh-border);
+  --border-strong: var(--rukh-border-strong);
+  --primary: var(--rukh-accent);
+  --primary-hover: var(--rukh-accent-hover);
+  --success: var(--rukh-success, #24764e);
+  --warning: var(--rukh-warning, #98600e);
+  --error: var(--rukh-danger, #b33d45);
+  --radius-sm: var(--rukh-radius-sm, 9px);
+  --radius-md: var(--rukh-radius-md, 13px);
+  --radius-lg: var(--rukh-radius-lg, 18px);
+  --shadow-sm: var(--rukh-shadow-sm, 0 1px 2px rgba(25, 30, 24, .04));
+  --shadow-md: var(--rukh-shadow-md, 0 12px 36px rgba(25, 30, 24, .08));
+  font-family: var(--rukh-font-ui, system-ui, sans-serif);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  min-height: 100%;
+  height: 100%;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--rukh-bg, var(--bg));
+  color: var(--rukh-text, var(--text));
+  font-family: var(--rukh-font-ui, system-ui, sans-serif);
+  overflow: hidden;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button {
+  border: 0;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--rukh-accent);
+  outline-offset: 3px;
+}
+.app-shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.app-header {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 clamp(16px, 3vw, 40px);
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow-sm);
+  z-index: 5;
+}
+.brand-text {
+  display: grid;
+  gap: 2px;
+}
+.brand-text strong {
+  font-size: 1.35rem;
+  letter-spacing: -0.045em;
+}
+.brand-text span,
+.muted-text,
+.quiet-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.header-actions,
+.row,
+.review-actions,
+.editor-statusbar,
+.correction-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.header-wordcount {
+  color: var(--muted);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.button-primary,
+.button-secondary,
+.ghost-button,
+.text-button,
+.review-tab,
+.review-toggle {
+  min-height: 42px;
+  border-radius: 999px;
+  padding: 0 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.button-primary {
+  background: var(--primary);
+  color: white;
+}
+.button-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.button-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.button-secondary,
+.ghost-button {
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.button-secondary:hover,
+.ghost-button:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-soft);
+}
+.text-button {
+  background: transparent;
+  color: var(--primary);
+  padding: 0 8px;
+}
+.runtime-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  border-radius: 999px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+.runtime-chip--ok {
+  color: #166534;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+.runtime-chip--warn {
+  color: #92400e;
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+.runtime-chip--error {
+  color: #991b1b;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+.runtime-chip--info {
+  color: var(--rukh-accent);
+  background: var(--rukh-accent-soft);
+  border-color: var(--rukh-border-strong);
+}
+.runtime-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px clamp(16px, 3vw, 40px);
+  border-bottom: 1px solid var(--border);
+  background: #fffbeb;
+  color: #6b4e16;
+}

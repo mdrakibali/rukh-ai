@@ -18,8 +18,10 @@ def test_env_example_documents_local_runtime_and_origins() -> None:
 
 def test_frontend_source_omits_direct_hosted_model_calls() -> None:
     files_to_scan = [
-        Path("packages/writing-editor/src/WritingAssistant.tsx"),
-        Path("packages/writing-editor/src/lib/api.ts"),
+        *(
+            path for path in Path("packages/writing-editor/src").rglob("*.ts*")
+            if path.suffix in {".ts", ".tsx"} and ".test." not in path.name
+        ),
         Path("apps/chrome-extension/src/analyzer.ts"),
         Path("apps/chrome-extension/src/popup.ts"),
         Path("apps/chrome-extension/src/content.ts"),
