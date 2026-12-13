@@ -1,10 +1,10 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "./styles.css";
-import "../../editor/src/styles.css";
+import "@rukh/writing-editor/writing.css";
+import "@rukh/writing-editor/workspace.css";
 import WorkspaceShell from "./WorkspaceShell";
-import { ErrorBoundary } from "./components/ErrorBoundary";
-import { initializeRukhTheme } from "./lib/theme";
+import { ErrorBoundary } from "@rukh/design-system";
+import { initializeRukhTheme } from "@rukh/design-system";
 
 initializeRukhTheme();
 

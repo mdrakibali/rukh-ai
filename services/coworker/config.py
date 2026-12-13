@@ -441,7 +441,7 @@ class Settings:
 
     @property
     def chat_provider_configured(self) -> bool:
-        from services.api.shuddho_api.llm_provider import resolve_llm_config
+        from shared.llm.config import resolve_llm_config
         if self.chat_provider not in {"deepseek", "gemma"}:
             return False
         model = self.gemma_model if self.chat_provider == "gemma" else self.deepseek_model

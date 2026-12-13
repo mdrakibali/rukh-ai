@@ -9,7 +9,7 @@ from typing import Protocol
 import httpx
 from pydantic import ValidationError
 
-from services.api.shuddho_api.llm_deepseek import ResponseTooLarge, _post_review
+from shared.llm.deepseek_transport import ResponseTooLarge, post_deepseek_chat
 from .config import Settings
 from .content_generation import PROMPT_VERSION, build_content_messages
 from .errors import CoworkerError
@@ -110,7 +110,7 @@ class DeepSeekDraftModel:
         try:
             # Shares Part 1's bounded HTTP transport; the coworker has its own
             # structured contract, timeout and account/task budget.
-            response = await _post_review(payload, self.settings.deepseek_api_key, self.settings.model_timeout_seconds, self.transport)
+            response = await post_deepseek_chat(payload, self.settings.deepseek_api_key, self.settings.model_timeout_seconds, self.transport)
         except (TimeoutError, httpx.TimeoutException):
             raise DraftFailure("model_timeout", "The AI response timed out. Please retry with a shorter document.", retryable=True) from None
         except httpx.RequestError:

@@ -1,11 +1,11 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import "@rukh/design-system/tokens.css";
-import "../../web-editor/src/styles.css";
-import "./styles.css";
-import "../../web-editor/src/coworker/approved-design.css";
+import "@rukh/writing-editor/writing.css";
+import "@rukh/writing-editor/workspace.css";
+import "@rukh/coworker-ui/approved-design.css";
 import App from "./App";
-import { initializeRukhTheme } from "../../web-editor/src/lib/theme";
+import { initializeRukhTheme } from "@rukh/design-system";
 
 initializeRukhTheme();
 

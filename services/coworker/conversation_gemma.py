@@ -5,7 +5,7 @@ import asyncio
 
 import httpx
 
-from .conversation_replies import MAX_OUTPUT_BYTES, MAX_OUTPUT_TOKENS
+from .conversation_reply_limits import MAX_OUTPUT_BYTES, MAX_OUTPUT_TOKENS
 
 
 class GemmaReplyModel:

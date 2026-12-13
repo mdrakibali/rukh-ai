@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToString } from "react-dom/server.browser";
-import CoworkerApp from "../../coworker/src/App";
+import CoworkerApp from "@rukh/coworker-ui";
 
 test("Coworker navigation keeps the workspace directory, Fly and Writing Assistant reachable", () => {
   const html = renderToString(<CoworkerApp />);

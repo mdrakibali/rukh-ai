@@ -15,12 +15,9 @@
   "include": [
     "src",
     "../../shared/schemas/contracts.ts",
-    "../../shared/fixtures/bangla_samples.json",
-    "../web-editor/src"
+    "../../shared/fixtures/bangla_samples.json"
   ],
   "exclude": [
-    "test",
-    "../web-editor/src/**/*.test.ts",
-    "../web-editor/src/**/*.test.tsx"
+    "test"
   ]
 }

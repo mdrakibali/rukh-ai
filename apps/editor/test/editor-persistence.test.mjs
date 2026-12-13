@@ -8,7 +8,7 @@ import {
   readEditorDraft,
   sha256Hex,
   writeEditorDraft,
-} from "../src/persistence.mjs";
+} from "@rukh/writing-editor/persistence";
 
 function memoryStorage() {
   const values = new Map();

@@ -1,0 +1,28 @@
+{
+  "name": "@rukh/writing-editor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/EditorWorkspace.tsx",
+    "./persistence": "./src/persistence.mjs",
+    "./writing.css": "./src/writing.css",
+    "./workspace.css": "./src/workspace.css"
+  },
+  "dependencies": {
+    "@rukh/auth": "0.1.0",
+    "@rukh/coworker-client": "0.1.0",
+    "@rukh/coworker-ui": "0.1.0",
+    "@rukh/design-system": "0.1.0",
+    "@rukh/http": "0.1.0",
+    "@supabase/supabase-js": "^2.116.0",
+    "@tiptap/react": "^2.10.0",
+    "@tiptap/pm": "^2.27.2"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "react-dom": "^18.3.1"
+  }
+}

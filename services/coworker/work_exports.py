@@ -131,7 +131,7 @@ def render_work_artifacts(skill_id, draft, sources):
 
 
 def render_document(title: str, blocks: list[Block], language: str):
-    from .exports import RTL_LANGUAGES, font_for
+    from .export_typography import RTL_LANGUAGES, font_for
     from weasyprint import HTML
 
     rtl = language.split("-")[0].lower() in RTL_LANGUAGES

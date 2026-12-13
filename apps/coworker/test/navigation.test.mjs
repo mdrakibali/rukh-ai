@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { coworkerNavigation, getCoworkerView, getInitialCoworkerView, getInitialCoworkerViewFromLocation, getInitialConversationId } from "../src/navigation.mjs";
+import { coworkerNavigation, getCoworkerView, getInitialCoworkerView, getInitialCoworkerViewFromLocation, getInitialConversationId } from "@rukh/coworker-ui/navigation";
 
 test("Coworker navigation maps only implemented workspace surfaces", () => {
   const ids = coworkerNavigation.map(item => item.id);

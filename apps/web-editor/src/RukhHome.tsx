@@ -1,4 +1,4 @@
-import ThemeToggle from "./components/ThemeToggle";
+import { ThemeToggle } from "@rukh/design-system";
 
 type RukhHomeProps = { coworkerEnabled: boolean };
 

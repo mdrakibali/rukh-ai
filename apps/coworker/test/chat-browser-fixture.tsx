@@ -1,13 +1,13 @@
 // Synthetic API fixture for browser checks of the real workspace components.
 import React from "react";
 import { createRoot } from "react-dom/client";
-import CoworkerWorkspace from "../../web-editor/src/coworker/CoworkerWorkspace";
-import ThemeToggle from "../../web-editor/src/components/ThemeToggle";
-import { initializeRukhTheme } from "../../web-editor/src/lib/theme";
-import type { CoworkerClient, ConversationMessageRecord, ConversationRecord } from "../../web-editor/src/coworker/client";
+import CoworkerWorkspace from "../../../packages/coworker-ui/src/CoworkerWorkspace";
+import { ThemeToggle } from "@rukh/design-system";
+import { initializeRukhTheme } from "@rukh/design-system";
+import type { CoworkerClient, ConversationMessageRecord, ConversationRecord } from "@rukh/coworker-client";
 import "@rukh/design-system/tokens.css";
-import "../../web-editor/src/coworker/workspace.css";
-import "../src/styles.css";
+import "@rukh/coworker-ui/workspace.css";
+import "@rukh/coworker-ui/standalone.css";
 const conversations: ConversationRecord[] = [];
 const messages: ConversationMessageRecord[] = [];
 const client = {

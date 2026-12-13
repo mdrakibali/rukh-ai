@@ -350,6 +350,7 @@ stdio_bilingual_source = (
     'try:\n oracle.read_bytes()\nexcept OSError:\n pass\n'
     "else:\n raise AssertionError('selected oracle was readable')\n"
     "assert not Path('/worker/fly_stdio_profile.py').exists()\n"
+    "assert not Path('/worker/fly_stdio_contract.py').exists()\n"
     "assert not Path('/proc/1/environ').exists()\n"
     "sys.stdout.write(render(sys.stdin.read(), Path('data/suffix.txt').read_text(encoding='utf-8')))\n"
 )

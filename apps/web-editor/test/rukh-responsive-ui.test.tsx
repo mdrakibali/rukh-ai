@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToString } from "react-dom/server.browser";
-import ThemeToggle from "../src/components/ThemeToggle";
-import { initializeRukhTheme, saveRukhTheme } from "../src/lib/theme";
-import ConversationWorkspace from "../src/coworker/ConversationWorkspace";
-import CoworkerEntry from "../src/coworker/CoworkerEntry";
-import WorkspaceNavigation from "../src/coworker/WorkspaceNavigation";
-import type { CoworkerClient } from "../src/coworker/client";
-import Editor from "../../editor/src/App";
+import { ThemeToggle } from "@rukh/design-system";
+import { initializeRukhTheme, saveRukhTheme } from "@rukh/design-system";
+import ConversationWorkspace from "../../../packages/coworker-ui/src/ConversationWorkspace";
+import CoworkerEntry from "../../../packages/coworker-ui/src/CoworkerEntry";
+import WorkspaceNavigation from "@rukh/coworker-ui/WorkspaceNavigation";
+import type { CoworkerClient } from "@rukh/coworker-client";
+import Editor from "@rukh/writing-editor";
 
 test("shared theme toggle exposes a labelled, keyboard-operable theme state", () => {
   const html = renderToString(<ThemeToggle />);

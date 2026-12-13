@@ -8,7 +8,7 @@ import time
 import httpx
 from pydantic import ValidationError
 
-from services.api.shuddho_api.llm_deepseek import ResponseTooLarge, _post_review
+from shared.llm.deepseek_transport import ResponseTooLarge, post_deepseek_chat
 from .agent_schemas import AgentPlannerProposal, AgentV3Decision
 from .approval_boundary import assert_model_action_proposals, assert_model_tool_surface
 from .config import Settings
@@ -180,7 +180,7 @@ class DeepSeekAgentPlanner:
             "max_tokens": self.settings.agent_planner_max_output_tokens,
         }
         try:
-            response = await _post_review(
+            response = await post_deepseek_chat(
                 payload,
                 self.settings.deepseek_api_key,
                 self.settings.model_timeout_seconds,
@@ -240,7 +240,7 @@ class DeepSeekAgentPlanner:
             "max_tokens": min(TASK_BRIEF_MAX_OUTPUT_TOKENS, self.settings.agent_planner_max_output_tokens),
         }
         try:
-            response = await _post_review(payload, self.settings.deepseek_api_key,
+            response = await post_deepseek_chat(payload, self.settings.deepseek_api_key,
                                           self.settings.model_timeout_seconds, self.transport)
         except (TimeoutError, httpx.TimeoutException):
             raise PlannerFailure("planner_timeout", "Task brief proposal timed out.", retryable=True) from None
@@ -300,7 +300,7 @@ class DeepSeekAgentPlanner:
             "max_tokens": min(1200, self.settings.agent_planner_max_output_tokens),
         }
         try:
-            response = await _post_review(
+            response = await post_deepseek_chat(
                 payload, self.settings.deepseek_api_key,
                 self.settings.model_timeout_seconds, self.transport,
             )
@@ -391,7 +391,7 @@ class DeepSeekAgentPlanner:
             "max_tokens": self.settings.fly_model_max_output_tokens,
         }
         try:
-            response = await _post_review(
+            response = await post_deepseek_chat(
                 payload,
                 self.settings.deepseek_api_key,
                 self.settings.model_timeout_seconds,
@@ -472,7 +472,7 @@ class DeepSeekAgentPlanner:
             "max_tokens": self.settings.agent_planner_max_output_tokens,
         }
         try:
-            response = await _post_review(payload, self.settings.deepseek_api_key,
+            response = await post_deepseek_chat(payload, self.settings.deepseek_api_key,
                                           self.settings.model_timeout_seconds, self.transport)
         except (TimeoutError, httpx.TimeoutException):
             raise PlannerFailure("planner_timeout", "The planner timed out.", retryable=True) from None

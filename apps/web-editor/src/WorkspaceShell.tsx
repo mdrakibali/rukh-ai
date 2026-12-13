@@ -2,15 +2,15 @@ import { lazy, Suspense } from "react";
 import RukhHome from "./RukhHome";
 import "./rukh-home.css";
 import { getWorkspaceAppRoute } from "./appRoutes.mjs";
-import "./coworker/workspace.css";
-import "./coworker/coworker-entry.css";
-import "../../coworker/src/styles.css";
-import "../../../packages/design-system/src/tokens.css";
+import "@rukh/coworker-ui/workspace.css";
+import "@rukh/coworker-ui/coworker-entry.css";
+import "@rukh/coworker-ui/standalone.css";
+import "@rukh/design-system/tokens.css";
 
-import "./coworker/approved-design.css";
+import "@rukh/coworker-ui/approved-design.css";
 
-const CoworkerStandalone = lazy(() => import("../../coworker/src/App"));
-const WritingStandalone = lazy(() => import("../../editor/src/App"));
+const CoworkerStandalone = lazy(() => import("@rukh/coworker-ui"));
+const WritingStandalone = lazy(() => import("@rukh/writing-editor"));
 
 export default function WorkspaceShell() {
   const coworkerEnabled = import.meta.env.VITE_COWORKER_ENABLED !== "false";

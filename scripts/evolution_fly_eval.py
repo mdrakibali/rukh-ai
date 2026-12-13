@@ -12,7 +12,7 @@ import hashlib
 import re
 from typing import Collection, Sequence
 
-from scripts.fly_stdio_profile import (
+from shared.fly_stdio_contract import (
     EXECUTOR_CONTRACT, PROFILE, canonical_bytes, parse_stdio_plan, validate_stdio_receipt,
 )
 

@@ -111,7 +111,7 @@ class FlyRepositoryTestRequest(BaseModel):
 
     @model_validator(mode="after")
     def exact_profile_input(self):
-        from scripts.fly_stdio_profile import safe_path
+        from shared.fly_stdio_contract import safe_path
 
         if self.profile == "python_stdio_v1":
             if not safe_path(self.case_manifest_path):

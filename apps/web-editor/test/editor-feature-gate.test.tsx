@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToString } from "react-dom/server.browser";
-import Editor from "../../editor/src/App";
+import Editor from "@rukh/writing-editor";
 
 test("Editor remains usable while Coworker integration is disabled", () => {
   const html = renderToString(<Editor />);

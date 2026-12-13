@@ -1,13 +1,13 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import "@rukh/design-system/tokens.css";
-import "../../web-editor/src/coworker/workspace.css";
-import "../../web-editor/src/coworker/coworker-entry.css";
-import "./styles.css";
+import "@rukh/coworker-ui/workspace.css";
+import "@rukh/coworker-ui/coworker-entry.css";
+import "@rukh/coworker-ui/standalone.css";
 import App from "./App";
-import { initializeRukhTheme } from "../../web-editor/src/lib/theme";
+import { initializeRukhTheme } from "@rukh/design-system";
 
-import "../../web-editor/src/coworker/approved-design.css";
+import "@rukh/coworker-ui/approved-design.css";
 
 initializeRukhTheme();
 

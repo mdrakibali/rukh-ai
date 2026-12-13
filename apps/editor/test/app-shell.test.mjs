@@ -25,15 +25,16 @@ test("Editor standalone app entry resolves every local module and stylesheet", (
   const entry = resolve(sourceRoot, "main.tsx");
   const app = resolve(sourceRoot, "App.tsx");
   assert.ok(existsSync(app), "Standalone app must provide src/App.tsx");
-  assert.ok(existsSync(resolve(sourceRoot, "styles.css")), "Standalone app must provide src/styles.css");
+  assert.ok(existsSync(fileURLToPath(import.meta.resolve("@rukh/writing-editor/workspace.css"))), "Workspace package must export its stylesheet");
   assertRelativeImportsResolve(entry);
   assertRelativeImportsResolve(app);
+  assertRelativeImportsResolve(fileURLToPath(import.meta.resolve("@rukh/writing-editor")));
   assert.match(readFileSync(app, "utf8"), /export\s+default/);
 });
 
 
 test("Writing Assistant exposes a document-library landing page with real document actions", () => {
-  const app = readFileSync(resolve(sourceRoot, "App.tsx"), "utf8");
+  const app = readFileSync(fileURLToPath(import.meta.resolve("@rukh/writing-editor")), "utf8");
   assert.match(app, /Documents/);
   assert.match(app, /New document/);
   assert.match(app, /Upload file/);
@@ -47,7 +48,7 @@ test("Writing Assistant exposes a document-library landing page with real docume
 });
 
 test("Writing Assistant document cards use responsive Rukh theme tokens", () => {
-  const css = readFileSync(resolve(sourceRoot, "styles.css"), "utf8");
+  const css = readFileSync(fileURLToPath(import.meta.resolve("@rukh/writing-editor/workspace.css")), "utf8");
   assert.match(css, /\.rukh-document-dashboard/);
   assert.match(css, /\.rukh-document-dashboard\s*\{[^}]*grid-area:\s*canvas/s);
   assert.match(css, /\.rukh-document-card/);

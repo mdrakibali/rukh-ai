@@ -17,7 +17,7 @@
     "dev": "sh -c 'npm run dev:python-api & npm run dev:web-editor & wait'",
     "dev:api": "npm run dev --workspace @shuddho/api",
     "build": "npm run build --workspace @shuddho/shared && npm run build --workspace @shuddho/config --if-present && npm run build --workspace @shuddho/observability --if-present && npm run build --workspace @shuddho/nlp && npm run build --workspaces --if-present",
-    "test": "node --test scripts/test-production-api.test.mjs scripts/vite-dev-server-security.test.mjs && npm run build --workspace @shuddho/shared && npm run test --workspaces --if-present",
+    "test": "node --test scripts/test-production-api.test.mjs scripts/vite-dev-server-security.test.mjs scripts/workspace_boundaries.test.mjs && npm run build --workspace @shuddho/shared && npm run test --workspaces --if-present",
     "build:web-editor": "npm run build --workspace @shuddho/web-editor",
     "build:extension": "npm run build --workspace apps/chrome-extension",
     "dev:web-editor": "npm run dev --workspace @shuddho/web-editor",
@@ -28,5 +28,12 @@
     "dev:editor": "npm run dev --workspace @rukh/editor",
     "build:coworker": "npm run build --workspace @rukh/coworker",
     "build:editor": "npm run build --workspace @rukh/editor"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "playwright": "^1.62.1"
   }
 }

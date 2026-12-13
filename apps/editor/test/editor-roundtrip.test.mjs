@@ -6,6 +6,8 @@ import { build } from "esbuild";
 const output = fileURLToPath(new URL("../.test-dist/roundtrip.mjs", import.meta.url));
 await mkdir(fileURLToPath(new URL("../.test-dist", import.meta.url)), { recursive: true });
 await build({
+  tsconfig: fileURLToPath(new URL("../tsconfig.json", import.meta.url)),
+  jsx: "automatic",
   entryPoints: [fileURLToPath(new URL("./editor-roundtrip.cases.tsx", import.meta.url))],
   outfile: output, bundle: true, platform: "node", format: "esm", target: "node22",
   external: ["react", "react-dom/*", "react-test-renderer"],

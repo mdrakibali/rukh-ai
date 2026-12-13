@@ -16,7 +16,7 @@ description: Implement, debug, or refactor Rukh AI Python services and FastAPI e
 
 ## Workflow
 
-1. **Inspect contract & caller**: Read the existing FastAPI route, Pydantic request/response models, `apps/web-editor/src/lib/api.ts` (or `coworker/client.ts`), and `tests/test_api_app.py`.
+1. **Inspect contract & caller**: Read the existing FastAPI route, Pydantic request/response models, `packages/writing-editor/src/lib/api.ts` (or `packages/coworker-client/src/client.ts`), and `tests/test_api_app.py`.
 2. **Preserve thin handlers**: Place business rules in service/repository modules (`Container` dependencies for coworker; `AnalysisPipeline` / `llm_provider` for writing) and keep routes strictly for validation, auth (`require_principal` for `/api/v1`), and status mapping.
 3. **Guard lightweight profile**: Verify no top-level imports pull `torch`, `sentencepiece`, or optional `coworker` wheels into `services/api` when `SHUDDHO_COWORKER_ENABLED=false`.
 4. **Verify failure paths**: Ensure `/api/check` returns complete diagnostics and warnings on AI timeout/failure without masking errors or dropping local suggestions; ensure `/health` remains fast liveness-only.

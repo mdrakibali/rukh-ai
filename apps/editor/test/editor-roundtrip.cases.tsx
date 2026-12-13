@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import React from "react";
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import Editor from "../src/App";
-import { CoworkerClient, WorkspaceError } from "../../web-editor/src/coworker/client";
+import { CoworkerClient, WorkspaceError } from "@rukh/coworker-client";
 
 const projectId = "00000000-0000-4000-8000-000000000002";
 const conversationId = "00000000-0000-4000-8000-000000000003";

@@ -8,5 +8,10 @@
     "./tokens.css": "./src/tokens.css"
   },
   "types": "./src/index.ts",
-  "sideEffects": ["./src/tokens.css"]
+  "sideEffects": [
+    "./src/tokens.css"
+  ],
+  "peerDependencies": {
+    "react": "^18.3.1"
+  }
 }

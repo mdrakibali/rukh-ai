@@ -7,7 +7,7 @@ import time
 import httpx
 from pydantic import ValidationError
 
-from services.api.shuddho_api.llm_deepseek import ResponseTooLarge, _post_review
+from shared.llm.deepseek_transport import ResponseTooLarge, post_deepseek_chat
 
 from .config import Settings
 from .errors import CoworkerError
@@ -95,7 +95,7 @@ class NegotiationProposalModel:
         }
         started = time.monotonic()
         try:
-            response = await _post_review(
+            response = await post_deepseek_chat(
                 payload,
                 self.settings.deepseek_api_key,
                 self.settings.model_timeout_seconds,

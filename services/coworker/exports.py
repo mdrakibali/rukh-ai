@@ -19,7 +19,7 @@ from .schemas import AnyDraft, DraftPackage
 from .skills import SkillId, artifact_filenames
 from .errors import CoworkerError
 
-RTL_LANGUAGES = {"ar", "fa", "he", "ur", "ps", "dv"}
+from .export_typography import RTL_LANGUAGES, font_for
 
 
 def validate_day6_exports(skill_id, draft, outputs, *, expected_sources):
@@ -320,13 +320,6 @@ def render_in_subprocess(draft: AnyDraft, sources: list[dict], *, skill_id: Skil
             return outputs
         except (subprocess.TimeoutExpired, ValueError, OSError, TypeError):
             raise CoworkerError("export_failed", "The file export could not finish. Try a shorter draft.", 422) from None
-
-
-def font_for(language):
-    root = language.split("-")[0].lower()
-    return {"bn": "Noto Sans Bengali", "hi": "Noto Sans Devanagari", "ar": "Noto Sans Arabic",
-            "fa": "Noto Sans Arabic", "ur": "Noto Sans Arabic", "he": "Noto Sans Hebrew",
-            "zh": "Noto Sans CJK SC", "ja": "Noto Sans CJK JP", "ko": "Noto Sans CJK KR"}.get(root, "Noto Sans")
 
 
 def render_artifacts(draft: DraftPackage, sources: list[dict]) -> list[tuple[str, str, bytes]]:

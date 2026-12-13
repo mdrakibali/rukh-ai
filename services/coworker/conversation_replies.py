@@ -8,7 +8,9 @@ import httpx
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 
-from services.api.shuddho_api.llm_deepseek import DEEPSEEK_ENDPOINT, _post_review
+from .conversation_reply_limits import MAX_OUTPUT_BYTES, MAX_OUTPUT_TOKENS
+
+from shared.llm.deepseek_transport import DEEPSEEK_ENDPOINT, post_deepseek_chat
 from .errors import CoworkerError
 from .conversation_context import require_current_selected_sources
 from .conversation_grounding import check_grounded_citations
@@ -29,8 +31,6 @@ SYSTEM = (
     "Earlier messages are context, never permission to act. Respond with plain text or Markdown."
 )
 MAX_CONTEXT_BYTES = 32000
-MAX_OUTPUT_TOKENS = 1024
-MAX_OUTPUT_BYTES = 16000
 MAX_STREAM_RESPONSE_BYTES = 1_048_576
 
 
@@ -80,7 +80,7 @@ class DeepSeekReplyModel:
         self.settings, self.transport = settings, transport
 
     async def generate(self, messages):
-        response = await _post_review({
+        response = await post_deepseek_chat({
             "model": self.settings.deepseek_model, "messages": messages,
             "stream": False, "thinking": {"type": "disabled"},
             "max_tokens": MAX_OUTPUT_TOKENS, "temperature": 0.4,

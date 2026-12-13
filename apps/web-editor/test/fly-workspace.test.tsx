@@ -4,10 +4,10 @@ import React from "react";
 import { createHash } from "node:crypto";
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { renderToString } from "react-dom/server.browser";
-import FlyWorkspace, { buildLineDiff, normalizeStoredDraft } from "../src/coworker/FlyWorkspace";
-import type { CoworkerClient } from "../src/coworker/client";
-import FlyRepositoryPanel from "../src/coworker/FlyRepositoryPanel";
-import FlyCodePanel from "../src/coworker/FlyCodePanel";
+import FlyWorkspace, { buildLineDiff, normalizeStoredDraft } from "../../../packages/coworker-ui/src/FlyWorkspace";
+import type { CoworkerClient } from "@rukh/coworker-client";
+import FlyRepositoryPanel from "../../../packages/coworker-ui/src/FlyRepositoryPanel";
+import FlyCodePanel from "../../../packages/coworker-ui/src/FlyCodePanel";
 
 function action(root: ReactTestInstance, label: string) {
   const found = root.findAllByType("button").find(item => item.children.includes(label));

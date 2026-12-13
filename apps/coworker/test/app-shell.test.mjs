@@ -25,8 +25,9 @@ test("Coworker standalone app entry resolves every local module and stylesheet",
   const entry = resolve(sourceRoot, "main.tsx");
   const app = resolve(sourceRoot, "App.tsx");
   assert.ok(existsSync(app), "Standalone app must provide src/App.tsx");
-  assert.ok(existsSync(resolve(sourceRoot, "styles.css")), "Standalone app must provide src/styles.css");
+  assert.ok(existsSync(fileURLToPath(import.meta.resolve("@rukh/coworker-ui/standalone.css"))), "Workspace package must export its stylesheet");
   assertRelativeImportsResolve(entry);
   assertRelativeImportsResolve(app);
+  assertRelativeImportsResolve(fileURLToPath(import.meta.resolve("@rukh/coworker-ui")));
   assert.match(readFileSync(app, "utf8"), /export\s+default/);
 });

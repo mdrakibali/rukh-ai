@@ -12,7 +12,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from sqlalchemy import func, or_, select
 
-from scripts.fly_stdio_profile import (
+from shared.fly_stdio_contract import (
     EXECUTOR_CONTRACT as STDIO_EXECUTOR_CONTRACT, PROFILE as STDIO_PROFILE,
     canonical_bytes, parse_stdio_plan, validate_stdio_receipt,
 )

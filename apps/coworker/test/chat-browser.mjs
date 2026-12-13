@@ -10,7 +10,8 @@ import { chromium } from "playwright";
 
 const output = await mkdtemp(join(tmpdir(), "rukh-chat-browser-"));
 await mkdir(join(output, "screenshots"));
-await build({ entryPoints: ["apps/coworker/test/chat-browser-fixture.tsx"], bundle: true,
+await build({
+    jsx: "automatic", entryPoints: ["apps/coworker/test/chat-browser-fixture.tsx"], bundle: true,
   outfile: join(output, "index.js"), platform: "browser", format: "esm", jsx: "automatic",
   define: { "import.meta.env": "{}", "process.env.NODE_ENV": '"production"' } });
 await writeFile(join(output, "index.html"), '<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/index.css"><div id="root"></div><script type="module" src="/index.js"></script></html>');

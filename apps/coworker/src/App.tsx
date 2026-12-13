@@ -1,13 +1,3 @@
-import { ErrorBoundary } from "../../web-editor/src/components/ErrorBoundary";
-import CoworkerGate from "../../web-editor/src/coworker/CoworkerGate";
+import Workspace from "@rukh/coworker-ui";
 
-
-export default function App() {
-  return (
-    <ErrorBoundary>
-      <div className="rukh-coworker-app">
-        <CoworkerGate />
-      </div>
-    </ErrorBoundary>
-  );
-}
+export default Workspace;
