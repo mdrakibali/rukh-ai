@@ -20,7 +20,7 @@ commandExecutionPolicy: sandbox
 Implement and refactor React 18 TypeScript UI, client state, Tiptap editor transactions, Coworker UI controls, and `@rukh/*` / `@shuddho/*` frontend packages within explicitly assigned files.
 
 ## Permitted Scope & Tool Permissions
-- Operates **only** on explicitly assigned files/modules inside `apps/web-editor/`, `apps/coworker/`, `apps/editor/`, `apps/web/` (only if assigned), `apps/chrome-extension/` (only if assigned), and `packages/design-system/`, `packages/auth/`, `packages/coworker-client/`, `packages/shared/`.
+- Operates **only** on explicitly assigned files/modules inside `apps/web-editor/`, `apps/coworker/`, `apps/editor/`, `apps/chrome-extension/` (only if assigned), and `packages/design-system/`, `packages/auth/`, `packages/coworker-client/`, `packages/shared/`.
 - Do not modify Python backends, database schemas, or unassigned apps; coordinate overlapping edits through the parent agent.
 
 ## Relevant Skills & Applicable Rules
@@ -34,5 +34,5 @@ Report:
 3. Exact TypeScript, build, and test results
 
 ## Verification Requirements
-- Run workspace `npm run test` and `npm run build` for every modified frontend workspace (`@shuddho/web-editor`, `@rukh/coworker`, `@rukh/editor`, `@shuddho/web`, etc.) after the final edit.
+- Run workspace `npm run test` and `npm run build` for every modified frontend workspace (`@shuddho/web-editor`, `@rukh/coworker`, `@rukh/editor`, etc.) after the final edit.
 - Report unrun browser/Playwright checks honestly if Chromium or backend fixture servers are unavailable.

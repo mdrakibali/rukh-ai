@@ -1,6 +1,6 @@
 ---
 name: react-vite
-description: Develop, debug, or refactor Rukh AI React 18 TypeScript frontends (`apps/web-editor`, `apps/coworker`, `apps/editor`, `@rukh/*`). Use for editor UI, Coworker views, Tiptap suggestion transactions, AbortController/timeout handling, and design-token compliance; do not use for Python FastAPI code (`python-fastapi`) or legacy Next.js `apps/web` unless specifically requested.
+description: Develop, debug, or refactor Rukh AI React 18 TypeScript frontends (`apps/web-editor`, `apps/coworker`, `apps/editor`, `@rukh/*`). Use for editor UI, Coworker views, Tiptap suggestion transactions, AbortController/timeout handling, and design-token compliance; do not use for Python FastAPI code (`python-fastapi`).
 ---
 
 # React & Vite Frontend Engineering
@@ -16,7 +16,7 @@ description: Develop, debug, or refactor Rukh AI React 18 TypeScript frontends (
 
 ## Workflow
 
-1. **Verify target app & package boundaries**: Confirm whether the task affects `apps/web-editor` (production shell), `apps/coworker`/`apps/editor` (split apps), or `@rukh/*`/`@shuddho/shared`. Keep `apps/web` (React 19) separate.
+1. **Verify target app & package boundaries**: Confirm whether the task affects `apps/web-editor` (production shell), `apps/coworker`/`apps/editor` (split apps), or `@rukh/*`/`@shuddho/shared`.
 2. **Preserve UX & safety invariants**:
    - Writing editor: preserve Deep AI Review trigger, debounced local check, `AbortController` cancellation for stale requests, explicit AI status chips, UTF-16 span safety & empty-string deletion, apply/dismiss/accept-all, and diagnostics panel.
    - Coworker UI: preserve explicit user dispatch/approval controls, idempotent request keys, snapshot guards against stale A–B–A responses, and token-free URLs.

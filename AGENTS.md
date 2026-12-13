@@ -7,7 +7,7 @@
 - **Canonical repository**: `https://github.com/mdrakibali/rukh-ai` (`mdrakibali/rukh-ai`).
 - **Active primary frontend**: `apps/web-editor` (`@shuddho/web-editor`, React 18, Vite 6, TypeScript, Tiptap), deployed to Vercel with `/backend/*` proxy rewrites (`vercel.json`).
 - **Split standalone frontends**: `apps/coworker` (`@rukh/coworker`) and `apps/editor` (`@rukh/editor`), sharing `@rukh/design-system`, `@rukh/auth`, and `@rukh/coworker-client`.
-- **Legacy/secondary JS surfaces**: `apps/web` (`@shuddho/web`, Next.js 15 / React 19, tested in CI), `apps/api` (`@shuddho/api`, Node TS gateway), and `apps/chrome-extension`.
+- **Legacy/secondary JS surfaces**: `apps/api` (`@shuddho/api`, Node TS gateway) and `apps/chrome-extension`. (`apps/web` was retired in Phase 03.)
 - **Active backend API**: FastAPI in [services/api/shuddho_api/app.py](services/api/shuddho_api/app.py), orchestrating deterministic Bangla pipelines (`normalizer`, `rules`, `spell`, `analysis`, `suggestion_manager`, `feedback`) and conditionally mounting the authenticated Coworker router ([services/coworker/api.py](services/coworker/api.py) under `/api/v1`) when `SHUDDHO_COWORKER_ENABLED=true`.
 - **Coworker runtime**: PostgreSQL (`shuddho_coworker` schema, `cw_*` tables, Alembic migrations `0001`–`0073`), Supabase JWKS auth, private S3 object storage, Temporal workflows/workers (`services/coworker/workflow.py`, `worker.py`), and isolated browser/sandbox workers (`scripts/browser_worker.mjs`, `scripts/sandbox_worker.py`).
 - **Optional ML**: `ml/` (PyTorch/SentencePiece detector & corrector) is offline/opt-in; production runs lightweight without `.[ml]`.

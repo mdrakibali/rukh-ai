@@ -12,7 +12,7 @@ description: "Core Rukh AI project identity, active vs legacy surfaces, and sour
 - **Primary production/staging editor**: `apps/web-editor` (React 18, Vite 6, TypeScript, Tiptap), deployed to Vercel with `/backend/*` proxy rewrites.
 - **Standalone split frontends**: `apps/coworker` (`@rukh/coworker`) and `apps/editor` (`@rukh/editor`), sharing `@rukh/auth`, `@rukh/coworker-client`, and `@rukh/design-system`.
 - **Primary backend API**: FastAPI in `services/api/shuddho_api/app.py` (writing endpoints + conditionally mounted `services/coworker/api.py` under `/api/v1`), deployed on Render with `services/coworker/worker.py` (Temporal) and `scripts/sandbox_worker.py` / `scripts/browser_worker.mjs` (isolated workers).
-- **Secondary / legacy surfaces**: `apps/web` (`@shuddho/web`, Next.js 15 / React 19), `apps/api` (`@shuddho/api`, Node TS gateway), and `apps/chrome-extension` (`@shuddho/chrome-extension`). Keep them working where tested by CI (`apps/web` and root `npm test`), but do not treat them as the active production editor or backend authority.
+- **Secondary / legacy surfaces**: `apps/api` (`@shuddho/api`, Node TS gateway) and `apps/chrome-extension` (`@shuddho/chrome-extension`). Keep `apps/api` working where tested by root `npm test` and consumed by `apps/chrome-extension`, without treating it as the active production backend authority. (`apps/web` was retired in Phase 03.)
 
 ## Source-Truth Discipline
 

@@ -154,7 +154,6 @@ def test_root_workspace_includes_gateway_web_and_packages() -> None:
     root_package = json.loads(Path("package.json").read_text(encoding="utf-8"))
 
     assert root_package["workspaces"] == [
-        "apps/web",
         "apps/api",
         "apps/web-editor",
         "apps/coworker",
