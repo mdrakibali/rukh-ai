@@ -10,7 +10,8 @@
 | --- | --- | --- | --- |
 | **01** | Agent Engineering Setup | **COMPLETED** (2026-12-13) | Rules, skills, subagents, `AGENTS.md`, and `docs/engineering/` established and validated; zero app files modified. |
 | **02** | Full Repository Audit | **COMPLETED** (2026-12-13) | 14 audit reports under `docs/engineering/audit/`, 9 native subagent runs, and offline verification baseline recorded. |
-| **03** | Safe Cleanup | `NOT_STARTED` | Ready for explicit authorization; backlog in [audit/13-CLEANUP-REFACTOR-BACKLOG.md](audit/13-CLEANUP-REFACTOR-BACKLOG.md). |
+| **03A** | Security Hardening, Agent Config & Test Baseline | **COMPLETED** (2026-12-13) | `SEC-01`, `CFG-01`..`CFG-03`, `TST-04` fixed; `npm ci` + full JS/TS `npm test` & `npm run build` baseline green. |
+| **03B** | Safe Cleanup | `NOT_STARTED` | Ready for explicit authorization; Python `DC-02`/`DEP-02` items remain gated on `uv` / `pytest`. |
 | **04** | Monorepo Architecture Refactoring | `NOT_STARTED` | — |
 | **05** | Python Backend Refactoring | `NOT_STARTED` | — |
 | **06** | Frontend Refactoring | `NOT_STARTED` | — |
@@ -68,4 +69,25 @@ Completed on 2026-12-13 (see below).
 - **Git baseline:** `main` at `cea2c21` tracking `origin/main` (`git@github.com:mdrakibali/rukh-ai.git`); two pre-existing local edits in `.agents/skills/shuddho-engineering/` remain untouched.
 
 ### Recommended Next Step (Phase 03)
-Wait for explicit user authorization, then execute **Phase 03 — Safe Cleanup** starting with low-risk items in [audit/13-CLEANUP-REFACTOR-BACKLOG.md](audit/13-CLEANUP-REFACTOR-BACKLOG.md) (after resolving `SEC-01` and `TST-05` / installing `uv` + `npm ci` for full test verification).
+Completed Phase **03A** on 2026-12-13 (see below).
+
+---
+
+## Phase 03A — Security Hardening, Agent Configuration & Test Baseline (2026-12-13)
+
+### Deliverables & Changes
+- [cleanup/03A-SECURITY-AND-CONFIGURATION.md](cleanup/03A-SECURITY-AND-CONFIGURATION.md) — Resolution ledger for `SEC-01`, `CFG-01`, `CFG-02`, `CFG-03`
+- [cleanup/03A-TEST-BASELINE.md](cleanup/03A-TEST-BASELINE.md) — `npm ci` installation log, measured JS/TS + Python baseline, and `TST-04`/`TST-05` CI status
+- **Fixes Applied:**
+  - `SEC-01`: Disabled `.github/workflows/claude.yml` by default (`if: false`, `permissions: contents: read`), added re-enablement prerequisites, and added [tests/test_claude_workflow_security.py](../../tests/test_claude_workflow_security.py).
+  - `CFG-01`: Removed `**/apps/api/**/*.ts` from `.agents/rules/05-fastapi.md`.
+  - `CFG-02`: Renamed `.agents/agents/code-reviewer.md` -> `rukh-code-reviewer.md` and updated `AGENTS.md`.
+  - `CFG-03`: Removed `run_command` from the 4 read-only agents (`architect`, `codebase-auditor`, `rukh-code-reviewer`, `security-reviewer`), keeping `run_command` on `verifier`.
+  - `TST-04`: Added `services/api/shuddho_api/llm_deepseek.py` to `.github/workflows/ci.yml` `py_compile`; kept `TST-05` (`governance-audit` on `rumman52/Shuddho`) pending native ruleset/app secret setup on `mdrakibali/rukh-ai`.
+
+### Baseline Summary
+- **Node.js (`npm ci`):** `189` packages added (`0` vulnerabilities); `npm test` and `npm run build` passed across all 10 workspaces (`0` failed, `0` skipped).
+- **Python / Blocked:** `py_compile`, `unittest tests/test_claude_workflow_security.py` (2/2), and `scripts.release_contract_check` passed; `uv` / `.venv` / `pytest` (276 test files) and Postgres/Temporal/Docker suites remain blocked until `uv` is installed.
+
+### Recommended Next Step (Phase 03B)
+Wait for explicit user authorization, then execute **Phase 03B — Safe Cleanup** (`DC-01`, `DC-03` immediately verifiable with `npm test`/`npm run build`; `DC-02`/`DEP-02` after `uv` is available).
