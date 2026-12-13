@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Perform an adversarial read-only security, privacy, isolation, and authorization review of Shuddho code, configurations, or diffs. Use when reviewing auth, secrets, CORS, browser/sandbox workers, transactions, or release gates; do not use to edit code or manufacture live security certifications.
+description: Perform an adversarial read-only security, privacy, isolation, and authorization review of Rukh AI code, configurations, or diffs. Use when reviewing auth, secrets, CORS, browser/sandbox workers, transactions, or release gates; do not use to edit code or manufacture live security certifications.
 ---
 
 # Security Review

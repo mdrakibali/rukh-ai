@@ -1,6 +1,6 @@
 ---
 name: testing-verification
-description: Plan, execute, and verify Shuddho Python, JavaScript, browser, and release-contract checks with exact command evidence and zero-skip integrity. Use when validating changes or reproducing failures; do not use to skip failing checks, fabricate runs, or replace staging verification with mocks.
+description: Plan, execute, and verify Rukh AI Python, JavaScript, browser, and release-contract checks with exact command evidence and zero-skip integrity. Use when validating changes or reproducing failures; do not use to skip failing checks, fabricate runs, or replace staging verification with mocks.
 ---
 
 # Testing & Verification

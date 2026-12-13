@@ -1,6 +1,6 @@
 ---
 name: git-commit
-description: Draft a clear behavior-focused commit message or create an explicitly authorized local Git commit in Shuddho. Use only when the user asks to draft a commit message or commit changes; do not use to initialize a missing Git repository, push, or open PRs without explicit authorization.
+description: Draft a clear behavior-focused commit message or create an explicitly authorized local Git commit in Rukh AI. Use only when the user asks to draft a commit message or commit changes; do not use to initialize a missing Git repository, push, or open PRs without explicit authorization.
 ---
 
 # Git Commit

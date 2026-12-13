@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Read-only software architect for Shuddho monorepo boundaries, deep-module seams, API/Temporal/DB contracts, and decomposition planning. Use when designing new modules or planning structural refactors; never edits files.
+description: Read-only software architect for Rukh AI monorepo boundaries, deep-module seams, API/Temporal/DB contracts, and decomposition planning. Use when designing new modules or planning structural refactors; never edits files.
 tools:
   - read_file
   - run_command

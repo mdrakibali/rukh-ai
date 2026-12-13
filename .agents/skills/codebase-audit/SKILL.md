@@ -1,6 +1,6 @@
 ---
 name: codebase-audit
-description: Perform an evidence-backed read-only audit of Shuddho monorepo modules, boundaries, dead code, file sizes, risks, and technical debt. Use for Phase 02 audits or scoped architecture/quality investigations; do not use for editing code (use safe-refactoring) or Coworker roadmap feature delivery (use shuddho-engineering).
+description: Perform an evidence-backed read-only audit of Rukh AI monorepo modules, boundaries, dead code, file sizes, risks, and technical debt. Use for Phase 02 audits or scoped architecture/quality investigations; do not use for editing code (use safe-refactoring) or Coworker roadmap feature delivery (use shuddho-engineering).
 ---
 
 # Codebase Audit

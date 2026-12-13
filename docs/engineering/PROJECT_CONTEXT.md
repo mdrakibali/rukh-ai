@@ -1,7 +1,8 @@
-# Shuddho / Rukh AI — Engineering Project Context
+# Rukh AI — Engineering Project Context
 
 **Snapshot date:** 2026-12-13  
-**Workspace status:** Started as an extracted directory snapshot without `.git` metadata; a commitless local `.git` index (`master`, no commits, no remote) appeared externally mid-session during Phase 01 (`2026-12-13 13:27 +06:00`). No prior commit history, branches, or GitHub remote exist locally.  
+**Canonical repository:** `https://github.com/mdrakibali/rukh-ai` (`mdrakibali/rukh-ai`)  
+**Workspace status:** Local Git branch `main` tracking `origin/main` (`git@github.com:mdrakibali/rukh-ai.git`); baseline commits `d637b7c` and `17cf464`. Legacy Python packages (`shuddho_api`, `shuddho_coworker`, etc.), env vars (`SHUDDHO_*`), DB schemas, and Temporal workflows retain their existing identifiers for compatibility.  
 **Purpose:** Ground engineering refactoring and auditing work in verified source truth, distinct from `docs/coworker-roadmap/` product qualification records.
 
 ---

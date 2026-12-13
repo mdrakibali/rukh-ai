@@ -1,4 +1,4 @@
-# Shuddho / Rukh AI — Engineering Improvement Progress
+# Rukh AI — Engineering Improvement Progress
 
 > Tracks codebase engineering phases (`01`–`10`) defined in [IMPROVEMENT_ROADMAP.md](IMPROVEMENT_ROADMAP.md). For Coworker product & release qualification progress, see [docs/coworker-roadmap/PROGRESS.md](../coworker-roadmap/PROGRESS.md).
 
@@ -30,7 +30,7 @@
 - **Root `AGENTS.md` & engineering docs (`docs/engineering/`):** Reconciled `AGENTS.md` as a concise portable entrypoint preserving all original invariants/commands and routing to rules, skills, agents, and roadmaps; created `PROJECT_CONTEXT.md`, `IMPROVEMENT_ROADMAP.md`, `REFACTORING_POLICY.md`, and `PROGRESS.md`.
 
 ### Verification & Environment Observations
-- Observed workspace started with **no `.git` directory** (extracted archive snapshot), and a commitless local `.git` index (`master`, no commits, no remote) appeared externally mid-session (`13:27:18 +06:00`); this setup did not run `git init`, commit, or publish a repository.
+- Canonical GitHub repository reconciled to `https://github.com/mdrakibali/rukh-ai` (`origin/main` at `17cf464`), with official product naming updated to **Rukh AI** across `AGENTS.md`, `.agents/`, and `docs/engineering/` while preserving Python package names, env vars, DB schemas, API contracts, Temporal workflows, and `shuddho-engineering` intact.
 - Verified `agy agents` CLI discovers all 10 workspace agents cleanly (`code-reviewer` overrides plugin `coderabbit:code-reviewer` by workspace precedence).
 - Verified all internal Markdown links, YAML frontmatter syntax/triggers, and zero unintended modifications outside `AGENTS.md`, `.agents/`, and `docs/engineering/`.
 

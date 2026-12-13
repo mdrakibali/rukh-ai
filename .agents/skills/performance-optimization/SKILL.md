@@ -7,7 +7,7 @@ description: Measure and optimize backend latency, NLP pipeline throughput, Reac
 
 ## When to use / When not to use
 
-- **Use** when investigating concrete latency, memory, token, query, bundle-size, or re-render bottlenecks in Shuddho writing analysis, FastAPI/Coworker DB queries, or Vite React frontends.
+- **Use** when investigating concrete latency, memory, token, query, bundle-size, or re-render bottlenecks in Rukh AI writing analysis, FastAPI/Coworker DB queries, or Vite React frontends.
 - **Do not use** without a reproducible baseline measurement, or to remove validation, ownership checks, rate/budget governors, or response deadlines.
 
 ## Required context and rules

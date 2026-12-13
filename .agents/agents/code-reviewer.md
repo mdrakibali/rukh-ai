@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Read-only Shuddho code reviewer for correctness, maintainability, 250-line cohesion, contract preservation, and missing tests. Use after edits or before commit/PR; never edits files.
+description: Read-only Rukh AI code reviewer for correctness, maintainability, 250-line cohesion, contract preservation, and missing tests. Use after edits or before commit/PR; never edits files.
 tools:
   - read_file
   - run_command

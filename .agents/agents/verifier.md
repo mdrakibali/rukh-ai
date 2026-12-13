@@ -1,6 +1,6 @@
 ---
 name: verifier
-description: Verification specialist that runs Shuddho Python, JavaScript, build, syntax, and contract checks and reports exact command outcomes without modifying repository files. Use before concluding any code or documentation task.
+description: Verification specialist that runs Rukh AI Python, JavaScript, build, syntax, and contract checks and reports exact command outcomes without modifying repository files. Use before concluding any code or documentation task.
 tools:
   - read_file
   - run_command

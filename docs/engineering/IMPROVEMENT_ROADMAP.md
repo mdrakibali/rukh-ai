@@ -1,4 +1,4 @@
-# Shuddho / Rukh AI — Engineering Improvement Roadmap
+# Rukh AI — Engineering Improvement Roadmap
 
 > **Separation notice:** This roadmap governs codebase architecture, modularity, maintainability, performance, and engineering hygiene (`docs/engineering/`). It is **separate** from the product/Coworker feature and release-qualification roadmap tracked under `docs/coworker-roadmap/`. Never mark a Coworker staging/production gate complete from engineering refactoring work.
 

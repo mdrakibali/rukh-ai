@@ -1,6 +1,6 @@
 ---
 name: react-vite
-description: Develop, debug, or refactor Shuddho / Rukh AI React 18 TypeScript frontends (`apps/web-editor`, `apps/coworker`, `apps/editor`, `@rukh/*`). Use for editor UI, Coworker views, Tiptap suggestion transactions, AbortController/timeout handling, and design-token compliance; do not use for Python FastAPI code (`python-fastapi`) or legacy Next.js `apps/web` unless specifically requested.
+description: Develop, debug, or refactor Rukh AI React 18 TypeScript frontends (`apps/web-editor`, `apps/coworker`, `apps/editor`, `@rukh/*`). Use for editor UI, Coworker views, Tiptap suggestion transactions, AbortController/timeout handling, and design-token compliance; do not use for Python FastAPI code (`python-fastapi`) or legacy Next.js `apps/web` unless specifically requested.
 ---
 
 # React & Vite Frontend Engineering

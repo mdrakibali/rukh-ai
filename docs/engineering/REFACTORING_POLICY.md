@@ -1,4 +1,4 @@
-# Shuddho / Rukh AI — Refactoring & Code Quality Policy
+# Rukh AI — Refactoring & Code Quality Policy
 
 This policy applies to all future code modifications starting in Phase 02+. Phase 01 establishes documentation and agent configuration only.
 

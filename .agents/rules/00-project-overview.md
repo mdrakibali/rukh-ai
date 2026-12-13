@@ -1,11 +1,11 @@
 ---
 trigger: always_on
-description: "Core Shuddho / Rukh AI project identity, active vs legacy surfaces, and source-truth rules."
+description: "Core Rukh AI project identity, active vs legacy surfaces, and source-truth rules."
 ---
 
-# Shuddho / Rukh AI Project Overview
+# Rukh AI Project Overview
 
-Shuddho (evolving into Rukh AI) is a multilingual writing platform (with a foundational Bangla engine) and an authenticated AI coworker platform.
+**Rukh AI** (canonical repo `mdrakibali/rukh-ai`) is a multilingual writing platform (with a foundational Bangla engine) and an authenticated AI coworker platform.
 
 ## Active vs. Legacy Surfaces
 

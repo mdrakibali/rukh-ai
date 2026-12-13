@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Apply when creating, placing, importing, or reorganizing files across Shuddho apps, packages, Python services, ML, scripts, infra, and tests."
+description: "Apply when creating, placing, importing, or reorganizing files across Rukh AI apps, packages, Python services, ML, scripts, infra, and tests."
 ---
 
 # Monorepo Folder Structure

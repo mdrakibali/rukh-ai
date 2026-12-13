@@ -1,6 +1,6 @@
 ---
 name: codebase-design
-description: Design deep modules, clean seams, and narrow interfaces before refactoring or adding subsystems in Shuddho. Use when structuring new packages/services or decomposing oversized modules (`app.py`, `App.tsx`, `api.py`, repositories); do not use for simple bug fixes (use debugger) or deleting unused code (use dead-code-cleanup).
+description: Design deep modules, clean seams, and narrow interfaces before refactoring or adding subsystems in Rukh AI. Use when structuring new packages/services or decomposing oversized modules (`app.py`, `App.tsx`, `api.py`, repositories); do not use for simple bug fixes (use debugger) or deleting unused code (use dead-code-cleanup).
 ---
 
 # Codebase Design
@@ -9,7 +9,7 @@ Adapted from Tushar Imran's `codebase-design` skill (`zentonest-web`, MIT Licens
 
 ## When to use / When not to use
 
-- **Use** when designing module boundaries, deciding where a seam goes before decomposing oversized Shuddho modules, or comparing alternative interface designs.
+- **Use** when designing module boundaries, deciding where a seam goes before decomposing oversized Rukh AI modules, or comparing alternative interface designs.
 - **Do not use** for trivial one-file edits, mechanical line-count slicing, or speculative abstractions with only one implementation.
 
 ## Required context and rules

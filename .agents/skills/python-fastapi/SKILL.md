@@ -1,6 +1,6 @@
 ---
 name: python-fastapi
-description: Implement, debug, or refactor Shuddho Python services and FastAPI endpoints (`services/api` and `services/coworker/api.py`). Use for backend route handlers, Pydantic schemas, dependency wiring, and lightweight-profile compliance; do not use for Temporal workflow determinism (use agent-temporal) or Alembic schema edits (use database-migration).
+description: Implement, debug, or refactor Rukh AI Python services and FastAPI endpoints (`services/api` and `services/coworker/api.py`). Use for backend route handlers, Pydantic schemas, dependency wiring, and lightweight-profile compliance; do not use for Temporal workflow determinism (use agent-temporal) or Alembic schema edits (use database-migration).
 ---
 
 # Python & FastAPI Engineering

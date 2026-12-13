@@ -1,6 +1,6 @@
 ---
 name: frontend-engineer
-description: Frontend specialist for Shuddho / Rukh AI React 18 TypeScript applications (`apps/web-editor`, `apps/coworker`, `apps/editor`, `packages/*`). Use for scoped UI, Tiptap suggestion, state, accessibility, and design-token implementation.
+description: Frontend specialist for Rukh AI React 18 TypeScript applications (`apps/web-editor`, `apps/coworker`, `apps/editor`, `packages/*`). Use for scoped UI, Tiptap suggestion, state, accessibility, and design-token implementation.
 tools:
   - read_file
   - edit_file

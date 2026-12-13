@@ -1,7 +1,7 @@
 ---
 trigger: glob
 globs: "**/*.css, **/packages/design-system/**/*, **/apps/web-editor/src/**/*.tsx, **/apps/coworker/src/**/*.tsx, **/apps/editor/src/**/*.tsx"
-description: "Rukh / Shuddho design system tokens, light/dark themes, Bangla typography, and responsive accessibility rules."
+description: "Rukh AI design system tokens, light/dark themes, Bangla typography, and responsive accessibility rules."
 ---
 
 # Design System & Accessibility Rules

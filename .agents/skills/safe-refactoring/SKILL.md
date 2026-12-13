@@ -1,6 +1,6 @@
 ---
 name: safe-refactoring
-description: Execute incremental, behavior-preserving refactoring slices across Shuddho Python services and TypeScript workspaces. Use when decomposing oversized files, removing duplication, or tightening module boundaries without altering contracts; do not use for feature additions or evidence-free deletions (use dead-code-cleanup).
+description: Execute incremental, behavior-preserving refactoring slices across Rukh AI Python services and TypeScript workspaces. Use when decomposing oversized files, removing duplication, or tightening module boundaries without altering contracts; do not use for feature additions or evidence-free deletions (use dead-code-cleanup).
 ---
 
 # Safe Refactoring

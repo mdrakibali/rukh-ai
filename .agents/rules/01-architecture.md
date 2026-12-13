@@ -3,7 +3,7 @@ trigger: always_on
 description: "Non-negotiable monorepo architectural boundaries, service ownership, and product invariants."
 ---
 
-# Shuddho Architecture Boundaries
+# Rukh AI Architecture Boundaries
 
 ## Core Stack & Ownership
 

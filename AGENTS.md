@@ -1,9 +1,10 @@
-# Shuddho / Rukh AI Agent Instructions
+# Rukh AI Agent Instructions
 
 ## 1. Project Identity & Current Architecture
 
-Shuddho (evolving into **Rukh AI**) is a global multilingual writing platform with a foundational Bangla linguistic engine and an authenticated AI coworker foundation.
+**Rukh AI** is a global multilingual writing platform with a foundational Bangla linguistic engine and an authenticated AI coworker foundation.
 
+- **Canonical repository**: `https://github.com/mdrakibali/rukh-ai` (`mdrakibali/rukh-ai`).
 - **Active primary frontend**: `apps/web-editor` (`@shuddho/web-editor`, React 18, Vite 6, TypeScript, Tiptap), deployed to Vercel with `/backend/*` proxy rewrites (`vercel.json`).
 - **Split standalone frontends**: `apps/coworker` (`@rukh/coworker`) and `apps/editor` (`@rukh/editor`), sharing `@rukh/design-system`, `@rukh/auth`, and `@rukh/coworker-client`.
 - **Legacy/secondary JS surfaces**: `apps/web` (`@shuddho/web`, Next.js 15 / React 19, tested in CI), `apps/api` (`@shuddho/api`, Node TS gateway), and `apps/chrome-extension`.
