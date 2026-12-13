@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import unicodedata
+
 from shared.constants.bangla import (
     AGREEMENT_QUOTE_PAIRS,
     AGREEMENT_SENTENCE_BREAKS,
@@ -20,8 +22,25 @@ from shared.utils.text import stable_id
 from .base import RuleDefinition, TokenSpan, token_spans
 
 
-MAX_AGREEMENT_LOOKAHEAD_WORDS = 4
+MAX_AGREEMENT_LOOKAHEAD_WORDS = 7
 _CONJUNCTIVE_KORE_PREFIXES = frozenset({"অনুগ্রহ", "দয়া", "দয়া", "কৃপা"})
+_CLAUSE_BOUNDARY_WORDS = frozenset({"কিন্তু", "তবে", "এবং", "আর", "অথবা", "যদি", "যখন", "যে", "কারণ", "তাই"})
+_ALL_EXPLICIT_SUBJECTS = (
+    EXPLICIT_FIRST_PERSON_PRONOUNS | EXPLICIT_SECOND_PERSON_PRONOUNS | EXPLICIT_THIRD_PERSON_PRONOUNS | EXPLICIT_HONORIFIC_PRONOUNS
+)
+
+
+def _lookup_verb_map(verb_map: dict[str, str], token_text: str) -> str | None:
+    direct = verb_map.get(token_text)
+    if direct is not None:
+        return direct
+    nfc = unicodedata.normalize("NFC", token_text)
+    if nfc != token_text and nfc in verb_map:
+        return verb_map[nfc]
+    precomposed_ya = token_text.replace("\u09AF\u09BC", "\u09DF")
+    if precomposed_ya != token_text and precomposed_ya in verb_map:
+        return verb_map[precomposed_ya]
+    return None
 
 
 def honorific_and_casual_pronoun_verb_rule(text: str) -> list[Suggestion]:
@@ -137,6 +156,8 @@ def _agreement_suggestions(
         if _is_inside_quotes(text, candidate.start, candidate.end):
             break
 
+        if candidate.text in _CLAUSE_BOUNDARY_WORDS or candidate.text in _ALL_EXPLICIT_SUBJECTS:
+            break
         looked_ahead_words += 1
         if looked_ahead_words > MAX_AGREEMENT_LOOKAHEAD_WORDS:
             break
@@ -149,7 +170,7 @@ def _agreement_suggestions(
         replacement = (
             _resolve_honorific_replacement(text, tokens, subject_index, candidate)
             if subject_token.text in EXPLICIT_HONORIFIC_PRONOUNS
-            else (replacement_map or {}).get(candidate.text)
+            else _lookup_verb_map(replacement_map or {}, candidate.text)
         )
         if not replacement or replacement == candidate.text:
             continue
@@ -182,8 +203,8 @@ def _resolve_honorific_replacement(
     subject_index: int,
     candidate: TokenSpan,
 ) -> str | None:
-    imperative_replacement = HONORIFIC_IMPERATIVE_VERB_MAP.get(candidate.text)
-    declarative_replacement = HONORIFIC_DECLARATIVE_VERB_MAP.get(candidate.text)
+    imperative_replacement = _lookup_verb_map(HONORIFIC_IMPERATIVE_VERB_MAP, candidate.text)
+    declarative_replacement = _lookup_verb_map(HONORIFIC_DECLARATIVE_VERB_MAP, candidate.text)
 
     if imperative_replacement is None and declarative_replacement is None:
         return None

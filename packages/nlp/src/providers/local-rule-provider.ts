@@ -23,7 +23,7 @@ export class LocalRuleProvider implements BanglaSuggestionProvider {
     for (const match of text.matchAll(/ {2,}/g)) {
       suggestions.push(createSuggestion(request, this.name, 'bn.spacing.repeated_spaces', 'spacing', match.index ?? 0, (match.index ?? 0) + match[0].length, ' ', 'একাধিক স্পেসের বদলে একটি স্পেস ব্যবহার করুন।', 0.98));
     }
-    for (const match of text.matchAll(/(^|[\s।!?])([\u0980-\u09FF]+)\s+\2(?=$|[\s।!?])/gu)) {
+    for (const match of text.matchAll(/(^|[\s।!?])([\u0980-\u09FF]+(?:[\u200C\u200D][\u0980-\u09FF]+)*)\s+\2(?=$|[\s।!?])/gu)) {
       const start = (match.index ?? 0) + match[1].length;
       const end = (match.index ?? 0) + match[0].length;
       suggestions.push(createSuggestion(request, this.name, 'bn.grammar.duplicate_word', 'grammar', start, end, match[2], 'একই শব্দ পরপর এসেছে; একটি শব্দ রাখাই যথেষ্ট হতে পারে।', 0.82));

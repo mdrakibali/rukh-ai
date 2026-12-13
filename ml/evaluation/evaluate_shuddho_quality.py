@@ -2,14 +2,13 @@ from __future__ import annotations
 
 import argparse
 import json
-from dataclasses import dataclass
+from collections import defaultdict
 from pathlib import Path
 
 from services.analysis.shuddho_analysis.candidate_generator import CandidateGenerator
 from services.analysis.shuddho_analysis.corrector_service import CorrectorService
 from services.analysis.shuddho_analysis.detector import DetectorService
 from services.analysis.shuddho_analysis.pipeline import AnalysisPipeline
-from services.analysis.shuddho_analysis.preferences import UserPreferencesService
 from services.analysis.shuddho_analysis.ranking import SuggestionRankingPipeline
 from services.analysis.shuddho_analysis.suggestion_validation import looks_generic_explanation
 from services.feedback.shuddho_feedback.store import FeedbackStore
@@ -17,29 +16,15 @@ from services.normalizer.shuddho_normalizer.normalizer import BanglaNormalizer
 from services.rules.shuddho_rules.engine import RuleEngine
 from services.spell.shuddho_spell.engine import SpellEngine
 from services.suggestion_manager.shuddho_suggestion_manager.manager import SuggestionManager
-from shared.schemas.python_models import AnalyzeMode, Suggestion
+from shared.schemas.python_models import Suggestion
+
+from .dataset_schema import GoldExample, GoldSuggestion, load_dataset_dir, load_gold_examples, validate_examples
+from .dedup import check_cross_split_leakage
+from .matching import match_predictions_one_to_one
+from .reporting import CategoryAccumulator, build_summary_report, compute_char_error_rate
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FORMAL_SIBLING_SUFFIX = "_formal"
-
-
-@dataclass(frozen=True)
-class GoldSuggestion:
-    category: str
-    subtype: str
-    original_text: str
-    replacement: str
-    safe_auto_apply: bool
-
-
-@dataclass(frozen=True)
-class GoldExample:
-    id: str
-    input: str
-    expected_corrected: str
-    expected_suggestions: tuple[GoldSuggestion, ...]
-    mode: AnalyzeMode
 
 
 def build_pipeline() -> AnalysisPipeline:
@@ -56,46 +41,13 @@ def build_pipeline() -> AnalysisPipeline:
     )
 
 
-def load_gold_examples(gold_path: Path) -> list[GoldExample]:
-    examples = _load_jsonl(gold_path, mode=AnalyzeMode.STANDARD)
-    formal_path = gold_path.with_name(f"{gold_path.stem}{FORMAL_SIBLING_SUFFIX}{gold_path.suffix}")
-    if formal_path.exists():
-        examples.extend(_load_jsonl(formal_path, mode=AnalyzeMode.FORMAL))
-    return examples
-
-
-def _load_jsonl(path: Path, *, mode: AnalyzeMode) -> list[GoldExample]:
-    examples: list[GoldExample] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        payload = json.loads(line)
-        expected_suggestions = tuple(
-            GoldSuggestion(
-                category=item["category"],
-                subtype=item["subtype"],
-                original_text=item["original_text"],
-                replacement=item["replacement"],
-                safe_auto_apply=bool(item["safe_auto_apply"]),
-            )
-            for item in payload.get("expected_suggestions", [])
-        )
-        examples.append(
-            GoldExample(
-                id=payload["id"],
-                input=payload["input"],
-                expected_corrected=payload["expected_corrected"],
-                expected_suggestions=expected_suggestions,
-                mode=mode,
-            )
-        )
-    return examples
-
-
-def evaluate(gold_path: Path) -> dict[str, float | int]:
+def evaluate(gold_path: Path, *, dataset_dir: Path | None = None, split: str | None = None) -> dict[str, object]:
     pipeline = build_pipeline()
-    examples = load_gold_examples(gold_path)
+    examples = load_dataset_dir(dataset_dir, split=split) if dataset_dir is not None else load_gold_examples(gold_path)
+    return evaluate_examples(pipeline, examples)
 
+
+def evaluate_examples(pipeline: AnalysisPipeline, examples: list[GoldExample]) -> dict[str, object]:
     total_expected = 0
     matched_predictions = 0
     matched_expected = 0
@@ -104,154 +56,107 @@ def evaluate(gold_path: Path) -> dict[str, float | int]:
     predicted_total = 0
     exact_corrected_matches = 0
     false_positive_count = 0
+    clean_example_count = 0
     generic_suggestion_count = 0
     deterministic_expected = 0
     deterministic_replacement_matches = 0
     whole_sentence_rewrite_count = 0
+    cer_sum = 0.0
+    sentence_only_count = 0
+    sentence_only_exact_matches = 0
+    by_category: dict[str, CategoryAccumulator] = defaultdict(CategoryAccumulator)
+    by_source: dict[str, CategoryAccumulator] = defaultdict(CategoryAccumulator)
 
     for example in examples:
         response = pipeline.analyze(example.input, mode=example.mode)
         predicted = response.suggestions
-        predicted_total += len(predicted)
-        total_expected += len(example.expected_suggestions)
+        cer_sum += compute_char_error_rate(response.corrected_text, example.expected_corrected)
 
-        if response.corrected_text == example.expected_corrected:
+        is_exact = response.corrected_text == example.expected_corrected or response.corrected_text in example.acceptable_corrected
+        if is_exact:
             exact_corrected_matches += 1
 
+        primary_cat = str(example.metadata.get("eval_category") or (example.expected_suggestions[0].category if example.expected_suggestions else "clean"))
+        cat_acc = by_category[primary_cat]
+        src_acc = by_source[example.source]
+        cat_acc.examples += 1
+        src_acc.examples += 1
+        if is_exact:
+            cat_acc.exact_corrected_matches += 1
+            src_acc.exact_corrected_matches += 1
+
+        if example.annotation_level == "sentence":
+            sentence_only_count += 1
+            if is_exact:
+                sentence_only_exact_matches += 1
+            continue
+
+        predicted_total += len(predicted)
+        total_expected += len(example.expected_suggestions)
+        cat_acc.predicted_suggestions += len(predicted)
+        cat_acc.expected_suggestions += len(example.expected_suggestions)
+        src_acc.predicted_suggestions += len(predicted)
+        src_acc.expected_suggestions += len(example.expected_suggestions)
+
         if not example.expected_suggestions:
+            clean_example_count += 1
             false_positive_count += len(predicted)
+            cat_acc.false_positives_on_clean += len(predicted)
+            src_acc.false_positives_on_clean += len(predicted)
 
         generic_suggestion_count += sum(
-            1 for suggestion in predicted if looks_generic_explanation(suggestion.explanation_bn or suggestion.explanation_en, suggestion)
+            1 for s in predicted if looks_generic_explanation(s.explanation_bn or s.explanation_en, s)
         )
-        whole_sentence_rewrite_count += sum(1 for suggestion in predicted if _looks_like_whole_sentence_rewrite(example.input, suggestion))
+        whole_sentence_rewrite_count += sum(1 for s in predicted if _looks_like_whole_sentence_rewrite(example.input, s))
 
-        matched_predicted_indices: set[int] = set()
-        for expected in example.expected_suggestions:
-            expected_span = _unique_span(example.input, expected.original_text)
-            if expected.safe_auto_apply:
-                deterministic_expected += 1
+        exact_m, span_m, repl_m, det_exp, det_repl = match_predictions_one_to_one(example, predicted)
+        matched_predictions += exact_m
+        matched_expected += exact_m
+        matched_spans += span_m
+        matched_replacements += repl_m
+        deterministic_expected += det_exp
+        deterministic_replacement_matches += det_repl
+        cat_acc.matched_exact += exact_m
+        src_acc.matched_exact += exact_m
 
-            span_match = _find_matching_prediction(
-                predicted,
-                expected,
-                expected_span=expected_span,
-                require_replacement=False,
-                require_category=False,
-            )
-            if span_match is not None:
-                matched_spans += 1
-
-            replacement_match = _find_matching_prediction(
-                predicted,
-                expected,
-                expected_span=expected_span,
-                require_replacement=True,
-                require_category=False,
-            )
-            if replacement_match is not None:
-                matched_replacements += 1
-                if expected.safe_auto_apply:
-                    deterministic_replacement_matches += 1
-
-            exact_match = _find_matching_prediction(
-                predicted,
-                expected,
-                expected_span=expected_span,
-                require_replacement=True,
-                require_category=True,
-            )
-            if exact_match is not None:
-                matched_expected += 1
-                matched_predicted_indices.add(exact_match)
-
-        matched_predictions += len(matched_predicted_indices)
-
-    precision = matched_predictions / predicted_total if predicted_total else 1.0
-    recall = matched_expected / total_expected if total_expected else 1.0
-    exact_corrected_text_match = exact_corrected_matches / max(len(examples), 1)
-    span_match_accuracy = matched_spans / total_expected if total_expected else 1.0
-    replacement_accuracy = matched_replacements / total_expected if total_expected else 1.0
-    deterministic_replacement_accuracy = (
-        deterministic_replacement_matches / deterministic_expected if deterministic_expected else 1.0
+    return build_summary_report(
+        example_count=len(examples),
+        predicted_total=predicted_total,
+        total_expected=total_expected,
+        matched_predictions=matched_predictions,
+        matched_expected=matched_expected,
+        matched_spans=matched_spans,
+        matched_replacements=matched_replacements,
+        exact_corrected_matches=exact_corrected_matches,
+        false_positive_count=false_positive_count,
+        clean_example_count=clean_example_count,
+        generic_suggestion_count=generic_suggestion_count,
+        whole_sentence_rewrite_count=whole_sentence_rewrite_count,
+        deterministic_expected=deterministic_expected,
+        deterministic_replacement_matches=deterministic_replacement_matches,
+        cer_sum=cer_sum,
+        sentence_only_count=sentence_only_count,
+        sentence_only_exact_matches=sentence_only_exact_matches,
+        by_category=by_category,
+        by_source=by_source,
     )
 
-    metrics: dict[str, float | int] = {
-        "example_count": len(examples),
-        "predicted_suggestion_count": predicted_total,
-        "expected_suggestion_count": total_expected,
-        "precision": round(precision, 4),
-        "recall": round(recall, 4),
-        "exact_corrected_text_match": round(exact_corrected_text_match, 4),
-        "span_match_accuracy": round(span_match_accuracy, 4),
-        "replacement_accuracy": round(replacement_accuracy, 4),
-        "deterministic_replacement_accuracy": round(deterministic_replacement_accuracy, 4),
-        "false_positive_count": false_positive_count,
-        "generic_suggestion_count": generic_suggestion_count,
-        "whole_sentence_rewrite_count": whole_sentence_rewrite_count,
-    }
-    return metrics
 
-
-def _find_matching_prediction(
-    predicted: list[Suggestion],
-    expected: GoldSuggestion,
-    *,
-    expected_span: tuple[int, int] | None,
-    require_replacement: bool,
-    require_category: bool,
-) -> int | None:
-    for index, suggestion in enumerate(predicted):
-        if expected_span is not None and (suggestion.span_start, suggestion.span_end) != expected_span:
-            continue
-        if suggestion.original_text != expected.original_text:
-            continue
-        if suggestion.subtype != expected.subtype:
-            continue
-        if require_category and suggestion.category.value != expected.category:
-            continue
-        if require_replacement and expected.replacement not in suggestion.replacement_options:
-            continue
-        return index
-    return None
-
-
-def _unique_span(text: str, original_text: str) -> tuple[int, int] | None:
-    matches: list[int] = []
-    cursor = 0
-    while True:
-        index = text.find(original_text, cursor)
-        if index < 0:
-            break
-        matches.append(index)
-        cursor = index + 1
-    if len(matches) != 1:
-        return None
-    start = matches[0]
-    return start, start + len(original_text)
-
-
-def _looks_like_whole_sentence_rewrite(text: str, suggestion: Suggestion) -> bool:
-    stripped_text = text.strip()
-    if not stripped_text or not suggestion.replacement_options:
+def _looks_like_whole_sentence_rewrite(input_text: str, suggestion: Suggestion) -> bool:
+    stripped_input = " ".join(input_text.split())
+    stripped_original = " ".join(suggestion.original_text.split())
+    if not stripped_input:
         return False
-    replacement = suggestion.replacement_options[0].strip()
-    span_length = suggestion.span_end - suggestion.span_start
-    if suggestion.span_start == 0 and suggestion.span_end == len(text):
+    if len(stripped_original.split()) >= 4 and len(stripped_original) >= max(24, int(len(stripped_input) * 0.65)):
         return True
-    if span_length >= max(int(len(text) * 0.6), 12):
-        return True
-    if len(replacement.split()) >= max(len(stripped_text.split()) - 1, 4):
-        return True
+    if suggestion.replacement_options:
+        replacement = " ".join(suggestion.replacement_options[0].split())
+        if len(replacement.split()) >= 4 and len(replacement) >= max(24, int(len(stripped_input) * 0.65)):
+            return True
     return False
 
 
-def _print_report(metrics: dict[str, float | int]) -> None:
-    for key, value in metrics.items():
-        print(f"{key}: {value}")
-
-
-def _enforce_thresholds(metrics: dict[str, float | int]) -> None:
+def _enforce_thresholds(metrics: dict[str, object]) -> None:
     failures: list[str] = []
     if int(metrics["false_positive_count"]) != 0:
         failures.append("false positives on clean sentences must be 0")
@@ -267,16 +172,25 @@ def _enforce_thresholds(metrics: dict[str, float | int]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate Shuddho suggestion quality against the human gold set.")
-    parser.add_argument("--gold", required=True, help="Path to the main gold JSONL file.")
+    parser.add_argument("--gold", help="Path to the main gold JSONL file.")
+    parser.add_argument("--dataset-dir", help="Path to a dataset directory (e.g. data/datasets/development).")
+    parser.add_argument("--split", help="Optional split filter.")
+    parser.add_argument("--json-out", help="Optional path to write JSON metrics.")
+    parser.add_argument("--enforce-thresholds", action="store_true", help="Exit non-zero if gold thresholds fail.")
     args = parser.parse_args()
 
-    gold_path = Path(args.gold)
-    if not gold_path.is_absolute():
-        gold_path = REPO_ROOT / gold_path
+    if not args.gold and not args.dataset_dir:
+        parser.error("Either --gold or --dataset-dir is required.")
 
-    metrics = evaluate(gold_path)
-    _print_report(metrics)
-    _enforce_thresholds(metrics)
+    gold_path = Path(args.gold) if args.gold else Path(".")
+    dataset_dir = Path(args.dataset_dir) if args.dataset_dir else None
+    metrics = evaluate(gold_path, dataset_dir=dataset_dir, split=args.split)
+    if args.json_out:
+        Path(args.json_out).write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for key, value in metrics.items():
+        print(f"{key}: {value}")
+    if args.enforce_thresholds:
+        _enforce_thresholds(metrics)
 
 
 if __name__ == "__main__":

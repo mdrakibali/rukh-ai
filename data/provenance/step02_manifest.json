@@ -1,0 +1,52 @@
+{
+  "schema_version": 2,
+  "seed": 20261213,
+  "splits": {
+    "human_gold": {
+      "count": 86
+    },
+    "development": {
+      "count": 981,
+      "sha256": "09c9346ea2ddc2e1cf3bc52f79174f1b98a558d05c21c4eccadc7abf17c9edf7",
+      "by_category": {
+        "spelling": 181,
+        "grammar": 336,
+        "correct_bangla": 182,
+        "punctuation_spacing": 80,
+        "formal_literary": 63,
+        "bangla_english_mixed": 55,
+        "unicode_complex": 60,
+        "professional_writing": 24
+      },
+      "by_source": {
+        "synthetic_step02": 735,
+        "banglasec_mit": 23,
+        "banglagec_cc_by_4": 223
+      }
+    },
+    "held_out": {
+      "count": 653,
+      "sha256": "b04fb9db221f18ce4c538e684eaa2c9a91577c45d8d9bada94489d1aaaf868d6",
+      "by_category": {
+        "spelling": 123,
+        "grammar": 194,
+        "correct_bangla": 118,
+        "punctuation_spacing": 70,
+        "formal_literary": 37,
+        "bangla_english_mixed": 45,
+        "unicode_complex": 40,
+        "professional_writing": 26
+      },
+      "by_source": {
+        "synthetic_step02": 505,
+        "banglasec_mit": 21,
+        "banglagec_cc_by_4": 127
+      }
+    }
+  },
+  "leakage_check": {
+    "leak_free": true,
+    "exact_hash_leaks": [],
+    "group_id_leaks": []
+  }
+}

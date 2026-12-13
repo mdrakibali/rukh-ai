@@ -11,7 +11,7 @@ from .base import RuleDefinition, is_bangla_dominant
 
 DUPLICATE_PUNCTUATION_PATTERN = re.compile(rf"([{re.escape(PUNCTUATION_CHARS)}])\1+")
 BANGLA_FULL_STOP_PATTERN = re.compile(r"(?<![.\d])\.(?!\.)(?=\s|$)")
-SPACE_AFTER_TERMINATOR_PATTERN = re.compile(r"([।!?])([^\s\"'”’)\]}])")
+SPACE_AFTER_TERMINATOR_PATTERN = re.compile(rf"([।!?])([^\s\"'”’)\]}}{re.escape(PUNCTUATION_CHARS)}…])")
 
 
 def duplicate_punctuation_rule(text: str) -> list[Suggestion]:

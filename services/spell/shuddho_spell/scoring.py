@@ -64,12 +64,29 @@ def candidate_initial_chars(token: str) -> tuple[str, ...]:
     return tuple(ordered_characters)
 
 
+def candidate_final_chars(token: str) -> tuple[str, ...]:
+    last_character = token[-1:]
+    characters = [
+        last_character,
+        *COMMON_BANGLA_CONFUSIONS.get(last_character, ()),
+        *REVERSE_BANGLA_CONFUSIONS.get(last_character, ()),
+    ]
+    seen_characters: set[str] = set()
+    ordered_characters: list[str] = []
+    for character in characters:
+        if not character or character in seen_characters:
+            continue
+        seen_characters.add(character)
+        ordered_characters.append(character)
+    return tuple(ordered_characters)
+
+
 def is_safe_generic_candidate(token: str, candidate: str, distance: int) -> bool:
     if distance != 1:
         return False
-    if token[-1:] != candidate[-1:]:
+    if candidate[-1:] not in candidate_final_chars(token):
         return False
-    if token[:1] != candidate[:1]:
+    if candidate[:1] not in candidate_initial_chars(token):
         return False
     return _bigram_overlap_score(token, candidate) >= 0.5
 

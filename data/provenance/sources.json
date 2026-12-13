@@ -1,0 +1,39 @@
+{
+  "sources": [
+    {
+      "source_id": "human_gold",
+      "origin": "human_curated",
+      "license": "repository-owned",
+      "path": "data/datasets/human_gold/shuddho_gold_v1.jsonl"
+    },
+    {
+      "source_id": "banglagec_cc_by_4",
+      "origin": "public_human_gec",
+      "url": "https://huggingface.co/datasets/nahid-hub/BanglaGEC",
+      "revision": "e3cde211333810f688d1f95e5140cdb2962d3562",
+      "license": "CC-BY-4.0",
+      "annotation_level": "sentence"
+    },
+    {
+      "source_id": "banglasec_mit",
+      "origin": "public_spelling_corpus",
+      "url": "https://huggingface.co/datasets/mehedihasanbijoy/BanglaSEC",
+      "revision": "78e287a8f3752c21fa769b8535875eabb39359fc",
+      "license": "MIT",
+      "annotation_level": "suggestion"
+    },
+    {
+      "source_id": "synthetic_step02",
+      "origin": "deterministic_synthetic",
+      "license": "repository-owned",
+      "seed": 20261213
+    }
+  ],
+  "excluded_sources": [
+    {
+      "source_id": "vaiyakarana",
+      "url": "https://github.com/Bangla-iitk/Vaiyakarana",
+      "reason": "Non-commercial license; incompatible with commercial product redistribution."
+    }
+  ]
+}

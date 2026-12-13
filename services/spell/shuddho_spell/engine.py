@@ -25,6 +25,7 @@ from .repository import LexiconRepository, RuntimeLexiconSnapshot
 from .scoring import (
     REVERSE_BANGLA_CONFUSIONS,
     _bigram_overlap_score,
+    candidate_final_chars,
     candidate_initial_chars,
     common_confusion_bonus,
     is_safe_generic_candidate,
@@ -89,6 +90,19 @@ class SpellEngine:
             "correction_map": runtime_lexicon.correction_map_count,
         }
         self.lexicon = set(runtime_lexicon.accepted_words)
+        candidate_words = list(runtime_lexicon.candidate_words)
+        if runtime_lexicon.runtime_path.name == "runtime_words.csv" and self.repository.fallback_seed_path.exists():
+            seed_words = [
+                line.strip()
+                for line in self.repository.fallback_seed_path.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.strip().startswith("#")
+            ]
+            seen_candidates = set(candidate_words)
+            for word in seed_words:
+                self.lexicon.add(word)
+                if word not in seen_candidates:
+                    seen_candidates.add(word)
+                    candidate_words.append(word)
         self.protected_words = set(runtime_lexicon.protected_words)
         self.curated_spelling_map = {
             source: target
@@ -106,7 +120,7 @@ class SpellEngine:
         }
         self.correction_map = {**self.spelling_error_map, **self.orthography_variant_map}
         self.frequency_rank: dict[str, int] = {}
-        self._candidate_index = self._build_candidate_index(runtime_lexicon.candidate_words)
+        self._candidate_index = self._build_candidate_index(tuple(candidate_words))
         self._reverse_correction_map = _build_reverse_correction_map(self.correction_map)
 
     def analyze(self, text: str, personal_dictionary: list[str] | None = None) -> list[Suggestion]:
@@ -383,10 +397,10 @@ class SpellEngine:
 
     def _iter_candidate_pool(self, token: str) -> Iterator[str]:
         token_length = len(token)
-        first_character = token[:1]
-        last_character = token[-1:]
-        for candidate_length in range(max(1, token_length - 1), token_length + 2):
-            yield from self._candidate_index.get((first_character, last_character, candidate_length), ())
+        for first_character in candidate_initial_chars(token):
+            for last_character in candidate_final_chars(token):
+                for candidate_length in range(max(1, token_length - 1), token_length + 2):
+                    yield from self._candidate_index.get((first_character, last_character, candidate_length), ())
 
 
 def _build_reverse_correction_map(correction_map: dict[str, str]) -> dict[str, tuple[str, ...]]:

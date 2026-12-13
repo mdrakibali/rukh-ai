@@ -20,6 +20,7 @@
 | **07** | NLP, ML and LLM Optimization | **REPOSITORY-VERIFIED** | Resolved `ARCH-05` & `NLP-01`–`NLP-06`; gold precision `0.9241 -> 0.9605` (0 FPs), warm mean latency `10x` faster (`40.28 -> 4.02 ms`). See [Phase 07 report](refactoring/PHASE-07-NLP-ML-LLM-OPTIMIZATION.md). |
 | **08** | AI Agent and Temporal Optimization | `IMPLEMENTED_IN_WORKING_TREE` | Uncommitted `AGT-03`/`AGT-04` steering/`AGT-05`/`AGT-06` fixes & extractions verified (`240 passed, 5 skipped` Temporal-server tests; all 6 offline evals `PASS`); formal report deferred into MVP Stabilization. |
 | **MVP-01** | MVP Stabilization Step 01 | **COMPLETED** (2026-12-13) | GPU-free FastAPI + Vite + Playwright Chromium verified (`0` console/network errors, `7` baseline screenshots); fixed `npm run dev` `/backend` proxy & `uv` invocation; `243` + `67` pytest & `482` Node tests passed. See [Step 01 report](mvp-stabilization/STEP-01-RUNTIME-VERIFICATION.md). |
+| **MVP-02** | MVP Stabilization Step 02 | **COMPLETED** (2026-12-13) | Built `1,634` leakage-free dev/held-out Bangla examples (`BanglaGEC` CC-BY-4.0, `BanglaSEC` MIT, synthetic); upgraded `ml/evaluation/` 1-to-1 matching; fixed ZWJ/ZWNJ, duplicate-`।।`, `য়`/lookahead agreement, and `seed_lexicon` merge (`dev` F1 `0.5697 -> 0.6647`, `held_out` F1 `0.5926 -> 0.6709`, `0` clean FPs). See [Step 02 report](mvp-stabilization/STEP-02-DATASET-AND-AI-QUALITY.md). |
 | **09** | Security and Performance Audit | `NOT_STARTED` | — |
 | **10** | Testing and Production Readiness | `NOT_STARTED` | — |
 

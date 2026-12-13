@@ -4,8 +4,8 @@ import re
 
 
 BANGLA_LETTER_PATTERN = re.compile(r"[\u0980-\u09FF]")
-BANGLA_WORD_PATTERN = re.compile(r"[\u0980-\u09FF]+")
-TOKEN_PATTERN = re.compile(r"[\u0980-\u09FFA-Za-z0-9]+|[^\s]")
+BANGLA_WORD_PATTERN = re.compile(r"[\u0980-\u09FF]+(?:[\u200C\u200D][\u0980-\u09FF]+)*")
+TOKEN_PATTERN = re.compile(r"[\u0980-\u09FFA-Za-z0-9]+(?:[\u200C\u200D][\u0980-\u09FFA-Za-z0-9]+)*|[^\s]")
 PUNCTUATION_CHARS = ",.;:!?।"
 PUNCTUATION_PATTERN = re.compile(rf"[{re.escape(PUNCTUATION_CHARS)}]")
 SENTENCE_TERMINATORS = frozenset({"।", "!", "?"})
@@ -25,7 +25,8 @@ COMMON_BANGLA_CONFUSIONS: dict[str, tuple[str, ...]] = {
     "স": ("স", "শ", "ষ"),
     "য": ("য", "য়"),
     "য়": ("য়", "য"),
-    "ড়": ("ড়", "ড"),
+    "ড়": ("ড়", "ড", "র"),
+    "র": ("র", "ড়", "ঢ়"),
     "ঢ়": ("ঢ়", "ঢ"),
 }
 

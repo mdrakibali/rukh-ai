@@ -89,3 +89,7 @@ Pure sentence/anchor span helpers live in `shared/utils/spans.py` (breaking the 
 ## 7. MVP Stabilization Step 01
 
 GPU-free FastAPI (`127.0.0.1:8000`), Vite dev servers (`5173`/`5174`/`5175`), `/backend` proxy routing (`VITE_API_BASE_URL=/backend` in root `package.json`), Chrome Extension MV3 build, and Playwright Chromium E2E flows were verified with zero console or network errors. See the [MVP Step 01 report](mvp-stabilization/STEP-01-RUNTIME-VERIFICATION.md).
+
+## 8. MVP Stabilization Step 02
+
+Expanded evaluation datasets under `data/datasets/{development,held_out}` (`981` dev + `653` frozen held-out = `1,634` unique examples) with provenance in `data/provenance/`, 1-to-1 matching in `ml/evaluation/`, and GPU-free Bangla NLP improvements (ZWJ/ZWNJ token boundaries, duplicate-terminator spacing, NFC/`য়` verb agreement, and `seed_lexicon` merge). See the [MVP Step 02 report](mvp-stabilization/STEP-02-DATASET-AND-AI-QUALITY.md).
