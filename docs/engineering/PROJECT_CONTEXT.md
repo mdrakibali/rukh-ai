@@ -81,3 +81,7 @@ The Writing ASGI entrypoint retains composition and routes through the extracted
 ## 5. Phase 06 frontend boundaries
 
 The Writing package owns the Writing Assistant and document workspace under `src/features/assistant/` and `src/features/workspace/`. Coworker UI owns conversation, Fly, Agent, browser and approval interfaces under `src/features/`. The Coworker client composes typed endpoints with the shared HTTP deadline helper. The application entrypoints and deployment routes continue through the Phase 04 public package boundaries. See the [Phase 06 frontend report](refactoring/PHASE-06-FRONTEND-REFACTORING.md).
+
+## 6. Phase 07 NLP, ML & LLM boundaries
+
+Pure sentence/anchor span helpers live in `shared/utils/spans.py` (breaking the `ml -> services.analysis` cycle, `ARCH-05`). `BanglaNormalizer` (`services/normalizer/`) folds split vowels and canonical NFC sequences while preserving composition exclusions (`\u09DC`, `\u09DD`, `\u09DF`) and zero-width span bounds. Local validation (`suggestion_validation.py`, `shared/schemas/python_models.py`) supports safe explicit `""` deletions, `SpellEngine` (`engine.py`, `scoring.py`) indexes candidates by `(first, last, length)` without alphabetical rank bias, and `llm_gemma.py`/`ai_review_schema.py` enforce fail-closed `requestId` and malformed-suggestion diagnostics. See the [Phase 07 report](refactoring/PHASE-07-NLP-ML-LLM-OPTIMIZATION.md).

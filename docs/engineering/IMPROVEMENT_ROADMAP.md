@@ -50,8 +50,7 @@
 
 ### 07. NLP, ML and LLM Optimization
 - **Objective:** Establish latency/memory benchmarks on `shared/fixtures/`, optimize hot paths in `services/analysis/` (`detector.py`, `candidate_generator.py`, `pipeline.py`), verify DeepSeek/Gemma diagnostic parity, and keep optional ML non-blocking.
-- **Exit gate:** Verified before/after benchmarks + zero regressions in Bangla normalization, offsets, and LLM validation suites.
-- **Carry-forward** Investigate the local Python suggestion validator's rejection of explicit empty replacements. The frontend accepts validated empty options while preserving original-text and grapheme checks.
+- **Exit gate:** Verified before/after benchmarks + zero regressions in Bangla normalization, offsets, and LLM validation suites. See the [Phase 07 report](refactoring/PHASE-07-NLP-ML-LLM-OPTIMIZATION.md) for evidence, module decompositions, and blocked ML/live-provider gates.
 
 ### 08. AI Agent and Temporal Optimization
 - **Objective:** Refine Runtime v3 coordinator seams, budget accounting clarity, Temporal replay isolation, and isolated sandbox/browser worker interfaces without altering workflow IDs, history replay compatibility, or default-off gates.

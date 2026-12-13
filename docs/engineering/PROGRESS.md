@@ -17,7 +17,7 @@
 | **04** | Monorepo & Folder Architecture | **REPOSITORY-VERIFIED** | Architecture and offline regression comparison complete. Infrastructure gates and the optional-ML boundary deferral are recorded in the [Phase 04 report](refactoring/PHASE-04-MONOREPO-ARCHITECTURE.md). |
 | **05** | Python & FastAPI Refactoring | **REPOSITORY-VERIFIED** | Route, OpenAPI, ORM and offline regression comparisons complete. Infrastructure gates are recorded in the [Phase 05 report](refactoring/PHASE-05-PYTHON-BACKEND-REFACTORING.md). |
 | **06** | Frontend Refactoring | **IMPLEMENTED** | Frontend builds, Node suites and local browser flow comparisons passed. Existing fixture failures and Python comparison are tracked in the [Phase 06 report](refactoring/PHASE-06-FRONTEND-REFACTORING.md). |
-| **07** | NLP, ML and LLM Optimization | `NOT_STARTED` | — |
+| **07** | NLP, ML and LLM Optimization | **REPOSITORY-VERIFIED** | Resolved `ARCH-05` & `NLP-01`–`NLP-06`; gold precision `0.9241 -> 0.9605` (0 FPs), warm mean latency `10x` faster (`40.28 -> 4.02 ms`). See [Phase 07 report](refactoring/PHASE-07-NLP-ML-LLM-OPTIMIZATION.md). |
 | **08** | AI Agent and Temporal Optimization | `NOT_STARTED` | — |
 | **09** | Security and Performance Audit | `NOT_STARTED` | — |
 | **10** | Testing and Production Readiness | `NOT_STARTED` | — |
@@ -160,3 +160,9 @@ Wait for explicit user authorization, then execute **Phase 04 — Monorepo & Fol
 - Verified explicit UTF-16 deletion, rewrite and tone cancellation, keyboard focus, escaped Fly code rendering, and owner and frame identity handling. Fixed unpacked Extension loading and interrupted conversation stream recovery.
 - Captured 46 responsive light/dark screenshot pairs, compared bundle and local rendering timings, and verified 482 Node tests and nine workspace builds. Mocked browser verification and existing fixture failures are recorded separately from staging and production qualification.
 - Phase 07 remains pending authorization. Its scope includes the local backend validator's handling of explicit empty replacements.
+
+## Phase 07 — NLP, ML and LLM Optimization (2026-12-13)
+
+- Resolved `ARCH-05` (`shared/utils/spans.py`), `NLP-01` (Unicode NFC & zero-width span guards in `BanglaNormalizer`), `NLP-02` (safe explicit `""` deletions in `suggestion_validation.py` & `shared/schemas/python_models.py`), `NLP-03` (`SpellEngine` `(first, last, length)` candidate index & removal of alphabetical `frequency_rank` bias), `NLP-04` (`LocalRuleProvider` multi-space duplicate-word & horizontal-whitespace fixes), `NLP-05` (Gemma `all_suggestions_malformed`, `ai_rejected_suggestion_count`, empty-text & `requestId` parity), and `NLP-06` (`detector_backends.py`, `pipeline_gates.py`, `interval_selection.py`, `scoring.py`).
+- Gold evaluation (`86` examples): precision `0.9241 -> 0.9605`, exact match `0.9535 -> 0.9884`, false positives `3 -> 0`; warm mean latency improved `10.0x` (`40.282 ms -> 4.019 ms`), p95 `16.0x` (`196.221 ms -> 12.281 ms`), peak traced memory `62.38 MB -> 58.32 MB`.
+- Verified `uv lock --check`, `py_compile`, `266 passed, 1 skipped` (`torch` absent) across targeted NLP/ML/LLM/API suites, `scripts.release_contract_check`, `npm test`, and `npm run build`. See the [Phase 07 report](refactoring/PHASE-07-NLP-ML-LLM-OPTIMIZATION.md).
