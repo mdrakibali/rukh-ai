@@ -37,7 +37,7 @@ def _lookup_verb_map(verb_map: dict[str, str], token_text: str) -> str | None:
     nfc = unicodedata.normalize("NFC", token_text)
     if nfc != token_text and nfc in verb_map:
         return verb_map[nfc]
-    precomposed_ya = token_text.replace("\u09AF\u09BC", "\u09DF")
+    precomposed_ya = nfc.replace("\u09AF\u09BC", "\u09DF")
     if precomposed_ya != token_text and precomposed_ya in verb_map:
         return verb_map[precomposed_ya]
     return None

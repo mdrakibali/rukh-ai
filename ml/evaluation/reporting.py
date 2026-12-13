@@ -7,24 +7,32 @@ from dataclasses import dataclass, field
 @dataclass
 class CategoryAccumulator:
     examples: int = 0
+    sentence_only_examples: int = 0
     expected_suggestions: int = 0
     predicted_suggestions: int = 0
     matched_exact: int = 0
     exact_corrected_matches: int = 0
     false_positives_on_clean: int = 0
 
-    def to_metrics(self) -> dict[str, float | int]:
-        precision = self.matched_exact / self.predicted_suggestions if self.predicted_suggestions else (1.0 if self.expected_suggestions == 0 else 0.0)
-        recall = self.matched_exact / self.expected_suggestions if self.expected_suggestions else 1.0
-        f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
+    def to_metrics(self) -> dict[str, float | int | None]:
+        suggestion_examples = self.examples - self.sentence_only_examples
+        if suggestion_examples <= 0 and self.expected_suggestions == 0 and self.predicted_suggestions == 0:
+            precision: float | None = None
+            recall: float | None = None
+            f1: float | None = None
+        else:
+            precision = round(self.matched_exact / self.predicted_suggestions, 4) if self.predicted_suggestions else (1.0 if self.expected_suggestions == 0 else 0.0)
+            recall = round(self.matched_exact / self.expected_suggestions, 4) if self.expected_suggestions else 1.0
+            f1 = round((2 * precision * recall / (precision + recall)), 4) if (precision + recall) > 0 else 0.0
         return {
             "examples": self.examples,
+            "sentence_only_examples": self.sentence_only_examples,
             "expected_suggestions": self.expected_suggestions,
             "predicted_suggestions": self.predicted_suggestions,
             "matched_exact": self.matched_exact,
-            "precision": round(precision, 4),
-            "recall": round(recall, 4),
-            "f1": round(f1, 4),
+            "precision": precision,
+            "recall": recall,
+            "f1": f1,
             "exact_corrected_match": round(self.exact_corrected_matches / max(self.examples, 1), 4),
             "false_positives_on_clean": self.false_positives_on_clean,
         }

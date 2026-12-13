@@ -76,7 +76,8 @@ def evaluate_examples(pipeline: AnalysisPipeline, examples: list[GoldExample]) -
         if is_exact:
             exact_corrected_matches += 1
 
-        primary_cat = str(example.metadata.get("eval_category") or (example.expected_suggestions[0].category if example.expected_suggestions else "clean"))
+        default_cat = "sentence" if example.annotation_level == "sentence" else "clean"
+        primary_cat = str(example.metadata.get("eval_category") or (example.expected_suggestions[0].category if example.expected_suggestions else default_cat))
         cat_acc = by_category[primary_cat]
         src_acc = by_source[example.source]
         cat_acc.examples += 1
@@ -87,6 +88,8 @@ def evaluate_examples(pipeline: AnalysisPipeline, examples: list[GoldExample]) -
 
         if example.annotation_level == "sentence":
             sentence_only_count += 1
+            cat_acc.sentence_only_examples += 1
+            src_acc.sentence_only_examples += 1
             if is_exact:
                 sentence_only_exact_matches += 1
             continue
