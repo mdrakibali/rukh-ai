@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "./globals.css";
 import "@rukh/writing-editor/writing.css";
 import "@rukh/writing-editor/workspace.css";
 import WorkspaceShell from "./WorkspaceShell";

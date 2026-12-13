@@ -5,7 +5,6 @@ import { getWorkspaceAppRoute } from "./appRoutes.mjs";
 import "@rukh/coworker-ui/workspace.css";
 import "@rukh/coworker-ui/coworker-entry.css";
 import "@rukh/coworker-ui/standalone.css";
-import "@rukh/design-system/tokens.css";
 
 import "@rukh/coworker-ui/approved-design.css";
 

@@ -1,0 +1,21 @@
+@custom-variant dark (&:where([data-rukh-theme="dark"], [data-rukh-theme="dark"] *));
+
+@theme inline {
+  --color-background: var(--rukh-bg);
+  --color-foreground: var(--rukh-text);
+  --color-card: var(--rukh-surface);
+  --color-card-foreground: var(--rukh-text);
+  --color-primary: var(--rukh-accent);
+  --color-primary-foreground: var(--rukh-accent-foreground, #ffffff);
+  --color-muted: var(--rukh-surface-soft);
+  --color-muted-foreground: var(--rukh-muted);
+  --color-border: var(--rukh-border);
+  --color-destructive: var(--rukh-danger);
+  --color-success: var(--rukh-success);
+  --color-warning: var(--rukh-warning);
+  --color-info: var(--rukh-info);
+
+  --font-sans: var(--rukh-font-ui);
+  --font-display: var(--rukh-font-display);
+  --font-writing: var(--rukh-font-writing);
+}

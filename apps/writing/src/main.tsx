@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import "@rukh/design-system/tokens.css";
+import "./globals.css";
 import "@rukh/writing-editor/writing.css";
 import "@rukh/writing-editor/workspace.css";
 import "@rukh/coworker-ui/approved-design.css";

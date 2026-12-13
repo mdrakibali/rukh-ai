@@ -14,6 +14,7 @@
   --rukh-accent: #176b5b;
   --rukh-accent-hover: #115447;
   --rukh-accent-soft: #e6f2ef;
+  --rukh-accent-foreground: #ffffff;
   --rukh-success: #24764e;
   --rukh-success-soft: #eaf5ef;
   --rukh-warning: #98600e;
@@ -59,6 +60,7 @@
   --rukh-accent: #78cdbb;
   --rukh-accent-hover: #a5e1d4;
   --rukh-accent-soft: #20382f;
+  --rukh-accent-foreground: #171916;
   --rukh-success: #78c79d;
   --rukh-success-soft: #20382b;
   --rukh-warning: #e5bb70;
@@ -72,10 +74,12 @@
   --rukh-focus: 0 0 0 3px rgba(120, 205, 187, .24);
 }
 
-* { box-sizing: border-box; }
-button, input, textarea, select { font: inherit; }
-button { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: none; box-shadow: var(--rukh-focus); }
+@layer base {
+  * { box-sizing: border-box; }
+  button, input, textarea, select { font: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: none; box-shadow: var(--rukh-focus); }
+}
 
 
 .rukh-theme-toggle {

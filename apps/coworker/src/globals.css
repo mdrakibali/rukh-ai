@@ -1,0 +1,10 @@
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "@rukh/design-system/tokens.css";
+@import "@rukh/design-system/tailwind-theme.css";
+@import "tailwindcss/utilities.css" layer(utilities) source("../src");
+
+@source "../../../packages/design-system/src";
+@source "../../../packages/coworker-ui/src";
+@source not "**/*.test.*";
