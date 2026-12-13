@@ -8,7 +8,7 @@ description: Identify and safely remove genuinely unused files, symbols, routes,
 ## When to use / When not to use
 
 - **Use** when auditing suspected dead code or removing confirmed obsolete helpers, unused exports, or stale artifacts in an authorized cleanup slice.
-- **Do not use** on active or CI-tested legacy surfaces (`apps/web`, `apps/api`, `llm_gemma.py`), Alembic migrations, or feature-flagged Coworker modules merely because flags default to `false`.
+- **Do not use** on retained CI-tested legacy surfaces (`apps/api`, `llm_gemma.py`), Alembic migrations, or feature-flagged Coworker modules merely because flags default to `false`.
 
 ## Required context and rules
 

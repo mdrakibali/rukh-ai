@@ -16,8 +16,8 @@
 | `apps/web-editor/` | `@shuddho/web-editor` | React 18, Vite 6, TypeScript 5.6, Tiptap 2.27, Playwright | **Active primary production/staging web app.** Deployed via root `vercel.json` (`outputDirectory: apps/web-editor/dist`) with `/backend/*` proxy rewrite. Hosts both Writing Editor (`App.tsx`) and Coworker UI (`src/coworker/`). |
 | `apps/coworker/` | `@rukh/coworker` | React 18, Vite 6, TypeScript 5.6 | **Active split Coworker frontend shell.** Independently buildable app consuming `@rukh/auth`, `@rukh/coworker-client`, and `@rukh/design-system`. |
 | `apps/editor/` | `@rukh/editor` | React 18, Vite 6, TypeScript 5.6, Tiptap | **Active split Writing Editor shell.** Independently buildable app consuming `@rukh/*` packages. |
-| `apps/web/` | `@shuddho/web` | Next.js 15.5.29, React 19, Zustand 5 | **Legacy/preview web app.** Retained and smoke-tested in CI (`test-and-build`), including Docker production startup; isolated from React 18 Vite apps. |
-| `apps/api/` | `@shuddho/api` | Node.js >=22, TypeScript | **Legacy TypeScript HTTP/WS gateway.** Kept for local gateway dev/tests (`apps/api/test/check-api.test.mjs`); superseded in production by Python FastAPI (`services/api`). |
+| `apps/web/` *(retired in Phase 03)* | `@shuddho/web` | Next.js 15.5.29, React 19, Zustand 5 | **Retired in Phase 03.** Superseded by `apps/web-editor`; WebSocket `/ws/docs` had no other consumer. |
+| `apps/api/` | `@shuddho/api` | Node.js >=22, TypeScript | **Retained legacy TypeScript HTTP/WS gateway.** Consumed as local default (`127.0.0.1:4000`) by `apps/chrome-extension` and `apps/web-editor`, and tested in root `npm test` (`apps/api/test/check-api.test.mjs`). |
 | `apps/chrome-extension/` | `@shuddho/chrome-extension` | Manifest V3, TypeScript | **Secondary browser extension scaffold.** Built via `npm run build:extension`; not part of core CI frontend job. |
 
 ### Workspace Packages (`packages/`)

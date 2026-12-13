@@ -13,8 +13,9 @@
 | **03A** | Security Hardening, Agent Config & Test Baseline | **COMPLETED** (2026-12-13) | `SEC-01`, `CFG-01`..`CFG-03`, `TST-04` fixed; `npm ci` + full JS/TS `npm test` & `npm run build` baseline green. |
 | **03B** | Safe Dead-Code & Documentation Cleanup | **COMPLETED** (2026-12-13) | Removed 3 `DC-01` frontend files (`-384` lines); archived `ROOT-CAUSE-REPORT.md` & `LOCAL_REFACTOR_PLAN.md` to `docs/archive/`; retained `DEPLOYMENT-QUICK-FIX.md` (`tests/test_repo_config.py:128`). |
 | **03C** | Python Cleanup & Manifest Hygiene | **COMPLETED** (2026-12-13, `uv` blocked) | Fixed `DEP-02` (`pyproject.toml:64` obsolete hyphenated exclude removed); retained `DC-02` (`cw0914_capability_registry.py`) & `ci-runtime-imports` vs `coworker` separation; deferred `DEP-01` npm pruning to Phase 04. |
-| **04** | Monorepo Architecture Refactoring | `NOT_STARTED` | Ready for explicit authorization (`ARCH-01`..`ARCH-08`, `DEP-01`); `uv` still required for full Python `pytest` & wheel verification. |
-| **05** | Python Backend Refactoring | `NOT_STARTED` | — |
+| **03** | Complete Repository Cleanup | **COMPLETED** (2026-12-13) | `uv` installed & `.venv` synced; `DC-02` (`cw0914_capability_registry.py`) & `apps/web` retired; `apps/api` retained; `DEP-02` wheel verified; `npm` & `pytest` baselines recorded. |
+| **04** | Monorepo & Folder Architecture | `NOT_STARTED` | Ready for explicit authorization (`ARCH-01`..`ARCH-08`, `DEP-01`). |
+| **05** | Python & FastAPI Refactoring | `NOT_STARTED` | — |
 | **06** | Frontend Refactoring | `NOT_STARTED` | — |
 | **07** | NLP, ML and LLM Optimization | `NOT_STARTED` | — |
 | **08** | AI Agent and Temporal Optimization | `NOT_STARTED` | — |
@@ -122,4 +123,17 @@ Completed on 2026-12-13 within host constraints (see below).
 - **`DEP-01` Deferred to Phase 04:** Retained `apps/{web-editor,coworker,editor}/package.json` & hoisted `playwright` until cross-app `../../web-editor/src/*` imports are broken in Phase 04.
 
 ### Recommended Next Step (Phase 04)
-Wait for explicit user authorization, then begin **Phase 04 — Monorepo Architecture Refactoring** (and run `uv lock --check` + `uv run --frozen --group ci-runtime-imports pytest -q -rs` + wheel build check once `uv` is available).
+Completed full **Phase 03** on 2026-12-13 (see below).
+
+---
+
+## Phase 03 — Complete Repository Cleanup, Python Environment & Legacy Retirement (2026-12-13)
+
+### Deliverables & Changes
+- [cleanup/PHASE-03-COMPLETION.md](cleanup/PHASE-03-COMPLETION.md) — Consolidated Phase 03 report (sub-reports `03A`–`03C` preserved as historical evidence)
+- **Python Environment (`uv 0.13.15`):** Installed user-locally, verified `uv lock --check`, synced `.venv` (`dev` + `ci-runtime-imports`), built wheel & verified `services.suggestion_manager` + core imports outside checkout.
+- **Removed (`DC-02` & `apps/web`):** Removed `services/coworker/cw0914_capability_registry.py` (`-95` lines) and retired `apps/web/` (`next`, `zustand`, React 19 `@types/*` pruned from `package-lock.json`); updated `package.json`, `infra/docker-compose.yml`, `.github/workflows/ci.yml`, `tests/test_repo_config.py`, `AGENTS.md`, `.agents/*`, and `docs/engineering/PROJECT_CONTEXT.md`.
+- **Retained:** `apps/api` (consumed by `apps/chrome-extension` & `apps/web-editor` local default `127.0.0.1:4000`), `DEPLOYMENT-QUICK-FIX.md` (`tests/test_repo_config.py:128`), and `ci-runtime-imports` vs `coworker` separation.
+
+### Recommended Next Step (Phase 04)
+Wait for explicit user authorization, then execute **Phase 04 — Monorepo & Folder Architecture** (`ARCH-01`..`ARCH-08`, `DEP-01`), followed by **Phase 05 — Python & FastAPI Refactoring**.

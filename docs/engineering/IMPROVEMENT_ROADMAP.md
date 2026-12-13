@@ -11,8 +11,8 @@
 | **01** | Agent Engineering Setup | `AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `.agents/agents/`, `docs/engineering/` | No |
 | **02** | Full Repository Audit | Quantitative mapping of coupling, oversized files, duplicated logic, dead-code candidates, token/doc drift | No (read-only) |
 | **03** | Safe Cleanup | Evidence-backed dead code removal, stale comment/doc reconciliation, test-runner/style hygiene | Bounded only |
-| **04** | Monorepo Architecture Refactoring | Resolve `packages/coworker-client` -> `apps/web-editor` inversion, clarify `@shuddho/*` vs `@rukh/*` vs `shared/` boundaries | Yes |
-| **05** | Python Backend Refactoring | Decompose `app.py`, `coworker/api.py`, oversized `*_repository.py`, `browser.py`, `sandbox.py` into cohesive <=250-line modules | Yes |
+| **04** | Monorepo & Folder Architecture | Resolve `packages/coworker-client` -> `apps/web-editor` inversion, clarify `@shuddho/*` vs `@rukh/*` vs `shared/` boundaries | Yes |
+| **05** | Python & FastAPI Refactoring | Decompose `app.py`, `coworker/api.py`, oversized `*_repository.py`, `browser.py`, `sandbox.py` into cohesive <=250-line modules | Yes |
 | **06** | Frontend Refactoring | Decompose `App.tsx`, `client.ts`, `FlyWorkspace.tsx`, `ConversationWorkspace.tsx`, `apps/editor/src/App.tsx`; unify `--rukh-*` design tokens | Yes |
 | **07** | NLP, ML and LLM Optimization | Benchmark & optimize Bangla normalizer/analysis hot paths, span alignment, LLM payload/schema checks without weakening ML fallback | Yes |
 | **08** | AI Agent and Temporal Optimization | Harden Runtime v3 seams, repository/activity separation, replay coverage, and isolated worker lifecycle maintainability | Yes |
@@ -36,11 +36,11 @@
 - **Objective:** Remove only `CONFIRMED_DEAD` symbols/files verified across all 9 dead-code surfaces, fix obvious token/doc drift (e.g., stray focus ring colors, obsolete doc banners), without touching legacy CI-required surfaces or default-off Coworker capabilities.
 - **Exit gate:** All root + workspace builds and Python/JS tests pass after every bounded cleanup slice.
 
-### 04. Monorepo Architecture Refactoring
+### 04. Monorepo & Folder Architecture
 - **Objective:** Eliminate cross-application private imports (especially inverting `packages/coworker-client` -> `apps/web-editor/src/coworker/client` so apps depend on packages, never packages on apps), clarify shared contract ownership between `shared/` and `packages/shared/`.
 - **Exit gate:** Zero package-to-app imports, clean workspace builds across `@shuddho/*` and `@rukh/*`.
 
-### 05. Python Backend Refactoring
+### 05. Python & FastAPI Refactoring
 - **Objective:** Decompose `services/api/shuddho_api/app.py` (1,823 lines), `services/coworker/api.py` (2,872 lines), and multi-thousand-line repositories (`agent_repository.py`, `automation_repository.py`, `repository.py`, `transaction_repository.py`, `action_repository.py`, `browser.py`, `sandbox.py`, `models.py`) behind deep domain seams targeting <=250 lines per module.
 - **Exit gate:** Thin FastAPI routers, preserved API/DB/Alembic contracts, `uv` lightweight and coworker suites green.
 
