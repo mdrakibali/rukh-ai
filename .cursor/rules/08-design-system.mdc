@@ -10,6 +10,6 @@ Read `.agents/rules/08-design-system.md` before styling.
 
 - Use Tailwind CSS v4 semantic utilities (`bg-background`, `text-foreground`, `border-border`) and `--rukh-*` tokens.
 - Prefer `packages/design-system` primitives (`Button`, `Input`, `Badge`, `Card`, and the Base Nova set under `src/components/ui`). Ordinary feature controls use those primitives.
-- Shared forms (`FormInput`, `FormTextarea`, `FormSelect`, `FormCheckbox`, `FormAlert`, `SubmitButton`, and `Field*`) come from `@rukh/design-system/forms`. Do not put them on the root barrel.
+- Shared forms (`FormInput`, `FormTextarea`, `FormSelect`, `FormCheckbox`, `FormAlert`, `SubmitButton`, `useFormAction`, and `Field*`) come from `@rukh/design-system/forms`. Do not put them on the root barrel.
 - Avoid hardcoded ordinary colors and new unlayered CSS.
 - Keep visible focus and keyboard access.

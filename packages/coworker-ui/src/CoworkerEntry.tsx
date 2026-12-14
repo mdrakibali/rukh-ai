@@ -10,6 +10,7 @@ import { AppLink } from "./appNavigation";
 import { publishCoworkerLocation } from "./coworkerHistory";
 import { Button, RukhCompanionMark, ThemeToggle } from "@rukh/design-system";
 import NavigationIcon from "./WorkspaceNavigationIcon";
+import WorkspaceNavigation from "./WorkspaceNavigation";
 import { cwErrorClass } from "./uiClasses";
 
 type CoworkerEntryProps = {
@@ -119,7 +120,7 @@ export default function CoworkerEntry({
 
   return (
     <main
-      className="rukh-entry rukh-design-entry p-0 max-[900px]:min-h-0 grid h-dvh min-h-[480px] w-full grid-cols-[248px_minmax(0,1fr)] max-[900px]:flex"
+      className="rukh-entry rukh-design-entry p-0 max-[900px]:min-h-0 grid h-dvh min-h-[480px] w-full grid-cols-[auto_minmax(0,1fr)] max-[900px]:flex"
       aria-label={
         flyIntent
           ? "Rukh AI Fly"
@@ -140,7 +141,7 @@ export default function CoworkerEntry({
         ref={drawerRef}
         id="rukh-entry-navigation"
         className={
-          "rukh-design-sidebar min-h-0 min-w-0 px-3 pb-5 pt-6 max-[900px]:inset-y-0 max-[900px]:left-0 flex flex-col overflow-y-auto border-r border-border bg-muted motion-reduce:transition-none max-[900px]:fixed max-[900px]:z-[90] max-[900px]:h-dvh max-[900px]:w-[min(320px,88vw)] max-[900px]:transition-all max-[900px]:duration-150 " +
+          "rukh-design-sidebar min-h-0 px-3 pb-5 pt-6 max-[900px]:inset-y-0 max-[900px]:left-0 [&.is-compact_.rukh-design-new]:w-11 [&.is-compact_.rukh-design-new]:px-0 [&.is-compact_.rukh-design-nav-link]:w-11 [&.is-compact_.rukh-design-nav-link]:px-0 [&.is-compact_.rukh-design-brand]:px-0 [&.is-compact_.rukh-design-nav-link]:gap-0 [&.is-compact_.rukh-design-new]:gap-0 flex w-[248px] shrink-0 flex-col overflow-y-auto border-r border-border bg-muted motion-reduce:transition-none max-[900px]:fixed max-[900px]:z-[90] max-[900px]:h-dvh max-[900px]:w-[min(320px,88vw)] max-[900px]:transition-all max-[900px]:duration-150 [&.is-compact_.rukh-design-account]:justify-center [&.is-compact_.rukh-design-brand]:justify-center [&.is-compact_.rukh-design-brand_strong]:hidden [&.is-compact_.rukh-design-nav-link]:mx-auto [&.is-compact_.rukh-design-nav-link]:justify-center [&.is-compact_.rukh-design-nav-link]:text-[0px] [&.is-compact_.rukh-design-new]:mx-auto [&.is-compact_.rukh-design-new]:justify-center [&.is-compact_.rukh-design-new]:text-[0px] [&.is-compact_.rukh-sidebar-extra]:hidden [&.is-compact_nav]:justify-items-center " +
           (navigationOpen
             ? "is-open max-[900px]:translate-x-0 max-[900px]:visible"
             : "max-[900px]:invisible max-[900px]:-translate-x-full")
@@ -165,94 +166,35 @@ export default function CoworkerEntry({
         </AppLink>
         <Button
           type="button"
-          className="rukh-design-new mx-1.5 font-semibold mb-[13px] min-h-[42px] w-[calc(100%-12px)] shrink-0 cursor-pointer rounded-[10px] border border-border bg-card text-[14px] text-foreground hover:bg-surface-raised"
+          className="rukh-design-new mx-1.5 gap-2 font-semibold [&_svg]:size-4 mb-[13px] flex min-h-[42px] w-[calc(100%-12px)] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card text-[14px] text-foreground hover:bg-surface-raised"
           aria-label="New chat"
           onClick={newChat}
         >
-          + New chat
+          <NavigationIcon name="plus" /> New chat
         </Button>
-        <nav aria-label="Primary workspace navigation">
-          {(() => {
-            const navClass = (isActive: boolean) =>
-              `rukh-design-nav-link flex items-center gap-[15px] w-full min-h-[40px] mb-[6px] px-3 py-[10px] border-0 rounded-[9px] text-left text-[14px] no-underline cursor-pointer transition-colors duration-150 [&_svg]:size-[19px] [&_svg]:shrink-0 ${isActive ? "is-active bg-primary-soft text-primary font-semibold [&_svg]:text-primary" : "bg-transparent text-foreground hover:bg-primary-soft [&_svg]:text-muted-foreground"}`;
-            return (
-              <>
-                <AppLink
-                  href="/coworker"
-                  className={navClass(!flyIntent && !projectsIntent)}
-                  aria-current={
-                    !flyIntent && !projectsIntent ? "page" : undefined
-                  }
-                >
-                  <NavigationIcon name="chat" />
-                  Coworker
-                </AppLink>
-                <AppLink
-                  href="/fly"
-                  className={navClass(flyIntent)}
-                  aria-current={flyIntent ? "page" : undefined}
-                >
-                  <NavigationIcon name="terminal" />
-                  Fly
-                </AppLink>
-                <AppLink href="/writing" className={navClass(false)}>
-                  <NavigationIcon name="file-text" />
-                  Writing Assistant
-                </AppLink>
-                <Button
-                  type="button"
-                  className={navClass(projectsIntent)}
-                  aria-current={projectsIntent ? "page" : undefined}
-                  onClick={projectsAccess}
-                  disabled={loading}
-                  title="Sign in to open Projects"
-                >
-                  <NavigationIcon name="folder" />
-                  Projects
-                </Button>
-                <Button
-                  type="button"
-                  className={navClass(false)}
-                  onClick={accountAccess}
-                >
-                  <NavigationIcon name="grid" />
-                  Plugins
-                </Button>
-              </>
-            );
-          })()}
-        </nav>
-        <nav
-          className="mt-7 [&_.rukh-design-nav-link]:mb-[5px] [&_.rukh-design-nav-link]:min-h-[34px] [&_.rukh-design-nav-link]:text-[13px]"
-          aria-label="Workspace tools"
-        >
-          <span className="p-3 font-bold block text-[10px] text-muted-foreground">
-            WORKSPACE
-          </span>
-          {[
-            ["file-text", "Files"],
-            ["target", "Goals"],
-            ["clock", "Automations"],
-          ].map(([icon, label]) => (
-            <Button
-              key={label}
-              type="button"
-              className="rukh-design-nav-link px-3 mb-[6px] flex min-h-[40px] w-full cursor-pointer items-center gap-[15px] rounded-[9px] border-0 bg-transparent py-[10px] text-left text-[14px] text-foreground no-underline transition-colors duration-150 hover:bg-primary-soft [&_svg]:size-[19px] [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
-              onClick={accountAccess}
-            >
-              <NavigationIcon name={icon} />
-              {label}
-            </Button>
-          ))}
-        </nav>
+        <WorkspaceNavigation
+          active={
+            flyIntent
+              ? "sandbox"
+              : projectsIntent
+                ? "projects"
+                : "conversations"
+          }
+          collapsible
+          settingsInFooter
+          showMore={false}
+          onNavigate={(view) =>
+            view === "projects" ? projectsAccess() : accountAccess()
+          }
+        />
         <AppLink
-          className="mx-3 mt-2 text-[11px] text-muted-foreground no-underline hover:text-foreground"
+          className="rukh-sidebar-extra mt-1.5 px-2.5 text-sm text-muted-foreground no-underline hover:text-foreground"
           href="/workspaces"
         >
           All workspaces
         </AppLink>
         <section
-          className="mx-2 pt-2.5 mt-[22px] border-t border-border"
+          className="rukh-sidebar-extra mx-2 pt-2.5 mt-[22px] border-t border-border"
           aria-label="Recent chats"
         >
           <span className="py-3 pl-1 pr-3 font-bold block text-[10px] text-muted-foreground">
@@ -273,7 +215,7 @@ export default function CoworkerEntry({
             <span className="font-bold grid size-[34px] shrink-0 place-items-center rounded-full bg-primary-soft text-[13px] text-primary">
               R
             </span>
-            <span className="min-w-0">
+            <span className="rukh-sidebar-extra min-w-0">
               <strong className="block max-w-[148px] truncate text-[13px]">
                 Sign in
               </strong>

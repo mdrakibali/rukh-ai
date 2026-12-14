@@ -485,7 +485,7 @@ export default function CoworkerWorkspace({
   const isChat = view === "conversations";
   return (
     <main
-      className={`cw-workspace rukh-cw-workspace m-0 w-full max-w-none font-sans text-foreground ${isChat ? "rukh-cw-chat p-0 flex h-dvh min-h-[480px] flex-col bg-background" : "rukh-cw-sections min-h-0 p-0 max-[900px]:px-3.5 max-[900px]:pt-3 grid h-dvh grid-cols-[248px_minmax(0,1fr)] grid-rows-[83px_minmax(0,1fr)] bg-background max-[900px]:flex max-[900px]:flex-col max-[900px]:pb-[calc(16px+env(safe-area-inset-bottom))]"}`}
+      className={`cw-workspace rukh-cw-workspace m-0 w-full max-w-none font-sans text-foreground ${isChat ? "rukh-cw-chat p-0 flex h-dvh min-h-[480px] flex-col bg-background" : "rukh-cw-sections min-h-0 p-0 max-[900px]:px-3.5 max-[900px]:pt-3 grid h-dvh grid-cols-[auto_minmax(0,1fr)] grid-rows-[83px_minmax(0,1fr)] bg-background max-[900px]:flex max-[900px]:flex-col max-[900px]:pb-[calc(16px+env(safe-area-inset-bottom))]"}`}
     >
       <header
         className={`cw-header gap-3 flex items-center border-b border-border bg-background ${isChat ? "hidden" : "m-0 px-8 py-3 max-[900px]:min-h-16 max-[900px]:px-4 max-[900px]:py-2 col-start-2 row-start-1 min-h-[83px] justify-between max-[900px]:flex-none"}`}
@@ -651,7 +651,7 @@ export default function CoworkerWorkspace({
               ref={navigationRef}
               id="rukh-cw-sidebar"
               className={
-                "rukh-cw-sidebar rukh-design-sidebar min-h-0 min-w-0 gap-0 px-3 pb-5 pt-6 max-[900px]:inset-y-0 max-[900px]:left-0 col-start-1 row-start-1 row-end-3 flex h-full flex-col overflow-y-auto border-r border-border bg-muted motion-reduce:transition-none max-[900px]:fixed max-[900px]:z-[80] max-[900px]:h-dvh max-[900px]:w-[min(300px,88vw)] max-[900px]:transition-all max-[900px]:duration-200 " +
+                "rukh-cw-sidebar rukh-design-sidebar min-h-0 gap-0 px-3 pb-5 pt-6 max-[900px]:inset-y-0 max-[900px]:left-0 [&.is-compact_.rukh-design-new]:w-11 [&.is-compact_.rukh-design-new]:px-0 [&.is-compact_.rukh-design-nav-link]:w-11 [&.is-compact_.rukh-design-nav-link]:px-0 [&.is-compact_.rukh-design-brand]:px-0 [&.is-compact_.rukh-design-nav-link]:gap-0 [&.is-compact_.rukh-design-new]:gap-0 col-start-1 row-start-1 row-end-3 flex h-full w-[248px] shrink-0 flex-col overflow-y-auto border-r border-border bg-muted motion-reduce:transition-none max-[900px]:fixed max-[900px]:z-[80] max-[900px]:h-dvh max-[900px]:w-[min(300px,88vw)] max-[900px]:transition-all max-[900px]:duration-200 [&.is-compact_.rukh-design-account]:justify-center [&.is-compact_.rukh-design-brand]:justify-center [&.is-compact_.rukh-design-brand_strong]:hidden [&.is-compact_.rukh-design-nav-link]:mx-auto [&.is-compact_.rukh-design-nav-link]:justify-center [&.is-compact_.rukh-design-nav-link]:text-[0px] [&.is-compact_.rukh-design-new]:mx-auto [&.is-compact_.rukh-design-new]:justify-center [&.is-compact_.rukh-design-new]:text-[0px] [&.is-compact_.rukh-sidebar-extra]:hidden [&.is-compact_nav]:justify-items-center " +
                 (navigationOpen
                   ? "rukh-cw-sidebar-open is-open max-[900px]:translate-x-0 max-[900px]:visible"
                   : "max-[900px]:invisible max-[900px]:-translate-x-full")
@@ -676,25 +676,26 @@ export default function CoworkerWorkspace({
               </AppLink>
               <Button
                 type="button"
-                className="rukh-design-new mx-1.5 font-semibold mb-[13px] min-h-[42px] w-[calc(100%-12px)] shrink-0 cursor-pointer rounded-[10px] border border-border bg-card text-[14px] text-foreground hover:bg-surface-raised"
+                className="rukh-design-new mx-1.5 font-semibold gap-2 [&_svg]:size-4 mb-[13px] min-h-[42px] w-[calc(100%-12px)] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card text-[14px] text-foreground hover:bg-surface-raised"
                 onClick={() => {
                   onInitialDraftChange?.("");
                   setNewChatRevision((value) => value + 1);
                   navigateView("conversations");
                 }}
               >
-                + New chat
+                <NavigationIcon name="plus" /> New chat
               </Button>
               <WorkspaceNavigation
                 active={view}
                 settingsInFooter
+                collapsible
                 onNavigate={(nextView) => {
                   if (nextView === "agent") setFocusAgentRunId(null);
                   navigateView(nextView);
                 }}
               />
               <section
-                className="mx-2 pt-2.5 mt-[22px] border-t border-border"
+                className="rukh-sidebar-extra mx-2 pt-2.5 mt-[22px] border-t border-border"
                 aria-label="Recent chats"
               >
                 <div className="gap-2 flex items-center justify-between">
@@ -754,7 +755,7 @@ export default function CoworkerWorkspace({
                   <span className="font-bold grid size-[34px] shrink-0 place-items-center rounded-full bg-primary-soft text-[13px] text-primary">
                     {accountLabel.trim().charAt(0).toUpperCase() || "A"}
                   </span>
-                  <span className="min-w-0">
+                  <span className="rukh-sidebar-extra min-w-0">
                     <strong
                       className="block max-w-[148px] truncate text-[13px] text-foreground"
                       title={accountLabel}

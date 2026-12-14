@@ -4,6 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "exports": {
-    ".": "./src/fetchWithTimeout.ts"
+    ".": "./src/fetchWithTimeout.ts",
+    "./action-result": "./src/action-result.ts",
+    "./form-values": "./src/form-values.ts",
+    "./normalize-error": "./src/normalize-error.ts",
+    "./validate": "./src/validate.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }

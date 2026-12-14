@@ -1,6 +1,9 @@
 node_modules/
 dist/
 build/
+.test-dist/
+.test-dist-*/
+**/.test-dist/
 .venv/
 *.egg-info/
 *.tsbuildinfo

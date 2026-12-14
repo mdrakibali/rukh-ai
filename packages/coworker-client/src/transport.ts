@@ -3,13 +3,24 @@ import { consumeResponseWithTimeout, fetchWithTimeout } from "@rukh/http";
 export const transportKey = Symbol("Coworker API transport");
 export type EndpointContext = { readonly [transportKey]: WorkspaceTransport };
 
+export type WorkspaceFieldDetail = {
+  loc: readonly (string | number)[];
+  message: string;
+  type?: string;
+};
+
 export class WorkspaceError extends Error {
+  readonly details?: readonly WorkspaceFieldDetail[];
+
   constructor(
     message: string,
     readonly status = 0,
     readonly code?: string,
+    details?: readonly WorkspaceFieldDetail[],
   ) {
     super(message);
+    this.name = "WorkspaceError";
+    this.details = details;
   }
 }
 
@@ -106,6 +117,43 @@ export class WorkspaceTransport {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function fieldDetails(
+  body: Record<string, unknown>,
+  fallback: string,
+): WorkspaceFieldDetail[] | undefined {
+  const details: WorkspaceFieldDetail[] = [];
+  if (Array.isArray(body.detail)) {
+    for (const item of body.detail) {
+      if (!isRecord(item) || !Array.isArray(item.loc)) continue;
+      const loc = item.loc.filter(
+        (part): part is string | number =>
+          typeof part === "string" || typeof part === "number",
+      );
+      if (!loc.length) continue;
+      details.push({
+        loc,
+        message: typeof item.msg === "string" ? item.msg : fallback,
+        type: typeof item.type === "string" ? item.type : undefined,
+      });
+    }
+  }
+  if (Array.isArray(body.fields)) {
+    for (const loc of body.fields) {
+      if (!Array.isArray(loc)) continue;
+      const parts = loc.filter(
+        (part): part is string | number =>
+          typeof part === "string" || typeof part === "number",
+      );
+      if (parts.length) details.push({ loc: parts, message: fallback });
+    }
+  }
+  return details.length ? details : undefined;
+}
+
 async function assertSuccessfulResponse(
   response: Response,
   signal?: AbortSignal,
@@ -113,11 +161,24 @@ async function assertSuccessfulResponse(
   if (response.ok) return;
   const body = await response.json().catch(() => null);
   signal?.throwIfAborted();
+  const record = isRecord(body) ? body : {};
+  const nested = isRecord(record.error) ? record.error : null;
+  const code =
+    nested && typeof nested.code === "string"
+      ? nested.code
+      : typeof record.error === "string"
+        ? record.error
+        : undefined;
+  const message =
+    nested && typeof nested.message === "string"
+      ? nested.message
+      : typeof record.message === "string" && typeof record.error === "string"
+        ? record.message
+        : "Your workspace could not be reached. Please try again.";
   throw new WorkspaceError(
-    typeof body?.error?.message === "string"
-      ? body.error.message
-      : "Your workspace could not be reached. Please try again.",
+    message,
     response.status,
-    typeof body?.error?.code === "string" ? body.error.code : undefined,
+    code,
+    fieldDetails(record, message),
   );
 }

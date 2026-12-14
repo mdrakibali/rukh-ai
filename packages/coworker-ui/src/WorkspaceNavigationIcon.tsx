@@ -5,6 +5,7 @@ const iconPaths: Record<string, string[]> = {
   grid: ["M3 3h6v6H3z", "M15 3h6v6h-6z", "M3 15h6v6H3z", "M15 15h6v6h-6z"],
   clock: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", "M12 7v5l3 2"],
   menu: ["M4 6h16", "M4 12h16", "M4 18h16"],
+  panel: ["M4 4h16v16H4z", "M9 4v16"],
   sliders: ["M7 3v18", "M17 3v18", "M3 8h8", "M13 16h8"],
   settings: [
     "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z",
@@ -13,6 +14,7 @@ const iconPaths: Record<string, string[]> = {
   "log-out": ["M10 17l5-5-5-5", "M15 12H3", "M12 3h7v18h-7"],
   plus: ["M12 4v16", "M4 12h16"],
   arrow: ["M12 20V4", "m5 11 7-7 7 7"],
+  chevron: ["m9 6 6 6-6 6"],
   home: ["M3 10.5 12 3l9 7.5", "M5 9v11h14V9", "M9 20v-6h6v6"],
   activity: ["M3 12h4l3-8 4 16 3-8h4"],
   target: [

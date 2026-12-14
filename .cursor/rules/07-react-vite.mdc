@@ -12,4 +12,4 @@ Read `.agents/rules/07-react-vite.md` before frontend edits.
 - Preserve Deep AI Review, debounced local checks, abort of stale requests, and explicit AI status.
 - Do not auto-dispatch a Coworker run from a saved message.
 - React Router 7 (`react-router`) is the in-app router. Use `Link` for routes the current app owns. Keep anchors for external sites, downloads, OAuth provider redirects, and other applications.
-- Do not install Zustand, TanStack Query, or Zod unless that migration step is authorized.
+- Do not install Zustand or TanStack Query. Zod is the frontend schema library for unchecked form input. Feature validators live next to the feature. `useFormAction` is the React 18 mutation hook. Do not use `useActionState`, `useFormStatus`, or `isPending` from `useTransition` as the HTTP pending flag. Do not automatically retry a mutation after timeout, cancellation, or a lost connection.

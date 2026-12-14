@@ -31,7 +31,7 @@
     "build:editor": "npm run build:writing",
     "build:coworker": "npm run build --workspace @rukh/coworker",
     "build:extension": "npm run build --workspace @rukh/chrome-extension",
-    "test": "node --test scripts/test-production-api.test.mjs scripts/vite-dev-server-security.test.mjs scripts/workspace_boundaries.test.mjs scripts/alias-resolution.test.mjs scripts/shared-ui-ownership.test.mjs scripts/shared-ui-primitives.test.mjs scripts/form-fields.test.mjs && npm run build --workspace @rukh/shared && npm run test --workspaces --if-present",
+    "test": "node --test scripts/test-production-api.test.mjs scripts/vite-dev-server-security.test.mjs scripts/workspace_boundaries.test.mjs scripts/alias-resolution.test.mjs scripts/shared-ui-ownership.test.mjs scripts/shared-ui-primitives.test.mjs scripts/form-fields.test.mjs scripts/mutation-foundation.test.mjs && npm run build --workspace @rukh/shared && npm run test --workspaces --if-present",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "lint:baseline": "node scripts/lint-baseline.mjs",

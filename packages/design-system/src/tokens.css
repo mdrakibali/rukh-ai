@@ -133,4 +133,36 @@
     outline: none;
     box-shadow: var(--rukh-focus);
   }
+  html {
+    scrollbar-gutter: stable;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rukh-border-strong) transparent;
+    scrollbar-gutter: stable;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-color: var(--rukh-border-strong);
+    background-clip: content-box;
+  }
+  .rukh-design-sidebar,
+  .rukh-conversation-list {
+    scrollbar-width: none;
+    scrollbar-gutter: auto;
+  }
+  .rukh-design-sidebar::-webkit-scrollbar,
+  .rukh-conversation-list::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 }

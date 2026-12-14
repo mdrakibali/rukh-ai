@@ -37,7 +37,7 @@ function ScrollBar({
       orientation={orientation}
       className={withClassName(
         className,
-        "data-horizontal:h-2.5 data-vertical:w-2.5 flex touch-none p-px transition-colors select-none data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:border-l data-vertical:border-l-transparent",
+        "data-horizontal:h-1.5 data-vertical:w-1.5 flex touch-none p-px transition-colors select-none data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:border-l data-vertical:border-l-transparent",
       )}
       {...props}
     >

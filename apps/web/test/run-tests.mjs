@@ -46,6 +46,8 @@ const tests = [
   "../../packages/writing-editor/src/lib/suggestionAdapter.test.ts",
   "../../packages/writing-editor/src/lib/suggestionTransaction.test.ts",
   "../../packages/http/src/fetchWithTimeout.test.ts",
+  "../../packages/http/src/mutation-foundation.logic.test.ts",
+  "test/profile-action.test.ts",
   "../../packages/writing-editor/src/WritingAssistant.test.tsx",
   "../../packages/writing-editor/src/lib/preferences.test.ts",
   "../../packages/writing-editor/src/lib/runtimeStatus.test.ts",
