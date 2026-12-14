@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import { useCallback, useRef, useState } from "react";
 import { CompetitionDemoPanel } from "./components/CompetitionDemoPanel";
 import { RewritePanel } from "./features/assistant/RewritePanel";
@@ -72,13 +73,13 @@ export default function WritingAssistant(props: WritingAssistantProps = {}) {
           </strong>
           <span>{notice}</span>
           {studio.reviewUnavailable ? (
-            <button
+            <Button
               type="button"
               className="text-button px-2 font-bold inline-flex min-h-[34px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[11px] text-primary hover:underline max-[640px]:min-h-[44px]"
               onClick={() => void backend.retestBackendDiagnostics()}
             >
               Retry
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}

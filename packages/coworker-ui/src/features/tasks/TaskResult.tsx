@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import { useState } from "react";
 import {
   isTextArtifact,
@@ -117,13 +118,13 @@ export function TaskResult({
                   </li>
                 ))}
               </ul>
-              <button
+              <Button
                 type="button"
                 className={cwSecondaryBtnClass}
                 onClick={revise}
               >
                 Add details & revise
-              </button>
+              </Button>
             </aside>
           )}
           <DraftPreview
@@ -132,12 +133,12 @@ export function TaskResult({
             preview={task.preview}
           />
           {prepareEmail && "email" in draft && terminal(task.state) && (
-            <button
+            <Button
               className={cwSecondaryBtnClass}
               onClick={() => prepareEmail(draft.email)}
             >
               Prepare this email for sending
-            </button>
+            </Button>
           )}
           {prepareSocial &&
             draft.kind === "social" &&
@@ -145,13 +146,13 @@ export function TaskResult({
             draft.posts
               .filter((post) => post.platform === "linkedin")
               .map((post, index) => (
-                <button
+                <Button
                   key={"linkedin-" + index}
                   className={cwSecondaryBtnClass}
                   onClick={() => prepareSocial(post.text)}
                 >
                   Prepare this LinkedIn post for publishing
-                </button>
+                </Button>
               ))}
           {task.research && (
             <p className={cwFineprintClass}>
@@ -178,7 +179,7 @@ export function TaskResult({
               className="min-w-0 gap-2 flex flex-wrap items-center"
               key={artifact.id}
             >
-              <button
+              <Button
                 type="button"
                 className={cwSecondaryBtnClass}
                 disabled={Boolean(downloading)}
@@ -196,7 +197,7 @@ export function TaskResult({
               >
                 <span aria-hidden="true">↓ </span>
                 {downloading === artifact.id ? "Preparing…" : artifact.filename}
-              </button>
+              </Button>
               {isTextArtifact(artifact) && (
                 <a
                   className={cwSecondaryBtnClass}
@@ -215,9 +216,9 @@ export function TaskResult({
         </p>
       )}
       {terminal(task.state) && task.input && (
-        <button type="button" className={cwTextBtnClass} onClick={revise}>
+        <Button type="button" className={cwTextBtnClass} onClick={revise}>
           Use these sources for a new draft
-        </button>
+        </Button>
       )}
     </section>
   );

@@ -252,20 +252,18 @@ async function repositoryWorkspace(
         .props.onChange({ target: { value: projectId } }),
     );
     await act(async () =>
-      tree.root
-        .findByType(FlyRepositoryPanel)
-        .props.onImportFiles([
-          {
-            repository: "acme/demo",
-            branch: "main",
-            commit_sha: "a".repeat(40),
-            path: "src/answer.py",
-            content: source,
-            byte_size: new TextEncoder().encode(source).length,
-            sha256: digest,
-            blob_sha: "c".repeat(40),
-          },
-        ]),
+      tree.root.findByType(FlyRepositoryPanel).props.onImportFiles([
+        {
+          repository: "acme/demo",
+          branch: "main",
+          commit_sha: "a".repeat(40),
+          path: "src/answer.py",
+          content: source,
+          byte_size: new TextEncoder().encode(source).length,
+          sha256: digest,
+          blob_sha: "c".repeat(40),
+        },
+      ]),
     );
     await act(async () => action(tree.root, "Tests").props.onClick());
     await run(tree, {

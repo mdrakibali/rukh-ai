@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import type { NegotiationCase } from "@rukh/coworker-client";
 import {
   cwFieldLabelClass,
@@ -73,14 +74,14 @@ export function NegotiationDraftReview({
               onChange={(event) => setProposalLanguage(event.target.value)}
             />
           </label>
-          <button
+          <Button
             className={cwSecondaryBtnClass}
             type="button"
             disabled={Boolean(busy)}
             onClick={generateProposal}
           >
             Prepare draft
-          </button>
+          </Button>
           <p className={cwFineprintClass}>
             Generated drafts are nonbinding suggestions. They cannot send email,
             accept terms, choose an account, or approve an external action. When
@@ -128,28 +129,28 @@ export function NegotiationDraftReview({
               {item.state === "suggested" && (
                 <div className="gap-2.5 flex flex-wrap items-center">
                   {promotionEnabled && item.terms.length > 0 && (
-                    <button
+                    <Button
                       className={cwSecondaryBtnClass}
                       type="button"
                       disabled={Boolean(busy)}
                       onClick={() => promoteProposal(item.id)}
                     >
                       Prepare commitment preview
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
                     className={cwTextBtnClass}
                     type="button"
                     disabled={Boolean(busy)}
                     onClick={() => dismissProposal(item.id)}
                   >
                     Dismiss draft
-                  </button>
+                  </Button>
                 </div>
               )}
               {item.state === "promoted" && item.promoted_action_id && (
                 <div className="gap-2.5 flex flex-wrap items-center">
-                  <button
+                  <Button
                     className={cwSecondaryBtnClass}
                     type="button"
                     disabled={Boolean(busy)}
@@ -158,20 +159,20 @@ export function NegotiationDraftReview({
                     }
                   >
                     Review commitment preview
-                  </button>
+                  </Button>
                   {selected.state === "active" &&
                     !selected.offers.some(
                       (offer) =>
                         offer.external_action_id === item.promoted_action_id,
                     ) && (
-                      <button
+                      <Button
                         className={cwSecondaryBtnClass}
                         type="button"
                         disabled={Boolean(busy)}
                         onClick={() => recordConfirmedSend(item.id)}
                       >
                         Record confirmed send
-                      </button>
+                      </Button>
                     )}
                 </div>
               )}

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { CoworkerClient } from "@rukh/coworker-client";
-import { ThemeToggle } from "@rukh/design-system";
+import { ThemeToggle, Button } from "@rukh/design-system";
 import {
   cwDesignedPageClass,
   cwErrorClass,
@@ -157,9 +157,13 @@ export default function SettingsWorkspace({
                 ))}
               </select>
             </label>
-            <button className={cwPrimaryCompactClass} disabled={busy}>
+            <Button
+              type="submit"
+              className={cwPrimaryCompactClass}
+              disabled={busy}
+            >
               {busy ? "Saving…" : "Save preferences"}
-            </button>
+            </Button>
           </>
         ) : (
           <p role="status">

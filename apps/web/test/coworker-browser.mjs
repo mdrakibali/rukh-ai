@@ -458,15 +458,13 @@ try {
   await page
     .getByLabel("Your notes")
     .fill("The team completed 12 reviews on 10 September 2026.");
-  await page
-    .getByLabel("Add source files")
-    .setInputFiles({
-      name: "meeting.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from(
-        "Meeting held on 10 September 2026. The team completed 12 reviews.",
-      ),
-    });
+  await page.getByLabel("Add source files").setInputFiles({
+    name: "meeting.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      "Meeting held on 10 September 2026. The team completed 12 reviews.",
+    ),
+  });
   await page
     .getByRole("button", { name: "Remove meeting.txt from this task" })
     .waitFor();
@@ -740,15 +738,13 @@ try {
         await page.getByLabel("Add source files").getAttribute("accept"),
         /\.xlsx/,
       );
-      await page
-        .getByLabel("Add source files")
-        .setInputFiles({
-          name: "costs.csv",
-          mimeType: "text/csv",
-          buffer: Buffer.from(
-            "Item,Quantity,Unit price\nA,3,12.5\nB,2,8\nC,0,15\n",
-          ),
-        });
+      await page.getByLabel("Add source files").setInputFiles({
+        name: "costs.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(
+          "Item,Quantity,Unit price\nA,3,12.5\nB,2,8\nC,0,15\n",
+        ),
+      });
       await page
         .getByRole("button", { name: "Remove costs.csv from this task" })
         .waitFor();

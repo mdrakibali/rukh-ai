@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import type {
   TransactionExecutionSurface,
   TransactionRecord,
@@ -63,23 +64,23 @@ export function TransactionExecutionEvidence({
             </dd>
           </dl>
           <div className="gap-2.5 flex flex-wrap items-center">
-            <button
+            <Button
               className={cwSecondaryBtnClass}
               type="button"
               disabled={Boolean(busy)}
               onClick={syncExecution}
             >
               Sync linked status
-            </button>
+            </Button>
             {execution.reconciliation.available && (
-              <button
+              <Button
                 className={cwSecondaryBtnClass}
                 type="button"
                 disabled={Boolean(busy)}
                 onClick={reconcileExecution}
               >
                 Check provider receipt
-              </button>
+              </Button>
             )}
           </div>
           <p className={cwFineprintClass}>

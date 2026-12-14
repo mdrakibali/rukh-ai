@@ -1,6 +1,6 @@
 import NavigationIcon from "./WorkspaceNavigationIcon";
 
-import { RukhCompanionMark } from "@rukh/design-system";
+import { RukhCompanionMark, Button } from "@rukh/design-system";
 
 const starters = [
   {
@@ -55,7 +55,7 @@ export default function CoworkerWelcome({
         aria-label="Conversation starters"
       >
         {starters.map((starter) => (
-          <button
+          <Button
             key={starter.icon}
             type="button"
             className="min-w-0 p-4 max-[900px]:gap-3.5 max-[900px]:px-4 max-[900px]:py-3 flex min-h-[132px] cursor-pointer flex-col items-start rounded-[14px] border border-border bg-card text-left text-foreground transition-colors hover:border-primary hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-55 max-[900px]:min-h-[48px] max-[900px]:flex-row max-[900px]:items-center max-[900px]:rounded-xl max-[900px]:[&:nth-child(3)]:hidden"
@@ -75,7 +75,7 @@ export default function CoworkerWelcome({
             <small className="mt-[7px] text-[12px] leading-[1.4] text-muted-foreground max-[900px]:hidden">
               {starter.description}
             </small>
-          </button>
+          </Button>
         ))}
       </div>
     </div>

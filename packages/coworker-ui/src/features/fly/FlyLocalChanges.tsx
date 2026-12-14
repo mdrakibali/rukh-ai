@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import { buildLineDiff } from "./buildLineDiff";
 import type { FlyFile } from "./flyDraft";
 import { flyCodeBtnClass } from "../../uiClasses";
@@ -56,13 +57,13 @@ export function FlyLocalChanges({
                       : additions + " additions · " + removals + " deletions"}
                   </small>
                 </div>
-                <button
+                <Button
                   className={flyCodeBtnClass}
                   type="button"
                   onClick={() => onOpen(file.id)}
                 >
                   Open
-                </button>
+                </Button>
               </header>
               {baseline === undefined ? (
                 <p className="m-0 text-code-muted">

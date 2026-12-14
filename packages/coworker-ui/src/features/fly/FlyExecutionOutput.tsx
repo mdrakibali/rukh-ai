@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import type { ReactNode } from "react";
 import type { SandboxExecution, SandboxSession } from "@rukh/coworker-client";
 import { flyCodeBtnClass } from "../../uiClasses";
@@ -63,43 +64,43 @@ export function FlyExecutionOutput({
           className="gap-1 p-0.5 inline-flex rounded-lg border border-code-border bg-code-bg"
           aria-label="Execution output views"
         >
-          <button
+          <Button
             type="button"
             className={`px-2.5 py-1 font-semibold cursor-pointer rounded-md border-0 text-[11px] transition-colors ${bottomPanel === "terminal" ? "is-active bg-code-surface text-code-text" : "bg-transparent text-code-muted hover:text-code-text"}`}
             aria-pressed={bottomPanel === "terminal"}
             onClick={() => setBottomPanel("terminal")}
           >
             Terminal
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             className={`px-2.5 py-1 font-semibold cursor-pointer rounded-md border-0 text-[11px] transition-colors ${bottomPanel === "tests" ? "is-active bg-code-surface text-code-text" : "bg-transparent text-code-muted hover:text-code-text"}`}
             aria-pressed={bottomPanel === "tests"}
             onClick={() => setBottomPanel("tests")}
           >
             Tests
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             className={`px-2.5 py-1 font-semibold cursor-pointer rounded-md border-0 text-[11px] transition-colors ${bottomPanel === "logs" ? "is-active bg-code-surface text-code-text" : "bg-transparent text-code-muted hover:text-code-text"}`}
             aria-pressed={bottomPanel === "logs"}
             onClick={() => setBottomPanel("logs")}
           >
             Logs
-          </button>
+          </Button>
         </nav>
         <span className="rukh-fly-v2-console-state rounded px-2 py-0.5 ml-auto bg-code-surface font-mono text-[10px] text-code-muted">
           {latestExecution?.state ?? "Idle"}
         </span>
         {session && runningExecutionId && (
-          <button
+          <Button
             type="button"
             className="rukh-fly-v2-stop px-2.5 font-semibold inline-flex min-h-[28px] cursor-pointer items-center rounded-md border border-destructive-border bg-destructive-soft text-[11px] text-destructive"
             onClick={() => void stopRun()}
             disabled={Boolean(busy)}
           >
             {busy === "cancel" ? "Stopping…" : "Stop run"}
-          </button>
+          </Button>
         )}
       </header>
       {bottomPanel === "terminal" ? (
@@ -112,7 +113,7 @@ export function FlyExecutionOutput({
               <span>
                 {latestArtifact.filename} · {latestArtifact.byte_size} bytes
               </span>
-              <button
+              <Button
                 className={flyCodeBtnClass}
                 type="button"
                 onClick={() => void openArtifactPreview(latestArtifact.id)}
@@ -121,7 +122,7 @@ export function FlyExecutionOutput({
                 {busy === "preview"
                   ? "Opening…"
                   : "Open isolated artifact preview"}
-              </button>
+              </Button>
             </div>
           )}
         </>

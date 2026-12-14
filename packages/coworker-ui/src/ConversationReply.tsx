@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import { useState } from "react";
 import type { AssistantReply } from "@rukh/coworker-client";
 import MarkdownMessage from "./MarkdownMessage";
@@ -67,7 +68,7 @@ export default function ConversationReply({
           )}
 
           <div className="mt-2 gap-2 flex flex-wrap items-center">
-            <button
+            <Button
               type="button"
               className={`${cwTextBtnClass} min-h-[44px]`}
               aria-label="Copy AI reply"
@@ -83,7 +84,7 @@ export default function ConversationReply({
               }}
             >
               Copy answer
-            </button>
+            </Button>
             <ReadAloudButton text={reply.text} disabled={disabled} />
           </div>
           <span
@@ -103,7 +104,7 @@ export default function ConversationReply({
           <p className={cwErrorClass} role="alert">
             {error}
           </p>
-          <button
+          <Button
             type="button"
             className={`${cwTextBtnClass} min-h-[44px]`}
             aria-label="Retry AI reply"
@@ -111,7 +112,7 @@ export default function ConversationReply({
             onClick={retry}
           >
             Check reply again
-          </button>
+          </Button>
         </>
       ) : hasPartialText ? (
         <>

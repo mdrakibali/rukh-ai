@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import type {
   ConnectedAccount,
   ConnectorReadGrant,
@@ -85,40 +86,40 @@ export function AgentReadGrants({
                     />{" "}
                     Use in this run
                   </label>
-                  <button
+                  <Button
                     type="button"
                     className={cwTextBtnClass}
                     disabled={Boolean(busy)}
                     onClick={() => void syncRead(grant)}
                   >
                     Sync
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     className={cwTextBtnClass}
                     disabled={Boolean(busy)}
                     onClick={() => void enableReadUpdates(grant)}
                   >
                     Enable automatic updates
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     className={cwTextBtnClass}
                     disabled={Boolean(busy)}
                     onClick={() => void revokeRead(grant)}
                   >
                     Revoke Agent access
-                  </button>
+                  </Button>
                 </div>
               ) : (
-                <button
+                <Button
                   type="button"
                   className={cwSecondaryBtnClass}
                   disabled={Boolean(busy)}
                   onClick={() => void authorizeRead(connection)}
                 >
                   Allow Agent context for 7 days
-                </button>
+                </Button>
               )}
             </div>
           );

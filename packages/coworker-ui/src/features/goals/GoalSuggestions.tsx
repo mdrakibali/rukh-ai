@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import type {
   PersonalGoal,
   PersonalSuggestion,
@@ -111,7 +112,7 @@ export function GoalSuggestions({
       {suggestionPreferences.enabled && suggestions.length > 1 && (
         <div className="cw-proposal-controls">
           <div className="gap-2.5 flex flex-wrap items-center">
-            <button
+            <Button
               type="button"
               className={cwSecondaryBtnClass}
               disabled={
@@ -123,7 +124,7 @@ export function GoalSuggestions({
               {busy === "suggestion-ranking"
                 ? "Ranking…"
                 : "Rank these suggestions with AI"}
-            </button>
+            </Button>
             <span className={cwFineprintClass}>
               {suggestionPreferences.model_relevance_available
                 ? `Explicit review only · current order: ${suggestionRankingMode === "model" ? "AI-ranked" : "deterministic"} · the candidate set and delivery state cannot change.`
@@ -165,7 +166,7 @@ export function GoalSuggestions({
                 </div>
                 <div className="cw-proposal-controls">
                   <div className="gap-2.5 flex flex-wrap items-center">
-                    <button
+                    <Button
                       type="button"
                       className={cwSecondaryBtnClass}
                       disabled={Boolean(busy)}
@@ -174,8 +175,8 @@ export function GoalSuggestions({
                       {item.action === "open_automations"
                         ? "Review automations"
                         : "Review goal"}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       className={cwTextBtnClass}
                       disabled={Boolean(busy)}
@@ -184,7 +185,7 @@ export function GoalSuggestions({
                       {busy === "dismiss:" + item.id
                         ? "Dismissing…"
                         : "Dismiss"}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>

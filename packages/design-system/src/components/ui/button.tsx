@@ -47,7 +47,7 @@ type ButtonVariant = NonNullable<
 type ButtonProps = ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & { loading?: boolean };
 
-const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
+const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
     className,
     variant = "default",

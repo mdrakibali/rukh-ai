@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import {
   COMPETITION_DEMO_DISCLOSURE,
   COMPETITION_DEMO_TITLE,
@@ -57,7 +58,7 @@ export function CompetitionDemoPanel({
         role="list"
       >
         {competitionDemoFixtures.map((fixture) => (
-          <button
+          <Button
             key={fixture.id}
             type="button"
             className={
@@ -72,9 +73,9 @@ export function CompetitionDemoPanel({
             <span className="text-[0.9rem] text-muted-foreground">
               {fixture.title}
             </span>
-          </button>
+          </Button>
         ))}
-        <button
+        <Button
           type="button"
           className={
             selectedFixtureId === null
@@ -88,7 +89,7 @@ export function CompetitionDemoPanel({
           <span className="text-[0.9rem] text-muted-foreground">
             Return to normal writing without prepared fixtures.
           </span>
-        </button>
+        </Button>
       </div>
       {selectedFixture ? (
         <div className="competition-demo-detail gap-2 grid text-[0.9rem] text-muted-foreground">
@@ -106,28 +107,28 @@ export function CompetitionDemoPanel({
             </p>
           ) : null}
           <div className="review-actions gap-2 flex flex-wrap items-center">
-            <button
+            <Button
               type="button"
               className="button-primary font-bold inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-[9px] border-0 bg-primary px-[15px] text-[11px] text-primary-foreground hover:bg-primary-hover max-[640px]:min-h-[44px]"
               onClick={() => onLoadExample(selectedFixture)}
             >
               Load & Run Local Review
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               className="button-secondary font-bold inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-[9px] border border-border bg-card px-[15px] text-[11px] text-foreground hover:border-border-strong hover:bg-muted disabled:opacity-55 max-[640px]:min-h-[44px]"
               onClick={onRunDemoReview}
               disabled={!selectedFixture}
             >
               Run Local Review
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               className="text-button px-2 font-bold inline-flex min-h-[34px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[11px] text-primary hover:underline max-[640px]:min-h-[44px]"
               onClick={onResetExample}
             >
               Reset example
-            </button>
+            </Button>
           </div>
           {reviewDurationMs !== null ? (
             <p className="quiet-note m-0 text-[0.9rem] text-muted-foreground">

@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import type { FriendlyStatus } from "./reviewStatus";
 
 const RUNTIME_CHIP_TONES: Record<FriendlyStatus["tone"], string> = {
@@ -57,30 +58,30 @@ export function WritingToolbar({
         >
           {wordCount} words
         </span>
-        <button
+        <Button
           type="button"
           className="ghost-button font-semibold inline-flex min-h-[36px] cursor-pointer items-center justify-center rounded-[9px] border border-border bg-card px-[11px] text-[11px] text-foreground hover:border-border-strong hover:bg-muted max-[640px]:min-h-[44px]"
           onClick={openSettings}
         >
           Settings
-        </button>
+        </Button>
         {competitionDemoActive ? (
-          <button
+          <Button
             type="button"
             className="button-secondary header-review-button font-bold inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-[9px] border border-border bg-card px-[15px] text-[11px] text-foreground hover:border-border-strong hover:bg-muted max-[1279px]:hidden max-[640px]:min-h-[44px]"
             onClick={handleTryOwnText}
           >
             Exit demo / Try own text
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
             type="button"
             className="button-primary header-review-button font-bold inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-[9px] border-0 bg-primary px-[15px] text-[11px] text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-55 max-[1279px]:hidden max-[640px]:min-h-[44px]"
             onClick={handleCheckWriting}
             disabled={isChecking || !hasText}
           >
             {isChecking ? "Checking" : "Deep AI Review"}
-          </button>
+          </Button>
         )}
       </div>
     </header>

@@ -9,6 +9,7 @@ export { Badge, badgeVariants, type BadgeTone } from "./components/ui/badge";
 export { Input, inputClassName } from "./components/ui/input";
 export { Textarea } from "./components/ui/textarea";
 export { Label } from "./components/ui/label";
+export { Checkbox } from "./components/ui/checkbox";
 export {
   Card,
   CardAction,

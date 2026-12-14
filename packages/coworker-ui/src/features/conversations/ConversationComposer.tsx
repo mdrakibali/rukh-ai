@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import type { FormEvent, RefObject } from "react";
 import type { WorkspaceManifest } from "@rukh/coworker-client";
 import NavigationIcon from "../../WorkspaceNavigationIcon";
@@ -82,7 +83,7 @@ export function ConversationComposer({
           placeholder="Ask Rukh to do something…"
         />
         <div className="min-h-10 gap-2 pt-0 flex flex-nowrap items-center">
-          <button
+          <Button
             type="button"
             className="rukh-design-attach gap-3 p-1.5 [&_svg]:size-5 inline-flex min-h-[40px] min-w-[40px] shrink-0 cursor-pointer items-center border-0 bg-transparent text-[12px] text-muted-foreground hover:text-foreground max-[900px]:mr-auto max-[900px]:[&_span]:hidden"
             aria-label="Attach files"
@@ -91,7 +92,7 @@ export function ConversationComposer({
           >
             <NavigationIcon name="plus" />
             <span>Attach files</span>
-          </button>
+          </Button>
           {selectedSources.length > 0 && (
             <span className="min-w-0 flex-[0_1_auto] text-[10px] text-muted-foreground max-[900px]:max-w-[100px]">
               {selectedSources.length} attached · Ask Rukh for supported files
@@ -105,7 +106,7 @@ export function ConversationComposer({
                   className="my-0 gap-1 mx-auto inline-flex shrink-0 self-start rounded-xl border border-border bg-muted p-[3px]"
                   aria-label="Message mode"
                 >
-                  <button
+                  <Button
                     type="button"
                     className="px-3.5 py-2 min-h-[38px] cursor-pointer rounded-[9px] border-0 bg-transparent text-[12px] text-muted-foreground aria-[pressed=true]:bg-card aria-[pressed=true]:text-foreground aria-[pressed=true]:shadow-sm max-[720px]:min-h-[44px]"
                     aria-pressed={chatMode}
@@ -113,8 +114,8 @@ export function ConversationComposer({
                     onClick={() => setChatMode(true)}
                   >
                     Chat with Rukh
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     className="px-3.5 py-2 min-h-[38px] cursor-pointer rounded-[9px] border-0 bg-transparent text-[12px] text-muted-foreground aria-[pressed=true]:bg-card aria-[pressed=true]:text-foreground aria-[pressed=true]:shadow-sm max-[720px]:min-h-[44px]"
                     aria-pressed={!chatMode}
@@ -122,7 +123,7 @@ export function ConversationComposer({
                     onClick={() => setChatMode(false)}
                   >
                     Save only
-                  </button>
+                  </Button>
                 </div>
               )}
               <p className="mt-3 mb-0 text-[11px] leading-[1.6]">
@@ -140,15 +141,15 @@ export function ConversationComposer({
             compact
           />
           {replyingId && (
-            <button
+            <Button
               type="button"
               className="px-3 min-h-[40px] cursor-pointer rounded-lg border border-border bg-card text-[12px] text-foreground hover:bg-muted"
               onClick={onStopReply}
             >
               Stop response
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             className="rukh-design-send size-10 p-2.5 [&_svg]:size-5 grid shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-55"
             type="submit"
             aria-label={
@@ -168,7 +169,7 @@ export function ConversationComposer({
             disabled={composerDisabled || dictating || !draft.trim()}
           >
             <NavigationIcon name="arrow" />
-          </button>
+          </Button>
         </div>
       </form>
       <p className="mt-2.5 mb-0 w-[min(100%,920px)] flex-none self-center text-center text-[11px] text-muted-foreground">

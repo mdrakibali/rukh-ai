@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { CoworkerClient } from "@rukh/coworker-client";
 import { type SourceDocument } from "@rukh/coworker-client";
@@ -93,13 +94,13 @@ export default function FilesWorkspace({ client }: { client: CoworkerClient }) {
             Files you upload stay in your private workspace.
           </p>
         </div>
-        <button
+        <Button
           className={cwPrimaryCompactClass}
           disabled={busy}
           onClick={() => uploadRef.current?.click()}
         >
           {busy ? "Uploading…" : "+ Upload file"}
-        </button>
+        </Button>
       </header>
       <input
         ref={uploadRef}
@@ -115,12 +116,12 @@ export default function FilesWorkspace({ client }: { client: CoworkerClient }) {
       {error && (
         <p className={cwErrorClass} role="alert">
           {error}
-          <button
+          <Button
             className={cwTextBtnClass}
             onClick={() => setRevision((value) => value + 1)}
           >
             Retry
-          </button>
+          </Button>
         </p>
       )}
       {notice && (
@@ -165,7 +166,7 @@ export default function FilesWorkspace({ client }: { client: CoworkerClient }) {
                     {Math.ceil(item.byte_size / 1024)} KB · {item.state}
                   </small>
                 </div>
-                <button
+                <Button
                   className={`${cwTextBtnClass} ml-auto shrink-0`}
                   disabled={busy}
                   onClick={() => {
@@ -173,7 +174,7 @@ export default function FilesWorkspace({ client }: { client: CoworkerClient }) {
                   }}
                 >
                   Delete
-                </button>
+                </Button>
               </li>
             ))}
         </ul>

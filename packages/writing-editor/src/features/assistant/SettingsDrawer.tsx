@@ -1,4 +1,5 @@
 import type { Dispatch, ReactNode, SetStateAction } from "react";
+import { Button, Checkbox, Input, Label } from "@rukh/design-system";
 import type { ShuddhoPreferences } from "../../lib/preferences";
 import { upsertUnique } from "./useEditorPreferences";
 
@@ -51,14 +52,14 @@ export function SettingsDrawer({
           <h2 className="m-0 font-bold text-[16px] text-foreground">
             Settings
           </h2>
-          <button
+          <Button
             type="button"
             className="review-close w-9 h-9 inline-grid cursor-pointer place-items-center rounded-full border border-border bg-muted text-[18px] text-foreground hover:bg-border"
             aria-label="Close settings"
             onClick={() => close()}
           >
             ×
-          </button>
+          </Button>
         </div>
         <label className={FIELD_LABEL_CLASSES}>
           Writing goal
@@ -101,39 +102,35 @@ export function SettingsDrawer({
             <option value="confident">Confident</option>
           </select>
         </label>
-        <label className="checkbox-row gap-2.5 font-semibold flex cursor-pointer items-center text-[13px] text-foreground">
-          <input
-            type="checkbox"
-            className="m-0 w-auto accent-[var(--rukh-accent)]"
+        <Label className="checkbox-row gap-2.5 font-semibold flex cursor-pointer items-center text-[13px] text-foreground">
+          <Checkbox
             checked={autoAiReview}
-            onChange={(event) => setAutoAiReview(event.target.checked)}
+            onCheckedChange={(checked) => setAutoAiReview(checked)}
           />
           <span>Auto AI review</span>
-        </label>
-        <label className="checkbox-row gap-2.5 font-semibold flex cursor-pointer items-center text-[13px] text-foreground">
-          <input
-            type="checkbox"
-            className="m-0 w-auto accent-[var(--rukh-accent)]"
+        </Label>
+        <Label className="checkbox-row gap-2.5 font-semibold flex cursor-pointer items-center text-[13px] text-foreground">
+          <Checkbox
             checked={preferences.enable_rewrites}
-            onChange={(event) =>
+            onCheckedChange={(checked) =>
               setPreferences((current) => ({
                 ...current,
-                enable_rewrites: event.target.checked,
+                enable_rewrites: checked,
               }))
             }
           />
           <span>Rewrite suggestions</span>
-        </label>
-        <label className={FIELD_LABEL_CLASSES}>
+        </Label>
+        <Label className={FIELD_LABEL_CLASSES}>
           Personal dictionary
-          <input
+          <Input
             className={FIELD_CONTROL_CLASSES}
             value={dictionaryDraft}
             placeholder="নতুন শব্দ"
             onChange={(event) => setDictionaryDraft(event.target.value)}
           />
-        </label>
-        <button
+        </Label>
+        <Button
           type="button"
           className="button-secondary px-4 font-bold inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-full border border-border bg-card text-[13px] text-foreground hover:border-border-strong hover:bg-muted"
           onClick={() => {
@@ -148,14 +145,14 @@ export function SettingsDrawer({
           }}
         >
           Add word
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           className="button-primary px-4 font-bold inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-full border-0 bg-primary text-[13px] text-primary-foreground hover:bg-primary-hover"
           onClick={() => void savePreferences()}
         >
           Save settings
-        </button>
+        </Button>
 
         {diagnostics}
       </aside>

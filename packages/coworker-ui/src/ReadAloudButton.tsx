@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import { useEffect, useRef, useState } from "react";
 import {
   cancelSpeechSynthesis,
@@ -117,7 +118,7 @@ export default function ReadAloudButton({
 
   return (
     <span className="min-w-0 gap-2 flex flex-wrap items-center">
-      <button
+      <Button
         type="button"
         className="cw-text-button px-3 py-2 font-medium [&_svg]:size-4 inline-flex min-h-[44px] cursor-pointer items-center gap-[7px] rounded-full border border-border bg-card text-[12px] text-primary hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:shrink-0"
         aria-label={speaking ? "Stop reading aloud" : "Read AI reply aloud"}
@@ -134,7 +135,7 @@ export default function ReadAloudButton({
       >
         <SpeakerIcon speaking={speaking} />
         <span>{speaking ? "Stop reading" : "Read aloud"}</span>
-      </button>
+      </Button>
       {status && (
         <span
           className="min-w-0 flex-[1_0_100%] text-[11px] leading-[1.45] break-words text-muted-foreground"

@@ -5,7 +5,7 @@ import { cn } from "../../utils/cn";
 const inputClassName =
   "w-full min-w-0 min-h-[42px] rounded-sm border border-input bg-surface-raised px-3 py-2 text-ui-sm leading-relaxed font-normal text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-55 max-[900px]:text-[16px]";
 
-const Input = forwardRef<HTMLElement, InputPrimitive.Props>(function Input(
+const Input = forwardRef<HTMLInputElement, InputPrimitive.Props>(function Input(
   { className, type, ...props },
   ref,
 ) {

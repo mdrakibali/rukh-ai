@@ -62,9 +62,7 @@ export function persistEditorCopy(
 ): Promise<SavedEditorCopy>;
 export function verifyEditorCopy(
   client: {
-    document(
-      id: string,
-    ): Promise<{
+    document(id: string): Promise<{
       id: string;
       version_id?: string;
       state: string;

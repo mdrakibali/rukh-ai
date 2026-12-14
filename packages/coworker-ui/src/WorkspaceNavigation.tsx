@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import NavigationIcon from "./WorkspaceNavigationIcon";
 import type { CoworkerView } from "@rukh/coworker-client";
 import { coworkerNavigation } from "./navigation.mjs";
@@ -16,7 +17,7 @@ export default function WorkspaceNavigation({
   function item(view: CoworkerView, label: string, icon: string) {
     const isActive = active === view;
     return (
-      <button
+      <Button
         key={view}
         type="button"
         className={`rukh-design-nav-link px-3 mb-[6px] flex min-h-[40px] w-full cursor-pointer items-center gap-[15px] rounded-[9px] border-0 py-[10px] text-left text-[14px] no-underline transition-colors duration-150 [&_svg]:size-[19px] [&_svg]:shrink-0 ${isActive ? "is-active font-semibold bg-primary-soft text-primary [&_svg]:text-primary" : "bg-transparent text-foreground hover:bg-primary-soft [&_svg]:text-muted-foreground"}`}
@@ -25,7 +26,7 @@ export default function WorkspaceNavigation({
       >
         <NavigationIcon name={icon} />
         {label}
-      </button>
+      </Button>
     );
   }
   const linkClass = (isActive: boolean) =>
@@ -72,13 +73,13 @@ export default function WorkspaceNavigation({
         {item("automations", "Automations", "clock")}
       </nav>
       {!settingsInFooter && (
-        <button
+        <Button
           type="button"
           className="mx-3 mt-3 p-0 w-fit cursor-pointer border-0 bg-transparent text-[12px] text-muted-foreground hover:text-foreground"
           onClick={() => onNavigate("settings")}
         >
           Settings
-        </button>
+        </Button>
       )}
       <details className="rukh-design-more-tools mx-3 mb-4 mt-2 text-[11px] text-muted-foreground">
         <summary className="py-1.5 cursor-pointer">More tools</summary>

@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import type { RewriteResponse } from "@shared/schemas/contracts";
 
 export function RewritePanel({
@@ -18,13 +19,13 @@ export function RewritePanel({
         <h2 className="m-0 font-bold text-[15px] text-foreground">
           Rewrite options
         </h2>
-        <button
+        <Button
           type="button"
           className="text-button px-2 font-bold inline-flex min-h-[34px] cursor-pointer items-center rounded-full border-0 bg-transparent text-[10px] text-primary hover:underline"
           onClick={dismissRewrite}
         >
           Dismiss
-        </button>
+        </Button>
       </div>
       <div className="suggestion-list mt-3 grid gap-[9px]">
         {(rewriteResult.options ?? []).map((option) => (
@@ -41,13 +42,13 @@ export function RewritePanel({
             <p className="muted-text m-0 text-[11px] leading-[1.5] text-muted-foreground">
               {option.explanation_bn || option.explanation_en}
             </p>
-            <button
+            <Button
               type="button"
               className="button-primary px-3 font-bold inline-flex min-h-[34px] cursor-pointer items-center justify-center justify-self-start rounded-[8px] border-0 bg-primary text-[11px] text-primary-foreground hover:bg-primary-hover"
               onClick={() => applyRewriteOption(option.rewritten_text)}
             >
               Apply rewrite
-            </button>
+            </Button>
           </article>
         ))}
       </div>

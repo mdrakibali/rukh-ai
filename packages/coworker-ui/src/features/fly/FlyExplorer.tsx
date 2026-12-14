@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import type { ReactNode } from "react";
 import type { ConversationRecord } from "@rukh/coworker-client";
 import { MAX_FILES, type FlyFile } from "./flyDraft";
@@ -54,14 +55,14 @@ export function FlyExplorer({
             Fly
           </h2>
         </div>
-        <button
+        <Button
           className={flyTopBtnClass}
           type="button"
           onClick={startNewTask}
           disabled={Boolean(busy)}
         >
           + New task
-        </button>
+        </Button>
       </div>
 
       <label className={cwFieldLabelClass}>
@@ -96,7 +97,7 @@ export function FlyExplorer({
           <ul className="rukh-fly-v2-task-list m-0 gap-1 p-0 grid list-none">
             {flyTasks.map((item) => (
               <li key={item.id}>
-                <button
+                <Button
                   type="button"
                   className={`gap-2 px-2.5 py-2 flex w-full cursor-pointer items-center justify-between rounded-lg border text-left text-[12px] transition-colors ${activeConversationId === item.id ? "is-active border-primary/30 bg-primary-soft text-primary" : "border-transparent bg-transparent text-foreground hover:bg-muted"}`}
                   aria-pressed={activeConversationId === item.id}
@@ -110,7 +111,7 @@ export function FlyExplorer({
                       day: "numeric",
                     })}
                   </small>
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -131,7 +132,7 @@ export function FlyExplorer({
             <small className="font-mono text-[10px]">
               {files.length}/{MAX_FILES}
             </small>
-            <button
+            <Button
               className="size-5 rounded inline-flex cursor-pointer items-center justify-center border border-border bg-card text-[12px] text-foreground hover:bg-muted disabled:opacity-45"
               type="button"
               aria-label="Create new file"
@@ -139,13 +140,13 @@ export function FlyExplorer({
               disabled={Boolean(busy) || files.length >= MAX_FILES}
             >
               +
-            </button>
+            </Button>
           </div>
         </div>
         <ul className="rukh-fly-v2-file-list m-0 gap-1 p-0 grid list-none">
           {files.map((file) => (
             <li className="gap-1 flex items-center" key={file.id}>
-              <button
+              <Button
                 type="button"
                 className={`min-w-0 gap-2 px-2 py-1.5 flex flex-1 cursor-pointer items-center rounded-lg border text-left text-[12px] transition-colors ${file.id === activeId ? "is-active border-primary/30 bg-primary-soft text-primary" : "border-transparent bg-transparent text-foreground hover:bg-muted"}`}
                 aria-current={file.id === activeId ? "page" : undefined}
@@ -160,9 +161,9 @@ export function FlyExplorer({
                 <small className="shrink-0 text-[10px] text-muted-foreground">
                   {file.saved?.sha256 ? "Saved" : "Draft"}
                 </small>
-              </button>
+              </Button>
               {files.length > 1 && (
-                <button
+                <Button
                   type="button"
                   className="rukh-fly-v2-remove size-6 rounded inline-flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent text-muted-foreground hover:bg-destructive-soft hover:text-destructive"
                   aria-label={"Remove " + file.name}
@@ -170,7 +171,7 @@ export function FlyExplorer({
                   disabled={Boolean(busy)}
                 >
                   ×
-                </button>
+                </Button>
               )}
             </li>
           ))}

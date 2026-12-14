@@ -1,3 +1,4 @@
+import { Button } from "@rukh/design-system";
 import { useMemo } from "react";
 import type { GitHubRepositoryTree } from "@rukh/coworker-client";
 import { cwInputClass } from "../../uiClasses";
@@ -76,7 +77,7 @@ export function FlyRepositoryFiles({
           </li>
         ))}
       </ul>
-      <button
+      <Button
         type="button"
         className="rukh-fly-github-primary px-3 font-semibold inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center rounded-lg border-0 bg-primary text-[11px] text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
         onClick={() => void importSelectedFiles()}
@@ -85,7 +86,7 @@ export function FlyRepositoryFiles({
         {busy === "import"
           ? "Importing…"
           : "Add " + selectedPaths.length + " file(s) to Fly"}
-      </button>
+      </Button>
       <p className="rukh-fly-github-muted m-0 leading-relaxed text-[11px] text-muted-foreground">
         Up to {MAX_IMPORT_FILES} selected text files are added to the Fly
         workspace. Rukh Files creates owner-private snapshots before the Agent
