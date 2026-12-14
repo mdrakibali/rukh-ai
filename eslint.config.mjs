@@ -52,6 +52,7 @@ export default tseslint.config(
     ignores: [
       "**/node_modules/**",
       "**/dist/**",
+      "**/.test-dist/**",
       "**/coverage/**",
       "**/.venv/**",
       "services/coworker/migrations/**",

@@ -100,3 +100,7 @@ Standardized product identity to **Rukh AI**: renamed `apps/{web,writing,api-gat
 ## 10. MVP Stabilization Step 04
 
 Integrated Tailwind CSS v4 (`tailwindcss@4.3.5`, `@tailwindcss/vite@4.3.5`) across `apps/{web,writing,coworker}` with shared `@theme inline` + `@custom-variant dark` in `packages/design-system/src/tailwind-theme.css`, `@layer` cascade without Preflight, CWD-invariant `@source` scanning in `globals.css`, self-contained Chrome Extension isolation, and 36-route Playwright visual parity verification. See the [MVP Step 04 report](mvp-stabilization/STEP-04-TAILWIND-DESIGN-SYSTEM.md).
+
+## 11. Cursor engineering foundation
+
+Step 01 adds Cursor adapters, ESLint, Prettier, app-local `@/` aliases, and no-new-violation quality gates without replacing the React 18 / Vite / FastAPI stack. The canonical rules remain in `.agents/rules/`. The report is [STEP-01-CURSOR-ENGINEERING-FOUNDATION.md](corrections/STEP-01-CURSOR-ENGINEERING-FOUNDATION.md).

@@ -9,9 +9,9 @@
     "apps/chrome-extension/src/overlay.ts": 1112,
     "apps/web/src/RukhHome.tsx": 479,
     "apps/web/test/coworker-agent-continuity-browser.mjs": 588,
-    "apps/web/test/coworker-browser.mjs": 950,
+    "apps/web/test/coworker-browser.mjs": 954,
     "apps/web/test/coworker-design-browser.mjs": 393,
-    "apps/web/test/fly-workspace.test.tsx": 1063,
+    "apps/web/test/fly-workspace.test.tsx": 1065,
     "apps/web/test/writing-roundtrip-browser.test.mjs": 556,
     "apps/writing/test/editor-roundtrip.cases.tsx": 983,
     "ml/corrector/infer.py": 548,
@@ -402,7 +402,6 @@
     "tests/test_travel_booking_registration_proposal.py": 360,
     "tests/test_travel_quotes.py": 532,
     "tests/test_v01_native_protection_audit.py": 257,
-    "tests/transaction_process_harness.py": 369,
-    "scripts/_negative_size.ts": 260
+    "tests/transaction_process_harness.py": 369
   }
 }

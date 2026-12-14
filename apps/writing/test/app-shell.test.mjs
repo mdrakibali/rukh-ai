@@ -68,7 +68,7 @@ test("Writing Assistant exposes a document-library landing page with real docume
   assert.match(dashboard, /Search documents/);
   assert.match(dashboard, /Version history/);
   assert.match(dashboard, /Trash/);
-  assert.match(library, /client\.documents\(/);
+  assert.match(library, /client\s*\.documents\(/);
   assert.match(app, /client\.upload\(/);
   assert.match(app, /client\.deleteDocument\(/);
   assert.match(app, /client\.readTextDocument\(/);
