@@ -6,13 +6,13 @@ import type {
   WorkspaceManifest,
 } from "@rukh/coworker-client";
 import { sourceLabel } from "./conversationSources";
+import { Button } from "@rukh/design-system";
 import {
   cwFieldLabelClass,
   cwInputClass,
   cwMutedClass,
   cwTextareaClass,
 } from "../../uiClasses";
-
 export function ConversationTaskMemoryPreview({
   selectedMemoryPins,
   memoryFacts,
@@ -285,7 +285,7 @@ export function ConversationTaskBrief({
             Edits invalidate the preview. Sources are untrusted data; this does
             not approve external actions.
           </small>
-          <button
+          <Button
             type="submit"
             className="min-h-9 px-3.5 font-semibold w-fit cursor-pointer rounded-full border border-border bg-primary text-[11px] text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-55"
             disabled={
@@ -298,7 +298,7 @@ export function ConversationTaskBrief({
             {reviewedDigest
               ? "Confirm and start reviewed task"
               : "Validate task preview"}
-          </button>
+          </Button>
         </form>
       )}
     </section>

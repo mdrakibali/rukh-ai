@@ -42,6 +42,7 @@ import {
 } from "./features/conversations/ConversationTaskReview";
 import { memorySelectionLimit } from "./taskMemoryReview";
 import { getInitialConversationId } from "./navigation.mjs";
+import { Button } from "@rukh/design-system";
 import {
   cwErrorClass,
   cwMutedClass,
@@ -49,7 +50,6 @@ import {
   cwTextareaClass,
   cwTextBtnClass,
 } from "./uiClasses";
-
 /** CW-07: messages are not run authorizations; explicit dispatch is a separate click. */
 export default function ConversationWorkspace({
   client,
@@ -885,7 +885,7 @@ export default function ConversationWorkspace({
         aria-label="Workspace panels"
         aria-hidden={mobilePanel !== null ? true : undefined}
       >
-        <button
+        <Button
           type="button"
           className="px-2 py-2 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-[7px] border-0 bg-transparent text-[13px] text-foreground [&_svg]:size-[18px]"
           aria-label="Open navigation"
@@ -904,8 +904,8 @@ export default function ConversationWorkspace({
             />
           </svg>
           <strong>Coworker</strong>
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           className="px-2 py-2 ml-auto inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-[7px] border-0 bg-transparent text-[13px] text-muted-foreground [&_svg]:size-[18px]"
           aria-label="Open workspace context"
@@ -929,7 +929,7 @@ export default function ConversationWorkspace({
             />
           </svg>
           <span className="sr-only">Activity &amp; context</span>
-        </button>
+        </Button>
       </div>
       <ConversationHistoryPanel
         panelRef={conversationPanelRef}
@@ -987,15 +987,15 @@ export default function ConversationWorkspace({
                 onChange={(event) => setRenameDraft(event.target.value)}
               />
               <div className="gap-1.5 flex flex-wrap">
-                <button
+                <Button
                   type="submit"
                   className="min-h-[44px] cursor-pointer rounded-full border border-primary bg-primary px-[13px] text-[12px] text-primary-foreground disabled:opacity-55"
                   aria-label="Save conversation name"
                   disabled={working || !renameDraft.trim()}
                 >
                   Save
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   className="min-h-[44px] cursor-pointer rounded-full border border-border bg-card px-[13px] text-[12px] text-foreground disabled:opacity-55"
                   aria-label="Cancel conversation rename"
@@ -1003,7 +1003,7 @@ export default function ConversationWorkspace({
                   onClick={cancelRename}
                 >
                   Cancel
-                </button>
+                </Button>
               </div>
             </form>
           ) : (
@@ -1014,7 +1014,7 @@ export default function ConversationWorkspace({
             </div>
           )}
           <div className="gap-2 max-[720px]:gap-1 flex flex-wrap items-center justify-end max-[720px]:justify-start [&_button]:min-h-[44px]">
-            <button
+            <Button
               type="button"
               className={`${cwTextBtnClass} hidden`}
               aria-label="New conversation"
@@ -1022,9 +1022,9 @@ export default function ConversationWorkspace({
               onClick={startNew}
             >
               + New chat
-            </button>
+            </Button>
             {selectedConversation && !editingTitle && (
-              <button
+              <Button
                 type="button"
                 className={cwTextBtnClass}
                 aria-label="Rename conversation"
@@ -1032,7 +1032,7 @@ export default function ConversationWorkspace({
                 disabled={working}
               >
                 Rename
-              </button>
+              </Button>
             )}
             {selectedConversation && (
               <details className="relative">
@@ -1043,24 +1043,24 @@ export default function ConversationWorkspace({
                   Export
                 </summary>
                 <div className="right-0 p-1.5 max-[720px]:left-0 absolute top-[calc(100%+6px)] z-40 grid min-w-[176px] gap-[3px] rounded-xl border border-border bg-surface-raised shadow-md max-[720px]:right-auto">
-                  <button
+                  <Button
                     type="button"
                     className="px-2.5 py-2 min-h-[40px] cursor-pointer rounded-lg border-0 bg-transparent text-left text-[12px] text-foreground hover:bg-primary-soft"
                     onClick={() => downloadConversation("markdown")}
                   >
                     Markdown (.md)
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     className="px-2.5 py-2 min-h-[40px] cursor-pointer rounded-lg border-0 bg-transparent text-left text-[12px] text-foreground hover:bg-primary-soft"
                     onClick={() => downloadConversation("json")}
                   >
                     JSON (.json)
-                  </button>
+                  </Button>
                 </div>
               </details>
             )}
-            <button
+            <Button
               type="button"
               className={`${cwTextBtnClass} px-3 py-2 rounded-[10px] border border-border bg-card text-[12px] text-foreground max-[900px]:hidden`}
               aria-label="Activity and context"
@@ -1068,9 +1068,9 @@ export default function ConversationWorkspace({
               onClick={toggleContext}
             >
               Activity &amp; context
-            </button>
+            </Button>
             {selectedConversation && (
-              <button
+              <Button
                 type="button"
                 className={cwTextBtnClass}
                 onClick={() => {
@@ -1079,7 +1079,7 @@ export default function ConversationWorkspace({
                 disabled={working}
               >
                 Delete conversation
-              </button>
+              </Button>
             )}
           </div>
         </header>
@@ -1120,13 +1120,13 @@ export default function ConversationWorkspace({
                 </span>
               )}
             </div>
-            <button
+            <Button
               type="button"
               className={`${cwTextBtnClass} shrink-0 self-center whitespace-nowrap max-[720px]:ml-[46px]`}
               onClick={() => onNavigate?.("projects")}
             >
               All projects
-            </button>
+            </Button>
           </section>
         )}
         {error && (
@@ -1135,14 +1135,14 @@ export default function ConversationWorkspace({
               {error}
             </p>
             {!listReady && (
-              <button
+              <Button
                 type="button"
                 className={cwTextBtnClass}
                 aria-label="Retry conversations"
                 onClick={() => setListRevision((value) => value + 1)}
               >
                 Retry loading conversations
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -1251,7 +1251,7 @@ export default function ConversationWorkspace({
                         !item.assistant_reply &&
                         item.sequence ===
                           selectedConversation?.message_sequence && (
-                          <button
+                          <Button
                             type="button"
                             className="min-h-[44px] cursor-pointer rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground hover:border-primary hover:text-primary disabled:opacity-55"
                             disabled={
@@ -1276,10 +1276,10 @@ export default function ConversationWorkspace({
                             }}
                           >
                             Ask Rukh
-                          </button>
+                          </Button>
                         )}
                       {canSteer && (
-                        <button
+                        <Button
                           type="button"
                           className="min-h-[44px] cursor-pointer rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground hover:border-primary hover:text-primary disabled:opacity-55"
                           aria-label="Steer Agent task"
@@ -1294,10 +1294,10 @@ export default function ConversationWorkspace({
                           {steeringMessageId === item.id
                             ? "Close steering"
                             : "Steer"}
-                        </button>
+                        </Button>
                       )}
                       {activeRun && run && (
-                        <button
+                        <Button
                           type="button"
                           className="min-h-[44px] cursor-pointer rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground hover:border-primary hover:text-primary disabled:opacity-55"
                           disabled={working}
@@ -1306,10 +1306,10 @@ export default function ConversationWorkspace({
                           }}
                         >
                           Cancel Agent work
-                        </button>
+                        </Button>
                       )}
                       {canDispatch && (
-                        <button
+                        <Button
                           type="button"
                           className="min-h-[44px] cursor-pointer rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground hover:border-primary hover:text-primary disabled:opacity-55"
                           disabled={working}
@@ -1320,16 +1320,16 @@ export default function ConversationWorkspace({
                           {briefMessageId === item.id
                             ? "Close task brief"
                             : "Start task"}
-                        </button>
+                        </Button>
                       )}
                       {linked && (
-                        <button
+                        <Button
                           type="button"
                           className="min-h-[44px] cursor-pointer rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground hover:border-primary hover:text-primary"
                           onClick={() => openAgent(linked.resource_id)}
                         >
                           View Agent run
-                        </button>
+                        </Button>
                       )}
                     </div>
                   )}
@@ -1393,13 +1393,13 @@ export default function ConversationWorkspace({
                           Applies to this Agent run only. It does not approve
                           external actions.
                         </small>
-                        <button
+                        <Button
                           type="submit"
                           className="min-h-9 font-semibold cursor-pointer rounded-full border border-border bg-primary px-[13px] text-[11px] text-primary-foreground disabled:opacity-55"
                           disabled={working || !steeringDraft.trim()}
                         >
                           Send instruction
-                        </button>
+                        </Button>
                       </div>
                     </form>
                   )}
@@ -1502,7 +1502,7 @@ export default function ConversationWorkspace({
         }}
       />
       {mobilePanel && (
-        <button
+        <Button
           className="rukh-mobile-backdrop inset-0 p-0 fixed z-[70] hidden border-0 bg-scrim max-[900px]:block"
           type="button"
           aria-hidden="true"

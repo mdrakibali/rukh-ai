@@ -18,6 +18,7 @@ import {
   updatedLabel,
   type ProjectTab,
 } from "./features/projects/ProjectDetailPanel";
+import { Button } from "@rukh/design-system";
 import {
   cwDesignedPageClass,
   cwErrorClass,
@@ -31,10 +32,8 @@ import {
   cwTextareaClass,
   cwTextBtnClass,
 } from "./uiClasses";
-
 const message = (error: unknown) =>
   error instanceof Error ? error.message : "The project could not be updated.";
-
 export default function ProjectWorkspace({
   client,
   onCreateModeChange,
@@ -388,21 +387,21 @@ export default function ProjectWorkspace({
               />
             </label>
             <div className="gap-2.5 mt-auto grid grid-cols-2">
-              <button
+              <Button
                 className={`${cwSecondaryBtnClass} w-full justify-center`}
                 type="button"
                 disabled={busy}
                 onClick={() => setEditing(false)}
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 className={`${cwPrimaryCompactClass} w-full justify-center`}
                 type="submit"
                 disabled={busy || !name.trim()}
               >
                 {busy ? "Creating…" : "Create project"}
-              </button>
+              </Button>
             </div>
           </form>
         </div>
@@ -419,23 +418,23 @@ export default function ProjectWorkspace({
                 Give every idea a place to grow.
               </p>
             </div>
-            <button
+            <Button
               className={`${cwPrimaryCompactClass} max-[640px]:self-start`}
               disabled={loading || Boolean(error)}
               onClick={() => edit(null)}
             >
               + New project
-            </button>
+            </Button>
           </header>
           {error && (
             <div className={cwErrorClass} role="alert">
               {error}
-              <button
+              <Button
                 className={cwTextBtnClass}
                 onClick={() => setRevision((value) => value + 1)}
               >
                 Refresh
-              </button>
+              </Button>
             </div>
           )}
           {notice && (
@@ -467,7 +466,7 @@ export default function ProjectWorkspace({
             0 ? (
             <div className="gap-5 grid grid-cols-3 max-[1050px]:grid-cols-2 max-[640px]:grid-cols-1">
               {filteredProjects.map((item) => (
-                <button
+                <Button
                   type="button"
                   className={cwProjectCardClass}
                   key={item.id}
@@ -488,7 +487,7 @@ export default function ProjectWorkspace({
                       : ""}
                     Updated {updatedLabel(item.updated_at)}
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
           ) : projects.length === 0 ? (
@@ -503,13 +502,13 @@ export default function ProjectWorkspace({
                 Create a project to keep its conversations and source files in
                 one organized space.
               </p>
-              <button
+              <Button
                 className={cwPrimaryCompactClass}
                 disabled={loading}
                 onClick={() => edit(null)}
               >
                 Create your first project
-              </button>
+              </Button>
             </div>
           ) : (
             <p className="py-[26px] text-[13px] text-muted-foreground">
@@ -576,7 +575,7 @@ export default function ProjectWorkspace({
                 files will remain in your workspace.
               </p>
               <div className="mt-1 flex justify-end gap-[9px]">
-                <button
+                <Button
                   className={cwSecondaryBtnClass}
                   type="button"
                   autoFocus
@@ -584,8 +583,8 @@ export default function ProjectWorkspace({
                   onClick={() => setConfirmDelete(false)}
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   className={dangerBtnClass}
                   type="button"
                   disabled={busy}
@@ -595,7 +594,7 @@ export default function ProjectWorkspace({
                   }}
                 >
                   {busy ? "Deleting…" : "Delete project"}
-                </button>
+                </Button>
               </div>
             </div>
           </section>
@@ -667,20 +666,20 @@ export default function ProjectWorkspace({
                 does not authorize an Agent to read or act on it.
               </p>
               <div className="mt-1 flex justify-end gap-[9px]">
-                <button
+                <Button
                   className={cwSecondaryBtnClass}
                   type="button"
                   disabled={busy}
                   onClick={() => setEditing(false)}
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button type="submit"
                   className={cwPrimaryCompactClass}
                   disabled={busy || !name.trim()}
                 >
                   {busy ? "Saving…" : "Save project"}
-                </button>
+                </Button>
               </div>
             </form>
           </section>

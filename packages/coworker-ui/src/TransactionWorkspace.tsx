@@ -15,6 +15,7 @@ import {
   localInput,
 } from "./features/transactions/transactionDraft";
 import { TransactionExecutionEvidence } from "./features/transactions/TransactionExecutionEvidence";
+import { Button } from "@rukh/design-system";
 import {
   cwActionDetailsClass,
   cwCardClass,
@@ -29,7 +30,6 @@ import {
   cwTextBtnClass,
   cwTextareaClass,
 } from "./uiClasses";
-
 const errorMessage = (error: unknown) =>
   error instanceof Error
     ? error.message
@@ -485,13 +485,13 @@ export default function TransactionWorkspace({
             onChange={(event) => setTransactionExpiry(event.target.value)}
           />
         </label>
-        <button
+        <Button
           className={cwPrimaryCompactClass}
           type="submit"
           disabled={Boolean(busy)}
         >
           Create review record
-        </button>
+        </Button>
         <p className={cwFineprintClass}>
           This creates an internal review record only. It cannot select a
           connected provider or create an external action.
@@ -634,13 +634,13 @@ export default function TransactionWorkspace({
                   onChange={(event) => setQuoteExpiry(event.target.value)}
                 />
               </label>
-              <button
+              <Button
                 className={cwSecondaryBtnClass}
                 type="submit"
                 disabled={Boolean(busy)}
               >
                 Save exact terms
-              </button>
+              </Button>
             </form>
           )}
 
@@ -682,35 +682,35 @@ export default function TransactionWorkspace({
 
           <div className="gap-2.5 flex flex-wrap items-center">
             {surface.transaction.state === "terms_ready" && (
-              <button
+              <Button
                 className={cwSecondaryBtnClass}
                 type="button"
                 disabled={Boolean(busy)}
                 onClick={startReview}
               >
                 Start review
-              </button>
+              </Button>
             )}
             {surface.transaction.state === "awaiting_review" &&
               surface.terms && (
-                <button
+                <Button
                   className={cwPrimaryCompactClass}
                   type="button"
                   disabled={Boolean(busy)}
                   onClick={confirmReview}
                 >
                   Confirm this exact hash
-                </button>
+                </Button>
               )}
             {cancellable && (
-              <button
+              <Button
                 className={cwTextBtnClass}
                 type="button"
                 disabled={Boolean(busy)}
                 onClick={cancelTransaction}
               >
                 Cancel transaction review
-              </button>
+              </Button>
             )}
           </div>
           {surface.transaction.state === "awaiting_approval" &&
@@ -722,7 +722,7 @@ export default function TransactionWorkspace({
                   one immutable OpenTable ExternalAction; it still will not book
                   until you approve that action separately.
                 </p>
-                <button
+                <Button
                   className={cwPrimaryCompactClass}
                   type="button"
                   disabled={Boolean(busy) || !surface.terms}
@@ -731,7 +731,7 @@ export default function TransactionWorkspace({
                   {busy === "prepare-reservation"
                     ? "Preparing…"
                     : "Prepare reservation for final approval"}
-                </button>
+                </Button>
               </div>
             )}
           {surface.transaction.state === "awaiting_approval" &&

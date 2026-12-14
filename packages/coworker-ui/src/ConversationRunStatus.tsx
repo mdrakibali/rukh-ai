@@ -5,6 +5,7 @@ import {
   type Artifact,
   type CoworkerClient,
 } from "@rukh/coworker-client";
+import { Button } from "@rukh/design-system";
 import {
   cwErrorClass,
   cwMutedClass,
@@ -12,7 +13,6 @@ import {
   cwStatusClass,
   cwTextBtnClass,
 } from "./uiClasses";
-
 const states: Record<string, string> = {
   queued: "Queued",
   planning: "Planning",
@@ -189,7 +189,7 @@ function RunOutputFiles({
               key={artifact.id}
               data-artifact-id={artifact.id}
             >
-              <button
+              <Button
                 type="button"
                 className={cwSecondaryBtnClass}
                 aria-label={`Download ${artifact.filename}`}
@@ -200,7 +200,7 @@ function RunOutputFiles({
                 {downloadState?.id === artifact.id
                   ? "Preparing…"
                   : artifact.filename}
-              </button>
+              </Button>
               {isTextArtifact(artifact) && (
                 <a
                   className={`${cwSecondaryBtnClass} cw-open-editor-link`}
@@ -224,14 +224,14 @@ function RunOutputFiles({
           <p className={cwErrorClass} role="alert">
             Files are unavailable. Reload to check their current access.
           </p>
-          <button
+          <Button
             type="button"
             className={cwTextBtnClass}
             aria-label="Retry output files"
             onClick={() => setRevision((value) => value + 1)}
           >
             Retry
-          </button>
+          </Button>
         </>
       )}
       {downloadState?.error && (
@@ -301,14 +301,14 @@ export default function ConversationRunStatus({
   }, [client, runId, revision, shouldLoad]);
   if (!shouldLoad)
     return (
-      <button
+      <Button
         type="button"
         className={cwTextBtnClass}
         aria-label="Show coworker progress"
         onClick={() => setExpanded(true)}
       >
         Show coworker progress
-      </button>
+      </Button>
     );
   const run =
     snapshot.id === runId && snapshot.client === client ? snapshot.run : null;
@@ -342,14 +342,14 @@ export default function ConversationRunStatus({
           <p className={cwErrorClass} role="alert">
             {error}
           </p>
-          <button
+          <Button
             type="button"
             className={cwTextBtnClass}
             aria-label="Retry Agent progress"
             onClick={() => setRevision((value) => value + 1)}
           >
             Retry
-          </button>
+          </Button>
         </>
       ) : run ? (
         <>

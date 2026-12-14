@@ -44,7 +44,7 @@ import { useFlySandbox } from "./features/fly/useFlySandbox";
 import { createFlySourcePersistence } from "./features/fly/flySourcePersistence";
 import { flyErrorMessage as errorMessage } from "./features/fly/flyErrorMessage";
 import { flyTopBtnClass } from "./uiClasses";
-
+import { Button } from "@rukh/design-system";
 export { normalizeStoredDraft } from "./features/fly/flyDraft";
 export { buildLineDiff } from "./features/fly/buildLineDiff";
 export type { FlyDiffLine } from "./features/fly/buildLineDiff";
@@ -578,31 +578,31 @@ export default function FlyWorkspace({
                 ? "Python 3.11 ready"
                 : "Runtime unavailable"}
           </span>
-          <button
+          <Button
             className={flyTopBtnClass}
             type="button"
             onClick={createFile}
             disabled={Boolean(busy) || files.length >= MAX_FILES}
           >
             New file
-          </button>
-          <button
+          </Button>
+          <Button
             className={flyTopBtnClass}
             type="button"
             onClick={() => fileInput.current?.click()}
             disabled={Boolean(busy) || files.length >= MAX_FILES}
           >
             Upload
-          </button>
-          <button
+          </Button>
+          <Button
             className={flyTopBtnClass}
             type="button"
             onClick={saveFile}
             disabled={Boolean(busy) || !active}
           >
             {busy === "save" ? "Saving…" : "Save"}
-          </button>
-          <button
+          </Button>
+          <Button
             className={`is-primary px-3 font-semibold inline-flex min-h-[32px] shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-primary text-[11px] text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-45`}
             type="button"
             onClick={() => void runPython()}
@@ -616,7 +616,7 @@ export default function FlyWorkspace({
             }
           >
             {busy === "run" ? "Running…" : "Run Python 3.11"}
-          </button>
+          </Button>
           <input
             ref={fileInput}
             className="rukh-fly-file-input hidden"
@@ -731,7 +731,7 @@ export default function FlyWorkspace({
               role="tablist"
               aria-label="Code workspace views"
             >
-              <button
+              <Button
                 type="button"
                 role="tab"
                 aria-selected={workspacePanel === "editor"}
@@ -739,8 +739,8 @@ export default function FlyWorkspace({
                 onClick={() => setWorkspacePanel("editor")}
               >
                 Editor
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 role="tab"
                 aria-selected={workspacePanel === "changes"}
@@ -751,7 +751,7 @@ export default function FlyWorkspace({
                 <span className="rounded px-1.5 py-0.5 bg-code-panel font-mono text-[10px] text-code-muted">
                   {changedFiles.length}
                 </span>
-              </button>
+              </Button>
             </div>
           </header>
 

@@ -11,6 +11,7 @@ import {
 } from "@rukh/coworker-client";
 
 import { GoalSuggestions } from "./features/goals/GoalSuggestions";
+import { Button } from "@rukh/design-system";
 import {
   cwAgentRunClass,
   cwComposeClass,
@@ -31,7 +32,6 @@ import {
   cwTextBtnClass,
   cwTextareaClass,
 } from "./uiClasses";
-
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "This goal action could not finish.";
 
@@ -537,13 +537,13 @@ export default function GoalWorkspace({
         <p className={cwNoticeClass} role="status">
           {notice}{" "}
           {notice.includes("Bounded run") && (
-            <button
+            <Button
               type="button"
               className={cwTextBtnClass}
               onClick={openAgent}
             >
               Open Agent
-            </button>
+            </Button>
           )}
         </p>
       )}
@@ -757,7 +757,7 @@ export default function GoalWorkspace({
                   </>
                 )}
               </fieldset>
-              <button
+              <Button
                 className={cwPrimaryBtnClass}
                 type="submit"
                 disabled={
@@ -766,7 +766,7 @@ export default function GoalWorkspace({
               >
                 {busy === "create" ? "Creating…" : "Create goal"}
                 <span aria-hidden="true">↗</span>
-              </button>
+              </Button>
               <p className={cwFineprintClass}>
                 Creating a goal does not send email, mutate calendars, connect
                 accounts or grant provider permissions.
@@ -822,7 +822,7 @@ export default function GoalWorkspace({
                         className="border-b border-border last:border-b-0"
                         key={goal.id}
                       >
-                        <button
+                        <Button
                           className={cwHistoryItemBtnClass}
                           type="button"
                           aria-pressed={goal.id === selected}
@@ -838,7 +838,7 @@ export default function GoalWorkspace({
                               {goal.run_links.length === 1 ? "" : "s"}
                             </small>
                           </div>
-                        </button>
+                        </Button>
                       </li>
                     ))}
                   </ul>
@@ -891,7 +891,7 @@ export default function GoalWorkspace({
                     )}
                     <div className="cw-proposal-controls">
                       <div className="gap-2.5 flex flex-wrap items-center">
-                        <button
+                        <Button
                           type="button"
                           className={cwPrimaryCompactClass}
                           disabled={Boolean(busy) || current.state !== "active"}
@@ -900,8 +900,8 @@ export default function GoalWorkspace({
                           {busy === "run"
                             ? "Starting…"
                             : "Run bounded work now"}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
                           className={cwSecondaryBtnClass}
                           disabled={
@@ -911,38 +911,38 @@ export default function GoalWorkspace({
                           onClick={reviseObjective}
                         >
                           Revise
-                        </button>
+                        </Button>
                         {current.state === "active" && (
-                          <button
+                          <Button
                             type="button"
                             className={cwSecondaryBtnClass}
                             disabled={Boolean(busy)}
                             onClick={() => transition("pause")}
                           >
                             Pause
-                          </button>
+                          </Button>
                         )}
                         {current.state === "paused" && (
-                          <button
+                          <Button
                             type="button"
                             className={cwSecondaryBtnClass}
                             disabled={Boolean(busy)}
                             onClick={() => transition("resume")}
                           >
                             Resume
-                          </button>
+                          </Button>
                         )}
                         {!["cancelled", "completed", "archived"].includes(
                           current.state,
                         ) && (
-                          <button
+                          <Button
                             type="button"
                             className={cwTextBtnClass}
                             disabled={Boolean(busy)}
                             onClick={() => transition("cancel")}
                           >
                             Cancel goal
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </div>

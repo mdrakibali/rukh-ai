@@ -6,6 +6,7 @@ import type {
   SourceDocument,
 } from "@rukh/coworker-client";
 import NavigationIcon from "../../WorkspaceNavigationIcon";
+import { Button } from "@rukh/design-system";
 import {
   cwErrorClass,
   cwInputClass,
@@ -14,7 +15,6 @@ import {
   cwSecondaryBtnClass,
   cwTextBtnClass,
 } from "../../uiClasses";
-
 export function updatedLabel(value: string) {
   const timestamp = Date.parse(value);
   if (!Number.isFinite(timestamp)) return "Recently updated";
@@ -137,7 +137,7 @@ export function ProjectDetailPanel({
             Conversation
           </small>
         </div>
-        <button
+        <Button
           type="button"
           className={`${cwTextBtnClass} p-1.5 shrink-0 text-[10px]`}
           disabled={busy}
@@ -147,7 +147,7 @@ export function ProjectDetailPanel({
           }}
         >
           Remove
-        </button>
+        </Button>
       </li>
     );
   }
@@ -169,7 +169,7 @@ export function ProjectDetailPanel({
               : "Project file"}
           </small>
         </div>
-        <button
+        <Button
           type="button"
           className={`${cwTextBtnClass} p-1.5 shrink-0 text-[10px]`}
           disabled={busy}
@@ -179,7 +179,7 @@ export function ProjectDetailPanel({
           }}
         >
           Remove
-        </button>
+        </Button>
       </li>
     );
   }
@@ -233,7 +233,7 @@ export function ProjectDetailPanel({
             </optgroup>
           )}
         </select>
-        <button
+        <Button
           type="button"
           className={`${cwSecondaryBtnClass} max-[640px]:justify-self-start`}
           disabled={busy || !resource}
@@ -242,7 +242,7 @@ export function ProjectDetailPanel({
           }}
         >
           Add to project
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -250,30 +250,30 @@ export function ProjectDetailPanel({
   return (
     <>
       <div className="-mt-1 gap-4 max-[640px]:gap-3 mb-[26px] flex items-center justify-between max-[900px]:items-start max-[640px]:flex-col">
-        <button
+        <Button
           type="button"
           className="gap-2 px-2 font-semibold inline-flex min-h-[38px] cursor-pointer items-center rounded-lg border-0 bg-transparent text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-[17px]"
           onClick={backToProjects}
         >
           <NavigationIcon name="arrow-left" />
           All projects
-        </button>
+        </Button>
         <div className="flex items-center gap-[9px] max-[640px]:w-full max-[640px]:[&>*]:flex-1">
-          <button
+          <Button
             type="button"
             className={cwSecondaryBtnClass}
             disabled={busy}
             onClick={editProject}
           >
             Edit project
-          </button>
+          </Button>
           <a
             className={cwPrimaryCompactClass}
             href={"/coworker?project=" + encodeURIComponent(project.id)}
           >
             + New project chat
           </a>
-          <button
+          <Button
             type="button"
             className="px-3.5 py-2 font-semibold inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-[10px] border border-destructive-border bg-card text-[12px] text-destructive hover:bg-destructive-soft disabled:cursor-not-allowed disabled:opacity-65"
             disabled={busy}
@@ -281,7 +281,7 @@ export function ProjectDetailPanel({
             onClick={confirmDelete}
           >
             Delete project
-          </button>
+          </Button>
         </div>
       </div>
       <header className="gap-5 rounded-2xl py-6 max-[900px]:gap-3.5 flex items-center border border-border bg-card px-[26px] max-[1050px]:flex-wrap max-[1050px]:items-start max-[900px]:p-[19px] max-[640px]:grid max-[640px]:grid-cols-[46px_minmax(0,1fr)]">
@@ -330,7 +330,7 @@ export function ProjectDetailPanel({
         aria-label="Project sections"
       >
         {(["overview", "chats", "files"] as const).map((tab) => (
-          <button
+          <Button
             key={tab}
             type="button"
             role="tab"
@@ -358,15 +358,15 @@ export function ProjectDetailPanel({
                 {projectFiles.length}
               </span>
             )}
-          </button>
+          </Button>
         ))}
       </nav>
       {error && (
         <div className={cwErrorClass} role="alert">
           {error}
-          <button className={cwTextBtnClass} onClick={refreshProject}>
+          <Button className={cwTextBtnClass} onClick={refreshProject}>
             Refresh
-          </button>
+          </Button>
         </div>
       )}
       {notice && (
@@ -387,13 +387,13 @@ export function ProjectDetailPanel({
                     Conversations connected to this project.
                   </p>
                 </div>
-                <button
+                <Button
                   type="button"
                   className={`${cwTextBtnClass} shrink-0`}
                   onClick={() => setActiveTab("chats")}
                 >
                   View all
-                </button>
+                </Button>
               </div>
               {recentChats.length > 0 ? (
                 <ul className="m-0 p-0 list-none">
@@ -429,13 +429,13 @@ export function ProjectDetailPanel({
                     Reference material saved with this project.
                   </p>
                 </div>
-                <button
+                <Button
                   type="button"
                   className={`${cwTextBtnClass} shrink-0`}
                   onClick={() => setActiveTab("files")}
                 >
                   View all
-                </button>
+                </Button>
               </div>
               {projectFiles.length > 0 ? (
                 <ul className="m-0 p-0 list-none">
@@ -452,14 +452,14 @@ export function ProjectDetailPanel({
                   <p className="mb-2.5 mt-1.5 max-w-[300px] text-[11px] leading-[1.55] text-muted-foreground">
                     Upload a source or link a file from your workspace.
                   </p>
-                  <button
+                  <Button
                     type="button"
                     className={emptyCtaClass}
                     onClick={() => setActiveTab("files")}
                     disabled={busy}
                   >
                     Browse files
-                  </button>
+                  </Button>
                 </div>
               )}
             </section>
@@ -526,14 +526,14 @@ export function ProjectDetailPanel({
                   Keep source documents close to the conversations they support.
                 </p>
               </div>
-              <button
+              <Button
                 type="button"
                 className={cwPrimaryCompactClass}
                 disabled={busy}
                 onClick={() => uploadRef.current?.click()}
               >
                 {busy ? "Uploading…" : "+ Upload file"}
-              </button>
+              </Button>
             </div>
             <input
               ref={uploadRef}
@@ -560,14 +560,14 @@ export function ProjectDetailPanel({
                   Upload a TXT, DOCX or PDF source, or link an existing
                   workspace file.
                 </p>
-                <button
+                <Button
                   type="button"
                   className={emptyCtaClass}
                   onClick={() => uploadRef.current?.click()}
                   disabled={busy}
                 >
                   + Upload a file
-                </button>
+                </Button>
               </div>
             )}
           </section>

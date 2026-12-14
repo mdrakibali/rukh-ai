@@ -7,7 +7,7 @@ import {
   type FlyLanguage,
 } from "./flyDraft";
 import { flyCodeBtnClass } from "../../uiClasses";
-
+import { Button } from "@rukh/design-system";
 const pythonKeywords = new Set(
   "and as assert async await break class continue def del elif else except False finally for from global if import in is lambda nonlocal not or pass raise return True try while with yield None".split(
     " ",
@@ -171,22 +171,22 @@ export function FlySourceEditor({
             ))}
           </select>
         </label>
-        <button
+        <Button
           className={flyCodeBtnClass}
           type="button"
           onClick={downloadFile}
           disabled={!active}
         >
           Download
-        </button>
+        </Button>
         {active?.language === "html" && (
-          <button
+          <Button
             className={flyCodeBtnClass}
             type="button"
             onClick={togglePreview}
           >
             {previewOpen ? "Hide preview" : "Preview"}
-          </button>
+          </Button>
         )}
       </div>
       <div className="rukh-fly-code-shell rukh-fly-v2-code-shell">

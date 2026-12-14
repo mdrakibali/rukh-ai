@@ -4,7 +4,7 @@ import type {
   SuggestionAlternative,
 } from "@shared/schemas/contracts";
 import { getReplacementOptions } from "../lib/suggestionAdapter";
-
+import { Button } from "@rukh/design-system";
 interface SuggestionCardProps {
   suggestion: Suggestion;
   debugMode?: boolean;
@@ -117,21 +117,21 @@ export function SuggestionCard({
 
       <div className="suggestion-card__footer flex flex-wrap items-center gap-[7px]">
         {hasReplacement ? (
-          <button
+          <Button
             type="button"
             className="button-primary font-bold inline-flex min-h-[32px] cursor-pointer items-center justify-center rounded-[8px] border-0 bg-primary px-[11px] text-[10px] text-primary-foreground hover:bg-primary-hover"
             onClick={() => onApply(suggestion, primaryReplacement)}
           >
             Apply
-          </button>
+          </Button>
         ) : null}
-        <button
+        <Button
           type="button"
           className="button-secondary font-bold inline-flex min-h-[32px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-card px-[11px] text-[10px] text-foreground hover:border-border-strong hover:bg-muted"
           onClick={onDismiss}
         >
           Ignore
-        </button>
+        </Button>
         <details className="explain-details text-[10px] text-muted-foreground">
           <summary className="cursor-pointer">Explain</summary>
           <p className="m-0 mt-1">
@@ -146,21 +146,21 @@ export function SuggestionCard({
             •••
           </summary>
           <div className="suggestion-menu__content gap-1.5 mt-1 flex flex-wrap">
-            <button
+            <Button
               type="button"
               className="text-button px-1.5 font-bold inline-flex min-h-[30px] cursor-pointer items-center border-0 bg-transparent text-[10px] text-primary hover:underline"
               onClick={onIgnoreForever}
             >
               Ignore forever
-            </button>
+            </Button>
             {onAddToDictionary ? (
-              <button
+              <Button
                 type="button"
                 className="text-button px-1.5 font-bold inline-flex min-h-[30px] cursor-pointer items-center border-0 bg-transparent text-[10px] text-primary hover:underline"
                 onClick={onAddToDictionary}
               >
                 Add to dictionary
-              </button>
+              </Button>
             ) : null}
           </div>
         </details>
@@ -177,14 +177,14 @@ export function SuggestionCard({
               >
                 <div className="suggestion-card__options gap-2 flex flex-wrap items-center">
                   {(alternative.replacement_options ?? []).map((option) => (
-                    <button
+                    <Button
                       key={`${alternative.id}:${option}`}
                       type="button"
                       className="button-secondary px-2.5 font-bold inline-flex min-h-[30px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-card text-[10px] text-foreground hover:border-border-strong hover:bg-muted"
                       onClick={() => onApply(alternative, option)}
                     >
                       {option}
-                    </button>
+                    </Button>
                   ))}
                 </div>
                 <p className="m-0">
@@ -199,14 +199,14 @@ export function SuggestionCard({
       {rewriteIntents.length ? (
         <div className="suggestion-card__rewrite-row gap-2 flex flex-wrap items-center">
           {rewriteIntents.map((intent) => (
-            <button
+            <Button
               key={intent}
               type="button"
               className="button-secondary button-compact px-2.5 font-bold inline-flex min-h-[30px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-card text-[10px] text-foreground hover:border-border-strong hover:bg-muted"
               onClick={() => onRewrite(intent)}
             >
               {rewriteIntentLabel(intent)}
-            </button>
+            </Button>
           ))}
         </div>
       ) : null}

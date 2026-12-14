@@ -6,7 +6,7 @@ import type {
 } from "@rukh/coworker-client";
 import { sourceLink } from "@rukh/coworker-client";
 import { cwEyebrowClass, cwFineprintClass, cwTextBtnClass } from "./uiClasses";
-
+import { Button } from "@rukh/design-system";
 export function draftTitle(draft: CoworkerDraft): string {
   if ("report" in draft) return draft.report.title;
   if (draft.kind === "email") return draft.email.subject;
@@ -24,7 +24,7 @@ function CopyButton({
   const [message, setMessage] = useState("");
   return (
     <div className="my-4 gap-3 flex flex-wrap items-center">
-      <button
+      <Button
         type="button"
         className={cwTextBtnClass}
         onClick={async () => {
@@ -37,7 +37,7 @@ function CopyButton({
         }}
       >
         {label}
-      </button>
+      </Button>
       {message && (
         <span
           className="text-[11px] leading-[1.6] text-muted-foreground"

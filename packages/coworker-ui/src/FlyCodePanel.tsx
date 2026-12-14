@@ -15,7 +15,7 @@ import {
   verifiedFunctionalResult,
 } from "./features/fly/flyTestEvidence";
 import { flyCodeBtnClass } from "./uiClasses";
-
+import { Button } from "@rukh/design-system";
 export { flyTestState } from "./features/fly/flyTestEvidence";
 
 export type FlyCodePanelProps = {
@@ -633,7 +633,7 @@ export default function FlyCodePanel({
             snapshot.
           </p>
         </div>
-        <button
+        <Button
           className={flyCodeBtnClass}
           type="button"
           disabled={Boolean(busy)}
@@ -646,7 +646,7 @@ export default function FlyCodePanel({
           }
         >
           Refresh status
-        </button>
+        </Button>
       </header>
       {error && (
         <p
@@ -700,7 +700,7 @@ export default function FlyCodePanel({
             </label>
           )}
           <div className="rukh-fly-code-actions gap-2 flex flex-wrap">
-            <button
+            <Button
               className={flyCodeBtnClass}
               type="button"
               disabled={!mutable}
@@ -717,8 +717,8 @@ export default function FlyCodePanel({
               }
             >
               Sync workspace
-            </button>
-            <button
+            </Button>
+            <Button
               className={flyCodeBtnClass}
               type="button"
               disabled={
@@ -741,7 +741,7 @@ export default function FlyCodePanel({
               }
             >
               Load saved workspace
-            </button>
+            </Button>
           </div>
           {workspace?.revision ? (
             <details className="rukh-fly-code-digests gap-1 p-2.5 grid rounded-lg border border-code-border bg-code-panel text-[11px] text-code-muted">
@@ -783,7 +783,7 @@ export default function FlyCodePanel({
               onChange={(event) => setInstruction(event.target.value)}
             />
           </label>
-          <button
+          <Button
             className={flyCodeBtnClass}
             type="button"
             disabled={
@@ -792,7 +792,7 @@ export default function FlyCodePanel({
             onClick={generate}
           >
             Generate proposal
-          </button>
+          </Button>
           {proposals.length > 0 && (
             <ul
               className="rukh-fly-code-proposals m-0 gap-2 p-0 grid list-none"
@@ -809,7 +809,7 @@ export default function FlyCodePanel({
                       ? ` · Repair ${item.repair_attempt}`
                       : ""}
                   </span>
-                  <button
+                  <Button
                     className={flyCodeBtnClass}
                     type="button"
                     disabled={Boolean(busy)}
@@ -824,7 +824,7 @@ export default function FlyCodePanel({
                     }
                   >
                     Review proposal
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -902,7 +902,7 @@ export default function FlyCodePanel({
                 I reviewed every file diff and this exact digest.
               </label>
               <div className="rukh-fly-code-actions gap-2 flex flex-wrap">
-                <button
+                <Button
                   className={flyCodeBtnClass}
                   type="button"
                   disabled={
@@ -915,8 +915,8 @@ export default function FlyCodePanel({
                   onClick={() => review("approve")}
                 >
                   Approve exact diff
-                </button>
-                <button
+                </Button>
+                <Button
                   className={flyCodeBtnClass}
                   type="button"
                   disabled={
@@ -928,15 +928,15 @@ export default function FlyCodePanel({
                   onClick={() => review("reject")}
                 >
                   Reject proposal
-                </button>
-                <button
+                </Button>
+                <Button
                   className={flyCodeBtnClass}
                   type="button"
                   disabled={!approved || Boolean(busy) || !sameEditorSnapshot}
                   onClick={apply}
                 >
                   Apply to Fly workspace
-                </button>
+                </Button>
               </div>
               <p className="m-0 text-[11px] text-code-muted">
                 Apply updates this private Fly workspace. It does not push
@@ -1057,7 +1057,7 @@ export default function FlyCodePanel({
                 Repository tests are unavailable in this environment.
               </p>
             )}
-            <button
+            <Button
               className={flyCodeBtnClass}
               type="button"
               disabled={
@@ -1072,7 +1072,7 @@ export default function FlyCodePanel({
               {testProfile === "python_stdio_v1"
                 ? "Run reviewed cases"
                 : "Run repository tests"}
-            </button>
+            </Button>
             {tests.map((item) => (
               <article
                 key={item.id}
@@ -1125,7 +1125,7 @@ export default function FlyCodePanel({
                   </p>
                 )}
                 {activeTest(item) && (
-                  <button
+                  <Button
                     className={flyCodeBtnClass}
                     type="button"
                     disabled={Boolean(busy)}
@@ -1145,10 +1145,10 @@ export default function FlyCodePanel({
                     }
                   >
                     Cancel tests
-                  </button>
+                  </Button>
                 )}
                 {item.state === "failed" && (
-                  <button
+                  <Button
                     className={flyCodeBtnClass}
                     type="button"
                     disabled={
@@ -1161,7 +1161,7 @@ export default function FlyCodePanel({
                     onClick={() => repair(item)}
                   >
                     Generate repair proposal
-                  </button>
+                  </Button>
                 )}
                 {(item.result.stdout || item.result.stderr) && (
                   <details>

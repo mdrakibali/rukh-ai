@@ -241,7 +241,7 @@ export function DocumentDashboard({
                           {typeLabel}
                         </span>
                         <div className="rukh-document-card__actions gap-1.5 flex items-center">
-                          <button
+                          <Button
                             type="button"
                             className="rukh-document-card__open font-semibold inline-flex min-h-[32px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-card px-[11px] text-[10px] text-foreground hover:border-primary hover:bg-primary-soft hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
                             disabled={Boolean(busy)}
@@ -262,8 +262,8 @@ export function DocumentDashboard({
                               : canOpen
                                 ? "Open"
                                 : "Download"}
-                          </button>
-                          <button
+                          </Button>
+                          <Button
                             type="button"
                             className="rukh-document-card__icon-action w-8 p-0 font-semibold inline-flex min-h-[32px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-card text-[14px] text-foreground hover:border-primary hover:bg-primary-soft hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
                             aria-label={"Download " + item.filename}
@@ -276,9 +276,9 @@ export function DocumentDashboard({
                             }}
                           >
                             ↓
-                          </button>
+                          </Button>
                           {isSource && (
-                            <button
+                            <Button
                               type="button"
                               className="rukh-document-card__icon-action w-8 p-0 font-semibold inline-flex min-h-[32px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-card text-[14px] text-foreground hover:border-primary hover:bg-primary-soft hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
                               aria-label={"Remove " + item.filename}
@@ -289,7 +289,7 @@ export function DocumentDashboard({
                               }
                             >
                               ⌫
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </div>

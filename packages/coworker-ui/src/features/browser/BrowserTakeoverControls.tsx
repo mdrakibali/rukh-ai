@@ -1,5 +1,6 @@
 import type { FormEvent, MouseEvent } from "react";
 import type { BrowserSession } from "@rukh/coworker-client";
+import { Button } from "@rukh/design-system";
 import {
   cwFieldLabelClass,
   cwFineprintClass,
@@ -7,7 +8,6 @@ import {
   cwSecondaryBtnClass,
   cwTextBtnClass,
 } from "../../uiClasses";
-
 export type FrameKey =
   "Tab" | "Escape" | "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight";
 export type TakeoverReason = NonNullable<BrowserSession["takeover_reason"]>;
@@ -80,7 +80,7 @@ export function BrowserTakeoverControls({
               />
             </div>
           ) : (
-            <button
+            <Button
               type="button"
               className="cw-browser-frame-surface p-0 block w-full cursor-crosshair overflow-hidden rounded-lg border border-border bg-surface-raised [&_img]:block [&_img]:h-auto [&_img]:w-full"
               disabled={Boolean(busy)}
@@ -91,7 +91,7 @@ export function BrowserTakeoverControls({
                 src={takeoverFrameUrl}
                 alt="Current supervised browser page for human-only takeover"
               />
-            </button>
+            </Button>
           )
         ) : (
           <div className="cw-browser-frame-empty p-6 rounded-lg border border-dashed border-border text-center text-[12px] text-muted-foreground">
@@ -113,7 +113,7 @@ export function BrowserTakeoverControls({
                 "ArrowRight",
               ] as const
             ).map((key) => (
-              <button
+              <Button
                 key={key}
                 type="button"
                 className={cwTextBtnClass}
@@ -121,19 +121,19 @@ export function BrowserTakeoverControls({
                 onClick={() => void interactTakeoverKey(key)}
               >
                 {key}
-              </button>
+              </Button>
             ))}
           </div>
         )}
         <div className="cw-browser-frame-actions gap-2.5 leading-relaxed flex flex-wrap items-center text-[11px] text-muted-foreground">
-          <button
+          <Button
             type="button"
             className={cwSecondaryBtnClass}
             disabled={Boolean(busy)}
             onClick={() => void refreshTakeoverFrame()}
           >
             {busy === "takeover-frame" ? "Refreshing…" : "Refresh visual frame"}
-          </button>
+          </Button>
           <span>
             {selected.takeover_reason === "webauthn"
               ? "Read-only WebAuthn boundary. Shuddho does not inject, emulate, export, or expose passkey/security-key credentials to the browser worker or DeepSeek."
@@ -201,7 +201,7 @@ export function BrowserTakeoverControls({
             />{" "}
             Submit authentication form after filling
           </label>
-          <button
+          <Button
             className={cwSecondaryBtnClass}
             type="submit"
             disabled={Boolean(busy)}
@@ -209,24 +209,24 @@ export function BrowserTakeoverControls({
             {busy === "takeover-input"
               ? "Sending securely…"
               : "Send sensitive input"}
-          </button>
+          </Button>
         </form>
       )}
       <div className="gap-2.5 flex flex-wrap items-center">
-        <button
+        <Button
           className={cwSecondaryBtnClass}
           disabled={Boolean(busy)}
           onClick={resume}
         >
           Resume without input
-        </button>
-        <button
+        </Button>
+        <Button
           className={cwTextBtnClass}
           disabled={Boolean(busy)}
           onClick={cancel}
         >
           Cancel session
-        </button>
+        </Button>
       </div>
     </div>
   ) : (
@@ -251,20 +251,20 @@ export function BrowserTakeoverControls({
           </select>
         </label>
         <div className="gap-2.5 flex flex-wrap items-center">
-          <button
+          <Button
             className={cwSecondaryBtnClass}
             disabled={Boolean(busy)}
             onClick={() => void startTakeover()}
           >
             Request takeover
-          </button>
-          <button
+          </Button>
+          <Button
             className={cwTextBtnClass}
             disabled={Boolean(busy)}
             onClick={cancel}
           >
             Cancel session
-          </button>
+          </Button>
         </div>
       </div>
     )

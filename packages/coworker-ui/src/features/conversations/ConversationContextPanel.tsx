@@ -5,13 +5,13 @@ import type {
   MemoryPin,
   WorkspaceManifest,
 } from "@rukh/coworker-client";
+import { Button } from "@rukh/design-system";
 import {
   cwErrorClass,
   cwEyebrowClass,
   cwMutedClass,
   cwTextareaClass,
 } from "../../uiClasses";
-
 export function ConversationContextPanel({
   panelRef,
   closeRef,
@@ -105,7 +105,7 @@ export function ConversationContextPanel({
               Workspace sources
             </h3>
           </div>
-          <button
+          <Button
             className="hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card text-[18px] leading-none text-foreground max-[900px]:inline-flex"
             ref={mobilePanel === "context" ? closeRef : null}
             type="button"
@@ -113,7 +113,7 @@ export function ConversationContextPanel({
             onClick={closeMobilePanel}
           >
             ×
-          </button>
+          </Button>
         </div>
         {manifestError && (
           <p className={cwMutedClass} role="status">
@@ -382,7 +382,7 @@ export function ConversationContextPanel({
                         onChange={(event) => setMemoryDraft(event.target.value)}
                       />
                       <div className="mt-2 gap-1.5 flex flex-wrap">
-                        <button
+                        <Button
                           type="button"
                           className="cursor-pointer rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground hover:border-primary hover:text-primary"
                           onClick={() => {
@@ -391,28 +391,28 @@ export function ConversationContextPanel({
                           disabled={working || !memoryDraft.trim()}
                         >
                           Save edit
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
                           className="cursor-pointer rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground hover:border-primary hover:text-primary"
                           onClick={cancelMemoryEdit}
                           disabled={working}
                         >
                           Cancel
-                        </button>
+                        </Button>
                       </div>
                     </>
                   ) : (
                     <div className="mt-2 gap-1.5 flex flex-wrap">
-                      <button
+                      <Button
                         type="button"
                         className="cursor-pointer rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground hover:border-primary hover:text-primary"
                         disabled={working}
                         onClick={() => beginMemoryEdit(fact)}
                       >
                         Edit
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
                         className="cursor-pointer rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground hover:border-primary hover:text-primary"
                         disabled={working}
@@ -421,7 +421,7 @@ export function ConversationContextPanel({
                         }}
                       >
                         Delete
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </li>

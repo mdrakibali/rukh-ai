@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import type { ShuddhoPreferences } from "../../lib/preferences";
+import { Button } from "@rukh/design-system";
 
 const SELECT_CLASSES =
   "w-auto min-w-[130px] min-h-[36px] pl-[11px] pr-8 border border-border rounded-[9px] bg-card text-foreground text-[11px] font-semibold hover:border-border-strong";
@@ -59,7 +60,7 @@ export function WritingPreferencesBar({
           <option value="confident">Confident</option>
         </select>
       </label>
-      <button
+      <Button
         type="button"
         className="review-toggle px-3 font-semibold hidden min-h-[38px] cursor-pointer items-center justify-center rounded-[9px] border border-border bg-card text-[10px] text-foreground hover:border-border-strong hover:bg-muted max-[900px]:inline-flex max-[640px]:min-h-[44px]"
         ref={reviewToggleRef}
@@ -68,7 +69,7 @@ export function WritingPreferencesBar({
         onClick={onReview}
       >
         Review · {suggestionCount}
-      </button>
+      </Button>
     </div>
   );
 }

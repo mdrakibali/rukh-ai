@@ -2,7 +2,7 @@ import type { RefObject } from "react";
 import type { ConversationRecord } from "@rukh/coworker-client";
 import { isTextArtifact } from "@rukh/coworker-client";
 import WorkspaceNavigation from "@rukh/coworker-ui/WorkspaceNavigation";
-import { RukhCompanionMark, ThemeToggle } from "@rukh/design-system";
+import { Button, RukhCompanionMark, ThemeToggle } from "@rukh/design-system";
 import type { ArtifactItem, LibraryView } from "./libraryItems";
 
 interface EditorLibrarySidebarProps {
@@ -78,7 +78,7 @@ export function EditorLibrarySidebar({
             </sup>
           </strong>
         </a>
-        <button
+        <Button
           className="rukh-library-close w-11 h-11 hidden flex-[0_0_32px] cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card text-[18px] text-foreground max-[900px]:inline-flex"
           ref={mobileLibraryCloseRef}
           type="button"
@@ -86,7 +86,7 @@ export function EditorLibrarySidebar({
           onClick={() => closeNavigation()}
         >
           ×
-        </button>
+        </Button>
       </div>
       <a
         href="/coworker"
@@ -118,7 +118,7 @@ export function EditorLibrarySidebar({
           ).map(([view, icon, label]) => {
             const active = libraryView === view;
             return (
-              <button
+              <Button
                 key={view}
                 type="button"
                 className={
@@ -138,7 +138,7 @@ export function EditorLibrarySidebar({
                   {icon}
                 </span>
                 {label}
-              </button>
+              </Button>
             );
           })}
         </nav>
@@ -205,7 +205,7 @@ export function EditorLibrarySidebar({
             </h2>
           </div>
           <div className="rukh-library-actions gap-1.5 inline-flex items-center">
-            <button
+            <Button
               className="rukh-library-refresh h-[29px] w-[29px] cursor-pointer rounded-[8px] border border-border bg-card text-muted-foreground hover:border-border-strong"
               type="button"
               aria-label="Refresh recent files"
@@ -213,7 +213,7 @@ export function EditorLibrarySidebar({
               disabled={!canAccessLibrary || libraryLoading}
             >
               ↻
-            </button>
+            </Button>
           </div>
         </div>
         {!hasAuthConfiguration && (
@@ -297,7 +297,7 @@ export function EditorLibrarySidebar({
                     ).toLocaleDateString()}
                   </small>
                 </div>
-                <button
+                <Button
                   type="button"
                   className="font-semibold min-h-[34px] cursor-pointer justify-self-start rounded-[8px] border border-border bg-card px-[11px] text-[10px] text-primary hover:border-primary disabled:cursor-wait disabled:opacity-55"
                   disabled={Boolean(busy)}
@@ -308,7 +308,7 @@ export function EditorLibrarySidebar({
                     : isTextArtifact(item.artifact)
                       ? "Open"
                       : "Download"}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

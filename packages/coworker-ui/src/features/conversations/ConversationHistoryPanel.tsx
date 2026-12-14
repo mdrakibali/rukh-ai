@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type RefObject } from "react";
 import type { ConversationRecord, CoworkerView } from "@rukh/coworker-client";
-import { RukhCompanionMark, ThemeToggle } from "@rukh/design-system";
+import { Button, RukhCompanionMark, ThemeToggle } from "@rukh/design-system";
 import WorkspaceNavigation from "../../WorkspaceNavigation";
 import {
   cwErrorClass,
@@ -81,7 +81,7 @@ export function ConversationHistoryPanel({
           </sup>
         </strong>
       </div>
-      <button
+      <Button
         type="button"
         className="rukh-design-new mx-1.5 font-semibold mb-[13px] min-h-[42px] w-[calc(100%-12px)] shrink-0 cursor-pointer rounded-[10px] border border-border bg-card text-[14px] text-foreground hover:bg-surface-raised"
         aria-label="New chat"
@@ -89,7 +89,7 @@ export function ConversationHistoryPanel({
         onClick={startNew}
       >
         + New chat
-      </button>
+      </Button>
       <WorkspaceNavigation
         active="conversations"
         writingHref={
@@ -117,7 +117,7 @@ export function ConversationHistoryPanel({
           <span className="px-1.5 grid h-[25px] min-w-[25px] place-items-center rounded-lg bg-card text-[10px] text-muted-foreground">
             {visibleConversations.length}
           </span>
-          <button
+          <Button
             className="hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card text-[18px] leading-none text-foreground max-[900px]:inline-flex"
             ref={mobilePanel === "conversations" ? closeRef : null}
             type="button"
@@ -125,7 +125,7 @@ export function ConversationHistoryPanel({
             onClick={closeMobilePanel}
           >
             ×
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -168,19 +168,19 @@ export function ConversationHistoryPanel({
               onChange={(event) => setTitle(event.target.value)}
               required
             />
-            <button
+            <Button
               type="submit"
               className="w-[38px] shrink-0 cursor-pointer rounded-[10px] border-0 bg-primary text-[19px] text-primary-foreground hover:bg-primary-hover disabled:opacity-55"
               aria-label="Create private conversation"
               disabled={composerDisabled || !title.trim()}
             >
               +
-            </button>
+            </Button>
           </form>
           <ul className="rukh-conversation-items m-0 p-0 block list-none">
             {filteredConversations.map((item) => (
               <li key={item.id}>
-                <button
+                <Button
                   type="button"
                   className="gap-1 py-2.5 grid min-h-[48px] w-full cursor-pointer rounded-[10px] border-0 bg-transparent px-[11px] text-left text-foreground hover:bg-card aria-[pressed=true]:bg-primary-soft"
                   disabled={working}
@@ -196,7 +196,7 @@ export function ConversationHistoryPanel({
                       day: "numeric",
                     })}
                   </small>
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -237,9 +237,9 @@ export function ConversationHistoryPanel({
           </div>
           <ThemeToggle compact />
           {signOut && (
-            <button type="button" className={cwTextBtnClass} onClick={signOut}>
+            <Button type="button" className={cwTextBtnClass} onClick={signOut}>
               Sign out
-            </button>
+            </Button>
           )}
         </div>
       )}

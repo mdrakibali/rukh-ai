@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Button } from "@rukh/design-system";
 import {
   createBrowserSpeechRecognition,
   hasBrowserSpeechRecognition,
@@ -7,7 +8,6 @@ import {
   type SpeechLanguageChoice,
   type SpeechRecognitionHost,
 } from "./speech";
-
 function browserSpeechHost(): SpeechRecognitionHost | undefined {
   if (typeof window === "undefined") return undefined;
   return window as unknown as SpeechRecognitionHost;
@@ -257,7 +257,7 @@ export default function VoiceDictation({
           </select>
         </>
       )}
-      <button
+      <Button
         type="button"
         className={btnClasses}
         aria-label={
@@ -279,7 +279,7 @@ export default function VoiceDictation({
       >
         <MicrophoneIcon />
         <span>{listening ? "Stop" : "Dictate"}</span>
-      </button>
+      </Button>
       {status ? (
         <span className={statusClasses} role="status" aria-live="polite">
           {status}

@@ -9,7 +9,7 @@ import { canAddSuggestionToDictionary } from "../../lib/runtimeStatus";
 import type { AnalysisRequestState } from "./analysisRequest";
 import { getReviewStatusCopy } from "./reviewStatus";
 import { displaySuggestionType } from "./suggestionDisplay";
-
+import { Button } from "@rukh/design-system";
 type ReviewFilter =
   "all" | "spelling" | "grammar" | "punctuation" | "spacing" | "clarity";
 
@@ -149,7 +149,7 @@ export function WritingReview({
   return (
     <>
       {open && (
-        <button
+        <Button
           type="button"
           className="review-panel-backdrop p-0 cursor-pointer border-0"
           aria-label="Dismiss writing review panel"
@@ -177,7 +177,7 @@ export function WritingReview({
               {suggestions.length} suggestions
             </p>
           </div>
-          <button
+          <Button
             type="button"
             className="review-close w-9 h-9 hidden cursor-pointer items-center justify-center rounded-[9px] border border-border bg-card text-[20px] text-muted-foreground hover:bg-muted hover:text-foreground max-[900px]:inline-flex"
             ref={reviewCloseRef}
@@ -185,7 +185,7 @@ export function WritingReview({
             onClick={onClose}
           >
             ×
-          </button>
+          </Button>
         </div>
         <p
           className="review-panel__status m-0 rounded-[10px] border border-border bg-muted px-[11px] py-[10px] text-[10px] leading-[1.55] text-muted-foreground"
@@ -206,13 +206,13 @@ export function WritingReview({
               })}
         </p>
         {reviewUnavailable ? (
-          <button
+          <Button
             type="button"
             className="button-secondary font-bold inline-flex min-h-[36px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-card px-[11px] text-[10px] text-foreground hover:border-border-strong hover:bg-muted"
             onClick={() => void onRetry()}
           >
             Retry backend
-          </button>
+          </Button>
         ) : null}
         <div
           className="review-tabs gap-1 p-1 flex max-w-full [scrollbar-width:thin] flex-nowrap overflow-x-auto rounded-[10px] border border-border bg-muted"
@@ -229,7 +229,7 @@ export function WritingReview({
               ["clarity", "Clarity", suggestionCounts.clarity],
             ] as const
           ).map(([filter, label, count]) => (
-            <button
+            <Button
               key={filter}
               type="button"
               aria-pressed={reviewFilter === filter}
@@ -242,24 +242,24 @@ export function WritingReview({
             >
               {label}{" "}
               <strong className="font-bold ml-[3px] text-[9px]">{count}</strong>
-            </button>
+            </Button>
           ))}
         </div>
         <div className="review-actions gap-2 flex flex-wrap items-center max-[560px]:items-stretch">
-          <button
+          <Button
             type="button"
             className="button-secondary font-bold inline-flex min-h-[36px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-card px-[11px] text-[10px] text-foreground hover:border-border-strong hover:bg-muted max-[640px]:min-h-[44px] max-[560px]:flex-1"
             onClick={onApplySafe}
           >
             Apply safe suggestions
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             className="text-button font-bold inline-flex min-h-[34px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent px-[7px] text-[10px] text-primary hover:underline max-[640px]:min-h-[44px]"
             onClick={onDismissAll}
           >
             Dismiss all
-          </button>
+          </Button>
         </div>
         {bulkApplyResult ? (
           <p

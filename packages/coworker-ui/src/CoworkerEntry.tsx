@@ -6,7 +6,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import CoworkerWelcome from "./CoworkerWelcome";
-import { RukhCompanionMark, ThemeToggle } from "@rukh/design-system";
+import { Button, RukhCompanionMark, ThemeToggle } from "@rukh/design-system";
 import NavigationIcon from "./WorkspaceNavigationIcon";
 import { cwErrorClass } from "./uiClasses";
 
@@ -131,7 +131,7 @@ export default function CoworkerEntry({
       }
     >
       {navigationOpen && (
-        <button
+        <Button
           type="button"
           className="rukh-design-backdrop inset-0 p-0 fixed z-[85] hidden border-0 bg-scrim max-[900px]:block"
           aria-label="Close navigation"
@@ -165,14 +165,14 @@ export default function CoworkerEntry({
             </sup>
           </strong>
         </a>
-        <button
+        <Button
           type="button"
           className="rukh-design-new mx-1.5 font-semibold mb-[13px] min-h-[42px] w-[calc(100%-12px)] shrink-0 cursor-pointer rounded-[10px] border border-border bg-card text-[14px] text-foreground hover:bg-surface-raised"
           aria-label="New chat"
           onClick={newChat}
         >
           + New chat
-        </button>
+        </Button>
         <nav aria-label="Primary workspace navigation">
           {(() => {
             const navClass = (isActive: boolean) =>
@@ -201,7 +201,7 @@ export default function CoworkerEntry({
                   <NavigationIcon name="file-text" />
                   Writing Assistant
                 </a>
-                <button
+                <Button
                   type="button"
                   className={navClass(projectsIntent)}
                   aria-current={projectsIntent ? "page" : undefined}
@@ -211,15 +211,15 @@ export default function CoworkerEntry({
                 >
                   <NavigationIcon name="folder" />
                   Projects
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   className={navClass(false)}
                   onClick={accountAccess}
                 >
                   <NavigationIcon name="grid" />
                   Plugins
-                </button>
+                </Button>
               </>
             );
           })()}
@@ -236,7 +236,7 @@ export default function CoworkerEntry({
             ["target", "Goals"],
             ["clock", "Automations"],
           ].map(([icon, label]) => (
-            <button
+            <Button
               key={label}
               type="button"
               className="rukh-design-nav-link px-3 mb-[6px] flex min-h-[40px] w-full cursor-pointer items-center gap-[15px] rounded-[9px] border-0 bg-transparent py-[10px] text-left text-[14px] text-foreground no-underline transition-colors duration-150 hover:bg-primary-soft [&_svg]:size-[19px] [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
@@ -244,7 +244,7 @@ export default function CoworkerEntry({
             >
               <NavigationIcon name={icon} />
               {label}
-            </button>
+            </Button>
           ))}
         </nav>
         <a
@@ -265,7 +265,7 @@ export default function CoworkerEntry({
           </p>
         </section>
         <div className="rukh-design-account mx-2 gap-2 mt-auto flex flex-wrap items-center border-t border-border pt-[18px]">
-          <button
+          <Button
             type="button"
             className="min-w-0 gap-2.5 p-0 flex max-w-full flex-1 cursor-pointer items-center border-0 bg-transparent text-left text-foreground"
             aria-label="Sign in"
@@ -283,7 +283,7 @@ export default function CoworkerEntry({
                 Your personal workspace
               </small>
             </span>
-          </button>
+          </Button>
           <ThemeToggle compact />
         </div>
       </aside>
@@ -292,7 +292,7 @@ export default function CoworkerEntry({
         aria-hidden={navigationOpen ? true : undefined}
       >
         <header className="gap-3 px-8 max-[900px]:h-16 max-[900px]:gap-1 max-[900px]:px-3 flex h-[83px] shrink-0 items-center border-b border-border">
-          <button
+          <Button
             ref={menuRef}
             type="button"
             className="size-11 [&_svg]:size-5 hidden cursor-pointer place-items-center border-0 bg-transparent p-[11px] text-muted-foreground max-[900px]:grid"
@@ -302,11 +302,11 @@ export default function CoworkerEntry({
             onClick={() => setNavigationOpen(true)}
           >
             <NavigationIcon name="menu" />
-          </button>
+          </Button>
           <strong className="text-[15px] max-[900px]:text-[16px]">
             {flyIntent ? "Fly" : projectsIntent ? "Projects" : "Coworker"}
           </strong>
-          <button
+          <Button
             type="button"
             className="gap-2 px-2 py-2.5 font-semibold [&_svg]:size-5 ml-auto flex min-h-[42px] cursor-pointer items-center rounded-[10px] border border-border bg-card text-[13px] text-foreground max-[900px]:min-w-[44px] max-[900px]:border-0 max-[900px]:bg-transparent max-[900px]:p-[11px] max-[900px]:[&_span]:hidden [&_svg]:hidden max-[900px]:[&_svg]:block"
             onClick={onOpenSignIn}
@@ -314,7 +314,7 @@ export default function CoworkerEntry({
           >
             <span>Activity &amp; context</span>
             <NavigationIcon name="sliders" />
-          </button>
+          </Button>
         </header>
         <div className="m-0 min-h-0 flex w-full flex-1 flex-col overflow-y-auto">
           {flyIntent ? (
@@ -340,14 +340,14 @@ export default function CoworkerEntry({
                   {error}
                 </p>
               )}
-              <button
+              <Button
                 type="button"
                 className="rukh-fly-entry-primary mt-2 px-5 font-bold min-h-[48px] cursor-pointer rounded-full border border-primary bg-primary text-[13px] text-primary-foreground hover:bg-primary-hover disabled:cursor-wait disabled:opacity-55"
                 onClick={onOpenSignIn}
                 disabled={loading}
               >
                 Sign in to open Fly
-              </button>
+              </Button>
               <p
                 className="m-0 text-[12px] leading-[1.6] text-muted-foreground"
                 role="status"
@@ -385,14 +385,14 @@ export default function CoworkerEntry({
                   {error}
                 </p>
               )}
-              <button
+              <Button
                 type="button"
                 className="rukh-project-entry-primary mt-6 font-semibold min-h-[44px] cursor-pointer rounded-[10px] border-0 bg-primary px-[18px] py-[11px] text-[13px] text-primary-foreground hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60"
                 onClick={onOpenSignIn}
                 disabled={loading}
               >
                 Sign in to open Projects
-              </button>
+              </Button>
               <p
                 className="mt-3 text-[11px] leading-[1.6] text-muted-foreground"
                 role="status"
@@ -437,7 +437,7 @@ export default function CoworkerEntry({
                     onKeyDown={handleKeyDown}
                   />
                   <div className="gap-3 p-0 flex min-h-[42px] items-center">
-                    <button
+                    <Button
                       type="button"
                       className="gap-3 px-1.5 [&_svg]:size-5 inline-flex min-h-[40px] cursor-pointer items-center justify-center border-0 bg-transparent text-[12px] text-muted-foreground hover:text-foreground max-[900px]:[&_span]:hidden"
                       aria-label="Attach files"
@@ -446,8 +446,8 @@ export default function CoworkerEntry({
                     >
                       <NavigationIcon name="plus" />
                       <span>Attach files</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       className="gap-3 px-1.5 mr-[30px] ml-auto inline-flex min-h-[40px] cursor-pointer items-center justify-center border-0 bg-transparent text-[12px] text-muted-foreground hover:text-foreground max-[900px]:hidden"
                       onClick={onOpenSignIn}
@@ -457,15 +457,15 @@ export default function CoworkerEntry({
                       <span className="ml-2.5 text-[20px]" aria-hidden="true">
                         ›
                       </span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       className="size-10 [&_svg]:size-5 grid shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-55 max-[900px]:ml-auto"
                       type="submit"
                       aria-label="Continue to sign in"
                       disabled={loading || !draft.trim()}
                     >
                       <NavigationIcon name="arrow" />
-                    </button>
+                    </Button>
                   </div>
                 </form>
                 <p

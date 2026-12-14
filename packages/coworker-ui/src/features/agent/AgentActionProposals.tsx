@@ -3,6 +3,7 @@ import type {
   AgentActionProposal,
   ConnectedAccount,
 } from "@rukh/coworker-client";
+import { Button } from "@rukh/design-system";
 import {
   cwActionDetailsClass,
   cwEyebrowClass,
@@ -148,31 +149,31 @@ export function AgentActionProposals({
                     Connect a matching {proposalCapability(proposal)} account
                     before promotion.
                   </p>
-                  <button
+                  <Button
                     className={cwSecondaryBtnClass}
                     type="button"
                     onClick={openActions}
                   >
                     Open Actions
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     className={cwTextBtnClass}
                     type="button"
                     disabled={Boolean(busy)}
                     onClick={() => void dismiss(proposal)}
                   >
                     Dismiss suggestion
-                  </button>
+                  </Button>
                 </div>
               )
             ) : proposal.state === "promoted" && proposal.promoted_action_id ? (
-              <button
+              <Button
                 className={cwSecondaryBtnClass}
                 type="button"
                 onClick={() => openPromotedAction(proposal)}
               >
                 Review final action
-              </button>
+              </Button>
             ) : null}
           </article>
         );
@@ -224,7 +225,7 @@ function ProposalControls({
         immutable preview and still does not approve it.
       </p>
       <div className="gap-2.5 flex flex-wrap items-center">
-        <button
+        <Button
           className={cwPrimaryCompactClass}
           type="button"
           disabled={!connectionId || Boolean(busy)}
@@ -233,15 +234,15 @@ function ProposalControls({
           {busy === "promote:" + proposal.id
             ? "Promoting…"
             : "Promote exact proposal"}
-        </button>
-        <button
+        </Button>
+        <Button
           className={cwTextBtnClass}
           type="button"
           disabled={Boolean(busy)}
           onClick={() => void dismiss(proposal)}
         >
           Dismiss suggestion
-        </button>
+        </Button>
       </div>
     </div>
   );

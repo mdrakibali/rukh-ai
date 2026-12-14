@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { CoworkerClient } from "@rukh/coworker-client";
 import { type RestaurantReservationSurface } from "@rukh/coworker-client";
+import { Button } from "@rukh/design-system";
 import {
   cwErrorClass,
   cwFieldLabelClass,
@@ -9,7 +10,6 @@ import {
   cwPrimaryCompactClass,
   cwTextareaClass,
 } from "./uiClasses";
-
 const errorMessage = (error: unknown) =>
   error instanceof Error
     ? error.message
@@ -338,7 +338,7 @@ export default function RestaurantReservationForm({
         above to OpenTable for this reservation and its confirmation.
       </label>
 
-      <button
+      <Button
         className={cwPrimaryCompactClass}
         type="submit"
         disabled={busy || !termsAccepted || !contactSharing}
@@ -346,7 +346,7 @@ export default function RestaurantReservationForm({
         {busy
           ? "Checking exact availability…"
           : "Check availability & create review"}
-      </button>
+      </Button>
       <p className={cwFineprintClass}>
         TX-06 excludes credit-card, deposit, hold, prepayment and experience
         inventory. If the provider requires payment, Shuddho will not escalate

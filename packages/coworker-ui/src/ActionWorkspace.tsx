@@ -28,6 +28,7 @@ import {
   labels,
   title,
 } from "./features/actions/actionLabels";
+import { Button } from "@rukh/design-system";
 import {
   cwComposeClass,
   cwErrorClass,
@@ -46,7 +47,6 @@ import {
   cwTextareaClass,
   cwTextBtnClass,
 } from "./uiClasses";
-
 const message = (error: unknown) =>
   error instanceof Error
     ? error.message
@@ -145,7 +145,6 @@ export default function ActionWorkspace({
       value.provider === provider && value.capability === currentCapability,
   );
   const pending = action?.state === "queued" || action?.state === "executing";
-
   useEffect(() => {
     let alive = true;
     const controller = new AbortController();
@@ -741,7 +740,7 @@ export default function ActionWorkspace({
                 </small>
               </div>
               {connected ? (
-                <button
+                <Button
                   className={cwTextBtnClass}
                   disabled={Boolean(busy)}
                   onClick={() => {
@@ -759,9 +758,9 @@ export default function ActionWorkspace({
                   }}
                 >
                   Disconnect {controlLabel}
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
                   className={cwSecondaryBtnClass}
                   disabled={!enabled || Boolean(busy)}
                   onClick={() =>
@@ -792,7 +791,7 @@ export default function ActionWorkspace({
                   }
                 >
                   Connect {controlLabel}
-                </button>
+                </Button>
               )}
             </div>
           );
@@ -936,7 +935,7 @@ export default function ActionWorkspace({
                             />
                           </label>
                         </div>
-                        <button
+                        <Button
                           type="button"
                           className={cwSecondaryBtnClass}
                           disabled={
@@ -949,7 +948,7 @@ export default function ActionWorkspace({
                           {busy === "save-recipient"
                             ? "Saving…"
                             : "Save recipient"}
-                        </button>
+                        </Button>
                       </>
                     )}
                     {savedRecipients.length > 0 ? (
@@ -971,7 +970,7 @@ export default function ActionWorkspace({
                               </small>
                             </div>
                             <div>
-                              <button
+                              <Button
                                 type="button"
                                 className={cwTextBtnClass}
                                 disabled={
@@ -984,15 +983,15 @@ export default function ActionWorkspace({
                                   : mode === "calendar"
                                     ? "Add guest"
                                     : "Use recipient"}
-                              </button>
-                              <button
+                              </Button>
+                              <Button
                                 type="button"
                                 className={cwTextBtnClass}
                                 disabled={Boolean(busy)}
                                 onClick={() => void removeSavedRecipient(item)}
                               >
                                 Remove
-                              </button>
+                              </Button>
                             </div>
                           </div>
                         ))}
@@ -1488,7 +1487,7 @@ export default function ActionWorkspace({
                   </p>
                 </>
               )}
-              <button
+              <Button type="submit"
                 className={cwPrimaryBtnClass}
                 disabled={
                   !enabled ||
@@ -1507,7 +1506,7 @@ export default function ActionWorkspace({
               >
                 {busy === "prepare" ? "Preparing…" : "Review action"}
                 <span aria-hidden="true">→</span>
-              </button>
+              </Button>
             </form>
           ) : action ? (
             <ActionPreview action={action} busy={busy} edit={edit} />
@@ -1545,7 +1544,7 @@ export default function ActionWorkspace({
               <h2 className="m-0 font-semibold text-[13px] text-muted-foreground">
                 Recent actions
               </h2>
-              <button
+              <Button
                 className={cwTextBtnClass}
                 onClick={() => {
                   setReload((x) => x + 1);
@@ -1556,7 +1555,7 @@ export default function ActionWorkspace({
                 }}
               >
                 Refresh actions
-              </button>
+              </Button>
             </div>
             {history.length ? (
               <ul className={cwHistoryListClass}>
@@ -1565,7 +1564,7 @@ export default function ActionWorkspace({
                     className={idx > 0 ? "border-t border-border" : ""}
                     key={item.id}
                   >
-                    <button
+                    <Button
                       className={cwHistoryItemBtnClass}
                       aria-pressed={action?.id === item.id}
                       disabled={Boolean(busy)}
@@ -1605,7 +1604,7 @@ export default function ActionWorkspace({
                       <span className={cwStatusClass(item.state)}>
                         {labels[item.state]}
                       </span>
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -1615,14 +1614,14 @@ export default function ActionWorkspace({
               </p>
             )}
             {!composing && action && (
-              <button
+              <Button
                 type="button"
                 className={`${cwSecondaryBtnClass} mt-[18px]`}
                 disabled={Boolean(busy)}
                 onClick={() => startNewAction()}
               >
                 Prepare another action
-              </button>
+              </Button>
             )}
           </section>
         </div>

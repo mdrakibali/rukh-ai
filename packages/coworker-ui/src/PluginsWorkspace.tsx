@@ -5,6 +5,7 @@ import NavigationIcon from "./WorkspaceNavigationIcon";
 import { hasPendingGoogleCallback } from "./googleCallback";
 import { hasPendingMicrosoftCallback } from "./microsoftCallback";
 import { hasPendingLinkedInCallback } from "./linkedinCallback";
+import { Button } from "@rukh/design-system";
 import {
   cwDesignedPageClass,
   cwErrorClass,
@@ -207,7 +208,7 @@ export default function PluginsWorkspace({
                     ? "Not connected"
                     : "Unavailable in this workspace";
           return (
-            <button
+            <Button
               type="button"
               key={item.name}
               className={`${cwProjectCardClass} p-[22px]`}
@@ -225,7 +226,7 @@ export default function PluginsWorkspace({
               <small className="mt-auto text-[11px] text-muted-foreground">
                 {status}
               </small>
-            </button>
+            </Button>
           );
         };
         return (
@@ -256,13 +257,13 @@ export default function PluginsWorkspace({
               ? "Use the connection controls below to review permissions and connect or disconnect your account. A connection alone does not approve external actions."
               : "This connector is shown in the approved design but is not currently enabled by a provider integration. No account access is granted."}
           </p>
-          <button
+          <Button
             className={cwTextBtnClass}
             type="button"
             onClick={() => setSelected("")}
           >
             Close details
-          </button>
+          </Button>
         </section>
       )}
       <details

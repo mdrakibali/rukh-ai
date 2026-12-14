@@ -27,7 +27,7 @@ import PluginsWorkspace from "./PluginsWorkspace";
 import ProjectWorkspace from "./ProjectWorkspace";
 import FilesWorkspace from "./FilesWorkspace";
 import SettingsWorkspace from "./SettingsWorkspace";
-import { RukhCompanionMark } from "@rukh/design-system";
+import { Button, RukhCompanionMark } from "@rukh/design-system";
 import NavigationIcon from "./WorkspaceNavigationIcon";
 import GoalWorkspace from "./GoalWorkspace";
 import AutomationWorkspace from "./AutomationWorkspace";
@@ -491,7 +491,7 @@ export default function CoworkerWorkspace({
       <header
         className={`cw-header gap-3 flex items-center border-b border-border bg-background ${isChat ? "hidden" : "m-0 px-8 py-3 max-[900px]:min-h-16 max-[900px]:px-4 max-[900px]:py-2 col-start-2 row-start-1 min-h-[83px] justify-between max-[900px]:flex-none"}`}
       >
-        <button
+        <Button
           ref={navigationTriggerRef}
           className="rukh-mobile-nav-trigger [&_svg]:size-5 hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-border bg-card text-primary max-[900px]:inline-flex"
           type="button"
@@ -508,7 +508,7 @@ export default function CoworkerWorkspace({
               strokeLinecap="round"
             />
           </svg>
-        </button>
+        </Button>
         <div className="min-w-0">
           {!(view === "projects" && projectCreateMode) && (
             <span className={`${cwEyebrowClass} hidden`}>
@@ -545,13 +545,13 @@ export default function CoworkerWorkspace({
             </p>
           )}
           {selected && !(view === "projects" && projectCreateMode) && (
-            <button
+            <Button
               className={`${cwTextBtnClass} cw-view-task mt-3`}
               type="button"
               onClick={viewTask}
             >
               View current task <span aria-hidden="true">↓</span>
-            </button>
+            </Button>
           )}
         </div>
         <details className="rukh-section-context relative ml-auto">
@@ -576,7 +576,7 @@ export default function CoworkerWorkspace({
               </small>
             </div>
             {recentConversations.slice(0, 5).map((item) => (
-              <button
+              <Button
                 type="button"
                 className="min-w-0 gap-3 px-1.5 flex w-full cursor-pointer items-center justify-between rounded-[7px] border-0 bg-transparent py-[9px] text-left text-foreground hover:bg-muted"
                 key={item.id}
@@ -591,7 +591,7 @@ export default function CoworkerWorkspace({
                     day: "numeric",
                   })}
                 </small>
-              </button>
+              </Button>
             ))}
             {recentConversations.length === 0 && (
               <p className="mt-2 mb-0 text-[11px] leading-[1.6] text-muted-foreground">
@@ -613,12 +613,12 @@ export default function CoworkerWorkspace({
         >
           {error}{" "}
           {!workspace && (
-            <button
+            <Button
               className={cwTextBtnClass}
               onClick={() => setReload((value) => value + 1)}
             >
               Try again
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -641,7 +641,7 @@ export default function CoworkerWorkspace({
         {!isChat && (
           <>
             {navigationOpen && (
-              <button
+              <Button
                 className="rukh-cw-navigation-backdrop inset-0 p-0 fixed z-[70] hidden border-0 bg-scrim max-[900px]:block"
                 type="button"
                 aria-label="Close workspace navigation"
@@ -675,7 +675,7 @@ export default function CoworkerWorkspace({
                   </sup>
                 </strong>
               </a>
-              <button
+              <Button
                 type="button"
                 className="rukh-design-new mx-1.5 font-semibold mb-[13px] min-h-[42px] w-[calc(100%-12px)] shrink-0 cursor-pointer rounded-[10px] border border-border bg-card text-[14px] text-foreground hover:bg-surface-raised"
                 onClick={() => {
@@ -685,7 +685,7 @@ export default function CoworkerWorkspace({
                 }}
               >
                 + New chat
-              </button>
+              </Button>
               <WorkspaceNavigation
                 active={view}
                 settingsInFooter
@@ -702,7 +702,7 @@ export default function CoworkerWorkspace({
                   <span className="py-3 pl-1 pr-3 font-bold block text-[10px] text-muted-foreground">
                     RECENT CHATS
                   </span>
-                  <button
+                  <Button
                     type="button"
                     className="size-7 [&_svg]:size-4 grid cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent p-[5px] text-muted-foreground hover:bg-card hover:text-foreground"
                     aria-label="Search recent chats"
@@ -713,7 +713,7 @@ export default function CoworkerWorkspace({
                     }}
                   >
                     <NavigationIcon name="search" />
-                  </button>
+                  </Button>
                 </div>
                 {recentSearchOpen && (
                   <input
@@ -728,14 +728,14 @@ export default function CoworkerWorkspace({
                 <ul className="rukh-design-history-list m-0 gap-0.5 p-0 grid list-none">
                   {recentChatItems.map((item) => (
                     <li className="min-w-0" key={item.id}>
-                      <button
+                      <Button
                         type="button"
                         className="min-h-8 min-w-0 block w-full cursor-pointer truncate rounded-[7px] border-0 bg-transparent px-[5px] py-[7px] text-left text-[11px] text-muted-foreground hover:bg-card hover:text-foreground"
                         title={item.title}
                         onClick={() => openRecentConversation(item.id)}
                       >
                         {item.title}
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>
@@ -767,7 +767,7 @@ export default function CoworkerWorkspace({
                     </small>
                   </span>
                 </div>
-                <button
+                <Button
                   type="button"
                   className={
                     "size-8 p-1.5 grid shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-card hover:text-primary [&_svg]:size-[18px]" +
@@ -779,8 +779,8 @@ export default function CoworkerWorkspace({
                   onClick={() => navigateView("settings")}
                 >
                   <NavigationIcon name="settings" />
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   className="size-8 p-1.5 grid shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-card hover:text-primary [&_svg]:size-[18px]"
                   aria-label="Sign out"
@@ -797,7 +797,7 @@ export default function CoworkerWorkspace({
                   }}
                 >
                   <NavigationIcon name="log-out" />
-                </button>
+                </Button>
               </div>
             </aside>
           </>
@@ -1144,7 +1144,7 @@ export default function CoworkerWorkspace({
                           {documents.find((doc) => doc.id === id)?.filename ??
                             "Saved source"}
                         </span>
-                        <button
+                        <Button
                           type="button"
                           className="px-1 py-0.5 cursor-pointer border-0 bg-transparent text-muted-foreground hover:text-foreground"
                           aria-label={`Remove ${documents.find((doc) => doc.id === id)?.filename ?? "saved source"} from this task`}
@@ -1156,7 +1156,7 @@ export default function CoworkerWorkspace({
                           }
                         >
                           ×
-                        </button>
+                        </Button>
                       </li>
                     ))}
                   </ul>
@@ -1191,7 +1191,7 @@ export default function CoworkerWorkspace({
                             />
                             <span className="break-words">{doc.filename}</span>
                           </label>
-                          <button
+                          <Button
                             type="button"
                             className={cwTextBtnClass}
                             disabled={Boolean(busy)}
@@ -1224,7 +1224,7 @@ export default function CoworkerWorkspace({
                             }}
                           >
                             Delete
-                          </button>
+                          </Button>
                         </div>
                       ))}
                     </div>
@@ -1241,7 +1241,7 @@ export default function CoworkerWorkspace({
                     {activeSkill.output}
                   </p>
                 )}
-                <button
+                <Button
                   className={cwPrimaryBtnClass}
                   type="submit"
                   disabled={
@@ -1259,7 +1259,7 @@ export default function CoworkerWorkspace({
                       ? "Create report & email draft"
                       : "Create draft"}
                   <span aria-hidden="true">↗</span>
-                </button>
+                </Button>
                 <p className={cwFineprintClass}>
                   Once submitted, your task continues if you close this page.
                   You review the results before using them.
@@ -1301,7 +1301,7 @@ export default function CoworkerWorkspace({
                     }}
                   />
                   {!terminal(task.state) && (
-                    <button
+                    <Button
                       className={`${cwTextBtnClass} ml-1 mt-3 text-muted-foreground`}
                       type="button"
                       disabled={
@@ -1322,7 +1322,7 @@ export default function CoworkerWorkspace({
                       {task.state === "cancelling"
                         ? "Stopping…"
                         : "Cancel this task"}
-                    </button>
+                    </Button>
                   )}
                 </>
               ) : selected ? (
@@ -1370,13 +1370,13 @@ export default function CoworkerWorkspace({
                     <h2 className="m-0 font-semibold text-[13px] text-muted-foreground">
                       Recent work
                     </h2>
-                    <button
+                    <Button
                       className={cwTextBtnClass}
                       type="button"
                       onClick={() => setReload((value) => value + 1)}
                     >
                       Refresh
-                    </button>
+                    </Button>
                   </div>
                   <ul className={cwHistoryListClass}>
                     {history.map((item, idx) => (
@@ -1384,7 +1384,7 @@ export default function CoworkerWorkspace({
                         className={idx > 0 ? "border-t border-border" : ""}
                         key={item.id}
                       >
-                        <button
+                        <Button
                           className={cwHistoryItemBtnClass}
                           type="button"
                           aria-pressed={selected === item.id}
@@ -1411,7 +1411,7 @@ export default function CoworkerWorkspace({
                           <span className={cwStatusClass(item.state)}>
                             {labels[item.state]}
                           </span>
-                        </button>
+                        </Button>
                       </li>
                     ))}
                   </ul>

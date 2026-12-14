@@ -12,6 +12,7 @@ import {
   parseTerms,
 } from "./features/negotiations/negotiationDraft";
 import { NegotiationDraftReview } from "./features/negotiations/NegotiationDraftReview";
+import { Button } from "@rukh/design-system";
 import {
   cwActionDetailsClass,
   cwCardClass,
@@ -26,7 +27,6 @@ import {
   cwTextBtnClass,
   cwTextareaClass,
 } from "./uiClasses";
-
 const errorMessage = (error: unknown) =>
   error instanceof Error
     ? error.message
@@ -416,13 +416,13 @@ export default function NegotiationWorkspace({
             One limit per line. Comparisons: at_most, at_least, exact, avoid.
           </small>
         </label>
-        <button
+        <Button
           className={cwPrimaryCompactClass}
           type="submit"
           disabled={Boolean(busy) || !connectionId}
         >
           Create case
-        </button>
+        </Button>
       </form>
 
       {cases.length > 0 && (
@@ -497,49 +497,49 @@ export default function NegotiationWorkspace({
                 />
               </label>
               <div className="gap-2.5 flex flex-wrap items-center">
-                <button
+                <Button
                   className={cwSecondaryBtnClass}
                   type="button"
                   disabled={Boolean(busy)}
                   onClick={saveCase}
                 >
                   Save strategy
-                </button>
+                </Button>
                 {selected.state === "active" ? (
-                  <button
+                  <Button
                     className={cwSecondaryBtnClass}
                     type="button"
                     disabled={Boolean(busy)}
                     onClick={() => transition("paused")}
                   >
                     Pause
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
                     className={cwSecondaryBtnClass}
                     type="button"
                     disabled={Boolean(busy)}
                     onClick={() => transition("active")}
                   >
                     Resume
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   className={cwSecondaryBtnClass}
                   type="button"
                   disabled={Boolean(busy)}
                   onClick={() => transition("closed")}
                 >
                   Close
-                </button>
-                <button
+                </Button>
+                <Button
                   className={cwTextBtnClass}
                   type="button"
                   disabled={Boolean(busy)}
                   onClick={() => transition("cancelled")}
                 >
                   Cancel case
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -651,13 +651,13 @@ export default function NegotiationWorkspace({
                   One term per line as Name=Value.
                 </small>
               </label>
-              <button
+              <Button
                 className={cwSecondaryBtnClass}
                 type="submit"
                 disabled={Boolean(busy)}
               >
                 Record offer
-              </button>
+              </Button>
               <p className={cwFineprintClass}>
                 Recording history never sends a message. Binding commitments
                 still require the existing immutable action preview and explicit

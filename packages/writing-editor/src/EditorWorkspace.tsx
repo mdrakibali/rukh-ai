@@ -8,7 +8,7 @@ import {
 } from "react";
 import "./workspace.css";
 import WritingAssistant from "./WritingAssistant";
-import { ErrorBoundary } from "@rukh/design-system";
+import { Button, ErrorBoundary } from "@rukh/design-system";
 import { isTextArtifact, type SourceDocument } from "@rukh/coworker-client";
 import {
   clearEditorDraft,
@@ -912,7 +912,7 @@ export default function App() {
         >
           <div className="rukh-editor-topbar-heading gap-3 min-w-0 max-[900px]:gap-2 flex items-center max-[560px]:flex-1">
             {coworkerEnabled && (
-              <button
+              <Button
                 ref={mobileLibraryTriggerRef}
                 className="rukh-editor-mobile-files px-3 font-semibold hidden min-h-[44px] flex-none cursor-pointer items-center justify-center rounded-full border border-border bg-card text-[11px] text-foreground max-[900px]:inline-flex"
                 type="button"
@@ -925,7 +925,7 @@ export default function App() {
                 }}
               >
                 <span aria-hidden="true">☰</span>
-              </button>
+              </Button>
             )}
             <strong className="font-bold text-[16px] tracking-[-0.035em] text-foreground max-[900px]:text-[14px]">
               Writing Assistant
@@ -945,13 +945,13 @@ export default function App() {
               </span>
             ) : (
               <>
-                <button
+                <Button
                   type="button"
                   className="rukh-editor-back-button font-semibold min-h-[34px] cursor-pointer rounded-[8px] border border-border bg-card px-[11px] text-[10px] whitespace-nowrap text-foreground hover:border-primary hover:text-primary max-[640px]:min-h-[44px]"
                   onClick={backToDocuments}
                 >
                   ← Documents
-                </button>
+                </Button>
                 {openedArtifact && (
                   <span
                     className="rukh-opened-file max-w-[260px] overflow-hidden text-[10px] text-ellipsis whitespace-nowrap text-muted-foreground max-[560px]:hidden"
@@ -986,7 +986,7 @@ export default function App() {
                         {handoffError}
                       </span>
                     )}
-                    <button
+                    <Button
                       type="button"
                       className="rukh-save-workspace-button py-2 font-semibold inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-full border border-primary bg-primary px-[13px] text-[12px] whitespace-nowrap text-primary-foreground hover:bg-primary-hover disabled:cursor-default disabled:opacity-70 max-[760px]:min-h-[42px]"
                       onClick={() => void saveToWorkspace()}
@@ -1007,8 +1007,8 @@ export default function App() {
                               saveStatus === "Saved to workspace"
                             ? "Saved"
                             : "Save to workspace"}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       className="rukh-handoff-button font-bold inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-full border-0 bg-primary px-[14px] text-[11px] whitespace-nowrap text-primary-foreground hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60"
                       onClick={() => void sendToCoworker()}
@@ -1019,7 +1019,7 @@ export default function App() {
                       {busy === "handoff"
                         ? "Sending…"
                         : "Send to AI Coworker ↗"}
-                    </button>
+                    </Button>
                     <a
                       href={coworkerReturnUrl}
                       className="rukh-coworker-link px-3 font-semibold inline-flex min-h-[40px] items-center rounded-full border border-border text-[11px] whitespace-nowrap text-muted-foreground no-underline hover:border-border-strong hover:bg-muted hover:text-primary"
@@ -1031,7 +1031,7 @@ export default function App() {
                   </>
                 )}
                 {coworkerEnabled && (
-                  <button
+                  <Button
                     type="button"
                     className="rukh-editor-context-trigger font-semibold max-[900px]:px-2.5 max-[560px]:px-0 inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card px-[14px] text-[12px] whitespace-nowrap text-foreground hover:border-border-strong hover:bg-muted max-[900px]:min-h-[40px] max-[900px]:text-[11px] max-[560px]:w-[42px]"
                     aria-label="Activity and context"
@@ -1051,7 +1051,7 @@ export default function App() {
                     >
                       ☷
                     </span>
-                  </button>
+                  </Button>
                 )}
                 {!coworkerEnabled && (
                   <a
@@ -1121,7 +1121,7 @@ export default function App() {
             removeSourceDocument={removeSourceDocument}
           />
           {mobileLibraryOpen && (
-            <button
+            <Button
               className="rukh-editor-mobile-backdrop p-0 cursor-pointer border-0 bg-scrim backdrop-blur-[3px]"
               type="button"
               aria-hidden="true"
@@ -1148,7 +1148,7 @@ export default function App() {
           </section>
         </div>
         {coworkerEnabled && editorContextOpen && (
-          <button
+          <Button
             className="rukh-editor-context-backdrop inset-0 p-0 fixed z-[93] cursor-pointer border-0 bg-scrim"
             type="button"
             aria-label="Dismiss activity and context panel"
@@ -1169,14 +1169,14 @@ export default function App() {
               <h2 className="m-0 text-[16px] tracking-[-0.03em]">
                 Activity &amp; context
               </h2>
-              <button
+              <Button
                 type="button"
                 className="h-[34px] w-[34px] cursor-pointer rounded-[8px] border border-border bg-card text-[19px] text-muted-foreground hover:bg-muted hover:text-foreground"
                 aria-label="Close activity and context"
                 onClick={() => setEditorContextOpen(false)}
               >
                 ×
-              </button>
+              </Button>
             </header>
             <section className="gap-2 pb-4 grid border-b border-border">
               <span className="font-bold text-[9px] tracking-[0.1em] text-muted-foreground">
@@ -1227,14 +1227,14 @@ export default function App() {
                 <ul className="m-0 p-0 grid list-none gap-[7px]">
                   {artifacts.slice(0, 3).map((item) => (
                     <li key={item.artifact.id}>
-                      <button
+                      <Button
                         type="button"
                         className="px-2.5 w-full cursor-pointer overflow-hidden rounded-[8px] border border-border bg-card py-[9px] text-left text-ellipsis whitespace-nowrap text-foreground hover:border-border-strong hover:bg-muted"
                         disabled={Boolean(busy)}
                         onClick={() => void openArtifact(item.artifact.id)}
                       >
                         {item.artifact.filename}
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>

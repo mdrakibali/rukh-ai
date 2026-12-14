@@ -26,6 +26,7 @@ import {
   cwTextareaClass,
 } from "./uiClasses";
 import type { CoworkerClient } from "@rukh/coworker-client";
+import { Button } from "@rukh/design-system";
 import {
   WorkspaceError,
   type AgentActionProposal,
@@ -39,7 +40,6 @@ import {
   type AgentContext,
   type ConnectorReadGrant,
 } from "@rukh/coworker-client";
-
 const stateLabel: Record<AgentRun["state"], string> = {
   queued: "Queued",
   planning: "Planning",
@@ -51,7 +51,6 @@ const stateLabel: Record<AgentRun["state"], string> = {
   failed: "Could not finish",
   cancelled: "Cancelled",
 };
-
 const finalStateLabel: Record<AgentFinalState, string> = {
   completed: "Completed",
   partially_completed: "Partially completed",
@@ -516,7 +515,7 @@ export default function AgentWorkspace({
                 required
               />
             </label>
-            <button
+            <Button type="submit"
               className={cwPrimaryBtnClass}
               disabled={!enabled || Boolean(busy) || goal.trim().length < 3}
             >
@@ -524,7 +523,7 @@ export default function AgentWorkspace({
                 ? "Starting Agent…"
                 : "Start bounded Agent run"}
               <span aria-hidden="true">↗</span>
-            </button>
+            </Button>
             <p className={cwFineprintClass}>
               Starting a run does not approve or execute an external action.
             </p>
@@ -546,13 +545,13 @@ export default function AgentWorkspace({
                     {run.goal}
                   </h2>
                 </div>
-                <button
+                <Button
                   className={cwTextBtnClass}
                   disabled={Boolean(busy)}
                   onClick={() => void refreshRun()}
                 >
                   Refresh
-                </button>
+                </Button>
               </div>
               <p
                 className="m-0 gap-2 flex flex-wrap items-center text-[13px] text-foreground"
@@ -657,7 +656,7 @@ export default function AgentWorkspace({
                           {proposal.value}
                         </p>
                         <div className="cw-proposal-controls gap-2.5 flex flex-wrap items-center">
-                          <button
+                          <Button
                             className={cwPrimaryCompactClass}
                             type="button"
                             disabled={Boolean(busy)}
@@ -688,8 +687,8 @@ export default function AgentWorkspace({
                             }
                           >
                             Accept memory
-                          </button>
-                          <button
+                          </Button>
+                          <Button
                             className={cwTextBtnClass}
                             type="button"
                             disabled={Boolean(busy)}
@@ -711,7 +710,7 @@ export default function AgentWorkspace({
                             }
                           >
                             Reject
-                          </button>
+                          </Button>
                         </div>
                       </article>
                     ))}
@@ -780,7 +779,7 @@ export default function AgentWorkspace({
                 />
               )}
               {!["completed", "failed", "cancelled"].includes(run.state) && (
-                <button
+                <Button
                   className={`${cwTextBtnClass} cw-cancel text-destructive`}
                   disabled={Boolean(busy)}
                   onClick={() =>
@@ -791,7 +790,7 @@ export default function AgentWorkspace({
                   }
                 >
                   Cancel Agent run
-                </button>
+                </Button>
               )}
             </section>
           ) : (
@@ -819,12 +818,12 @@ export default function AgentWorkspace({
                 <h2 className="m-0 font-semibold text-[14px] text-foreground">
                   Recent Agent runs
                 </h2>
-                <button
+                <Button
                   className={cwTextBtnClass}
                   onClick={() => setReload((value) => value + 1)}
                 >
                   Refresh
-                </button>
+                </Button>
               </div>
               <ul className={cwHistoryListClass}>
                 {runs.map((item) => (
@@ -832,7 +831,7 @@ export default function AgentWorkspace({
                     className="border-b border-border last:border-b-0"
                     key={item.id}
                   >
-                    <button
+                    <Button
                       className={cwHistoryItemBtnClass}
                       aria-pressed={run?.id === item.id}
                       onClick={() => setRun(item)}
@@ -852,7 +851,7 @@ export default function AgentWorkspace({
                       <span className={cwStatusClass(item.state)}>
                         {runStateLabel(item)}
                       </span>
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>

@@ -6,12 +6,12 @@ import type {
   CoworkerClient,
 } from "@rukh/coworker-client";
 import ConversationRunStatus from "../../ConversationRunStatus";
+import { Button } from "@rukh/design-system";
 import {
   cwErrorClass,
   cwPrimaryCompactClass,
   cwTextareaClass,
 } from "../../uiClasses";
-
 export function FlyTaskThread({
   client,
   activeConversation,
@@ -94,7 +94,7 @@ export function FlyTaskThread({
               className="rukh-fly-v2-quick-prompts gap-2 flex flex-wrap"
               aria-label="Suggested coding tasks"
             >
-              <button
+              <Button
                 className="px-2.5 py-1.5 font-medium cursor-pointer rounded-lg border border-border bg-card text-[11px] text-foreground hover:bg-muted"
                 type="button"
                 onClick={() => {
@@ -105,8 +105,8 @@ export function FlyTaskThread({
                 }}
               >
                 Ask Rukh to review this file
-              </button>
-              <button
+              </Button>
+              <Button
                 className="px-2.5 py-1.5 font-medium cursor-pointer rounded-lg border border-border bg-card text-[11px] text-foreground hover:bg-muted"
                 type="button"
                 onClick={() => {
@@ -117,8 +117,8 @@ export function FlyTaskThread({
                 }}
               >
                 Explain this code
-              </button>
-              <button
+              </Button>
+              <Button
                 className="px-2.5 py-1.5 font-medium cursor-pointer rounded-lg border border-border bg-card text-[11px] text-foreground hover:bg-muted"
                 type="button"
                 onClick={() => {
@@ -129,7 +129,7 @@ export function FlyTaskThread({
                 }}
               >
                 Plan a refactor
-              </button>
+              </Button>
             </div>
             <div className="rukh-fly-v2-context-card gap-1 p-3 grid rounded-xl border border-border bg-card">
               <span className="font-bold text-[9px] tracking-[0.12em] text-primary uppercase">
@@ -251,13 +251,13 @@ export function FlyTaskThread({
             <span aria-hidden="true">↳</span> {activeName ?? "No active source"}{" "}
             will be attached
           </small>
-          <button
+          <Button
             className={cwPrimaryCompactClass}
             type="submit"
             disabled={Boolean(busy) || !hasSource || !assistantPrompt.trim()}
           >
             {busy === "review" ? "Starting task…" : "Start task"}
-          </button>
+          </Button>
         </div>
       </form>
     </section>

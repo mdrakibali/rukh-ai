@@ -16,6 +16,7 @@ import OutputLanguagePicker, {
 } from "./OutputLanguagePicker";
 
 import { AutomationNotifications } from "./features/automations/AutomationNotifications";
+import { Button } from "@rukh/design-system";
 import {
   cwAgentRunClass,
   cwComposeClass,
@@ -34,7 +35,6 @@ import {
   cwSecondaryBtnClass,
   cwTextBtnClass,
 } from "./uiClasses";
-
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 const PROACTIVE_TOOLS: {
   id: PersonalAutomation["tool_allowlist"][number];
@@ -1336,7 +1336,7 @@ export default function AutomationWorkspace({
                   </label>
                 </fieldset>
               )}
-              <button
+              <Button
                 className={cwPrimaryBtnClass}
                 type="submit"
                 disabled={
@@ -1358,7 +1358,7 @@ export default function AutomationWorkspace({
               >
                 {busy === "create" ? "Saving…" : "Create automation"}
                 <span aria-hidden="true">↗</span>
-              </button>
+              </Button>
               <p className={cwFineprintClass}>
                 A schedule or connected event never grants email,
                 calendar-write, purchase, or provider authority. Briefings are
@@ -1430,44 +1430,44 @@ export default function AutomationWorkspace({
                         </div>
                         <div className="gap-2 flex flex-wrap items-center">
                           {item.state === "active" && (
-                            <button
+                            <Button
                               className={cwSecondaryBtnClass}
                               disabled={Boolean(busy)}
                               onClick={() => transition(item, "pause")}
                             >
                               Pause
-                            </button>
+                            </Button>
                           )}
                           {item.state === "paused" &&
                             (item.schedule.kind !== "once" ||
                               Date.parse(item.schedule.run_at) >
                                 Date.now()) && (
-                              <button
+                              <Button
                                 className={cwSecondaryBtnClass}
                                 disabled={Boolean(busy)}
                                 onClick={() => transition(item, "resume")}
                               >
                                 Resume
-                              </button>
+                              </Button>
                             )}
                           {item.state !== "cancelled" &&
                             item.schedule.kind !== "event" &&
                             (item.schedule.kind !== "once" ||
                               Date.parse(item.schedule.run_at) >
                                 Date.now()) && (
-                              <button
+                              <Button
                                 className={cwSecondaryBtnClass}
                                 disabled={Boolean(busy)}
                                 onClick={() => beginEdit(item)}
                               >
                                 Edit
-                              </button>
+                              </Button>
                             )}
                           {item.state !== "cancelled" &&
                             (item.schedule.kind !== "once" ||
                               Date.parse(item.schedule.run_at) >
                                 Date.now()) && (
-                              <button
+                              <Button
                                 className={cwTextBtnClass}
                                 disabled={Boolean(busy)}
                                 onClick={() => toggleQuietHours(item)}
@@ -1475,9 +1475,9 @@ export default function AutomationWorkspace({
                                 {item.quiet_hours
                                   ? "Quiet hours off"
                                   : "Quiet hours on"}
-                              </button>
+                              </Button>
                             )}
-                          <button
+                          <Button
                             className={cwTextBtnClass}
                             disabled={Boolean(busy)}
                             onClick={() => showHistory(item)}
@@ -1485,15 +1485,15 @@ export default function AutomationWorkspace({
                             {historyOpen === item.id
                               ? "Hide activity"
                               : "Recent activity"}
-                          </button>
+                          </Button>
                           {item.state !== "cancelled" && (
-                            <button
+                            <Button
                               className={cwTextBtnClass}
                               disabled={Boolean(busy)}
                               onClick={() => transition(item, "cancel")}
                             >
                               Cancel
-                            </button>
+                            </Button>
                           )}
                         </div>
                         {item.schedule.kind === "event" &&
@@ -1555,22 +1555,22 @@ export default function AutomationWorkspace({
                               </label>
                             )}
                             <div className="gap-2.5 flex flex-wrap items-center">
-                              <button
+                              <Button
                                 className={cwPrimaryCompactClass}
                                 type="button"
                                 disabled={Boolean(busy)}
                                 onClick={() => saveEdit(item)}
                               >
                                 Save edit
-                              </button>
-                              <button
+                              </Button>
+                              <Button
                                 className={cwTextBtnClass}
                                 type="button"
                                 disabled={Boolean(busy)}
                                 onClick={() => setEditingId(null)}
                               >
                                 Cancel edit
-                              </button>
+                              </Button>
                             </div>
                           </div>
                         )}

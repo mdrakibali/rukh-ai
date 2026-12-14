@@ -19,6 +19,7 @@ import {
   type TakeoverReason,
 } from "./features/browser/BrowserTakeoverControls";
 import { useBrowserTakeoverFrame } from "./features/browser/useBrowserTakeoverFrame";
+import { Button } from "@rukh/design-system";
 import {
   cwAgentRunClass,
   cwComposeClass,
@@ -36,7 +37,6 @@ import {
   cwSecondaryBtnClass,
   cwTextBtnClass,
 } from "./uiClasses";
-
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Browser workspace action failed.";
 
@@ -409,14 +409,14 @@ export default function BrowserWorkspace({
                   }}
                 />
               </label>
-              <button
+              <Button
                 className={cwPrimaryBtnClass}
                 type="submit"
                 disabled={Boolean(busy)}
               >
                 {busy === "create" ? "Preparing…" : "Start supervised session"}
                 <span aria-hidden="true">↗</span>
-              </button>
+              </Button>
               <p className={cwFineprintClass}>
                 Only clean HTTPS targets are accepted. Internal addresses,
                 direct IPs, arbitrary scripts, downloads, popups and new windows
@@ -530,13 +530,13 @@ export default function BrowserWorkspace({
                       onChange={(event) => setTargetUrl(event.target.value)}
                     />
                   </label>
-                  <button
+                  <Button
                     className={cwSecondaryBtnClass}
                     type="submit"
                     disabled={Boolean(busy)}
                   >
                     Prepare navigation
-                  </button>
+                  </Button>
                 </form>
               )}
 
@@ -603,7 +603,7 @@ export default function BrowserWorkspace({
                         />
                       </label>
                       {fields.length > 1 && (
-                        <button
+                        <Button
                           type="button"
                           className={cwTextBtnClass}
                           onClick={() =>
@@ -615,12 +615,12 @@ export default function BrowserWorkspace({
                           }
                         >
                           Remove field
-                        </button>
+                        </Button>
                       )}
                     </fieldset>
                   ))}
                   {fields.length < 10 && (
-                    <button
+                    <Button
                       type="button"
                       className={cwTextBtnClass}
                       onClick={() =>
@@ -631,15 +631,15 @@ export default function BrowserWorkspace({
                       }
                     >
                       Add field
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
                     className={cwSecondaryBtnClass}
                     type="submit"
                     disabled={Boolean(busy)}
                   >
                     Prepare form fields
-                  </button>
+                  </Button>
                 </form>
               )}
           </section>
@@ -649,7 +649,7 @@ export default function BrowserWorkspace({
               <h2 className="m-0 font-semibold text-[14px] text-foreground">
                 Browser sessions
               </h2>
-              <button
+              <Button
                 className={cwTextBtnClass}
                 type="button"
                 disabled={Boolean(busy)}
@@ -658,7 +658,7 @@ export default function BrowserWorkspace({
                 }
               >
                 Refresh
-              </button>
+              </Button>
             </div>
             {sessions.length === 0 ? (
               <section className={cwEmptyClass}>
@@ -677,7 +677,7 @@ export default function BrowserWorkspace({
                       className="border-b border-border last:border-b-0"
                       key={item.id}
                     >
-                      <button
+                      <Button
                         className={cwHistoryItemBtnClass}
                         type="button"
                         aria-pressed={selectedId === item.id}
@@ -692,7 +692,7 @@ export default function BrowserWorkspace({
                             {new Date(item.created_at).toLocaleString()}
                           </small>
                         </div>
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>

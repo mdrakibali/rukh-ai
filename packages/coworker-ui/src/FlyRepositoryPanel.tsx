@@ -15,6 +15,7 @@ import {
   FlyRepositoryFiles,
   MAX_IMPORT_FILES,
 } from "./features/fly/FlyRepositoryFiles";
+import { Button } from "@rukh/design-system";
 import {
   cwErrorClass,
   cwFieldLabelClass,
@@ -22,7 +23,6 @@ import {
   cwNoticeClass,
   flyTopBtnClass,
 } from "./uiClasses";
-
 type Props = {
   client: CoworkerClient;
   projectId: string;
@@ -440,7 +440,7 @@ export default function FlyRepositoryPanel({
               Connect a GitHub App installation to browse files from a
               repository you can access.
             </p>
-            <button
+            <Button
               type="button"
               className="rukh-fly-github-primary px-3 font-semibold inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center rounded-lg border-0 bg-primary text-[11px] text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
               onClick={() => void connectGitHub()}
@@ -449,7 +449,7 @@ export default function FlyRepositoryPanel({
               {busy === "connect" || busy === "oauth"
                 ? "Connecting…"
                 : "Connect GitHub"}
-            </button>
+            </Button>
           </>
         )}
       {enabled === true &&
@@ -480,14 +480,14 @@ export default function FlyRepositoryPanel({
               </select>
             </label>
             {projectId ? (
-              <button
+              <Button
                 type="button"
                 className="rukh-fly-github-primary px-3 font-semibold inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center rounded-lg border-0 bg-primary text-[11px] text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
                 onClick={() => void openRepositoryPicker()}
                 disabled={Boolean(busy) || !installationRecordId}
               >
                 {busy === "repositories" ? "Loading…" : "Choose repository"}
-              </button>
+              </Button>
             ) : (
               <p className="rukh-fly-github-muted m-0 leading-relaxed text-[11px] text-muted-foreground">
                 Select or create a Fly project to browse repositories. You can
@@ -536,30 +536,30 @@ export default function FlyRepositoryPanel({
             </p>
           )}
           <div className="rukh-fly-github-actions gap-1.5 flex flex-wrap">
-            <button
+            <Button
               type="button"
               className="rukh-fly-github-primary px-2.5 font-semibold inline-flex min-h-[32px] cursor-pointer items-center justify-center rounded-lg border-0 bg-primary text-[11px] text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
               onClick={() => void bindRepository()}
               disabled={Boolean(busy) || !repositoryId}
             >
               {busy === "bind" ? "Connecting…" : "Connect repository"}
-            </button>
-            <button
+            </Button>
+            <Button
               className={flyTopBtnClass}
               type="button"
               onClick={() => setPickerOpen(false)}
               disabled={Boolean(busy)}
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               className={flyTopBtnClass}
               type="button"
               onClick={() => void openRepositoryPicker()}
               disabled={Boolean(busy) || !installationRecordId}
             >
               Refresh list
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -577,30 +577,30 @@ export default function FlyRepositoryPanel({
             </small>
           </div>
           <div className="rukh-fly-github-actions gap-1.5 flex flex-wrap">
-            <button
+            <Button
               className={flyTopBtnClass}
               type="button"
               onClick={() => void openRepositoryPicker()}
               disabled={Boolean(busy)}
             >
               Change repository
-            </button>
-            <button
+            </Button>
+            <Button
               className={flyTopBtnClass}
               type="button"
               onClick={() => void refreshTree()}
               disabled={Boolean(busy)}
             >
               {busy === "refresh" ? "Refreshing…" : "Refresh files"}
-            </button>
-            <button
+            </Button>
+            <Button
               className={flyTopBtnClass}
               type="button"
               onClick={() => void disconnectRepository()}
               disabled={Boolean(busy)}
             >
               Disconnect project
-            </button>
+            </Button>
           </div>
           {!binding.can_read_contents && (
             <p className="rukh-fly-github-warning m-0 p-2 rounded-lg border border-warning-border bg-warning-soft text-[11px] text-warning">
@@ -621,7 +621,7 @@ export default function FlyRepositoryPanel({
         </>
       )}
       {enabled === true && installationRecordId && !confirmRevoke && (
-        <button
+        <Button
           type="button"
           className="rukh-fly-github-text p-0 font-medium cursor-pointer border-0 bg-transparent text-left text-[11px] text-primary hover:underline"
           onClick={() => setConfirmRevoke(true)}
@@ -632,7 +632,7 @@ export default function FlyRepositoryPanel({
             installations.find((item) => item.id === installationRecordId)
               ?.github_login ??
             "this account"}
-        </button>
+        </Button>
       )}
       {confirmRevoke && (
         <div className="rukh-fly-github-revoke gap-2 p-2.5 grid rounded-lg border border-destructive-border bg-destructive-soft text-[11px] text-destructive">
@@ -643,22 +643,22 @@ export default function FlyRepositoryPanel({
             settings, but Rukh will no longer have an authorization token.
           </p>
           <div className="gap-2 flex flex-wrap">
-            <button
+            <Button
               className="px-2.5 font-semibold inline-flex min-h-[30px] cursor-pointer items-center rounded-md border border-destructive-border bg-card text-[11px] text-destructive"
               type="button"
               onClick={() => void revokeInstallation()}
               disabled={Boolean(busy)}
             >
               {busy === "revoke" ? "Revoking…" : "Confirm revoke access"}
-            </button>
-            <button
+            </Button>
+            <Button
               className={flyTopBtnClass}
               type="button"
               onClick={() => setConfirmRevoke(false)}
               disabled={Boolean(busy)}
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}

@@ -4,6 +4,7 @@ import type {
   NotificationDigest,
   NotificationPreferences,
 } from "@rukh/coworker-client";
+import { Button } from "@rukh/design-system";
 import {
   cwAgentRunClass,
   cwFineprintClass,
@@ -12,7 +13,6 @@ import {
   cwSecondaryBtnClass,
   cwTextBtnClass,
 } from "../../uiClasses";
-
 export function AutomationNotifications({
   notificationPreferences,
   browserPushDeviceActive,
@@ -113,7 +113,7 @@ export function AutomationNotifications({
           {notificationPreferences.browser_push_enabled &&
             !browserPushConfig?.enabled &&
             !browserPushDeviceActive && (
-              <button
+              <Button
                 className={cwTextBtnClass}
                 type="button"
                 disabled={Boolean(busy)}
@@ -125,7 +125,7 @@ export function AutomationNotifications({
                 }
               >
                 Turn off Browser Push for this account
-              </button>
+              </Button>
             )}
           {notificationPreferences.browser_push_enabled &&
             browserPushConfig?.enabled &&
@@ -195,7 +195,7 @@ export function AutomationNotifications({
                               {member.state}
                             </small>
                             {member.state !== "read" && (
-                              <button
+                              <Button
                                 className={cwTextBtnClass}
                                 disabled={Boolean(busy)}
                                 onClick={() =>
@@ -203,13 +203,13 @@ export function AutomationNotifications({
                                 }
                               >
                                 Mark as read
-                              </button>
+                              </Button>
                             )}
                           </li>
                         ))}
                       </ul>
                     </details>
-                    <button
+                    <Button
                       className={cwSecondaryBtnClass}
                       disabled={Boolean(busy) || item.unread_count === 0}
                       onClick={() => markDigestRead(item)}
@@ -217,7 +217,7 @@ export function AutomationNotifications({
                       {item.unread_count === 0
                         ? "All read"
                         : "Mark digest as read"}
-                    </button>
+                    </Button>
                   </div>
                 </li>
               ))}
@@ -236,7 +236,7 @@ export function AutomationNotifications({
                 className="border-b border-border last:border-b-0"
                 key={item.id}
               >
-                <button
+                <Button
                   className={cwHistoryItemBtnClass}
                   type="button"
                   disabled={Boolean(busy)}
@@ -252,7 +252,7 @@ export function AutomationNotifications({
                       {item.state}
                     </small>
                   </div>
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

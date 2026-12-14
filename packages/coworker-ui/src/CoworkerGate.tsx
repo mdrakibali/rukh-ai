@@ -319,14 +319,14 @@ export default function CoworkerGate({
         </aside>
         <section className="min-w-0 px-12 pb-12 max-[760px]:px-6 max-[760px]:pb-9 relative grid min-h-dvh place-items-center bg-background pt-[72px] max-[760px]:items-start max-[760px]:pt-[116px]">
           {mode !== "recovery" && (
-            <button
+            <Button
               type="button"
               className="rukh-login-back left-8 min-h-9 px-2.5 max-[760px]:left-4 max-[760px]:top-5 absolute top-[26px] cursor-pointer rounded-lg border-0 bg-transparent py-[7px] text-[12px] text-muted-foreground hover:bg-primary-soft hover:text-primary"
               onClick={closeAuth}
             >
               ← Back to{" "}
               {flyIntent ? "Fly" : projectsIntent ? "Projects" : "Coworker"}
-            </button>
+            </Button>
           )}
           <div className="w-full max-w-[370px] max-[760px]:mx-auto">
             <h2
@@ -363,7 +363,7 @@ export default function CoworkerGate({
             </p>
             {mode === "signin" && (
               <>
-                <button
+                <Button
                   type="button"
                   className="rukh-login-google gap-3 font-semibold flex min-h-[42px] w-full cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card text-[13px] text-foreground hover:border-border-strong hover:bg-surface-raised disabled:cursor-wait disabled:opacity-55"
                   disabled={busy}
@@ -392,7 +392,7 @@ export default function CoworkerGate({
                     />
                   </svg>{" "}
                   Continue with Google
-                </button>
+                </Button>
                 <div className="mb-6 gap-3.5 my-[18px] flex items-center text-[12px] text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
                   <span>or use email</span>
                 </div>
@@ -448,7 +448,7 @@ export default function CoworkerGate({
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                     />
-                    <button
+                    <Button
                       type="button"
                       className="px-2 py-1.5 min-h-[42px] min-w-[44px] shrink-0 cursor-pointer border-0 bg-transparent text-[11px] text-muted-foreground hover:text-foreground"
                       aria-label={
@@ -457,7 +457,7 @@ export default function CoworkerGate({
                       onClick={() => setShowPassword((value) => !value)}
                     >
                       {showPassword ? "Hide" : "Show"}
-                    </button>
+                    </Button>
                   </span>
                   {mode !== "signin" && (
                     <small className="text-[11px] text-muted-foreground">
@@ -504,7 +504,7 @@ export default function CoworkerGate({
             )}
             {mode !== "recovery" && (
               <div className="mt-[22px] grid gap-[13px]">
-                <button
+                <Button
                   type="button"
                   className="p-0 w-fit cursor-pointer border-0 bg-transparent text-left text-[12px] text-primary hover:underline"
                   onClick={() => {
@@ -516,8 +516,8 @@ export default function CoworkerGate({
                   {mode === "signup"
                     ? "Already have an account? Sign in"
                     : "New here? Create an account"}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   className="p-0 w-fit cursor-pointer border-0 bg-transparent text-left text-[12px] text-primary hover:underline"
                   onClick={() => {
@@ -527,7 +527,7 @@ export default function CoworkerGate({
                   }}
                 >
                   {mode === "reset" ? "Back to sign in" : "Forgot password?"}
-                </button>
+                </Button>
               </div>
             )}
             <p className="mt-[38px] text-[11px] leading-[1.65] text-muted-foreground max-[760px]:mt-[30px]">

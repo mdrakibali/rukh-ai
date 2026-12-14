@@ -4,6 +4,7 @@ import {
   type CodeProposalDetail,
   type CodeProposalSummary,
 } from "@rukh/coworker-client";
+import { Button } from "@rukh/design-system";
 import {
   cwActionDetailsClass,
   cwErrorClass,
@@ -14,7 +15,6 @@ import {
   cwSecondaryBtnClass,
   cwTextBtnClass,
 } from "./uiClasses";
-
 const errorMessage = (error: unknown) =>
   error instanceof Error
     ? error.message
@@ -197,14 +197,14 @@ export default function CodeProposalReview({
       </div>
       {generationEnabled && (
         <div className="mt-4 gap-2.5 flex flex-wrap items-center">
-          <button
+          <Button
             className={cwSecondaryBtnClass}
             type="button"
             disabled={busy || loading}
             onClick={() => void generateDraft()}
           >
             Generate Python draft for review
-          </button>
+          </Button>
           <span className={cwFineprintClass}>
             Model proposal only. No execution or approval.
           </span>
@@ -233,7 +233,7 @@ export default function CodeProposalReview({
           aria-label="Reviewable code proposals"
         >
           {proposals.map((item) => (
-            <button
+            <Button
               type="button"
               className={cwSecondaryBtnClass}
               key={item.id}
@@ -243,7 +243,7 @@ export default function CodeProposalReview({
             >
               Inspect proposal {item.id.slice(0, 8)} ·{" "}
               {item.human_review?.decision ?? "unreviewed"}
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -333,32 +333,32 @@ export default function CodeProposalReview({
           <div className="mt-4 gap-2.5 grid">
             {!detail.human_review && remaining && (
               <div className="gap-2.5 flex flex-wrap items-center">
-                <button
+                <Button
                   type="button"
                   className={cwPrimaryCompactClass}
                   disabled={!inspected || busy}
                   onClick={() => void review("approve")}
                 >
                   Record human approval only
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   className={cwSecondaryBtnClass}
                   disabled={!inspected || busy}
                   onClick={() => void review("reject")}
                 >
                   Reject and erase
-                </button>
+                </Button>
               </div>
             )}
-            <button
+            <Button
               className={cwTextBtnClass}
               type="button"
               disabled={busy}
               onClick={() => void revoke()}
             >
               Revoke and erase source
-            </button>
+            </Button>
           </div>
           <p className={cwFineprintClass}>
             Reviewing does not enqueue Python, start a sandbox, grant a tool, or

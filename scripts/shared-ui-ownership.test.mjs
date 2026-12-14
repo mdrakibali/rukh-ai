@@ -91,8 +91,8 @@ test("ordinary button elements do not grow beyond the Step 02 ceiling", () => {
     buttons += buttonCount(readFileSync(file, "utf8"));
   }
   assert.ok(
-    buttons <= 243,
-    `found ${buttons} button elements; the Step 02 ceiling is 243. Use @rukh/design-system Button for an ordinary control.`,
+    buttons <= 0,
+    `found ${buttons} button elements; the Step 02 ceiling is 0. Use @rukh/design-system Button for an ordinary control.`,
   );
 });
 

@@ -9,6 +9,7 @@ import {
   labels,
   title,
 } from "./actionLabels";
+import { Button } from "@rukh/design-system";
 import {
   cwActionDetailsClass,
   cwCardClass,
@@ -18,7 +19,6 @@ import {
   cwSecondaryBtnClass,
   cwTextBtnClass,
 } from "../../uiClasses";
-
 const reminderLabel = (minutes: number) =>
   minutes === 1440
     ? "1 day before start"
@@ -239,14 +239,14 @@ export function ActionPreview({
         )}
       </div>
       {action.state === "awaiting_approval" && !isReservation(action.kind) && (
-        <button
+        <Button
           type="button"
           className={cwSecondaryBtnClass}
           disabled={Boolean(busy)}
           onClick={() => void edit()}
         >
           Edit details
-        </button>
+        </Button>
       )}
     </>
   );
@@ -330,7 +330,7 @@ export function ActionReview({
                         ? "I reviewed the exact counterparty, complete message, commitment summary and every final term. I understand any change requires a fresh approval."
                         : "I reviewed the account, recipients, content and timing."}
               </label>
-              <button
+              <Button
                 className={cwPrimaryBtnClass}
                 disabled={
                   !checked ||
@@ -354,22 +354,22 @@ export function ActionReview({
                           : isDocumentShare(action.kind)
                             ? "Approve & share document"
                             : "Approve & create event"}
-              </button>
+              </Button>
             </>
           )}
           {["awaiting_approval", "queued"].includes(action.state) && (
-            <button
+            <Button
               className={`${cwTextBtnClass} ml-1 mt-3 text-muted-foreground`}
               disabled={Boolean(busy)}
               onClick={() => cancel(action.id)}
             >
               Cancel action
-            </button>
+            </Button>
           )}
           {action.state === "outcome_unknown" &&
             (isCalendar(action.kind) || isDocumentShare(action.kind)) &&
             action.preview.provider === "google" && (
-              <button
+              <Button
                 className={cwSecondaryBtnClass}
                 disabled={Boolean(busy) || !enabled}
                 onClick={() => reconcile(action.id)}
@@ -381,7 +381,7 @@ export function ActionReview({
                   : isDocumentShare(action.kind)
                     ? "Check Drive result"
                     : "Check calendar result"}
-              </button>
+              </Button>
             )}
           {threadingEnabled &&
             action.state === "succeeded" &&
@@ -389,14 +389,14 @@ export function ActionReview({
             isEmail(action.kind) &&
             !isNegotiation(action.kind) &&
             action.receipt?.thread_id && (
-              <button
+              <Button
                 type="button"
                 className={cwSecondaryBtnClass}
                 disabled={Boolean(busy)}
                 onClick={() => startThreadReply(action)}
               >
                 Reply in this Gmail thread
-              </button>
+              </Button>
             )}
           {action.receipt && (
             <div className="my-5 rounded-lg border border-success-border bg-success-soft p-[17px] text-[12px] leading-[1.8] text-success">

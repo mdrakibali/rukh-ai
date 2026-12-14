@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import type { RewriteIntent, Suggestion } from "@shared/schemas/contracts";
 import { getReplacementOptions } from "../../lib/suggestionAdapter";
+import { Button } from "@rukh/design-system";
 import {
   buildInlineSegments,
   displaySuggestionType,
 } from "./suggestionDisplay";
-
 function issueTone(type: string) {
   switch (type.toLowerCase()) {
     case "grammar":
@@ -62,14 +62,14 @@ export function InlineSuggestion({
         }
       }}
     >
-      <button
+      <Button
         type="button"
         className="popover-close w-9 h-9 inline-grid cursor-pointer place-items-center justify-self-end rounded-full border-0 bg-muted text-foreground hover:bg-border"
         aria-label="Close suggestion"
         onClick={close}
       >
         ×
-      </button>
+      </Button>
       <span
         className={`correction-type font-extrabold inline-flex items-center gap-[7px] text-[0.77rem] tracking-[0.04em] uppercase ${tone.text}`}
       >
@@ -93,7 +93,7 @@ export function InlineSuggestion({
       </span>
       <span className="correction-actions gap-2.5 flex flex-wrap items-center max-[640px]:items-stretch">
         {replacement !== undefined ? (
-          <button
+          <Button
             type="button"
             className="button-primary button-compact px-3 font-bold inline-flex min-h-[34px] cursor-pointer items-center justify-center rounded-[8px] border-0 bg-primary text-[11px] text-primary-foreground hover:bg-primary-hover max-[640px]:min-h-[44px] max-[640px]:w-full"
             aria-label={
@@ -104,22 +104,22 @@ export function InlineSuggestion({
             onClick={() => apply(replacement)}
           >
             Apply
-          </button>
+          </Button>
         ) : null}
-        <button
+        <Button
           type="button"
           className="button-secondary button-compact px-3 font-bold inline-flex min-h-[34px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-card text-[11px] text-foreground hover:border-border-strong hover:bg-muted max-[640px]:min-h-[44px] max-[640px]:w-full"
           onClick={dismiss}
         >
           Ignore
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           className="text-button px-2 font-bold inline-flex min-h-[34px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[11px] text-primary hover:underline max-[640px]:min-h-[44px] max-[640px]:w-full"
           onClick={() => rewrite("clarity")}
         >
           Explain
-        </button>
+        </Button>
       </span>
     </span>
   );
