@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { ThemeToggle } from "@rukh/design-system";
+import { AppLink } from "@rukh/coworker-ui/router";
 
 type RukhHomeProps = { coworkerEnabled: boolean };
 
@@ -145,7 +146,7 @@ export default function RukhHome({ coworkerEnabled }: RukhHomeProps) {
   return (
     <div className="rukh-home h-dvh min-h-dvh [scrollbar-width:thin] [scrollbar-color:var(--rukh-border-strong)_transparent] overflow-x-hidden overflow-y-auto bg-background font-sans text-foreground selection:bg-primary-soft selection:text-foreground">
       <header className="rukh-home-header sticky top-0 z-20 flex min-h-[74px] items-center gap-3 border-b border-border bg-card px-[clamp(20px,4.5vw,68px)] max-[980px]:flex-wrap max-[980px]:gap-[10px] max-[620px]:min-h-0 max-[620px]:px-4 max-[620px]:pt-3 max-[620px]:pb-0 max-[380px]:gap-[9px]">
-        <a
+        <AppLink
           className="rukh-home-brand inline-flex w-fit items-center gap-[11px] text-inherit no-underline focus-visible:shadow-[var(--rukh-focus)] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-transparent max-[380px]:gap-2"
           href="/"
           aria-label="Rukh AI workspace home"
@@ -164,38 +165,38 @@ export default function RukhHome({ coworkerEnabled }: RukhHomeProps) {
               Workspace
             </small>
           </span>
-        </a>
+        </AppLink>
         <nav
           className="rukh-home-nav ml-auto flex min-w-0 items-center justify-center gap-[clamp(16px,2.5vw,34px)] max-[980px]:order-4 max-[980px]:ml-0 max-[980px]:w-full max-[980px]:max-w-full max-[980px]:flex-[0_0_100%] max-[980px]:justify-start max-[980px]:overflow-x-auto max-[980px]:pt-0 max-[980px]:pr-0 max-[980px]:pb-3 max-[980px]:pl-[47px] max-[620px]:[scrollbar-width:none] max-[620px]:gap-[18px] max-[620px]:pb-[11px] max-[620px]:pl-0 max-[380px]:gap-[13px] max-[620px]:[&::-webkit-scrollbar]:hidden"
           aria-label="Workspace navigation"
         >
-          <a
+          <AppLink
             className="inline-flex min-h-[44px] items-center gap-[7px] text-[12px] font-semibold whitespace-nowrap text-muted-foreground no-underline hover:text-foreground focus-visible:shadow-[var(--rukh-focus)] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-transparent max-[380px]:text-[11px]"
             href="/coworker"
           >
             AI Coworker
-          </a>
-          <a
+          </AppLink>
+          <AppLink
             className="inline-flex min-h-[44px] items-center gap-[7px] text-[12px] font-semibold whitespace-nowrap text-muted-foreground no-underline hover:text-foreground focus-visible:shadow-[var(--rukh-focus)] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-transparent max-[380px]:text-[11px]"
             href="/fly"
           >
             Fly
-          </a>
-          <a
+          </AppLink>
+          <AppLink
             className="inline-flex min-h-[44px] items-center gap-[7px] text-[12px] font-semibold whitespace-nowrap text-muted-foreground no-underline hover:text-foreground focus-visible:shadow-[var(--rukh-focus)] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-transparent max-[380px]:text-[11px]"
             href="/writing"
           >
             Writing Assistant
-          </a>
+          </AppLink>
         </nav>
         <ThemeToggle className="max-[980px]:order-2" />
-        <a
+        <AppLink
           className="rukh-home-header-action inline-flex min-h-[44px] items-center justify-center gap-[9px] rounded-full border border-primary bg-primary px-4 text-[11px] font-bold whitespace-nowrap text-primary-foreground no-underline transition-[background-color,border-color,box-shadow] duration-[180ms] ease-in-out hover:border-primary-hover hover:bg-primary-hover hover:shadow-[0_5px_14px_rgba(23,107,91,0.12)] focus-visible:shadow-[var(--rukh-focus)] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-transparent motion-reduce:transition-none max-[980px]:order-3 max-[620px]:min-h-[40px] max-[620px]:px-[11px] max-[620px]:text-[10px] max-[380px]:min-h-[38px] max-[380px]:px-[9px]"
           href="/coworker"
         >
           Open AI Coworker{" "}
           <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
-        </a>
+        </AppLink>
       </header>
 
       <main className="rukh-home-main mx-auto w-[min(100%,1440px)] px-[clamp(20px,4.5vw,68px)] pt-[clamp(36px,5vw,68px)] pb-7 max-[620px]:px-4 max-[620px]:pt-[34px] max-[620px]:pb-5">
@@ -322,13 +323,13 @@ export default function RukhHome({ coworkerEnabled }: RukhHomeProps) {
                 Sign in to access your conversations and available workspace
                 services.
               </p>
-              <a
+              <AppLink
                 className={`rukh-home-action ${ACTION_LINK_CLASSES}`}
                 href="/coworker"
               >
                 Open AI Coworker{" "}
                 <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
-              </a>
+              </AppLink>
             </div>
           </article>
 
@@ -378,13 +379,13 @@ export default function RukhHome({ coworkerEnabled }: RukhHomeProps) {
                 Local drafts remain in this browser tab until saved to Rukh
                 Files.
               </p>
-              <a
+              <AppLink
                 className={`rukh-home-action ${ACTION_LINK_CLASSES}`}
                 href="/fly"
               >
                 Open Fly{" "}
                 <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
-              </a>
+              </AppLink>
             </div>
           </article>
 
@@ -438,13 +439,13 @@ export default function RukhHome({ coworkerEnabled }: RukhHomeProps) {
               <p className="m-0 max-w-[34ch] text-[12px] leading-[1.55] text-muted-foreground max-[620px]:max-w-[42ch]">
                 Keep the words, tone and final edit in your hands.
               </p>
-              <a
+              <AppLink
                 className={`rukh-home-action ${ACTION_LINK_CLASSES}`}
                 href="/writing"
               >
                 Open Writing Assistant{" "}
                 <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
-              </a>
+              </AppLink>
             </div>
           </article>
         </section>

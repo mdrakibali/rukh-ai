@@ -11,4 +11,5 @@ Read `.agents/rules/07-react-vite.md` before frontend edits.
 - React 18 and Vite 6 stay. Do not use React 19-only APIs.
 - Preserve Deep AI Review, debounced local checks, abort of stale requests, and explicit AI status.
 - Do not auto-dispatch a Coworker run from a saved message.
-- Do not install React Router, Zustand, TanStack Query, or Zod unless that migration step is authorized.
+- React Router 7 (`react-router`) is the in-app router. Use `Link` for routes the current app owns. Keep anchors for external sites, downloads, OAuth provider redirects, and other applications.
+- Do not install Zustand, TanStack Query, or Zod unless that migration step is authorized.

@@ -6,6 +6,13 @@ import "@rukh/coworker-ui/coworker-entry.css";
 import "@rukh/coworker-ui/standalone.css";
 import App from "@/App";
 import { initializeRukhTheme } from "@rukh/design-system";
+import { BrowserRouter, Route, Routes } from "react-router";
+import {
+  AlignRouterWithWindow,
+  AppRouteOwner,
+  CoworkerHistoryBridge,
+  COWORKER_APP_PATHS,
+} from "@rukh/coworker-ui/router";
 
 import "@rukh/coworker-ui/approved-design.css";
 
@@ -15,6 +22,14 @@ const root = document.getElementById("root");
 if (!root) throw new Error("Rukh AI Coworker root element is missing.");
 createRoot(root).render(
   <React.StrictMode>
-    <App />
+    <BrowserRouter>
+      <AppRouteOwner paths={COWORKER_APP_PATHS}>
+        <CoworkerHistoryBridge />
+        <AlignRouterWithWindow />
+        <Routes>
+          <Route path="*" element={<App />} />
+        </Routes>
+      </AppRouteOwner>
+    </BrowserRouter>
   </React.StrictMode>,
 );

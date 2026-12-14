@@ -1,0 +1,60 @@
+// ../../packages/coworker-ui/src/refreshOrder.test.ts
+import test from "node:test";
+import assert from "node:assert/strict";
+
+// ../../packages/coworker-ui/src/refreshOrder.ts
+var RefreshOrder = class {
+  revision = 0;
+  start() {
+    this.revision += 1;
+    return this.revision;
+  }
+  invalidate() {
+    this.revision += 1;
+  }
+  isCurrent(revision) {
+    return revision === this.revision;
+  }
+};
+
+// ../../packages/coworker-ui/src/refreshOrder.test.ts
+test("later poll wins even if an older HTTP response arrives last", async () => {
+  const gate = new RefreshOrder();
+  const applied = [];
+  let resolveOld;
+  let resolveNew;
+  const old = new Promise((resolve) => {
+    resolveOld = resolve;
+  });
+  const newer = new Promise((resolve) => {
+    resolveNew = resolve;
+  });
+  const oldRevision = gate.start();
+  const oldRead = old.then((value) => {
+    if (gate.isCurrent(oldRevision)) applied.push(value);
+  });
+  const newRevision = gate.start();
+  const newRead = newer.then((value) => {
+    if (gate.isCurrent(newRevision)) applied.push(value);
+  });
+  resolveNew("completed");
+  await newRead;
+  resolveOld("running");
+  await oldRead;
+  assert.deepEqual(applied, ["completed"]);
+});
+test("switching conversations invalidates outstanding refreshes", () => {
+  const gate = new RefreshOrder();
+  const revision = gate.start();
+  gate.invalidate();
+  assert.equal(gate.isCurrent(revision), false);
+  assert.equal(gate.isCurrent(gate.start()), true);
+});
+test("a post-dispatch refresh cannot be overwritten by a preceding poll", () => {
+  const gate = new RefreshOrder();
+  const polling = gate.start();
+  const explicit = gate.start();
+  assert.equal(gate.isCurrent(polling), false);
+  assert.equal(gate.isCurrent(explicit), true);
+});
+//# sourceMappingURL=data:application/json;base64,ewogICJ2ZXJzaW9uIjogMywKICAic291cmNlcyI6IFsiLi4vLi4vLi4vcGFja2FnZXMvY293b3JrZXItdWkvc3JjL3JlZnJlc2hPcmRlci50ZXN0LnRzIiwgIi4uLy4uLy4uL3BhY2thZ2VzL2Nvd29ya2VyLXVpL3NyYy9yZWZyZXNoT3JkZXIudHMiXSwKICAic291cmNlc0NvbnRlbnQiOiBbImltcG9ydCB0ZXN0IGZyb20gXCJub2RlOnRlc3RcIjtcbmltcG9ydCBhc3NlcnQgZnJvbSBcIm5vZGU6YXNzZXJ0L3N0cmljdFwiO1xuaW1wb3J0IHsgUmVmcmVzaE9yZGVyIH0gZnJvbSBcIi4vcmVmcmVzaE9yZGVyXCI7XG5cbnRlc3QoXCJsYXRlciBwb2xsIHdpbnMgZXZlbiBpZiBhbiBvbGRlciBIVFRQIHJlc3BvbnNlIGFycml2ZXMgbGFzdFwiLCBhc3luYyAoKSA9PiB7XG4gIGNvbnN0IGdhdGUgPSBuZXcgUmVmcmVzaE9yZGVyKCk7XG4gIGNvbnN0IGFwcGxpZWQ6IHN0cmluZ1tdID0gW107XG4gIGxldCByZXNvbHZlT2xkITogKHZhbHVlOiBzdHJpbmcpID0+IHZvaWQ7XG4gIGxldCByZXNvbHZlTmV3ITogKHZhbHVlOiBzdHJpbmcpID0+IHZvaWQ7XG4gIGNvbnN0IG9sZCA9IG5ldyBQcm9taXNlPHN0cmluZz4oKHJlc29sdmUpID0+IHtcbiAgICByZXNvbHZlT2xkID0gcmVzb2x2ZTtcbiAgfSk7XG4gIGNvbnN0IG5ld2VyID0gbmV3IFByb21pc2U8c3RyaW5nPigocmVzb2x2ZSkgPT4ge1xuICAgIHJlc29sdmVOZXcgPSByZXNvbHZlO1xuICB9KTtcbiAgY29uc3Qgb2xkUmV2aXNpb24gPSBnYXRlLnN0YXJ0KCk7XG4gIGNvbnN0IG9sZFJlYWQgPSBvbGQudGhlbigodmFsdWUpID0+IHtcbiAgICBpZiAoZ2F0ZS5pc0N1cnJlbnQob2xkUmV2aXNpb24pKSBhcHBsaWVkLnB1c2godmFsdWUpO1xuICB9KTtcbiAgY29uc3QgbmV3UmV2aXNpb24gPSBnYXRlLnN0YXJ0KCk7XG4gIGNvbnN0IG5ld1JlYWQgPSBuZXdlci50aGVuKCh2YWx1ZSkgPT4ge1xuICAgIGlmIChnYXRlLmlzQ3VycmVudChuZXdSZXZpc2lvbikpIGFwcGxpZWQucHVzaCh2YWx1ZSk7XG4gIH0pO1xuICByZXNvbHZlTmV3KFwiY29tcGxldGVkXCIpO1xuICBhd2FpdCBuZXdSZWFkO1xuICByZXNvbHZlT2xkKFwicnVubmluZ1wiKTtcbiAgYXdhaXQgb2xkUmVhZDtcbiAgYXNzZXJ0LmRlZXBFcXVhbChhcHBsaWVkLCBbXCJjb21wbGV0ZWRcIl0pO1xufSk7XG5cbnRlc3QoXCJzd2l0Y2hpbmcgY29udmVyc2F0aW9ucyBpbnZhbGlkYXRlcyBvdXRzdGFuZGluZyByZWZyZXNoZXNcIiwgKCkgPT4ge1xuICBjb25zdCBnYXRlID0gbmV3IFJlZnJlc2hPcmRlcigpO1xuICBjb25zdCByZXZpc2lvbiA9IGdhdGUuc3RhcnQoKTtcbiAgZ2F0ZS5pbnZhbGlkYXRlKCk7XG4gIGFzc2VydC5lcXVhbChnYXRlLmlzQ3VycmVudChyZXZpc2lvbiksIGZhbHNlKTtcbiAgYXNzZXJ0LmVxdWFsKGdhdGUuaXNDdXJyZW50KGdhdGUuc3RhcnQoKSksIHRydWUpO1xufSk7XG5cbnRlc3QoXCJhIHBvc3QtZGlzcGF0Y2ggcmVmcmVzaCBjYW5ub3QgYmUgb3ZlcndyaXR0ZW4gYnkgYSBwcmVjZWRpbmcgcG9sbFwiLCAoKSA9PiB7XG4gIGNvbnN0IGdhdGUgPSBuZXcgUmVmcmVzaE9yZGVyKCk7XG4gIGNvbnN0IHBvbGxpbmcgPSBnYXRlLnN0YXJ0KCk7XG4gIGNvbnN0IGV4cGxpY2l0ID0gZ2F0ZS5zdGFydCgpO1xuICBhc3NlcnQuZXF1YWwoZ2F0ZS5pc0N1cnJlbnQocG9sbGluZyksIGZhbHNlKTtcbiAgYXNzZXJ0LmVxdWFsKGdhdGUuaXNDdXJyZW50KGV4cGxpY2l0KSwgdHJ1ZSk7XG59KTtcbiIsICIvKiogUC0wMTogbW9ub3RvbmljYWxseSBmZW5jZSBvdmVybGFwcGluZyBjb252ZXJzYXRpb24gcmVmcmVzaCByZXNwb25zZXMuICovXG5leHBvcnQgY2xhc3MgUmVmcmVzaE9yZGVyIHtcbiAgcHJpdmF0ZSByZXZpc2lvbiA9IDA7XG5cbiAgc3RhcnQoKTogbnVtYmVyIHtcbiAgICB0aGlzLnJldmlzaW9uICs9IDE7XG4gICAgcmV0dXJuIHRoaXMucmV2aXNpb247XG4gIH1cblxuICBpbnZhbGlkYXRlKCk6IHZvaWQge1xuICAgIHRoaXMucmV2aXNpb24gKz0gMTtcbiAgfVxuXG4gIGlzQ3VycmVudChyZXZpc2lvbjogbnVtYmVyKTogYm9vbGVhbiB7XG4gICAgcmV0dXJuIHJldmlzaW9uID09PSB0aGlzLnJldmlzaW9uO1xuICB9XG59XG4iXSwKICAibWFwcGluZ3MiOiAiO0FBQUEsT0FBTyxVQUFVO0FBQ2pCLE9BQU8sWUFBWTs7O0FDQVosSUFBTSxlQUFOLE1BQW1CO0FBQUEsRUFDaEIsV0FBVztBQUFBLEVBRW5CLFFBQWdCO0FBQ2QsU0FBSyxZQUFZO0FBQ2pCLFdBQU8sS0FBSztBQUFBLEVBQ2Q7QUFBQSxFQUVBLGFBQW1CO0FBQ2pCLFNBQUssWUFBWTtBQUFBLEVBQ25CO0FBQUEsRUFFQSxVQUFVLFVBQTJCO0FBQ25DLFdBQU8sYUFBYSxLQUFLO0FBQUEsRUFDM0I7QUFDRjs7O0FEWkEsS0FBSywrREFBK0QsWUFBWTtBQUM5RSxRQUFNLE9BQU8sSUFBSSxhQUFhO0FBQzlCLFFBQU0sVUFBb0IsQ0FBQztBQUMzQixNQUFJO0FBQ0osTUFBSTtBQUNKLFFBQU0sTUFBTSxJQUFJLFFBQWdCLENBQUMsWUFBWTtBQUMzQyxpQkFBYTtBQUFBLEVBQ2YsQ0FBQztBQUNELFFBQU0sUUFBUSxJQUFJLFFBQWdCLENBQUMsWUFBWTtBQUM3QyxpQkFBYTtBQUFBLEVBQ2YsQ0FBQztBQUNELFFBQU0sY0FBYyxLQUFLLE1BQU07QUFDL0IsUUFBTSxVQUFVLElBQUksS0FBSyxDQUFDLFVBQVU7QUFDbEMsUUFBSSxLQUFLLFVBQVUsV0FBVyxFQUFHLFNBQVEsS0FBSyxLQUFLO0FBQUEsRUFDckQsQ0FBQztBQUNELFFBQU0sY0FBYyxLQUFLLE1BQU07QUFDL0IsUUFBTSxVQUFVLE1BQU0sS0FBSyxDQUFDLFVBQVU7QUFDcEMsUUFBSSxLQUFLLFVBQVUsV0FBVyxFQUFHLFNBQVEsS0FBSyxLQUFLO0FBQUEsRUFDckQsQ0FBQztBQUNELGFBQVcsV0FBVztBQUN0QixRQUFNO0FBQ04sYUFBVyxTQUFTO0FBQ3BCLFFBQU07QUFDTixTQUFPLFVBQVUsU0FBUyxDQUFDLFdBQVcsQ0FBQztBQUN6QyxDQUFDO0FBRUQsS0FBSyw2REFBNkQsTUFBTTtBQUN0RSxRQUFNLE9BQU8sSUFBSSxhQUFhO0FBQzlCLFFBQU0sV0FBVyxLQUFLLE1BQU07QUFDNUIsT0FBSyxXQUFXO0FBQ2hCLFNBQU8sTUFBTSxLQUFLLFVBQVUsUUFBUSxHQUFHLEtBQUs7QUFDNUMsU0FBTyxNQUFNLEtBQUssVUFBVSxLQUFLLE1BQU0sQ0FBQyxHQUFHLElBQUk7QUFDakQsQ0FBQztBQUVELEtBQUsscUVBQXFFLE1BQU07QUFDOUUsUUFBTSxPQUFPLElBQUksYUFBYTtBQUM5QixRQUFNLFVBQVUsS0FBSyxNQUFNO0FBQzNCLFFBQU0sV0FBVyxLQUFLLE1BQU07QUFDNUIsU0FBTyxNQUFNLEtBQUssVUFBVSxPQUFPLEdBQUcsS0FBSztBQUMzQyxTQUFPLE1BQU0sS0FBSyxVQUFVLFFBQVEsR0FBRyxJQUFJO0FBQzdDLENBQUM7IiwKICAibmFtZXMiOiBbXQp9Cg==

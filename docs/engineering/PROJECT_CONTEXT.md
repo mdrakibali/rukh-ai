@@ -104,3 +104,7 @@ Integrated Tailwind CSS v4 (`tailwindcss@4.3.5`, `@tailwindcss/vite@4.3.5`) acro
 ## 11. Cursor engineering foundation
 
 Step 01 adds Cursor adapters, ESLint, Prettier, app-local `@/` aliases, and no-new-violation quality gates without replacing the React 18 / Vite / FastAPI stack. The canonical rules remain in `.agents/rules/`. The report is [STEP-01-CURSOR-ENGINEERING-FOUNDATION.md](corrections/STEP-01-CURSOR-ENGINEERING-FOUNDATION.md).
+
+## 12. Cursor Step 03 routing
+
+React Router 7.18.7 (`react-router`) is the in-app router for `apps/web`, `apps/writing`, and `apps/coworker`. Each app has one `BrowserRouter`. Shared `AppLink` uses `Link` only for paths that app owns. Public URLs, OAuth callbacks, and the `/backend` rewrite are unchanged. Step 02 remains partially completed. The report is [STEP-03-REACT-ROUTER-AND-NAVIGATION.md](corrections/STEP-03-REACT-ROUTER-AND-NAVIGATION.md).

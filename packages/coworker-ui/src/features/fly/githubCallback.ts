@@ -1,3 +1,5 @@
+import { publishCoworkerLocation } from "../../coworkerHistory";
+
 const callbackKeys = [
   "code",
   "state",
@@ -10,7 +12,7 @@ const callbackKeys = [
 export function clearCallbackParameters() {
   const url = new URL(window.location.href);
   for (const key of callbackKeys) url.searchParams.delete(key);
-  window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+  publishCoworkerLocation(url.pathname + url.search + url.hash, true);
 }
 
 export function safeGitHubRedirect(value: string, kind: "oauth" | "install") {

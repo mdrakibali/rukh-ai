@@ -12,6 +12,7 @@ import type {
 } from "@rukh/coworker-client";
 import FlyRepositoryPanel from "./FlyRepositoryPanel";
 import FlyCodePanel from "./FlyCodePanel";
+import { AppLink } from "./appNavigation";
 import "./fly-workspace.css";
 import {
   DEFAULT_FILE,
@@ -37,7 +38,6 @@ import {
   FlyExecutionOutput,
   type FlyOutputView,
 } from "./features/fly/FlyExecutionOutput";
-
 import { FlyExplorer } from "./features/fly/FlyExplorer";
 import { useFlyTaskConversation } from "./features/fly/useFlyTaskConversation";
 import { useFlySandbox } from "./features/fly/useFlySandbox";
@@ -540,13 +540,13 @@ export default function FlyWorkspace({
     >
       <header className="rukh-fly-v2-topbar gap-3 px-4 py-2.5 flex flex-wrap items-center justify-between border-b border-border bg-card">
         <div className="rukh-fly-v2-brand gap-2 flex items-center text-[13px]">
-          <a
+          <AppLink
             className="font-bold tracking-tight font-display text-[15px] text-foreground no-underline hover:text-primary"
             href="/coworker"
             aria-label="Back to Rukh AI Coworker"
           >
             rukh<sup className="ml-0.5 text-[10px] text-primary">AI</sup>
-          </a>
+          </AppLink>
           <span className="text-muted-foreground">/</span>
           <strong className="font-semibold text-foreground">Fly</strong>
           <small className="text-[11px] text-muted-foreground">

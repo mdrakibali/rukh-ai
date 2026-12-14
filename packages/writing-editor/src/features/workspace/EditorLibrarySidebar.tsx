@@ -2,9 +2,9 @@ import type { RefObject } from "react";
 import type { ConversationRecord } from "@rukh/coworker-client";
 import { isTextArtifact } from "@rukh/coworker-client";
 import WorkspaceNavigation from "@rukh/coworker-ui/WorkspaceNavigation";
+import { AppLink, followAppHref } from "@rukh/coworker-ui/router";
 import { Button, RukhCompanionMark, ThemeToggle } from "@rukh/design-system";
 import type { ArtifactItem, LibraryView } from "./libraryItems";
-
 interface EditorLibrarySidebarProps {
   mobileLibraryPanelRef: RefObject<HTMLElement>;
   mobileLibraryCloseRef: RefObject<HTMLButtonElement>;
@@ -64,7 +64,7 @@ export function EditorLibrarySidebar({
       aria-labelledby="rukh-editor-recent-chats-title"
     >
       <div className="rukh-editor-sidebar-brand gap-2 min-w-0 mb-7 flex items-center justify-between">
-        <a
+        <AppLink
           href="/coworker"
           className="rukh-design-brand mb-0 min-h-8 min-w-0 gap-3 px-2.5 flex items-center text-foreground no-underline"
         >
@@ -77,7 +77,7 @@ export function EditorLibrarySidebar({
               AI
             </sup>
           </strong>
-        </a>
+        </AppLink>
         <Button
           className="rukh-library-close w-11 h-11 hidden flex-[0_0_32px] cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card text-[18px] text-foreground max-[900px]:inline-flex"
           ref={mobileLibraryCloseRef}
@@ -88,17 +88,17 @@ export function EditorLibrarySidebar({
           ×
         </Button>
       </div>
-      <a
+      <AppLink
         href="/coworker"
         className="rukh-design-new rukh-editor-new-chat mx-1.5 font-semibold mb-[13px] grid min-h-[42px] w-[calc(100%-12px)] shrink-0 place-items-center rounded-[10px] border border-border bg-card text-[14px] text-foreground no-underline hover:bg-surface-raised"
       >
         + New chat
-      </a>
+      </AppLink>
       <WorkspaceNavigation
         active="writing"
         writingHref="/writing"
         onNavigate={(view) =>
-          window.location.assign("/coworker?view=" + encodeURIComponent(view))
+          followAppHref("/coworker?view=" + encodeURIComponent(view))
         }
       />
       {!editorOpen && (
@@ -154,13 +154,13 @@ export function EditorLibrarySidebar({
           >
             RECENT CHATS
           </span>
-          <a
+          <AppLink
             href="/coworker"
             className="w-7 h-7 grid place-items-center rounded-[7px] text-[21px] text-muted-foreground no-underline hover:bg-primary-soft hover:text-primary"
             aria-label="Open all conversations"
           >
             ⌕
-          </a>
+          </AppLink>
         </div>
         {!canAccessLibrary && (
           <p className="rukh-editor-sidebar-empty mx-3 my-0.5 text-[11px] leading-[1.6] text-muted-foreground">
@@ -176,13 +176,13 @@ export function EditorLibrarySidebar({
           <ul className="rukh-editor-chat-list m-0 p-0 grid list-none gap-[3px]">
             {recentConversations.map((item) => (
               <li key={item.id}>
-                <a
+                <AppLink
                   href={"/coworker?conversation=" + encodeURIComponent(item.id)}
                   className="px-3 py-2 block min-h-[34px] overflow-hidden rounded-[8px] text-[12px] text-ellipsis whitespace-nowrap text-foreground no-underline hover:bg-primary-soft hover:text-primary"
                   title={item.title}
                 >
                   {item.title}
-                </a>
+                </AppLink>
               </li>
             ))}
           </ul>
@@ -221,12 +221,12 @@ export function EditorLibrarySidebar({
             <p className="m-0 mb-1">
               Connect your Rukh AI account to browse saved Coworker files.
             </p>
-            <a
+            <AppLink
               className="font-bold text-[10px] text-primary no-underline hover:underline"
               href={coworkerUrl}
             >
               Open AI Coworker
-            </a>
+            </AppLink>
           </div>
         )}
         {hasAuthConfiguration && !canAccessLibrary && !authLoading && (
@@ -234,12 +234,12 @@ export function EditorLibrarySidebar({
             <p className="m-0 mb-1">
               Sign in to AI Coworker to see recent files and send drafts.
             </p>
-            <a
+            <AppLink
               className="font-bold text-[10px] text-primary no-underline hover:underline"
               href={coworkerUrl}
             >
               Sign in to AI Coworker
-            </a>
+            </AppLink>
           </div>
         )}
         {authLoading && (
@@ -336,13 +336,13 @@ export function EditorLibrarySidebar({
           </span>
         </div>
         <ThemeToggle className="ml-auto" />
-        <a
+        <AppLink
           href="/coworker?view=settings"
           aria-label="Settings"
           className="rukh-editor-settings-link w-8 h-8 grid flex-[0_0_32px] place-items-center rounded-[8px] text-muted-foreground no-underline hover:bg-primary-soft hover:text-primary"
         >
           ⚙
-        </a>
+        </AppLink>
       </div>
     </aside>
   );

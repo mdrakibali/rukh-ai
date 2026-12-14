@@ -1,4 +1,5 @@
 import { Button } from "@rukh/design-system";
+import { AppLink } from "./appNavigation";
 import NavigationIcon from "./WorkspaceNavigationIcon";
 import type { CoworkerView } from "@rukh/coworker-client";
 import { coworkerNavigation } from "./navigation.mjs";
@@ -34,30 +35,30 @@ export default function WorkspaceNavigation({
   return (
     <>
       <nav aria-label="Primary workspace navigation">
-        <a
+        <AppLink
           href="/coworker"
           className={linkClass(active === "conversations")}
           aria-current={active === "conversations" ? "page" : undefined}
         >
           <NavigationIcon name="chat" />
           Coworker
-        </a>
-        <a
+        </AppLink>
+        <AppLink
           href="/fly"
           className={linkClass(active === "sandbox")}
           aria-current={active === "sandbox" ? "page" : undefined}
         >
           <NavigationIcon name="terminal" />
           Fly
-        </a>
-        <a
+        </AppLink>
+        <AppLink
           href={writingHref}
           className={linkClass(active === "writing")}
           aria-current={active === "writing" ? "page" : undefined}
         >
           <NavigationIcon name="file-text" />
           Writing Assistant
-        </a>
+        </AppLink>
         {item("projects", "Projects", "folder")}
         {item("actions", "Plugins", "grid")}
       </nav>

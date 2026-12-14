@@ -6,6 +6,8 @@ import {
   type KeyboardEvent,
 } from "react";
 import CoworkerWelcome from "./CoworkerWelcome";
+import { AppLink } from "./appNavigation";
+import { publishCoworkerLocation } from "./coworkerHistory";
 import { Button, RukhCompanionMark, ThemeToggle } from "@rukh/design-system";
 import NavigationIcon from "./WorkspaceNavigationIcon";
 import { cwErrorClass } from "./uiClasses";
@@ -103,14 +105,10 @@ export default function CoworkerEntry({
   }
   function projectsAccess() {
     setNavigationOpen(false);
-    if (typeof window !== "undefined" && window.history?.replaceState) {
+    if (typeof window !== "undefined" && window.location?.origin) {
       const destination = new URL("/coworker", window.location.origin);
       destination.searchParams.set("view", "projects");
-      window.history.replaceState(
-        {},
-        "",
-        destination.pathname + destination.search,
-      );
+      publishCoworkerLocation(destination.pathname + destination.search, true);
     }
     onOpenSignIn();
   }
@@ -151,7 +149,7 @@ export default function CoworkerEntry({
         aria-modal={navigationOpen ? true : undefined}
         aria-label="Workspace navigation"
       >
-        <a
+        <AppLink
           href="/coworker"
           className="rukh-design-brand mb-8 min-h-8 gap-3 px-2.5 flex items-center text-foreground no-underline"
         >
@@ -164,7 +162,7 @@ export default function CoworkerEntry({
               AI
             </sup>
           </strong>
-        </a>
+        </AppLink>
         <Button
           type="button"
           className="rukh-design-new mx-1.5 font-semibold mb-[13px] min-h-[42px] w-[calc(100%-12px)] shrink-0 cursor-pointer rounded-[10px] border border-border bg-card text-[14px] text-foreground hover:bg-surface-raised"
@@ -179,7 +177,7 @@ export default function CoworkerEntry({
               `rukh-design-nav-link flex items-center gap-[15px] w-full min-h-[40px] mb-[6px] px-3 py-[10px] border-0 rounded-[9px] text-left text-[14px] no-underline cursor-pointer transition-colors duration-150 [&_svg]:size-[19px] [&_svg]:shrink-0 ${isActive ? "is-active bg-primary-soft text-primary font-semibold [&_svg]:text-primary" : "bg-transparent text-foreground hover:bg-primary-soft [&_svg]:text-muted-foreground"}`;
             return (
               <>
-                <a
+                <AppLink
                   href="/coworker"
                   className={navClass(!flyIntent && !projectsIntent)}
                   aria-current={
@@ -188,19 +186,19 @@ export default function CoworkerEntry({
                 >
                   <NavigationIcon name="chat" />
                   Coworker
-                </a>
-                <a
+                </AppLink>
+                <AppLink
                   href="/fly"
                   className={navClass(flyIntent)}
                   aria-current={flyIntent ? "page" : undefined}
                 >
                   <NavigationIcon name="terminal" />
                   Fly
-                </a>
-                <a href="/writing" className={navClass(false)}>
+                </AppLink>
+                <AppLink href="/writing" className={navClass(false)}>
                   <NavigationIcon name="file-text" />
                   Writing Assistant
-                </a>
+                </AppLink>
                 <Button
                   type="button"
                   className={navClass(projectsIntent)}
@@ -247,12 +245,12 @@ export default function CoworkerEntry({
             </Button>
           ))}
         </nav>
-        <a
+        <AppLink
           className="mx-3 mt-2 text-[11px] text-muted-foreground no-underline hover:text-foreground"
           href="/workspaces"
         >
           All workspaces
-        </a>
+        </AppLink>
         <section
           className="mx-2 pt-2.5 mt-[22px] border-t border-border"
           aria-label="Recent chats"

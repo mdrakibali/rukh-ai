@@ -42,6 +42,11 @@ import { hasPendingLinkedInCallback } from "./linkedinCallback";
 import { requestedNotificationView } from "./pushNavigation";
 import { getInitialCoworkerViewFromLocation } from "./navigation.mjs";
 import {
+  publishCoworkerLocation,
+  subscribeCoworkerLocation,
+} from "./coworkerHistory";
+import { AppLink } from "./appNavigation";
+import {
   cwComposeClass,
   cwEmptyClass,
   cwErrorClass,
@@ -200,7 +205,7 @@ export default function CoworkerWorkspace({
     // The Projects destination is the dashboard; creation is an explicit
     // action inside ProjectWorkspace, not the default route state.
     setProjectCreateMode(false);
-    if (typeof window !== "undefined" && window.history?.pushState) {
+    if (typeof window !== "undefined" && window.location?.origin) {
       const destination = new URL(
         nextView === "sandbox" ? "/fly" : "/coworker",
         window.location.origin,
@@ -208,23 +213,18 @@ export default function CoworkerWorkspace({
       if (nextView !== "conversations" && nextView !== "sandbox")
         destination.searchParams.set("view", nextView);
       const nextLocation = destination.pathname + destination.search;
-      if (window.location.pathname + window.location.search !== nextLocation) {
-        window.history.pushState({ rukhView: nextView }, "", nextLocation);
-      }
+      if (window.location.pathname + window.location.search !== nextLocation)
+        publishCoworkerLocation(nextLocation);
     }
     setView(nextView);
     setNavigationOpen(false);
   }
 
   function openRecentConversation(conversationId: string) {
-    if (typeof window !== "undefined" && window.history?.pushState) {
+    if (typeof window !== "undefined" && window.location?.origin) {
       const destination = new URL("/coworker", window.location.origin);
       destination.searchParams.set("conversation", conversationId);
-      window.history.pushState(
-        { rukhView: "conversations" },
-        "",
-        destination.pathname + destination.search,
-      );
+      publishCoworkerLocation(destination.pathname + destination.search);
     }
     setRecentSearch("");
     setRecentSearchOpen(false);
@@ -467,7 +467,7 @@ export default function CoworkerWorkspace({
       typeof window.addEventListener !== "function"
     )
       return;
-    const restoreView = () => {
+    const restoreView = (fromPop = true) => {
       const path = String(window.location.pathname ?? "").replace(/\/+$/, "");
       const isProjects =
         new URLSearchParams(window.location.search).get("view") === "projects";
@@ -475,12 +475,11 @@ export default function CoworkerWorkspace({
         path === "/fly"
           ? "sandbox"
           : getInitialCoworkerViewFromLocation(path, window.location.search);
-      if (isProjects) setProjectEntryRevision((value) => value + 1);
+      if (fromPop && isProjects) setProjectEntryRevision((value) => value + 1);
       setProjectCreateMode(false);
       setView(nextView);
     };
-    window.addEventListener("popstate", restoreView);
-    return () => window.removeEventListener("popstate", restoreView);
+    return subscribeCoworkerLocation(restoreView);
   }, []);
 
   const isChat = view === "conversations";
@@ -661,7 +660,7 @@ export default function CoworkerWorkspace({
               role={navigationOpen ? "dialog" : undefined}
               aria-modal={navigationOpen ? true : undefined}
             >
-              <a
+              <AppLink
                 href="/coworker"
                 className="rukh-design-brand mb-8 min-h-8 gap-3 px-2.5 flex items-center text-foreground no-underline"
               >
@@ -674,7 +673,7 @@ export default function CoworkerWorkspace({
                     AI
                   </sup>
                 </strong>
-              </a>
+              </AppLink>
               <Button
                 type="button"
                 className="rukh-design-new mx-1.5 font-semibold mb-[13px] min-h-[42px] w-[calc(100%-12px)] shrink-0 cursor-pointer rounded-[10px] border border-border bg-card text-[14px] text-foreground hover:bg-surface-raised"

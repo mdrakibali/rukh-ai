@@ -10,12 +10,15 @@
     "./workspace.css": "./src/workspace.css",
     "./coworker-entry.css": "./src/coworker-entry.css",
     "./standalone.css": "./src/standalone.css",
-    "./approved-design.css": "./src/approved-design.css"
+    "./approved-design.css": "./src/approved-design.css",
+    "./router": "./src/appNavigation.tsx",
+    "./oauth-callbacks": "./src/oauthCallbacks.ts"
   },
   "dependencies": {
     "@rukh/auth": "0.1.0",
     "@rukh/coworker-client": "0.1.0",
     "@rukh/design-system": "0.1.0",
+    "react-router": "7.18.7",
     "@supabase/supabase-js": "^2.116.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/noto-sans-bengali": "^5.3.0"

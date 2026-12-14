@@ -9,9 +9,8 @@ These rules describe the approved direction. Do not install React Router, Zustan
 
 ## Routing
 
-- Use React Router for internal navigation once that migration is authorized.
-- Use `Link` and `NavLink` for in-app routes.
-- Use a normal anchor for external sites, downloads, and OAuth redirects.
+- Use the installed React Router 7 `BrowserRouter` for internal navigation. Each Vite app has one provider.
+- Use `Link` for routes that provider owns. Use a normal anchor for external sites, downloads, OAuth redirects, and other applications.
 - Keep route files as layouts and composition. Put feature behavior in the owning feature module.
 - Preserve the current authorization checks.
 

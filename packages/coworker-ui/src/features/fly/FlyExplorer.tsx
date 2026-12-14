@@ -1,4 +1,5 @@
 import { Button } from "@rukh/design-system";
+import { AppLink } from "../../appNavigation";
 import type { ReactNode } from "react";
 import type { ConversationRecord } from "@rukh/coworker-client";
 import { MAX_FILES, type FlyFile } from "./flyDraft";
@@ -195,12 +196,12 @@ export function FlyExplorer({
           when connected. Open Tests to review private repository changes and
           run supported tests.
         </p>
-        <a
+        <AppLink
           className="font-semibold text-[11px] text-primary no-underline hover:underline"
           href="/coworker?view=projects"
         >
           Manage projects ↗
-        </a>
+        </AppLink>
       </footer>
     </aside>
   );

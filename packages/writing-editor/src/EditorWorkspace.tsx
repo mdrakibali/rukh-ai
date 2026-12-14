@@ -9,6 +9,11 @@ import {
 import "./workspace.css";
 import WritingAssistant from "./WritingAssistant";
 import { Button, ErrorBoundary } from "@rukh/design-system";
+import {
+  AppLink,
+  followAppHref,
+  publishCoworkerLocation,
+} from "@rukh/coworker-ui/router";
 import { isTextArtifact, type SourceDocument } from "@rukh/coworker-client";
 import {
   clearEditorDraft,
@@ -20,7 +25,6 @@ import {
   type SavedEditorCopy,
 } from "./persistence.mjs";
 import { editorCopyFilename } from "./handoff";
-
 import { DocumentDashboard } from "./features/workspace/DocumentDashboard";
 import { EditorLibrarySidebar } from "./features/workspace/EditorLibrarySidebar";
 import {
@@ -31,7 +35,6 @@ import { useEditorAccount } from "./features/workspace/useEditorAccount";
 import { useEditorCopyAttempts } from "./features/workspace/useEditorCopyAttempts";
 import { useEditorLibrary } from "./features/workspace/useEditorLibrary";
 import { useMobileLibrary } from "./features/workspace/useMobileLibrary";
-
 type SavedEditorRecord = SavedEditorCopy & { text: string; verified: boolean };
 type PendingSavedDocument = {
   id: string;
@@ -40,7 +43,6 @@ type PendingSavedDocument = {
   text: string;
   name: string;
 };
-
 export default function App() {
   const coworkerEnabled = import.meta.env.VITE_COWORKER_ENABLED !== "false";
   const [editorOpen, setEditorOpen] = useState(!coworkerEnabled);
@@ -109,7 +111,6 @@ export default function App() {
     }
     setSaveError("");
   }, []);
-
   const resetOwner = useCallback(
     ({ userId }: { userId: string | null }) => {
       if (userId && typeof window !== "undefined") {
@@ -174,7 +175,6 @@ export default function App() {
     mobileLibraryCloseRef,
     mobileLibraryPanelRef,
   } = useMobileLibrary();
-
   useEffect(() => {
     const { userId } = owner;
     draftGeneration.current++;
@@ -485,7 +485,7 @@ export default function App() {
           if (value) next.searchParams.set(key!, value);
           else next.searchParams.delete(key!);
         }
-        window.history.replaceState({}, "", next.toString());
+        publishCoworkerLocation(next.pathname + next.search + next.hash, true);
         setNotice(
           `Opened ${artifact.filename}. Save a new workspace copy to keep your edits; the original artifact is unchanged.`,
         );
@@ -884,7 +884,7 @@ export default function App() {
       if (result.projectId)
         destination.searchParams.set("project", result.projectId);
       else destination.searchParams.delete("project");
-      window.location.assign(destination.toString());
+      followAppHref(destination.pathname + destination.search);
     } catch (error) {
       if (isCurrentOwner())
         setHandoffError(
@@ -1020,14 +1020,14 @@ export default function App() {
                         ? "Sending…"
                         : "Send to AI Coworker ↗"}
                     </Button>
-                    <a
+                    <AppLink
                       href={coworkerReturnUrl}
                       className="rukh-coworker-link px-3 font-semibold inline-flex min-h-[40px] items-center rounded-full border border-border text-[11px] whitespace-nowrap text-muted-foreground no-underline hover:border-border-strong hover:bg-muted hover:text-primary"
                     >
                       {originConversationId
                         ? "Return to Coworker"
                         : "AI Coworker"}
-                    </a>
+                    </AppLink>
                   </>
                 )}
                 {coworkerEnabled && (
@@ -1208,12 +1208,12 @@ export default function App() {
                   ? "This editor was opened from a Coworker conversation."
                   : "No Coworker conversation is linked yet."}
               </p>
-              <a
+              <AppLink
                 className="font-semibold text-[12px] text-primary no-underline hover:underline"
                 href={coworkerReturnUrl}
               >
                 Open Coworker
-              </a>
+              </AppLink>
             </section>
             <section className="gap-2 pb-4 grid border-b border-border">
               <span className="font-bold text-[9px] tracking-[0.1em] text-muted-foreground">
