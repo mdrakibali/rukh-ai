@@ -40,6 +40,43 @@ test("shared UI stays in the design system and does not enter the extension", ()
   assert.match(classes, /statusBadgeClass\(/);
 });
 
+function buttonCount(source) {
+  return source.split("<button").length - 1;
+}
+
+function assertButtonCeiling(source, ceiling, label) {
+  const count = buttonCount(source);
+  assert.ok(
+    count <= ceiling,
+    `${label} has ${count} button elements; ceiling is ${ceiling}. Use @rukh/design-system Button for an ordinary control.`,
+  );
+}
+
+const migratedCeilings = {
+  "packages/coworker-ui/src/ConversationReply.tsx": 0,
+  "packages/coworker-ui/src/CoworkerWelcome.tsx": 0,
+  "packages/coworker-ui/src/WorkspaceNavigation.tsx": 0,
+  "packages/coworker-ui/src/SettingsWorkspace.tsx": 0,
+  "packages/coworker-ui/src/ReadAloudButton.tsx": 0,
+  "packages/coworker-ui/src/FilesWorkspace.tsx": 0,
+  "packages/coworker-ui/src/features/tasks/TaskResult.tsx": 0,
+  "packages/coworker-ui/src/features/transactions/TransactionExecutionEvidence.tsx": 0,
+  "packages/coworker-ui/src/features/fly/FlyLocalChanges.tsx": 0,
+  "packages/coworker-ui/src/features/fly/FlyExecutionOutput.tsx": 0,
+  "packages/coworker-ui/src/features/fly/FlyRepositoryFiles.tsx": 0,
+  "packages/coworker-ui/src/features/fly/FlyExplorer.tsx": 0,
+  "packages/coworker-ui/src/features/agent/AgentReadGrants.tsx": 0,
+  "packages/coworker-ui/src/features/goals/GoalSuggestions.tsx": 0,
+  "packages/coworker-ui/src/features/negotiations/NegotiationDraftReview.tsx": 0,
+  "packages/coworker-ui/src/features/conversations/ConversationComposer.tsx": 0,
+  "packages/writing-editor/src/WritingAssistant.tsx": 0,
+  "packages/writing-editor/src/components/CompetitionDemoPanel.tsx": 0,
+  "packages/writing-editor/src/features/assistant/WritingDiagnostics.tsx": 0,
+  "packages/writing-editor/src/features/assistant/RewritePanel.tsx": 0,
+  "packages/writing-editor/src/features/assistant/WritingToolbar.tsx": 0,
+  "packages/writing-editor/src/features/assistant/SettingsDrawer.tsx": 0,
+};
+
 test("ordinary button elements do not grow beyond the Step 02 ceiling", () => {
   const files = [];
   for (const directory of [
@@ -51,10 +88,27 @@ test("ordinary button elements do not grow beyond the Step 02 ceiling", () => {
   }
   let buttons = 0;
   for (const file of files) {
-    buttons += readFileSync(file, "utf8").split("<button").length - 1;
+    buttons += buttonCount(readFileSync(file, "utf8"));
   }
   assert.ok(
-    buttons <= 306,
-    `found ${buttons} button elements; the Step 02 ceiling is 306. Use @rukh/design-system Button for an ordinary control.`,
+    buttons <= 243,
+    `found ${buttons} button elements; the Step 02 ceiling is 243. Use @rukh/design-system Button for an ordinary control.`,
+  );
+});
+
+test("migrated features keep native buttons at zero", () => {
+  for (const [relativePath, ceiling] of Object.entries(migratedCeilings)) {
+    const source = readFileSync(join(root, relativePath), "utf8");
+    assertButtonCeiling(source, ceiling, relativePath);
+  }
+});
+
+test("a newly introduced ordinary button fails the ownership ceiling", () => {
+  assert.throws(() =>
+    assertButtonCeiling(
+      '<button type="button">Extra</button>',
+      0,
+      "negative fixture",
+    ),
   );
 });

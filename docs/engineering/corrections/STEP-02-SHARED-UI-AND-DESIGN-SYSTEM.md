@@ -161,6 +161,22 @@ Dialog focus trapping is implemented by Base UI in the unused overlay primitives
 
 [security-reviewer](607f381f-8770-4539-9742-bd640141fc45) found no secret, approval, auth, or extension defect. [architect](5d34ac8a-eb31-4c46-9814-84f8872a8f71) recommended skipping overlay primitives; the task required them, and `@base-ui/react` 1.9.0 accepts React 18, so they stay. [codebase-auditor](069692e5-f165-4ba1-a9bd-b70f0e8cf573) counted the pre-adoption tree: 314 raw buttons and no external `Button` imports.
 
-## 12. Step 03
+## 13. Continuation
 
-Routing migration can start. It should not assume every button is a shared primitive. Finish editor and workspace adoption, then capture light and dark screenshots, before calling the design system complete.
+HEAD during this continuation was `0e79c88` on `main`, matching `origin/main`. That commit already contained the Button and Input `forwardRef` and function `className` fixes. Uncommitted files that were already in the tree (`apps/web/test/coworker-browser.mjs`, `apps/web/test/fly-workspace.test.tsx`, `packages/writing-editor/src/persistence.d.mts`) were left untouched.
+
+`withClassName` now keeps Base UI state callbacks on the interactive wrappers. Native `Card`, `Label`, and `Textarea` still take string class names only. `scripts/shared-ui-primitives.test.mjs` proves the Button ref, the disabled class callback, loading `aria-busy`, and the Input ref and class override. React Test Renderer has no `document`, and Base UI skips refs in that case, so the test stubs `document`.
+
+Ordinary `<button` elements in coworker UI, the writing editor, and `apps/web/src` went from 306 to 243. Twenty-two feature files that were under the file-size limit now use `Button` and have a per-file ceiling of zero. Settings uses `Input`, `Checkbox`, and `Label` for the dictionary and review toggles. Native `<select>` stays in the settings drawer and the writing preference bar because those lists are short and the drawer already closes on Escape. The review toggle stays a native button because it keeps an `HTMLButtonElement` ref. The composer textarea stays native because it handles IME composition and submits on Enter. `window.confirm` still gates destructive Coworker actions. Oversized workspace files were not rewritten, because the file-size baseline forbids them to grow and splitting them is Step 04.
+
+`scripts/shared-ui-ownership.test.mjs` rejects a synthetic extra `<button>` and fails if a migrated file grows a native button. The temporary string is not written to the repository.
+
+Rendered Writing Assistant at `http://127.0.0.1:5175/` in light and dark. Light computed `background-color` is `rgb(247, 247, 245)` and text is `rgb(23, 24, 22)`. The theme control switched from “Switch to light theme” to “Switch to dark theme”. “New document” opened the Bangla editor (`aria-label` “Bangla editor”) with the existing placeholder. The “New document” button’s computed background was `rgb(36, 90, 67)`, which is not the `#176b5b` token, so that control is not yet painted only by `bg-primary`. Web and Coworker viewports, mobile widths, and dialog focus were not captured after the browser tab closed. Authenticated Coworker workspaces were not opened.
+
+Checks in this continuation: writing `tsc` 0, coworker `tsc` 0, writing tests 38 pass, coworker tests 4 pass, primitive tests 3 pass, ownership tests 4 pass, `lint:baseline` 0 (`76` messages, no new), `format:baseline` 0 (`new=0`), file size 0 (`new=0`, `grown=0`, `pre-existing=400`). `npm ci`, full `npm test`, `npm run build`, `npm run build:extension`, Playwright, and the Python suite were not run in this continuation.
+
+[security-reviewer](185b2aba-b293-4f6a-a300-420162ece9e4) found no authorization defect in this continuation. Destructive deletes still confirm before the API call. `ActionReview` still approves with the action id and preview hash. The Chrome extension still does not import `@rukh/design-system`. Project deletion still uses its existing in-app alertdialog rather than `window.confirm`. Live JWT and staging approval checks were not run.
+
+## 14. Step 03
+
+Routing migration can start. It should not assume every button is a shared primitive. The remaining 243 native buttons are mostly in files already over the 250-line baseline.

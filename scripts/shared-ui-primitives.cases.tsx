@@ -14,7 +14,7 @@ if (typeof document === "undefined") {
 
 test("Button forwards a React 18 ref and keeps a state className callback", () => {
   const ref = createRef<HTMLButtonElement>();
-  const host = { kind: "button" };
+  const host = { kind: "button", tagName: "BUTTON" };
   let renderer: ReturnType<typeof create> | undefined;
   act(() => {
     renderer = create(

@@ -32,9 +32,13 @@ export function WritingDiagnostics({
           <summary className="font-semibold cursor-pointer text-[12px] text-foreground">
             Developer diagnostics
           </summary>
-          <label className="font-semibold mt-2 grid gap-[7px] text-[12px] text-muted-foreground">
+          <label
+            className="font-semibold mt-2 grid gap-[7px] text-[12px] text-muted-foreground"
+            htmlFor="writing-diagnostics-api-base"
+          >
             Backend URL override
             <Input
+              id="writing-diagnostics-api-base"
               className="px-3 py-2.5 font-normal w-full rounded-[var(--rukh-radius-sm)] border border-border bg-card text-[12px] text-foreground dark:bg-surface-raised"
               value={apiBaseUrlDraft}
               onChange={(event) => setApiBaseUrlDraft(event.target.value)}
