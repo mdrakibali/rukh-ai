@@ -515,7 +515,8 @@ export default function AgentWorkspace({
                 required
               />
             </label>
-            <Button type="submit"
+            <Button
+              type="submit"
               className={cwPrimaryBtnClass}
               disabled={!enabled || Boolean(busy) || goal.trim().length < 3}
             >

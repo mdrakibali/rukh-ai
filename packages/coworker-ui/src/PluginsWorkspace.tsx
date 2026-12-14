@@ -217,9 +217,7 @@ export default function PluginsWorkspace({
               <span className="[&_svg]:size-5 mb-[15px] grid size-[34px] place-items-center rounded-[9px] bg-muted text-primary">
                 <NavigationIcon name={item.icon} />
               </span>
-              <strong className="text-[16px] text-foreground">
-                {item.name}
-              </strong>
+              <strong className="text-[16px]">{item.name}</strong>
               <p className="my-2 text-[13px] leading-[1.6] break-words whitespace-pre-wrap text-muted-foreground">
                 {item.description}
               </p>

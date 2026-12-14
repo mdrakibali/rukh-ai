@@ -674,7 +674,8 @@ export default function ProjectWorkspace({
                 >
                   Cancel
                 </Button>
-                <Button type="submit"
+                <Button
+                  type="submit"
                   className={cwPrimaryCompactClass}
                   disabled={busy || !name.trim()}
                 >

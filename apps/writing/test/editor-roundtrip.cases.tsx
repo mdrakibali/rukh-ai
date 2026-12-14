@@ -11,7 +11,6 @@ import {
 } from "react-test-renderer";
 import Editor from "../src/App";
 import { CoworkerClient, WorkspaceError } from "@rukh/coworker-client";
-
 const projectId = "00000000-0000-4000-8000-000000000002";
 const conversationId = "00000000-0000-4000-8000-000000000003";
 const artifactId = "00000000-0000-4000-8000-000000000004";
@@ -30,7 +29,6 @@ const storage = () => {
     },
   };
 };
-
 function visibleAlertText(tree: ReactTestRenderer): string {
   // The renderer includes hidden panels. They cannot satisfy an accessible recovery alert.
   return tree.root
@@ -645,6 +643,7 @@ test("Writing App keeps save failures visible and reuses the accepted version on
       f.tree.root
         .find(
           (node: ReactTestInstance) =>
+            node.type === "button" &&
             typeof node.props.className === "string" &&
             node.props.className
               .split(/\s+/)
@@ -905,6 +904,7 @@ test("Writing App preserves newer text as unsaved when an earlier save finishes"
     await f.settle();
     const saveButton = f.tree.root.find(
       (node: ReactTestInstance) =>
+        node.type === "button" &&
         typeof node.props.className === "string" &&
         node.props.className
           .split(/\s+/)

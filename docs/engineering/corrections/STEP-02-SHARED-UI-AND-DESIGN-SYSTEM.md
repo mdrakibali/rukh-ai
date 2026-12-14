@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-14  
 **Repository:** `https://github.com/mdrakibali/rukh-ai`  
-**Status:** `PARTIALLY_COMPLETED`  
+**Status:** `PARTIALLY_COMPLETED` — ordinary buttons in Coworker UI, the writing editor, and `apps/web/src` now use shared `Button`. The full production build, Playwright, and Python suites were not re-run after that sweep.  
 **Starting point:** `99ed987` on `main`, clean, matching `origin/main`.  
 **UI commit observed during this session:** `e4256e2` — `refactor: migrate design system components to modern UI primitives and Lucide icons`. Local `HEAD` and `origin/main` both point at that commit. This agent did not run `git commit` or `git push`.
 
@@ -179,4 +179,18 @@ Checks in this continuation: writing `tsc` 0, coworker `tsc` 0, writing tests 38
 
 ## 14. Step 03
 
-Routing migration can start. It should not assume every button is a shared primitive. The remaining 243 native buttons are mostly in files already over the 250-line baseline.
+Routing migration can start. Ordinary `<button` elements in `packages/coworker-ui/src`, `packages/writing-editor/src`, and `apps/web/src` are at zero. Native `<select>` elements, the composer `<textarea>`, `window.confirm`, the Chrome extension, and the design-system theme toggle and error-boundary buttons stay as documented exceptions.
+
+## 15. Closeout
+
+`HEAD` is `f4f2aae` (`refactor: expand design system Button adoption across coworker-ui components`). This agent did not commit or push. The closeout diff is uncommitted: file-size compensation in four workspace files, host-button assertions in the writing round-trip test, and root `devDependencies` for `react`, `react-dom`, `react-test-renderer`, and `esbuild` so `scripts/shared-ui-primitives.*` satisfies the root-script dependency check. React stayed `18.3.1`.
+
+The ownership walker now counts zero native buttons. `PluginsWorkspace.tsx` keeps `Button` without growing its 279-line baseline by dropping a redundant `text-foreground` on the card title; the card class already sets that color. `ActionWorkspace.tsx`, `AgentWorkspace.tsx`, and `ProjectWorkspace.tsx` were formatted back onto the baseline. The save-label tests look for the host `button`, because `Button` is a composite and React Test Renderer visits that wrapper first.
+
+Retained exceptions: `packages/design-system/src/ThemeToggle.tsx` and `ErrorBoundary.tsx` still render one native button each and sit outside the ownership walker. Settings and writing preferences keep native `<select>`. The composer textarea stays native for IME and Enter-to-submit. Destructive Coworker deletes still use `window.confirm`. The Chrome extension does not import `@rukh/design-system`. Approve and cancel in `ActionReview` stay `type="button"` with the existing click handlers.
+
+Checks after the closeout: writing `tsc` 0, coworker `tsc` 0, web `tsc` 0, writing tests 38 pass, coworker tests 4 pass, primitive tests 3 pass, ownership tests 4 pass, `lint:baseline` 0 (`76`/`76`), `format:baseline` 0 (`new=0`), file size 0 (`new=0`, `grown=0`, `pre-existing=400`), workspace-boundary and alias tests 10 pass, `tests/test_architecture_boundaries.py` 5 pass. `npm ci`, full `npm test`, `npm run build`, `npm run build:extension`, Playwright, and the broader Python suite were not re-run.
+
+Browser, without signing in: Writing Assistant at `http://127.0.0.1:5175/` in light (`rgb(247, 247, 245)` / `rgb(23, 24, 22)`) and dark. “New document” opened the Bangla editor. The document-library primary button computed `rgb(36, 90, 67)`, which is the scoped document accent `#245a43`, not a broken `#176b5b` token. A 390px-wide viewport showed the settings drawer: dictionary field, rewrite checkbox, and Save settings. Focus stayed on the Settings button; the drawer source has no autofocus. Coworker at `http://127.0.0.1:5174/` rendered the welcome in dark and light. The starter card computed `rgb(255, 255, 255)` with `bg-card` winning over the default button fill. Web at `http://127.0.0.1:5176/` showed “Opening Rukh AI Coworker…” and then the same coworker shell. Authenticated project, plugin, and approval screens were not opened.
+
+[rukh-code-reviewer](acbb5ffb-6b84-4566-858e-09ebd27b1f7e) found no Major or Minor defect. `Button` and `Input` still forward refs and apply state `className` callbacks. An explicit `type="submit"` survives Base UI’s default `type: "button"` merge, and the settings checkboxes stay labeled through Base UI’s label fallback. The primitive tests prove the ref and state-class claims they make. They do not render `withClassName`, a checkbox, or `type="submit"`. No code change followed that review.

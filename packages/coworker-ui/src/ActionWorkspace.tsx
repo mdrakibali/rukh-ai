@@ -1487,7 +1487,8 @@ export default function ActionWorkspace({
                   </p>
                 </>
               )}
-              <Button type="submit"
+              <Button
+                type="submit"
                 className={cwPrimaryBtnClass}
                 disabled={
                   !enabled ||
