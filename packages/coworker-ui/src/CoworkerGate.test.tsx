@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
-import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import CoworkerGate from "./CoworkerGate";
 
 type AuthCallback = (event: string, session: unknown) => void;
@@ -137,9 +137,17 @@ test("Fly sign-in returns OAuth callbacks to the Fly workspace", async () => {
 
 
 
+function byAllClass(root: ReactTestInstance, token: string) {
+  return root.findAll(node => typeof node.props.className === "string" && node.props.className.split(/\s+/).includes(token));
+}
+
+function hasClass(node: ReactTestInstance, token: string) {
+  return typeof node.props.className === "string" && node.props.className.split(/\s+/).includes(token);
+}
+
 test("signed-out Projects entry opens sign-in and preserves the Projects destination through OAuth", async () => {
   await withGate(() => ({}), async (tree, auth) => {
-    const projects = tree.root.findAllByProps({ className: "rukh-design-nav-link" }).find(item => item.children.includes("Projects"));
+    const projects = byAllClass(tree.root, "rukh-design-nav-link").find(item => item.children.includes("Projects"));
     assert.ok(projects, "Projects must remain available in signed-out navigation");
     assert.equal(projects!.props.disabled, false);
     await act(async () => projects!.props.onClick());
@@ -192,8 +200,10 @@ test("signed-out Coworker uses the approved workspace navigation and New chat cl
   await withGate(undefined, async tree => {
     assert.ok(tree.root.findByProps({ "aria-label": "Primary workspace navigation" }));
     assert.ok(byClass(tree.root, "rukh-welcome"));
-    assert.equal(tree.root.findByProps({ href: "/fly", className: "rukh-design-nav-link" }).children.length > 0, true);
-    assert.equal(tree.root.findByProps({ href: "/writing", className: "rukh-design-nav-link" }).children.length > 0, true);
+    const flyLink = tree.root.findByProps({ href: "/fly" });
+    const writingLink = tree.root.findByProps({ href: "/writing" });
+    assert.equal(hasClass(flyLink, "rukh-design-nav-link") && flyLink.children.length > 0, true);
+    assert.equal(hasClass(writingLink, "rukh-design-nav-link") && writingLink.children.length > 0, true);
     assert.equal(tree.root.findAllByProps({ href: "/editor" }).length, 0);
     await act(async () => tree.root.findByProps({ id: "rukh-first-message" }).props.onChange({ target: { value: "Unsent draft" } }));
     await act(async () => tree.root.findByProps({ "aria-label": "New chat" }).props.onClick());

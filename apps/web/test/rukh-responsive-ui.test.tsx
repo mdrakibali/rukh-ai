@@ -49,11 +49,11 @@ test("signed-out Fly and Coworker entry screens expose working, correctly highli
     onOpenSignIn: () => undefined,
   };
   const flyHtml = renderToString(<CoworkerEntry {...props} workspaceIntent="fly" />);
-  assert.match(flyHtml, /href="\/coworker" class="rukh-design-nav-link"/);
-  assert.match(flyHtml, /href="\/fly" class="rukh-design-nav-link is-active" aria-current="page"/);
+  assert.match(flyHtml, /href="\/coworker" class="[^"]*\brukh-design-nav-link\b(?![^"]*\bis-active\b)[^"]*"/);
+  assert.match(flyHtml, /href="\/fly" class="[^"]*\brukh-design-nav-link\b[^"]*\bis-active\b[^"]*" aria-current="page"/);
   const coworkerHtml = renderToString(<CoworkerEntry {...props} workspaceIntent="coworker" />);
-  assert.match(coworkerHtml, /href="\/coworker" class="rukh-design-nav-link is-active" aria-current="page"/);
-  assert.match(coworkerHtml, /href="\/fly" class="rukh-design-nav-link"/);
+  assert.match(coworkerHtml, /href="\/coworker" class="[^"]*\brukh-design-nav-link\b[^"]*\bis-active\b[^"]*" aria-current="page"/);
+  assert.match(coworkerHtml, /href="\/fly" class="[^"]*\brukh-design-nav-link\b(?![^"]*\bis-active\b)[^"]*"/);
 });
 
 test("Writing Assistant exposes a mobile Recent files drawer control", () => {

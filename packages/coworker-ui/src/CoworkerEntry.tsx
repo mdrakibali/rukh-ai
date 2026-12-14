@@ -73,15 +73,21 @@ export default function CoworkerEntry({ authConfigured, loading, draft, error, o
       <a href="/coworker" className="rukh-design-brand mb-8 flex min-h-8 items-center gap-3 px-2.5 text-foreground no-underline"><span className="inline-flex size-8 shrink-0 [&_.rukh-companion-mark]:size-full"><RukhCompanionMark /></span><strong className="text-[25px] font-bold tracking-[-0.6px]">rukh<sup className="relative -top-1.5 pl-px text-[10px] text-muted-foreground">AI</sup></strong></a>
       <button type="button" className="rukh-design-new mx-1.5 mb-[13px] min-h-[42px] w-[calc(100%-12px)] shrink-0 rounded-[10px] border border-border bg-card text-[14px] font-semibold text-foreground cursor-pointer hover:bg-surface-raised" aria-label="New chat" onClick={newChat}>+ New chat</button>
       <nav aria-label="Primary workspace navigation">
-        <a href="/coworker" className={"rukh-design-nav-link" + (!flyIntent && !projectsIntent ? " is-active" : "")} aria-current={!flyIntent && !projectsIntent ? "page" : undefined}><NavigationIcon name="chat" />Coworker</a>
-        <a href="/fly" className={"rukh-design-nav-link" + (flyIntent ? " is-active" : "")} aria-current={flyIntent ? "page" : undefined}><NavigationIcon name="terminal" />Fly</a>
-        <a href="/writing" className="rukh-design-nav-link"><NavigationIcon name="file-text" />Writing Assistant</a>
-        <button type="button" className={"rukh-design-nav-link" + (projectsIntent ? " is-active" : "")} aria-current={projectsIntent ? "page" : undefined} onClick={projectsAccess} disabled={loading} title="Sign in to open Projects"><NavigationIcon name="folder" />Projects</button>
-        <button type="button" className="rukh-design-nav-link" onClick={accountAccess}><NavigationIcon name="grid" />Plugins</button>
+        {(() => {
+          const navClass = (isActive: boolean) =>
+            `rukh-design-nav-link flex items-center gap-[15px] w-full min-h-[40px] mb-[6px] px-3 py-[10px] border-0 rounded-[9px] text-left text-[14px] no-underline cursor-pointer transition-colors duration-150 [&_svg]:size-[19px] [&_svg]:shrink-0 ${isActive ? "is-active bg-primary-soft text-primary font-semibold [&_svg]:text-primary" : "bg-transparent text-foreground hover:bg-primary-soft [&_svg]:text-muted-foreground"}`;
+          return <>
+            <a href="/coworker" className={navClass(!flyIntent && !projectsIntent)} aria-current={!flyIntent && !projectsIntent ? "page" : undefined}><NavigationIcon name="chat" />Coworker</a>
+            <a href="/fly" className={navClass(flyIntent)} aria-current={flyIntent ? "page" : undefined}><NavigationIcon name="terminal" />Fly</a>
+            <a href="/writing" className={navClass(false)}><NavigationIcon name="file-text" />Writing Assistant</a>
+            <button type="button" className={navClass(projectsIntent)} aria-current={projectsIntent ? "page" : undefined} onClick={projectsAccess} disabled={loading} title="Sign in to open Projects"><NavigationIcon name="folder" />Projects</button>
+            <button type="button" className={navClass(false)} onClick={accountAccess}><NavigationIcon name="grid" />Plugins</button>
+          </>;
+        })()}
       </nav>
       <nav className="mt-7 [&_.rukh-design-nav-link]:min-h-[34px] [&_.rukh-design-nav-link]:mb-[5px] [&_.rukh-design-nav-link]:text-[13px]" aria-label="Workspace tools">
         <span className="block p-3 text-[10px] font-bold text-muted-foreground">WORKSPACE</span>
-        {[["file-text", "Files"], ["target", "Goals"], ["clock", "Automations"]].map(([icon, label]) => <button key={label} type="button" className="rukh-design-nav-link" onClick={accountAccess}><NavigationIcon name={icon} />{label}</button>)}
+        {[["file-text", "Files"], ["target", "Goals"], ["clock", "Automations"]].map(([icon, label]) => <button key={label} type="button" className="rukh-design-nav-link flex items-center gap-[15px] w-full min-h-[40px] mb-[6px] px-3 py-[10px] border-0 rounded-[9px] bg-transparent text-foreground text-left text-[14px] no-underline cursor-pointer transition-colors duration-150 hover:bg-primary-soft [&_svg]:size-[19px] [&_svg]:shrink-0 [&_svg]:text-muted-foreground" onClick={accountAccess}><NavigationIcon name={icon} />{label}</button>)}
       </nav>
       <a className="mx-3 mt-2 text-[11px] text-muted-foreground no-underline hover:text-foreground" href="/workspaces">All workspaces</a>
       <section className="mx-2 mt-[22px] border-t border-border pt-2.5" aria-label="Recent chats"><span className="block py-3 pl-1 pr-3 text-[10px] font-bold text-muted-foreground">RECENT CHATS</span><p className="m-0 px-1 text-[12px] leading-[1.7] text-muted-foreground">Sign in to see your conversations.</p></section>

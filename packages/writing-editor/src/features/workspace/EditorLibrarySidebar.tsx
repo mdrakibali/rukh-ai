@@ -47,7 +47,7 @@ export function EditorLibrarySidebar({
       aria-labelledby="rukh-editor-recent-chats-title"
     >
       <div className="rukh-editor-sidebar-brand flex items-center justify-between gap-2 min-w-0 mb-7">
-        <a href="/coworker" className="rukh-design-brand !mb-0 min-w-0"><RukhCompanionMark /><strong>rukh<sup>AI</sup></strong></a>
+        <a href="/coworker" className="rukh-design-brand mb-0 flex min-h-8 min-w-0 items-center gap-3 px-2.5 text-foreground no-underline"><span className="inline-flex size-8 shrink-0 [&_.rukh-companion-mark]:size-full"><RukhCompanionMark /></span><strong className="text-[25px] font-bold tracking-[-0.6px]">rukh<sup className="relative -top-1.5 pl-px text-[10px] text-muted-foreground">AI</sup></strong></a>
         <button
           className="rukh-library-close hidden max-[900px]:inline-flex flex-[0_0_32px] w-11 h-11 items-center justify-center border border-border rounded-[10px] bg-card text-foreground text-[18px] cursor-pointer"
           ref={mobileLibraryCloseRef}
@@ -58,7 +58,7 @@ export function EditorLibrarySidebar({
           ×
         </button>
       </div>
-      <a href="/coworker" className="rukh-design-new rukh-editor-new-chat grid place-items-center no-underline">+ New chat</a>
+      <a href="/coworker" className="rukh-design-new rukh-editor-new-chat mx-1.5 mb-[13px] grid min-h-[42px] w-[calc(100%-12px)] shrink-0 place-items-center rounded-[10px] border border-border bg-card text-[14px] font-semibold text-foreground no-underline hover:bg-surface-raised">+ New chat</a>
       <WorkspaceNavigation active="writing" writingHref="/writing" onNavigate={view => window.location.assign("/coworker?view=" + encodeURIComponent(view))} />
       {!editorOpen && (
         <nav className="rukh-writing-library-nav grid gap-1 my-4 mb-[14px] py-[14px] border-y border-border" aria-label="Writing Assistant document sections">
@@ -190,12 +190,12 @@ export function EditorLibrarySidebar({
           Text and Markdown previews use the owner-authenticated route and are checked against their saved SHA-256 digest. Other file types download.
         </p>
       </details>
-      <div className="rukh-design-account max-[900px]:mt-7">
-        <div>
-          <span className="rukh-design-account-avatar">{(email?.[0] ?? "R").toUpperCase()}</span>
-          <span>
-            <strong className="max-w-[145px]" title={email ?? "Personal workspace"}>{email ?? "Personal workspace"}</strong>
-            <small>Personal workspace</small>
+      <div className="rukh-design-account mx-2 mt-auto flex flex-wrap items-center gap-2 border-t border-border pt-[18px] max-[900px]:mt-7">
+        <div className="flex min-w-0 max-w-full items-center gap-2.5 text-left text-foreground">
+          <span className="rukh-design-account-avatar grid size-[34px] shrink-0 place-items-center rounded-full bg-primary-soft text-[13px] font-bold text-primary">{(email?.[0] ?? "R").toUpperCase()}</span>
+          <span className="min-w-0">
+            <strong className="block max-w-[145px] truncate text-[13px]" title={email ?? "Personal workspace"}>{email ?? "Personal workspace"}</strong>
+            <small className="mt-1 block max-w-[148px] truncate text-[10px] text-muted-foreground">Personal workspace</small>
           </span>
         </div>
         <ThemeToggle className="ml-auto" />

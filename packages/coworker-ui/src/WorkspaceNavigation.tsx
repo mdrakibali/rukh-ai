@@ -9,13 +9,27 @@ export default function WorkspaceNavigation({ active, onNavigate, writingHref = 
   settingsInFooter?: boolean;
 }) {
   function item(view: CoworkerView, label: string, icon: string) {
-    return <button key={view} type="button" className={"rukh-design-nav-link" + (active === view ? " is-active" : "")} aria-current={active === view ? "page" : undefined} onClick={() => onNavigate(view)}><NavigationIcon name={icon} />{label}</button>;
+    const isActive = active === view;
+    return (
+      <button
+        key={view}
+        type="button"
+        className={`rukh-design-nav-link flex items-center gap-[15px] w-full min-h-[40px] mb-[6px] px-3 py-[10px] border-0 rounded-[9px] text-left text-[14px] no-underline cursor-pointer transition-colors duration-150 [&_svg]:size-[19px] [&_svg]:shrink-0 ${isActive ? "is-active bg-primary-soft text-primary font-semibold [&_svg]:text-primary" : "bg-transparent text-foreground hover:bg-primary-soft [&_svg]:text-muted-foreground"}`}
+        aria-current={isActive ? "page" : undefined}
+        onClick={() => onNavigate(view)}
+      >
+        <NavigationIcon name={icon} />
+        {label}
+      </button>
+    );
   }
+  const linkClass = (isActive: boolean) =>
+    `rukh-design-nav-link flex items-center gap-[15px] w-full min-h-[40px] mb-[6px] px-3 py-[10px] border-0 rounded-[9px] text-left text-[14px] no-underline cursor-pointer transition-colors duration-150 [&_svg]:size-[19px] [&_svg]:shrink-0 ${isActive ? "is-active bg-primary-soft text-primary font-semibold [&_svg]:text-primary" : "bg-transparent text-foreground hover:bg-primary-soft [&_svg]:text-muted-foreground"}`;
   return <>
     <nav aria-label="Primary workspace navigation">
-      <a href="/coworker" className={"rukh-design-nav-link" + (active === "conversations" ? " is-active" : "")} aria-current={active === "conversations" ? "page" : undefined}><NavigationIcon name="chat" />Coworker</a>
-      <a href="/fly" className={"rukh-design-nav-link" + (active === "sandbox" ? " is-active" : "")} aria-current={active === "sandbox" ? "page" : undefined}><NavigationIcon name="terminal" />Fly</a>
-      <a href={writingHref} className={"rukh-design-nav-link" + (active === "writing" ? " is-active" : "")} aria-current={active === "writing" ? "page" : undefined}><NavigationIcon name="file-text" />Writing Assistant</a>
+      <a href="/coworker" className={linkClass(active === "conversations")} aria-current={active === "conversations" ? "page" : undefined}><NavigationIcon name="chat" />Coworker</a>
+      <a href="/fly" className={linkClass(active === "sandbox")} aria-current={active === "sandbox" ? "page" : undefined}><NavigationIcon name="terminal" />Fly</a>
+      <a href={writingHref} className={linkClass(active === "writing")} aria-current={active === "writing" ? "page" : undefined}><NavigationIcon name="file-text" />Writing Assistant</a>
       {item("projects", "Projects", "folder")}
       {item("actions", "Plugins", "grid")}
     </nav>

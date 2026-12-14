@@ -1,7 +1,5 @@
 @import "./styles/standalone/base.css";
-@import "./styles/standalone/workspace.css";
 @import "./styles/standalone/mobile-panels.css";
-@import "./styles/standalone/transcript.css";
 @import "./styles/standalone/approved-shell.css";
 @import "./styles/standalone/approved-conversation.css";
 @import "./styles/standalone/approved-responsive.css";
