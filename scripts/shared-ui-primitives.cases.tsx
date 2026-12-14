@@ -65,7 +65,8 @@ test("Input forwards a ref and applies a string class override", () => {
   assert.ok(input);
   assert.equal(input.props["aria-label"], "Dictionary word");
   assert.match(String(input.props.className), /bg-card/);
-  assert.match(String(input.props.className), /min-h-\[42px\]/);
+  assert.match(String(input.props.className), /h-11/);
+  assert.match(String(input.props.className), /rounded-control/);
   assert.equal(ref.current, host);
 });
 
