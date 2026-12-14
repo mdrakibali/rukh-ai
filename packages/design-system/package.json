@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./forms": "./src/forms.ts",
     "./ui": "./src/components/ui/index.ts",
     "./utils": "./src/utils/cn.ts",
     "./globals.css": "./src/styles/globals.css",

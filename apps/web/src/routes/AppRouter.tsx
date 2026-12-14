@@ -15,6 +15,9 @@ import "@rukh/coworker-ui/approved-design.css";
 
 const CoworkerStandalone = lazy(() => import("@rukh/coworker-ui"));
 const WritingStandalone = lazy(() => import("@rukh/writing-editor"));
+const DevFormFixture = import.meta.env.DEV
+  ? lazy(() => import("../FormFixture"))
+  : null;
 
 function Loading({ label }: { label: string }) {
   return (
@@ -68,6 +71,16 @@ export function AppRoutes({ coworkerEnabled }: { coworkerEnabled: boolean }) {
       <Route path="/oauth/google/callback" element={<CoworkerRoute />} />
       <Route path="/oauth/microsoft/callback" element={<CoworkerRoute />} />
       <Route path="/oauth/linkedin/callback" element={<CoworkerRoute />} />
+      {DevFormFixture ? (
+        <Route
+          path="/form-fixture"
+          element={
+            <Suspense fallback={<Loading label="Opening form fixture…" />}>
+              <DevFormFixture />
+            </Suspense>
+          }
+        />
+      ) : null}
       <Route
         path="*"
         element={<RukhHome coworkerEnabled={coworkerEnabled} />}

@@ -6,7 +6,7 @@
 **Starting HEAD:** `c43ce50531e22e15e7610c6a3db1c18ff89717a5` on `main`, clean, matching `origin/main`.  
 **Observed remote mentioned by the task:** `b3be8102d47738ad8c52d06f3acba6dab8a71b34`. Local `main` is ahead of that commit. This agent did not commit, push, reset, stash, or deploy.
 
-Step 02 stays `PARTIALLY_COMPLETED`. Its shared-UI leftovers stay with Step 04. Step 04 was not started.
+Step 02 stays `PARTIALLY_COMPLETED`. Its shared-UI leftovers stay with Step 04. Routing in this step stays `PARTIALLY_COMPLETED`. Shared form components are recorded separately in [STEP-04-FRONTEND-ARCHITECTURE.md](STEP-04-FRONTEND-ARCHITECTURE.md).
 
 ## 1. Router choice
 
@@ -60,14 +60,27 @@ Root `vercel.json` and `apps/web/vercel.json` were not edited. `/backend/:path*`
 
 ## 7. Checks in this step
 
-- `tsc` for `@rukh/web`, `@rukh/writing`, and `@rukh/coworker`: exit 0.
-- File size: `new=0`, `grown=0`, `pre-existing=400`.
-- `@rukh/writing` tests: 38 pass.
-- `@rukh/coworker` tests: 4 pass.
-- `@rukh/web` tests: 402 pass, 9 fail. The new route tests passed (`each application owns only its own routes`, `an owned link changes history without assigning the document`). The 9 failures are Fly button clicks that call `preventDefault` on a missing event, and class-count assertions that see a shared `Button` both as a component and as a host node. This run did not re-execute that suite on the parent commit.
-- `npm ci`, strict `lint`, `format:check`, `typecheck` for the whole workspace, `npm run build`, `build:extension`, Playwright, `uv lock --check`, and the Python suite were not re-run.
+- `tsc` for `@rukh/web`, `@rukh/writing`, and `@rukh/coworker`: exit 0. Root `npm run typecheck`: exit 0.
+- File size: `new=0`, `grown=0`, `pre-existing=400`, exit 0.
+- Architecture check: exit 0.
+- Strict Prettier `format:check`: exit 0. `format:baseline`: exit 0.
+- Strict ESLint: exit 1. The first run had 77 messages, one new `jsx-a11y/anchor-has-content` on `AppLink` because the link text was only in a spread. `AppLink` now renders `children` directly. A later `lint:baseline` reported `messages=76`, `baseline=76`, `new-or-increased=0`, exit 0. The remaining 76 are the existing debt.
+- `@rukh/web` tests: 412 total, 403 pass, 9 fail, exit 1. The new route tests passed. The 9 failures are not router-history failures:
+  - Fly sync tests reach the sync call, then the test renderer tree does not contain the expected “Saved revision” or “workspace changed” text, or an empty imported file is missing. One refresh click throws because the shared Button host calls `preventDefault` on a missing event.
+  - Two Fly code-panel tests throw the same `preventDefault` error when `onClick()` is called with no event.
+  - Conversation progress expects 3 nodes and sees 9. Grounded file references expect 1 and see 3. Two project-card counts expect 1 and see 2. `react-test-renderer` matches both the shared `Button` and the host node that carries the same class.
+- Root `npm test`: 40 pass and 1 fail while Vite was already bound to port 5173. After that listener was stopped, `scripts/vite-dev-server-security.test.mjs` passed 2/2.
+- `npm run build`: exit 0. Web JS includes `index` 482.21 kB (gzip 124.66 kB), `EditorWorkspace` 185.92 kB (gzip 52.52 kB), and `WorkspaceNavigation` 282.32 kB (gzip 77.38 kB). Writing `index` 1,002.37 kB (gzip 275.29 kB). Coworker `index` 698.82 kB (gzip 200.84 kB). There is no pre-router production build from this step, so this is not a performance comparison. `build:extension`: exit 0.
+- `uv lock --check`: exit 0. `uv run --frozen python -m scripts.release_contract_check`: exit 0.
+- `npm ci` was not run again. `node_modules` was already installed, and replacing it would have stopped the dev servers used for the browser check.
+- Python `pytest` for the full suite was not run.
 
-Direct browser check on `http://127.0.0.1:5173` (web only): `/workspaces` rendered the directory. Choosing Writing Assistant changed the URL to `/writing` in the same document (`beforeunload` did not run; the in-page probe was still set). Back returned to `/workspaces` and forward returned to `/writing` without a document unload. Writing Assistant was `aria-current`. A fresh load of `/fly` showed “Opening Rukh AI Coworker…”. A fresh load of `/editor` showed the workspace directory, not a new editor route. Coworker and writing standalone ports, mobile and tablet widths, authenticated workspaces, and OAuth were not exercised in the browser.
+Direct browser check after the router was mounted:
+
+- Web `http://127.0.0.1:5173/workspaces`: Writing Assistant changed the URL to `/writing` in the same document. Back returned to `/workspaces` and forward returned to `/writing`. A fresh load of `/fly` opened Coworker. A fresh load of `/editor` showed the workspace directory. At 390px and 768px the directory did not scroll sideways. The theme control switched to dark and offered light again.
+- Writing `http://127.0.0.1:5175/`: the app rendered the document library and the Bangla editor. The Coworker link is a real `<a href="/coworker">`. Activating it loaded a new document at `/coworker` on port 5175; the in-page probe was gone. That origin still serves the Writing app.
+- Coworker `http://127.0.0.1:5174/`: Fly changed the URL to `/fly` in the same document, and back returned to `/`. The Writing Assistant link is a real `<a href="/writing">`. Activating it loaded a new document at `/writing` on port 5174; the probe was gone. That origin still serves Coworker. The page said account access is not configured, so this was the public sign-in gate, not a signed-in workspace.
+- No authenticated workspace was opened. Supabase is not configured in this dev session, and authentication was not bypassed.
 
 ## 8. Subagents
 

@@ -14,4 +14,4 @@ Adapted from durable naming practice. Next.js page files, vinext imports, and pr
 - Name files for the feature they own. Keep a descriptive suffix when it prevents collisions, such as `conversation.types.ts`.
 - Use `Schema` for a Zod schema once Zod is introduced at an unchecked boundary. Until then, keep Pydantic models on the server.
 - Predicates start with `is` or `has`.
-- Keep a one-off props type local. Move a type that two modules share into the feature `types/` module.
+- Keep a one-off props type local. Move a type that two modules share into the feature `types/` module. Shared form props live in `packages/design-system/src/types/form.types.ts`.

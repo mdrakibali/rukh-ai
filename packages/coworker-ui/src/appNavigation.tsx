@@ -94,6 +94,7 @@ export function AlignRouterWithWindow() {
 
 export function AppLink({
   href,
+  children,
   ...props
 }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
   const owned = useContext(OwnedPathsContext);
@@ -110,7 +111,15 @@ export function AppLink({
       }
     })();
   if (owned && !external && isOwnedAppPath(href, owned)) {
-    return <Link to={href} {...props} />;
+    return (
+      <Link to={href} {...props}>
+        {children}
+      </Link>
+    );
   }
-  return <a href={href} {...props} />;
+  return (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  );
 }

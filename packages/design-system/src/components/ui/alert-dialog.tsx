@@ -116,7 +116,7 @@ function AlertDialogTitle({
       data-slot="alert-dialog-title"
       className={withClassName(
         className,
-        "cn-font-heading text-base font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
+        "cn-font-heading font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2 text-base",
       )}
       {...props}
     />
@@ -132,7 +132,7 @@ function AlertDialogDescription({
       data-slot="alert-dialog-description"
       className={withClassName(
         className,
-        "text-sm md:text-pretty text-balance text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "md:text-pretty text-sm text-balance text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
       )}
       {...props}
     />

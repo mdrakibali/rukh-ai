@@ -44,10 +44,10 @@ export default function CoworkerWelcome({
       <span className="rukh-welcome-badge min-h-6 px-2.5 py-1 leading-4 mt-[18px] inline-flex items-center rounded-xl bg-primary-soft text-[11px] text-primary">
         YOUR AI COWORKER
       </span>
-      <h1 className="mb-2.5 font-semibold mt-[22px] font-[inherit] text-[clamp(28px,2.5vw,36px)] leading-[1.3] tracking-[-0.6px] text-foreground max-[900px]:w-full max-[900px]:max-w-[330px] max-[900px]:self-start max-[900px]:text-left max-[900px]:text-[29px] max-[900px]:leading-[1.5]">
+      <h1 className="mb-2.5 font-semibold mt-[22px] font-[inherit] text-[clamp(22px,2vw,26px)] leading-[1.25] tracking-[-0.4px] text-foreground max-[900px]:w-full max-[900px]:max-w-[330px] max-[900px]:self-start max-[900px]:text-left max-[900px]:text-[22px] max-[900px]:leading-[1.35]">
         What shall we<span className="max-[900px]:block"> work on today?</span>
       </h1>
-      <p className="m-0 text-[14px] leading-[1.6] text-muted-foreground max-[900px]:w-full max-[900px]:max-w-[330px]">
+      <p className="m-0 text-[13px] leading-[1.5] text-muted-foreground max-[900px]:w-full max-[900px]:max-w-[330px]">
         Think it through. Make something. Move it forward.
       </p>
       <div
@@ -58,7 +58,7 @@ export default function CoworkerWelcome({
           <Button
             key={starter.icon}
             type="button"
-            className="min-w-0 p-4 max-[900px]:gap-3.5 max-[900px]:px-4 max-[900px]:py-3 flex min-h-[132px] cursor-pointer flex-col items-start rounded-[14px] border border-border bg-card text-left text-foreground transition-colors hover:border-primary hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-55 max-[900px]:min-h-[48px] max-[900px]:flex-row max-[900px]:items-center max-[900px]:rounded-xl max-[900px]:[&:nth-child(3)]:hidden"
+            className="min-w-0 p-4 font-normal max-[900px]:gap-3.5 max-[900px]:px-4 max-[900px]:py-3 flex min-h-[112px] cursor-pointer flex-col items-start rounded-[14px] border border-border bg-card text-left whitespace-normal text-foreground transition-colors hover:border-primary hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-55 max-[900px]:min-h-[48px] max-[900px]:flex-row max-[900px]:items-center max-[900px]:rounded-xl max-[900px]:[&:nth-child(3)]:hidden"
             aria-label={starter.ariaLabel}
             disabled={disabled}
             onClick={() => onChoose(starter.prompt)}
@@ -66,7 +66,7 @@ export default function CoworkerWelcome({
             <span className="rukh-welcome-icon [&_svg]:size-5 max-[900px]:m-0 mb-[15px] grid size-[34px] place-items-center rounded-[9px] bg-muted text-primary max-[900px]:size-[19px] max-[900px]:bg-transparent">
               <NavigationIcon name={starter.icon} />
             </span>
-            <strong className="rukh-welcome-desktop-label font-semibold text-[15px] max-[900px]:hidden">
+            <strong className="rukh-welcome-desktop-label font-semibold text-[13px] max-[900px]:hidden">
               {starter.label}
             </strong>
             <span className="rukh-welcome-mobile-label font-semibold hidden text-[13px] max-[900px]:inline">

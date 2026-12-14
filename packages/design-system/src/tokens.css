@@ -113,6 +113,13 @@
   * {
     box-sizing: border-box;
   }
+  body {
+    background: var(--rukh-bg);
+    color: var(--rukh-text);
+    font-family: var(--rukh-font-ui);
+    font-size: var(--rukh-text-md);
+    line-height: 1.5;
+  }
   button,
   input,
   textarea,

@@ -66,6 +66,10 @@
   --font-display: var(--rukh-font-display);
   --font-writing: var(--rukh-font-writing);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-xs: var(--rukh-text-ui-xs);
+  --text-sm: var(--rukh-text-sm);
+  --text-base: var(--rukh-text-md);
+  --text-lg: var(--rukh-text-lg);
   --text-ui-sm: var(--rukh-text-sm);
   --text-ui-xs: var(--rukh-text-ui-xs);
 }
