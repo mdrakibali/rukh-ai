@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { isTextArtifact, type AgentRun, type Artifact, type CoworkerClient } from "@rukh/coworker-client";
+import { cwErrorClass, cwMutedClass, cwSecondaryBtnClass, cwStatusClass, cwTextBtnClass } from "./uiClasses";
 
 const states: Record<string, string> = {
   queued: "Queued", planning: "Planning", running: "Working", awaiting_approval: "Approval needed",
@@ -69,23 +70,23 @@ function RunOutputFiles({ client, run }: { client: CoworkerClient; run: AgentRun
     }
   }
   return <section aria-label="Verified output files">
-    <h4>Files</h4>
-    {(!current || current.loading) && <p className="rukh-muted" role="status">Checking private files…</p>}
-    {current && current.files.length > 0 && <div className="cw-downloads">{current.files.map(artifact =>
-      <div className="cw-download-item" key={artifact.id} data-artifact-id={artifact.id}>
-        <button type="button" className="cw-secondary" aria-label={`Download ${artifact.filename}`}
+    <h4 className="my-2 text-[13px] font-semibold">Files</h4>
+    {(!current || current.loading) && <p className={cwMutedClass} role="status">Checking private files…</p>}
+    {current && current.files.length > 0 && <div className="cw-downloads my-4 flex flex-wrap gap-2">{current.files.map(artifact =>
+      <div className="cw-download-item flex min-w-0 flex-wrap items-center gap-2" key={artifact.id} data-artifact-id={artifact.id}>
+        <button type="button" className={cwSecondaryBtnClass} aria-label={`Download ${artifact.filename}`}
           disabled={Boolean(downloadState?.id)} onClick={() => downloadFile(artifact)}>
           <span aria-hidden="true">↓ </span>{downloadState?.id === artifact.id ? "Preparing…" : artifact.filename}
         </button>
-        {isTextArtifact(artifact) && <a className="cw-secondary cw-open-editor-link"
+        {isTextArtifact(artifact) && <a className={`${cwSecondaryBtnClass} cw-open-editor-link`}
           href={`/writing?artifact_id=${encodeURIComponent(artifact.id)}`}>Open in Writing Assistant</a>}
       </div>)}</div>}
     {current && !current.loading && !current.unavailable && current.files.length === 0
-      && <p className="rukh-muted">This task has no files available.</p>}
-    {current?.unavailable && <><p className="cw-error" role="alert">Files are unavailable. Reload to check their current access.</p>
-      <button type="button" className="cw-text-button" aria-label="Retry output files"
+      && <p className={cwMutedClass}>This task has no files available.</p>}
+    {current?.unavailable && <><p className={cwErrorClass} role="alert">Files are unavailable. Reload to check their current access.</p>
+      <button type="button" className={cwTextBtnClass} aria-label="Retry output files"
         onClick={() => setRevision(value => value + 1)}>Retry</button></>}
-    {downloadState?.error && <p className="cw-error" role="alert">{downloadState.error}</p>}
+    {downloadState?.error && <p className={cwErrorClass} role="alert">{downloadState.error}</p>}
   </section>;
 }
 
@@ -115,31 +116,31 @@ export default function ConversationRunStatus({ client, runId, eager = true }: {
     void load();
     return () => { controller.abort(); if (timer !== undefined) clearTimeout(timer); };
   }, [client, runId, revision, shouldLoad]);
-  if (!shouldLoad) return <button type="button" className="cw-text-button" aria-label="Show coworker progress"
+  if (!shouldLoad) return <button type="button" className={cwTextBtnClass} aria-label="Show coworker progress"
     onClick={() => setExpanded(true)}>Show coworker progress</button>;
   const run = snapshot.id === runId && snapshot.client === client ? snapshot.run : null;
   const error = snapshot.id === runId && snapshot.client === client ? snapshot.error : "";
   const state = run?.final_state ?? run?.state;
-  return <section className="rukh-inline-run" aria-label="Coworker progress">
-    <div className="rukh-inline-run-heading"><span className="rukh-chat-mark" aria-hidden="true">R</span><strong>Rukh AI</strong>
-      {state && <span className={`cw-status cw-status-${run?.state}`} role="status">{states[state] ?? state.replace(/_/g, " ")}</span>}
+  return <section className="mt-4 border-t border-border pt-4 text-foreground max-[720px]:pt-3" aria-label="Coworker progress">
+    <div className="mb-2.5 flex flex-wrap items-center gap-2 text-[12px]"><span className="inline-grid size-[26px] place-items-center rounded-lg bg-primary-soft text-[13px] font-bold text-primary" aria-hidden="true">R</span><strong>Rukh AI</strong>
+      {state && <span className={`${cwStatusClass(run?.state)} ml-auto`} role="status">{states[state] ?? state.replace(/_/g, " ")}</span>}
     </div>
-    {error ? <><p className="cw-error" role="alert">{error}</p><button type="button" className="cw-text-button" aria-label="Retry Agent progress" onClick={() => setRevision(value => value + 1)}>Retry</button></> :
+    {error ? <><p className={cwErrorClass} role="alert">{error}</p><button type="button" className={cwTextBtnClass} aria-label="Retry Agent progress" onClick={() => setRevision(value => value + 1)}>Retry</button></> :
       run ? <>
-        <p className="rukh-run-message" dir="auto">{run.message}</p>
+        <p className="m-0 whitespace-pre-wrap break-words text-[13px] leading-[1.8]" dir="auto">{run.message}</p>
         <RunOutputFiles client={client} run={run} />
-        {run.steering_instructions?.length > 0 && <details>
-          <summary>User instructions · {run.steering_instructions.length}</summary>
-          <ol>{run.steering_instructions.map(item => <li key={item.revision}>
-            <span dir="auto">{item.instruction}</span><small>Revision {item.revision}</small>
+        {run.steering_instructions?.length > 0 && <details className="mt-3 text-[12px]">
+          <summary className="min-h-8 cursor-pointer py-1.5 text-muted-foreground">User instructions · {run.steering_instructions.length}</summary>
+          <ol className="my-2 pl-5">{run.steering_instructions.map(item => <li className="my-1.5 break-words" key={item.revision}>
+            <span dir="auto">{item.instruction}</span><small className="mt-1 block text-muted-foreground">Revision {item.revision}</small>
           </li>)}</ol>
         </details>}
-        {run.plan?.length > 0 && <details><summary>Plan · {run.plan.length} steps</summary><ol>{run.plan.map(step =>
-          <li key={step.step_id}><span>{step.tool ?? "Plan step"}</span><small>{step.state.replace(/_/g, " ")}</small></li>)}</ol></details>}
-        {run.tool_results?.length > 0 && <details><summary>Tool results · {run.tool_results.length}</summary>
-          {run.tool_results.map(result => <article key={result.invocation_id}><strong>{result.tool}</strong><small>{result.status}</small>
-            <pre dir="auto">{JSON.stringify(result.summary, null, 2)}</pre></article>)}
+        {run.plan?.length > 0 && <details className="mt-3 text-[12px]"><summary className="min-h-8 cursor-pointer py-1.5 text-muted-foreground">Plan · {run.plan.length} steps</summary><ol className="my-2 pl-5">{run.plan.map(step =>
+          <li className="my-1.5 break-words" key={step.step_id}><span>{step.tool ?? "Plan step"}</span><small className="mt-1 block text-muted-foreground">{step.state.replace(/_/g, " ")}</small></li>)}</ol></details>}
+        {run.tool_results?.length > 0 && <details className="mt-3 text-[12px]"><summary className="min-h-8 cursor-pointer py-1.5 text-muted-foreground">Tool results · {run.tool_results.length}</summary>
+          {run.tool_results.map(result => <article className="mt-3" key={result.invocation_id}><strong>{result.tool}</strong><small className="mt-1 block text-muted-foreground">{result.status}</small>
+            <pre className="mt-1.5 max-h-[260px] max-w-full overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-card p-3 font-mono text-[11px] text-foreground" dir="auto">{JSON.stringify(result.summary, null, 2)}</pre></article>)}
         </details>}
-      </> : <p className="rukh-muted" role="status">Loading Agent progress…</p>}
+      </> : <p className={cwMutedClass} role="status">Loading Agent progress…</p>}
   </section>;
 }

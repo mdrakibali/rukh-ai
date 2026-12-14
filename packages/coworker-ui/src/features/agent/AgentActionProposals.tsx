@@ -1,5 +1,15 @@
 import { useState } from "react";
 import type { AgentActionProposal, ConnectedAccount } from "@rukh/coworker-client";
+import {
+  cwActionDetailsClass,
+  cwEyebrowClass,
+  cwFieldLabelClass,
+  cwFineprintClass,
+  cwInputClass,
+  cwPrimaryCompactClass,
+  cwSecondaryBtnClass,
+  cwTextBtnClass,
+} from "../../uiClasses";
 
 const proposalTitle = (proposal: AgentActionProposal) =>
   proposal.payload.kind === "email_send"
@@ -28,15 +38,15 @@ export function AgentActionProposals({
   openPromotedAction(proposal: AgentActionProposal): void;
   busy: string;
 }) {
-  return <section className="cw-proposals" aria-label="Agent action proposals">
-    <div><span className="cw-eyebrow">Suggested actions</span><h3>Nothing here is executable yet.</h3><p>Review the exact model suggestion, choose one of your connected accounts, then promote it into the normal immutable action preview.</p></div>
+  return <section className="cw-proposals grid gap-3" aria-label="Agent action proposals">
+    <div><span className={cwEyebrowClass}>Suggested actions</span><h3 className="m-0 mt-1 text-[14px] font-semibold text-foreground">Nothing here is executable yet.</h3><p className="m-0 mt-1 text-[12px] text-muted-foreground">Review the exact model suggestion, choose one of your connected accounts, then promote it into the normal immutable action preview.</p></div>
     {proposals.map(proposal => {
       const accounts = matchingConnections(proposal);
       const payload = proposal.payload;
-      return <article className="cw-proposal-card" key={proposal.id}>
-        <div className="cw-proposal-heading"><div><strong dir="auto">{proposalTitle(proposal)}</strong><small>{proposal.kind === "email_send" ? "Email suggestion" : proposal.kind === "calendar_create" ? "Calendar suggestion" : "LinkedIn post suggestion"} · {proposal.state}</small></div><code>{proposal.proposal_hash.slice(0, 12)}…</code></div>
-        <p className="cw-proposal-rationale" dir="auto">{proposal.rationale}</p>
-        <dl className="cw-action-details">
+      return <article className="cw-proposal-card grid gap-3 rounded-xl border border-border bg-surface-raised p-4" key={proposal.id}>
+        <div className="cw-proposal-heading flex items-start justify-between gap-3"><div><strong className="block text-[13px] text-foreground" dir="auto">{proposalTitle(proposal)}</strong><small className="text-[11px] text-muted-foreground">{proposal.kind === "email_send" ? "Email suggestion" : proposal.kind === "calendar_create" ? "Calendar suggestion" : "LinkedIn post suggestion"} · {proposal.state}</small></div><code className="rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">{proposal.proposal_hash.slice(0, 12)}…</code></div>
+        <p className="cw-proposal-rationale m-0 text-[12px] leading-relaxed text-muted-foreground" dir="auto">{proposal.rationale}</p>
+        <dl className={`${cwActionDetailsClass} [&>dt]:font-medium [&>dt]:text-muted-foreground [&>dd]:m-0 [&>dd]:whitespace-pre-wrap [&>dd]:[overflow-wrap:anywhere]`}>
           {payload.kind === "email_send" ? <>
             <dt>To</dt><dd>{payload.to.join(", ")}</dd><dt>Subject</dt><dd dir="auto">{payload.subject}</dd><dt>Message</dt><dd dir="auto">{payload.body}</dd>
           </> : payload.kind === "calendar_create" ? <>
@@ -45,7 +55,7 @@ export function AgentActionProposals({
             <dt>Visibility</dt><dd>Public personal post</dd><dt>Post text</dt><dd dir="auto">{payload.text}</dd>
           </>}
         </dl>
-        {proposal.state === "suggested" ? accounts.length ? <ProposalControls proposal={proposal} accounts={accounts} busy={busy} promote={promote} dismiss={dismiss} /> : <div className="cw-proposal-controls"><p className="cw-fineprint">Connect a matching {proposalCapability(proposal)} account before promotion.</p><button className="cw-secondary" type="button" onClick={openActions}>Open Actions</button><button className="cw-text-button" type="button" disabled={Boolean(busy)} onClick={() => void dismiss(proposal)}>Dismiss suggestion</button></div> : proposal.state === "promoted" && proposal.promoted_action_id ? <button className="cw-secondary" type="button" onClick={() => openPromotedAction(proposal)}>Review final action</button> : null}
+        {proposal.state === "suggested" ? accounts.length ? <ProposalControls proposal={proposal} accounts={accounts} busy={busy} promote={promote} dismiss={dismiss} /> : <div className="cw-proposal-controls flex flex-wrap items-center gap-2.5"><p className={cwFineprintClass}>Connect a matching {proposalCapability(proposal)} account before promotion.</p><button className={cwSecondaryBtnClass} type="button" onClick={openActions}>Open Actions</button><button className={cwTextBtnClass} type="button" disabled={Boolean(busy)} onClick={() => void dismiss(proposal)}>Dismiss suggestion</button></div> : proposal.state === "promoted" && proposal.promoted_action_id ? <button className={cwSecondaryBtnClass} type="button" onClick={() => openPromotedAction(proposal)}>Review final action</button> : null}
       </article>;
     })}
   </section>;
@@ -65,9 +75,9 @@ function ProposalControls({
   dismiss: (proposal: AgentActionProposal) => Promise<void>;
 }) {
   const [connectionId, setConnectionId] = useState("");
-  return <div className="cw-proposal-controls">
-    <label>Connected account<select aria-label={`Account for ${proposalTitle(proposal)}`} value={connectionId} onChange={event => setConnectionId(event.target.value)} disabled={Boolean(busy)}><option value="" disabled>Choose an account</option>{accounts.map(account => <option value={account.id} key={account.id}>{account.email} · {account.provider}</option>)}</select></label>
-    <p className="cw-fineprint">The model did not choose this account. Promotion creates a separate immutable preview and still does not approve it.</p>
-    <div><button className="cw-primary" type="button" disabled={!connectionId || Boolean(busy)} onClick={() => void promote(proposal, connectionId)}>{busy === "promote:" + proposal.id ? "Promoting…" : "Promote exact proposal"}</button><button className="cw-text-button" type="button" disabled={Boolean(busy)} onClick={() => void dismiss(proposal)}>Dismiss suggestion</button></div>
+  return <div className="cw-proposal-controls grid gap-2.5">
+    <label className={cwFieldLabelClass}>Connected account<select className={cwInputClass} aria-label={`Account for ${proposalTitle(proposal)}`} value={connectionId} onChange={event => setConnectionId(event.target.value)} disabled={Boolean(busy)}><option value="" disabled>Choose an account</option>{accounts.map(account => <option value={account.id} key={account.id}>{account.email} · {account.provider}</option>)}</select></label>
+    <p className={cwFineprintClass}>The model did not choose this account. Promotion creates a separate immutable preview and still does not approve it.</p>
+    <div className="flex flex-wrap items-center gap-2.5"><button className={cwPrimaryCompactClass} type="button" disabled={!connectionId || Boolean(busy)} onClick={() => void promote(proposal, connectionId)}>{busy === "promote:" + proposal.id ? "Promoting…" : "Promote exact proposal"}</button><button className={cwTextBtnClass} type="button" disabled={Boolean(busy)} onClick={() => void dismiss(proposal)}>Dismiss suggestion</button></div>
   </div>;
 }

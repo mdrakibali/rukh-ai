@@ -3,6 +3,23 @@ import type { BrowserCommand, BrowserFormField, BrowserSession, CoworkerClient }
 
 import { BrowserTakeoverControls, type FrameKey, type TakeoverReason } from "./features/browser/BrowserTakeoverControls";
 import { useBrowserTakeoverFrame } from "./features/browser/useBrowserTakeoverFrame";
+import {
+  cwAgentRunClass,
+  cwComposeClass,
+  cwEmptyClass,
+  cwErrorClass,
+  cwFieldLabelClass,
+  cwFieldsetClass,
+  cwFineprintClass,
+  cwHistoryItemBtnClass,
+  cwHistoryListClass,
+  cwInputClass,
+  cwLayoutClass,
+  cwNoticeClass,
+  cwPrimaryBtnClass,
+  cwSecondaryBtnClass,
+  cwTextBtnClass,
+} from "./uiClasses";
 
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : "Browser workspace action failed.";
 
@@ -187,31 +204,31 @@ export default function BrowserWorkspace({ client }: { client: CoworkerClient })
     setFields(previous => previous.map((field, current) => current === index ? { ...field, ...patch } : field));
   }
 
-  return <section className="cw-service-workspace" aria-label="Supervised browser">
-    <div className="cw-card-title">
-      <span className="cw-step-number">07</span>
-      <div><h2>Supervised browser</h2><p>Navigate and prepare ordinary form fields inside the isolated browser boundary.</p></div>
+  return <section className="cw-service-workspace grid gap-5" aria-label="Supervised browser">
+    <div className="cw-card-title flex items-start gap-3">
+      <span className="cw-step-number inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-soft font-mono text-[11px] font-bold text-primary">07</span>
+      <div><h2 className="m-0 text-[18px] font-semibold text-foreground">Supervised browser</h2><p className="m-0 mt-0.5 text-[13px] text-muted-foreground">Navigate and prepare ordinary form fields inside the isolated browser boundary.</p></div>
     </div>
-    {error && <p className="cw-error" role="alert">{error}</p>}
-    {notice && <p className="cw-notice" role="status">{notice}</p>}
-    {enabled === false ? <div className="cw-agent-run"><strong>Browser capability is disabled.</strong><p className="cw-fineprint">The production-safe default remains off until controlled browser staging and recovery evidence are complete.</p></div> :
-    <div className="cw-layout">
-      <section className="cw-compose">
-        <form onSubmit={createSession}>
-          <label>Purpose<select value={purpose} onChange={event => { setPurpose(event.target.value as "research" | "form_prepare"); createKey.current = ""; }}>
+    {error && <p className={cwErrorClass} role="alert">{error}</p>}
+    {notice && <p className={cwNoticeClass} role="status">{notice}</p>}
+    {enabled === false ? <div className={`${cwAgentRunClass} grid gap-2`}><strong>Browser capability is disabled.</strong><p className={cwFineprintClass}>The production-safe default remains off until controlled browser staging and recovery evidence are complete.</p></div> :
+    <div className={cwLayoutClass}>
+      <section className={`${cwComposeClass} grid gap-4`}>
+        <form className="grid gap-4" onSubmit={createSession}>
+          <label className={cwFieldLabelClass}>Purpose<select className={cwInputClass} value={purpose} onChange={event => { setPurpose(event.target.value as "research" | "form_prepare"); createKey.current = ""; }}>
             <option value="research">Research / navigation</option><option value="form_prepare">Form preparation</option>
           </select></label>
-          <label>Start URL<input type="url" required value={startUrl} onChange={event => { setStartUrl(event.target.value); createKey.current = ""; }} /></label>
-          <button className="cw-primary" type="submit" disabled={Boolean(busy)}>{busy === "create" ? "Preparing…" : "Start supervised session"}<span aria-hidden="true">↗</span></button>
-          <p className="cw-fineprint">Only clean HTTPS targets are accepted. Internal addresses, direct IPs, arbitrary scripts, downloads, popups and new windows remain blocked.</p>
+          <label className={cwFieldLabelClass}>Start URL<input className={cwInputClass} type="url" required value={startUrl} onChange={event => { setStartUrl(event.target.value); createKey.current = ""; }} /></label>
+          <button className={cwPrimaryBtnClass} type="submit" disabled={Boolean(busy)}>{busy === "create" ? "Preparing…" : "Start supervised session"}<span aria-hidden="true">↗</span></button>
+          <p className={cwFineprintClass}>Only clean HTTPS targets are accepted. Internal addresses, direct IPs, arbitrary scripts, downloads, popups and new windows remain blocked.</p>
         </form>
 
-        {selected && <div className="cw-agent-run">
-          <strong>Selected session</strong>
-          <div className="cw-agent-meta"><span>{selected.state}</span><span>{selected.purpose}</span><span>expires {new Date(selected.expires_at).toLocaleTimeString()}</span><span>{selected.execution.authenticated_state_available ? "session continuity protected" : "no authenticated state saved"}</span>{selected.takeover_required && <span>{selected.execution.takeover_live_context_available ? "live takeover context protected" : "live takeover context unavailable"}</span>}</div>
-          <p><bdi>{selected.last_title || selected.last_url || selected.start_url}</bdi></p>
-          <p className="cw-fineprint">Browser cookies and local storage are kept server-side in encrypted, owner-bound session state. They are never shown in this workspace and are destroyed when the session is cancelled or expires.</p>
-          <p className="cw-fineprint">Website text, titles and takeover images are untrusted page data. They are not planner instructions, cannot grant permission, and are not exposed to DeepSeek by this browser workspace.</p>
+        {selected && <div className={`${cwAgentRunClass} grid gap-2.5 bg-surface-raised p-4 shadow-none`}>
+          <strong className="text-[13px] text-foreground">Selected session</strong>
+          <div className="cw-agent-meta flex flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-muted-foreground"><span>{selected.state}</span><span>{selected.purpose}</span><span>expires {new Date(selected.expires_at).toLocaleTimeString()}</span><span>{selected.execution.authenticated_state_available ? "session continuity protected" : "no authenticated state saved"}</span>{selected.takeover_required && <span>{selected.execution.takeover_live_context_available ? "live takeover context protected" : "live takeover context unavailable"}</span>}</div>
+          <p className="m-0 text-[13px] text-foreground"><bdi>{selected.last_title || selected.last_url || selected.start_url}</bdi></p>
+          <p className={cwFineprintClass}>Browser cookies and local storage are kept server-side in encrypted, owner-bound session state. They are never shown in this workspace and are destroyed when the session is cancelled or expires.</p>
+          <p className={cwFineprintClass}>Website text, titles and takeover images are untrusted page data. They are not planner instructions, cannot grant permission, and are not exposed to DeepSeek by this browser workspace.</p>
           <BrowserTakeoverControls selected={selected} takeoverFrameUrl={takeoverFrameUrl} takeoverReason={takeoverReason}
             setTakeoverReason={setTakeoverReason} busy={busy} startTakeover={startTakeover} refreshTakeoverFrame={refreshTakeoverFrame}
             interactTakeoverClick={interactTakeoverClick} interactTakeoverKey={interactTakeoverKey}
@@ -221,38 +238,38 @@ export default function BrowserWorkspace({ client }: { client: CoworkerClient })
             fields={{ takeoverBy, setTakeoverBy, takeoverField, setTakeoverField, takeoverValue, setTakeoverValue, takeoverSubmit, setTakeoverSubmit }} />
         </div>}
 
-        {selected && !["cancelled", "completed", "expired", "failed", "takeover"].includes(selected.state) && <form onSubmit={navigate}>
-          <label>Navigate within approved origin<input type="url" required value={targetUrl} onChange={event => setTargetUrl(event.target.value)} /></label>
-          <button className="cw-secondary" type="submit" disabled={Boolean(busy)}>Prepare navigation</button>
+        {selected && !["cancelled", "completed", "expired", "failed", "takeover"].includes(selected.state) && <form className="grid gap-3 border-t border-border pt-4" onSubmit={navigate}>
+          <label className={cwFieldLabelClass}>Navigate within approved origin<input className={cwInputClass} type="url" required value={targetUrl} onChange={event => setTargetUrl(event.target.value)} /></label>
+          <button className={cwSecondaryBtnClass} type="submit" disabled={Boolean(busy)}>Prepare navigation</button>
         </form>}
 
-        {selected?.purpose === "form_prepare" && !["cancelled", "completed", "expired", "failed", "takeover"].includes(selected.state) && <form onSubmit={prepareForm}>
-          <h3>Prepare fields</h3>
-          <p className="cw-fineprint">This fills ordinary text fields only. Passwords, OTPs, payment fields and form submission require a separate supervised/approval path.</p>
-          {fields.map((field, index) => <fieldset key={index}>
-            <legend>Field {index + 1}</legend>
-            <label>Find by<select value={field.by} onChange={event => updateField(index, { by: event.target.value as "label" | "name" })}><option value="label">Exact label</option><option value="name">Exact name attribute</option></select></label>
-            <label>Field identifier<input maxLength={160} value={field.field} onChange={event => updateField(index, { field: event.target.value })} /></label>
-            <label>Value<input maxLength={1000} value={field.value} onChange={event => updateField(index, { value: event.target.value })} /></label>
-            {fields.length > 1 && <button type="button" className="cw-text-button" onClick={() => setFields(previous => previous.filter((_, current) => current !== index))}>Remove field</button>}
+        {selected?.purpose === "form_prepare" && !["cancelled", "completed", "expired", "failed", "takeover"].includes(selected.state) && <form className="grid gap-3 border-t border-border pt-4" onSubmit={prepareForm}>
+          <h3 className="m-0 text-[14px] font-semibold text-foreground">Prepare fields</h3>
+          <p className={cwFineprintClass}>This fills ordinary text fields only. Passwords, OTPs, payment fields and form submission require a separate supervised/approval path.</p>
+          {fields.map((field, index) => <fieldset className={cwFieldsetClass} key={index}>
+            <legend className="px-1 font-semibold text-foreground">Field {index + 1}</legend>
+            <label className={cwFieldLabelClass}>Find by<select className={cwInputClass} value={field.by} onChange={event => updateField(index, { by: event.target.value as "label" | "name" })}><option value="label">Exact label</option><option value="name">Exact name attribute</option></select></label>
+            <label className={cwFieldLabelClass}>Field identifier<input className={cwInputClass} maxLength={160} value={field.field} onChange={event => updateField(index, { field: event.target.value })} /></label>
+            <label className={cwFieldLabelClass}>Value<input className={cwInputClass} maxLength={1000} value={field.value} onChange={event => updateField(index, { value: event.target.value })} /></label>
+            {fields.length > 1 && <button type="button" className={cwTextBtnClass} onClick={() => setFields(previous => previous.filter((_, current) => current !== index))}>Remove field</button>}
           </fieldset>)}
-          {fields.length < 10 && <button type="button" className="cw-text-button" onClick={() => setFields(previous => [...previous, { by: "label", field: "", value: "" }])}>Add field</button>}
-          <button className="cw-secondary" type="submit" disabled={Boolean(busy)}>Prepare form fields</button>
+          {fields.length < 10 && <button type="button" className={cwTextBtnClass} onClick={() => setFields(previous => [...previous, { by: "label", field: "", value: "" }])}>Add field</button>}
+          <button className={cwSecondaryBtnClass} type="submit" disabled={Boolean(busy)}>Prepare form fields</button>
         </form>}
       </section>
 
-      <div className="cw-output-column">
-        <div className="cw-history-title"><h2>Browser sessions</h2><button className="cw-text-button" type="button" disabled={Boolean(busy)} onClick={() => void load().catch(error => setError(errorMessage(error)))}>Refresh</button></div>
-        {sessions.length === 0 ? <section className="cw-empty"><h2>No browser session yet.</h2><p>Create a supervised session to navigate or prepare a form.</p></section> :
-        <div className="cw-history"><ul>{sessions.map(item => <li key={item.id}><button type="button" aria-pressed={selectedId === item.id} onClick={() => setSelectedId(item.id)}><div><strong>{item.last_title || item.start_url}</strong><small>{item.purpose} · {item.state} · {new Date(item.created_at).toLocaleString()}</small></div></button></li>)}</ul></div>}
+      <div className="cw-output-column grid min-w-0 gap-4">
+        <div className="cw-history-title flex items-center justify-between gap-3"><h2 className="m-0 text-[14px] font-semibold text-foreground">Browser sessions</h2><button className={cwTextBtnClass} type="button" disabled={Boolean(busy)} onClick={() => void load().catch(error => setError(errorMessage(error)))}>Refresh</button></div>
+        {sessions.length === 0 ? <section className={cwEmptyClass}><h2 className="m-0 text-[18px] font-semibold text-foreground">No browser session yet.</h2><p className="m-0 mt-1.5 text-[13px] text-muted-foreground">Create a supervised session to navigate or prepare a form.</p></section> :
+        <div className="cw-history"><ul className={cwHistoryListClass}>{sessions.map(item => <li className="border-b border-border last:border-b-0" key={item.id}><button className={cwHistoryItemBtnClass} type="button" aria-pressed={selectedId === item.id} onClick={() => setSelectedId(item.id)}><div className="grid min-w-0 gap-0.5"><strong className="truncate text-[13px] text-foreground">{item.last_title || item.start_url}</strong><small className="text-[11px] text-muted-foreground">{item.purpose} · {item.state} · {new Date(item.created_at).toLocaleString()}</small></div></button></li>)}</ul></div>}
 
-        {selected && <><div className="cw-history-title"><h2>Verified command history</h2></div>
-        {commands.length === 0 ? <p className="cw-fineprint">No commands recorded for this session.</p> :
-        <div className="cw-history"><ul>{commands.map(command => <li key={command.id}><div className="cw-agent-run">
-          <strong>#{command.sequence} {command.kind}</strong>
-          <div className="cw-agent-meta"><span>{command.state}</span><span>attempts {command.attempts}</span>{command.error_code && <span>{command.error_code}</span>}</div>
-          <p><bdi>{command.result.title || command.result.final_url || command.target_url || "No visible result yet"}</bdi></p>
-          {command.result.prepared_fields?.length ? <p className="cw-fineprint">Prepared fields: {command.result.prepared_fields.join(", ")}</p> : null}
+        {selected && <><div className="cw-history-title flex items-center justify-between gap-3"><h2 className="m-0 text-[14px] font-semibold text-foreground">Verified command history</h2></div>
+        {commands.length === 0 ? <p className={cwFineprintClass}>No commands recorded for this session.</p> :
+        <div className="cw-history"><ul className={cwHistoryListClass}>{commands.map(command => <li className="border-b border-border p-3 last:border-b-0" key={command.id}><div className="cw-agent-run grid gap-1.5">
+          <strong className="text-[13px] text-foreground">#{command.sequence} {command.kind}</strong>
+          <div className="cw-agent-meta flex flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-muted-foreground"><span>{command.state}</span><span>attempts {command.attempts}</span>{command.error_code && <span>{command.error_code}</span>}</div>
+          <p className="m-0 text-[12px] text-foreground"><bdi>{command.result.title || command.result.final_url || command.target_url || "No visible result yet"}</bdi></p>
+          {command.result.prepared_fields?.length ? <p className={cwFineprintClass}>Prepared fields: {command.result.prepared_fields.join(", ")}</p> : null}
         </div></li>)}</ul></div>}</>}
       </div>
     </div>}

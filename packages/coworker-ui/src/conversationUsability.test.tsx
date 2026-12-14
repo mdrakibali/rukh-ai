@@ -169,7 +169,7 @@ test("lost first-message response retries in the same conversation with the same
 test("conversation search filters history without changing the selected thread", async () => {
   await mount(async tree => {
     await act(async () => tree.root.findByProps({ "aria-label": "Search conversations" }).props.onChange({ target: { value: "missing" } }));
-    assert.equal(tree.root.findByProps({ className: "rukh-conversation-items" }).findAllByType("li").length, 0);
+    assert.equal(tree.root.find(node => typeof node.props.className === "string" && node.props.className.split(/\s+/).includes("rukh-conversation-items")).findAllByType("li").length, 0);
     assert.ok(tree.root.findAllByType("h2").some(node => node.children.includes("Research brief")));
   }, fixture([record]));
 });
@@ -309,7 +309,7 @@ test("conversation source picker advertises only accepted upload types", async (
   await mount(async tree => {
     const input = tree.root.findByProps({ "aria-label": "Upload a source file" });
     assert.equal(input.props.accept, ".txt,.docx,.pdf");
-    const upload = tree.root.findByProps({ className: "rukh-context-upload" });
+    const upload = tree.root.find(node => typeof node.props.className === "string" && node.props.className.split(/\s+/).includes("rukh-context-upload"));
     assert.ok(upload.findAllByType("small").some(node =>
       node.children.join("") === "TXT, DOCX or PDF · maximum 8 MB"));
   });
@@ -376,7 +376,7 @@ test("saved messages display the names of their attached sources", async () => {
     resource_links: [], created_at: timestamp,
   }] });
   await mount(async tree => {
-    const attached = tree.root.findByProps({ className: "rukh-message-sources" });
+    const attached = tree.root.find(node => typeof node.props.className === "string" && node.props.className.split(/\s+/).includes("rukh-message-sources"));
     assert.deepEqual(attached.findAllByType("li").map(item => item.children.join("")), ["brief.pdf"]);
   }, data);
 });

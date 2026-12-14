@@ -1,9 +1,5 @@
 @import "./styles/workspace/base.css";
 @import "./styles/workspace/mobile-library.css";
-@import "./styles/workspace/save-and-handoff.css";
-@import "./styles/workspace/sidebar-and-context.css";
 @import "./styles/workspace/studio-canvas.css";
-@import "./styles/workspace/studio-review.css";
 @import "./styles/workspace/studio-responsive.css";
 @import "./styles/workspace/document-library.css";
-@import "./styles/workspace/document-cards.css";

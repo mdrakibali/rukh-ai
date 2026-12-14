@@ -5,17 +5,53 @@
   --color-foreground: var(--rukh-text);
   --color-card: var(--rukh-surface);
   --color-card-foreground: var(--rukh-text);
+  --color-surface-raised: var(--rukh-surface-raised);
+  --color-surface-pale: var(--rukh-surface-pale);
   --color-primary: var(--rukh-accent);
+  --color-primary-hover: var(--rukh-accent-hover);
+  --color-primary-soft: var(--rukh-accent-soft);
   --color-primary-foreground: var(--rukh-accent-foreground, #ffffff);
   --color-muted: var(--rukh-surface-soft);
   --color-muted-foreground: var(--rukh-muted);
+  --color-subtle: var(--rukh-subtle);
   --color-border: var(--rukh-border);
+  --color-border-strong: var(--rukh-border-strong);
   --color-destructive: var(--rukh-danger);
+  --color-destructive-soft: var(--rukh-danger-soft);
+  --color-destructive-border: var(--rukh-danger-border);
   --color-success: var(--rukh-success);
+  --color-success-soft: var(--rukh-success-soft);
+  --color-success-border: var(--rukh-success-border);
   --color-warning: var(--rukh-warning);
+  --color-warning-soft: var(--rukh-warning-soft);
+  --color-warning-border: var(--rukh-warning-border);
   --color-info: var(--rukh-info);
+  --color-info-soft: var(--rukh-info-soft);
+  --color-info-border: var(--rukh-info-border);
+  --color-scrim: var(--rukh-scrim);
+  --color-brand-surface: var(--rukh-brand-surface);
+  --color-brand-surface-elevated: var(--rukh-brand-surface-elevated);
+  --color-brand-surface-muted: var(--rukh-brand-surface-muted);
+  --color-brand-surface-foreground: var(--rukh-brand-surface-foreground);
+  --color-code-bg: var(--rukh-code-bg);
+  --color-code-panel: var(--rukh-code-panel);
+  --color-code-surface: var(--rukh-code-surface);
+  --color-code-border: var(--rukh-code-border);
+  --color-code-text: var(--rukh-code-text);
+  --color-code-muted: var(--rukh-code-muted);
+  --color-code-accent: var(--rukh-code-accent);
+
+  --radius-xs: var(--rukh-radius-xs);
+  --radius-sm: var(--rukh-radius-sm);
+  --radius-md: var(--rukh-radius-md);
+  --radius-lg: var(--rukh-radius-lg);
+  --radius-xl: var(--rukh-radius-xl);
+
+  --shadow-sm: var(--rukh-shadow-sm);
+  --shadow-md: var(--rukh-shadow-md);
 
   --font-sans: var(--rukh-font-ui);
   --font-display: var(--rukh-font-display);
   --font-writing: var(--rukh-font-writing);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }

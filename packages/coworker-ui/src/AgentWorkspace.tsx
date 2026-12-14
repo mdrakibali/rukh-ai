@@ -3,6 +3,26 @@ import CodeProposalReview from "./CodeProposalReview";
 import { AgentReadGrants } from "./features/agent/AgentReadGrants";
 import { AgentActionProposals, proposalCapability } from "./features/agent/AgentActionProposals";
 import {
+  cwAgentRunClass,
+  cwComposeClass,
+  cwEmptyClass,
+  cwErrorClass,
+  cwEyebrowClass,
+  cwFieldLabelClass,
+  cwFieldsetClass,
+  cwFineprintClass,
+  cwHistoryItemBtnClass,
+  cwHistoryListClass,
+  cwInputClass,
+  cwLayoutClass,
+  cwNoticeClass,
+  cwPrimaryBtnClass,
+  cwPrimaryCompactClass,
+  cwStatusClass,
+  cwTextBtnClass,
+  cwTextareaClass,
+} from "./uiClasses";
+import {
   CoworkerClient,
   WorkspaceError,
   type AgentActionProposal,
@@ -281,45 +301,51 @@ export default function AgentWorkspace({
     });
   }
 
-  return <section className="cw-agent" aria-label="Agent workspace">
-    <div className="cw-action-intro">
-      <span className="cw-eyebrow">Bounded Agent</span>
-      <h2>Plan the work. Keep the authority.</h2>
-      <p>The Agent can plan tasks and suggest inert email, calendar, or explicitly gated LinkedIn post actions. You choose the account, promote the exact proposal, and approve the final preview separately.</p>
+  return <section className="cw-agent grid gap-5" aria-label="Agent workspace">
+    <div className="cw-action-intro grid gap-1.5">
+      <span className={cwEyebrowClass}>Bounded Agent</span>
+      <h2 className="m-0 font-display text-[22px] font-semibold tracking-tight text-foreground">Plan the work. Keep the authority.</h2>
+      <p className="m-0 max-w-[76ch] text-[13px] leading-relaxed text-muted-foreground">The Agent can plan tasks and suggest inert email, calendar, or explicitly gated LinkedIn post actions. You choose the account, promote the exact proposal, and approve the final preview separately.</p>
     </div>
-    {error && <p className="cw-error" role="alert">{error}</p>}
-    {!enabled && <p className="cw-notice">Agent runs are not enabled in this workspace yet.</p>}
-    <div className="cw-layout">
-      <section className="cw-compose" aria-label="Create an Agent run">
-        <div className="cw-card-title"><span className="cw-step-number">01</span><div><h2>Give the Agent a goal</h2><p>Describe the outcome. It stays inside the registered tool set.</p></div></div>
-        <form onSubmit={submit}>
-          <label>Goal<textarea dir="auto" rows={7} minLength={3} maxLength={4000} required value={goal} onChange={event => setGoal(event.target.value)} placeholder="For example, draft a project update and suggest an email to recipient@example.org with the exact subject and message…" /></label>
-          {documents.length > 0 && <fieldset className="cw-agent-files"><legend>Owned source files (optional)</legend>{documents.slice(0, 20).map(document => <label key={document.id}><input type="checkbox" checked={selectedDocs.includes(document.id)} disabled={!selectedDocs.includes(document.id) && selectedDocs.length >= 5} onChange={event => setSelectedDocs(previous => event.target.checked ? [...previous, document.id] : previous.filter(id => id !== document.id))} /><span>{document.filename}</span></label>)}</fieldset>}
-          {memoryFacts.length > 0 && <fieldset className="cw-agent-files"><legend>Explicit memory namespaces (optional)</legend>{Array.from(new Set(memoryFacts.map(item => item.namespace))).map(namespace => <label key={namespace}><input type="checkbox" checked={selectedMemoryNamespaces.includes(namespace)} onChange={event => setSelectedMemoryNamespaces(previous => event.target.checked ? [...previous, namespace] : previous.filter(item => item !== namespace))} /><span>{namespace}</span></label>)}</fieldset>}
+    {error && <p className={cwErrorClass} role="alert">{error}</p>}
+    {!enabled && <p className={cwNoticeClass}>Agent runs are not enabled in this workspace yet.</p>}
+    <div className={cwLayoutClass}>
+      <section className={cwComposeClass} aria-label="Create an Agent run">
+        <div className="cw-card-title mb-4 flex items-start gap-3">
+          <span className="cw-step-number inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-soft font-mono text-[11px] font-bold text-primary">01</span>
+          <div>
+            <h2 className="m-0 text-[15px] font-semibold text-foreground">Give the Agent a goal</h2>
+            <p className="m-0 mt-0.5 text-[12px] text-muted-foreground">Describe the outcome. It stays inside the registered tool set.</p>
+          </div>
+        </div>
+        <form className="grid gap-4" onSubmit={submit}>
+          <label className={cwFieldLabelClass}>Goal<textarea className={cwTextareaClass} dir="auto" rows={7} minLength={3} maxLength={4000} required value={goal} onChange={event => setGoal(event.target.value)} placeholder="For example, draft a project update and suggest an email to recipient@example.org with the exact subject and message…" /></label>
+          {documents.length > 0 && <fieldset className={cwFieldsetClass}><legend className="px-1 font-semibold text-foreground">Owned source files (optional)</legend>{documents.slice(0, 20).map(document => <label className="flex items-center gap-2 font-normal text-foreground" key={document.id}><input type="checkbox" checked={selectedDocs.includes(document.id)} disabled={!selectedDocs.includes(document.id) && selectedDocs.length >= 5} onChange={event => setSelectedDocs(previous => event.target.checked ? [...previous, document.id] : previous.filter(id => id !== document.id))} /><span>{document.filename}</span></label>)}</fieldset>}
+          {memoryFacts.length > 0 && <fieldset className={cwFieldsetClass}><legend className="px-1 font-semibold text-foreground">Explicit memory namespaces (optional)</legend>{Array.from(new Set(memoryFacts.map(item => item.namespace))).map(namespace => <label className="flex items-center gap-2 font-normal text-foreground" key={namespace}><input type="checkbox" checked={selectedMemoryNamespaces.includes(namespace)} onChange={event => setSelectedMemoryNamespaces(previous => event.target.checked ? [...previous, namespace] : previous.filter(item => item !== namespace))} /><span>{namespace}</span></label>)}</fieldset>}
           <AgentReadGrants connections={connections} readGrants={readGrants} selectedReadGrants={selectedReadGrants}
             selectGrant={(id, checked) => setSelectedReadGrants(previous => checked ? [...previous, id] : previous.filter(value => value !== id))}
             busy={busy} authorizeRead={authorizeRead} syncRead={syncRead} enableReadUpdates={enableReadUpdates} revokeRead={revokeRead} />
-          <label>Output language<input value={language} onChange={event => setLanguage(event.target.value)} pattern="(auto|[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*)" maxLength={35} required /></label>
-          <button className="cw-primary" disabled={!enabled || Boolean(busy) || goal.trim().length < 3}>{busy === "create" ? "Starting Agent…" : "Start bounded Agent run"}<span aria-hidden="true">↗</span></button>
-          <p className="cw-fineprint">Starting a run does not approve or execute an external action.</p>
+          <label className={cwFieldLabelClass}>Output language<input className={cwInputClass} value={language} onChange={event => setLanguage(event.target.value)} pattern="(auto|[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*)" maxLength={35} required /></label>
+          <button className={cwPrimaryBtnClass} disabled={!enabled || Boolean(busy) || goal.trim().length < 3}>{busy === "create" ? "Starting Agent…" : "Start bounded Agent run"}<span aria-hidden="true">↗</span></button>
+          <p className={cwFineprintClass}>Starting a run does not approve or execute an external action.</p>
         </form>
       </section>
-      <div className="cw-output-column">
-        {run ? <section className="cw-agent-run" aria-label="Agent run details">
-          <div className="cw-history-title"><div><span className="cw-eyebrow">02 · Run</span><h2 dir="auto">{run.goal}</h2></div><button className="cw-text-button" disabled={Boolean(busy)} onClick={() => void refreshRun()}>Refresh</button></div>
-          <p role="status"><span className={`cw-status cw-status-${run.state}`}>{runStateLabel(run)}</span> {run.message}</p>
-          <div className="cw-agent-meta"><span>Runtime: v{run.runtime_version || "legacy"}</span><span>Planner: {run.planner_mode ?? "pending"}</span><span>Calls: {run.planner_calls}</span><span>Reserved tokens: {run.planner_tokens}</span><span>Actual tokens: {run.planner_actual_tokens}</span>{run.planner_cost_microusd > 0 && <span>Planner cost: {(run.planner_cost_microusd / 1_000_000).toFixed(4)} USD</span>}</div>
-          {context?.enabled && <details className="cw-agent-decisions"><summary>Authorized context ({context.items.length})</summary>{context.items.length > 0 ? <ul>{context.items.map(item => <li key={item.source_id}><strong>{item.label}</strong><small> {item.source_id} · {item.provenance.version_id ? `version ${item.provenance.version_id.slice(0, 8)}…` : `${item.provenance.provider ?? "connected"} · synchronized snapshot`}</small></li>)}</ul> : <p>No active document context was retrieved.</p>}{context.invalidated.length > 0 && <p>{context.invalidated.length} attached source{context.invalidated.length === 1 ? "" : "s"} invalidated by deletion or source state.</p>}</details>}
-          {memoryProposals.filter(item => item.run_id === run.id && item.state === "proposed").length > 0 && <section className="cw-proposals" aria-label="Memory proposals"><div><span className="cw-eyebrow">Memory review</span><h3>Nothing is remembered until you accept it.</h3><p>These proposals are inert context suggestions. They do not grant permission or approve actions.</p></div>{memoryProposals.filter(item => item.run_id === run.id && item.state === "proposed").map(proposal => <article className="cw-proposal-card" key={proposal.id}><div className="cw-proposal-heading"><div><strong>{proposal.namespace}.{proposal.key}</strong><small>Proposed memory · {proposal.source_refs.map(item => item.source_id).join(", ")}</small></div></div><p dir="auto">{proposal.value}</p><div className="cw-proposal-controls"><button className="cw-primary" type="button" disabled={Boolean(busy)} onClick={() => void perform("memory-accept:" + proposal.id, async () => { const result = await client.acceptMemoryProposal(proposal.id); setMemoryProposals(previous => previous.map(item => item.id === proposal.id ? result.proposal : item)); if (result.fact) setMemoryFacts(previous => [result.fact!, ...previous.filter(item => item.id !== result.fact!.id)]); })}>Accept memory</button><button className="cw-text-button" type="button" disabled={Boolean(busy)} onClick={() => void perform("memory-reject:" + proposal.id, async () => { const rejected = await client.rejectMemoryProposal(proposal.id); setMemoryProposals(previous => previous.map(item => item.id === proposal.id ? rejected : item)); })}>Reject</button></div></article>)}</section>}
-          {run.decisions.length > 0 && <details className="cw-agent-decisions"><summary>Planner decisions ({run.decisions.length})</summary><ol>{run.decisions.map(item => <li key={item.sequence}><strong>{item.decision}</strong><small> call {item.planner_call} · {item.observation_count} verified observation{item.observation_count === 1 ? "" : "s"} · prompt {item.prompt_sha256.slice(0, 10)}…</small></li>)}</ol></details>}
-          {run.steps.length > 0 && <ol className="cw-agent-steps">{run.steps.map(step => <li key={step.id}><span>{step.ordinal}</span><div><strong>{step.tool ?? "Planning"}</strong><small>{step.state}{step.depends_on.length ? ` · after ${step.depends_on.join(", ")}` : ""}</small></div></li>)}</ol>}
+      <div className="cw-output-column grid min-w-0 gap-4">
+        {run ? <section className={`${cwAgentRunClass} grid gap-3.5`} aria-label="Agent run details">
+          <div className="cw-history-title flex items-start justify-between gap-3"><div><span className={cwEyebrowClass}>02 · Run</span><h2 className="m-0 mt-1 text-[16px] font-semibold text-foreground" dir="auto">{run.goal}</h2></div><button className={cwTextBtnClass} disabled={Boolean(busy)} onClick={() => void refreshRun()}>Refresh</button></div>
+          <p className="m-0 flex flex-wrap items-center gap-2 text-[13px] text-foreground" role="status"><span className={cwStatusClass(run.state)}>{runStateLabel(run)}</span> {run.message}</p>
+          <div className="cw-agent-meta flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px] text-muted-foreground"><span>Runtime: v{run.runtime_version || "legacy"}</span><span>Planner: {run.planner_mode ?? "pending"}</span><span>Calls: {run.planner_calls}</span><span>Reserved tokens: {run.planner_tokens}</span><span>Actual tokens: {run.planner_actual_tokens}</span>{run.planner_cost_microusd > 0 && <span>Planner cost: {(run.planner_cost_microusd / 1_000_000).toFixed(4)} USD</span>}</div>
+          {context?.enabled && <details className="cw-agent-decisions rounded-[10px] border border-border bg-surface-raised p-3 text-[12px]"><summary className="cursor-pointer font-semibold text-foreground">Authorized context ({context.items.length})</summary>{context.items.length > 0 ? <ul className="m-0 mt-2.5 grid list-none gap-2 p-0">{context.items.map(item => <li className="grid gap-0.5" key={item.source_id}><strong>{item.label}</strong><small className="text-muted-foreground"> {item.source_id} · {item.provenance.version_id ? `version ${item.provenance.version_id.slice(0, 8)}…` : `${item.provenance.provider ?? "connected"} · synchronized snapshot`}</small></li>)}</ul> : <p className="m-0 mt-2 text-muted-foreground">No active document context was retrieved.</p>}{context.invalidated.length > 0 && <p className="m-0 mt-2 text-muted-foreground">{context.invalidated.length} attached source{context.invalidated.length === 1 ? "" : "s"} invalidated by deletion or source state.</p>}</details>}
+          {memoryProposals.filter(item => item.run_id === run.id && item.state === "proposed").length > 0 && <section className="cw-proposals grid gap-3" aria-label="Memory proposals"><div><span className={cwEyebrowClass}>Memory review</span><h3 className="m-0 mt-1 text-[14px] font-semibold text-foreground">Nothing is remembered until you accept it.</h3><p className="m-0 mt-1 text-[12px] text-muted-foreground">These proposals are inert context suggestions. They do not grant permission or approve actions.</p></div>{memoryProposals.filter(item => item.run_id === run.id && item.state === "proposed").map(proposal => <article className="cw-proposal-card grid gap-2.5 rounded-xl border border-border bg-surface-raised p-4" key={proposal.id}><div className="cw-proposal-heading flex items-start justify-between gap-3"><div><strong className="block text-[13px] text-foreground">{proposal.namespace}.{proposal.key}</strong><small className="text-[11px] text-muted-foreground">Proposed memory · {proposal.source_refs.map(item => item.source_id).join(", ")}</small></div></div><p className="m-0 text-[13px] leading-relaxed text-foreground" dir="auto">{proposal.value}</p><div className="cw-proposal-controls flex flex-wrap items-center gap-2.5"><button className={cwPrimaryCompactClass} type="button" disabled={Boolean(busy)} onClick={() => void perform("memory-accept:" + proposal.id, async () => { const result = await client.acceptMemoryProposal(proposal.id); setMemoryProposals(previous => previous.map(item => item.id === proposal.id ? result.proposal : item)); if (result.fact) setMemoryFacts(previous => [result.fact!, ...previous.filter(item => item.id !== result.fact!.id)]); })}>Accept memory</button><button className={cwTextBtnClass} type="button" disabled={Boolean(busy)} onClick={() => void perform("memory-reject:" + proposal.id, async () => { const rejected = await client.rejectMemoryProposal(proposal.id); setMemoryProposals(previous => previous.map(item => item.id === proposal.id ? rejected : item)); })}>Reject</button></div></article>)}</section>}
+          {run.decisions.length > 0 && <details className="cw-agent-decisions rounded-[10px] border border-border bg-surface-raised p-3 text-[12px]"><summary className="cursor-pointer font-semibold text-foreground">Planner decisions ({run.decisions.length})</summary><ol className="m-0 mt-2.5 grid gap-2 pl-5">{run.decisions.map(item => <li key={item.sequence}><strong>{item.decision}</strong><small className="text-muted-foreground"> call {item.planner_call} · {item.observation_count} verified observation{item.observation_count === 1 ? "" : "s"} · prompt {item.prompt_sha256.slice(0, 10)}…</small></li>)}</ol></details>}
+          {run.steps.length > 0 && <ol className="cw-agent-steps m-0 grid list-none gap-2 p-0">{run.steps.map(step => <li className="flex items-start gap-2.5 rounded-lg border border-border bg-surface-raised px-3 py-2 text-[12px]" key={step.id}><span className="inline-flex size-5 shrink-0 items-center justify-center rounded-md bg-primary-soft font-mono text-[10px] font-bold text-primary">{step.ordinal}</span><div className="grid gap-0.5"><strong>{step.tool ?? "Planning"}</strong><small className="text-muted-foreground">{step.state}{step.depends_on.length ? ` · after ${step.depends_on.join(", ")}` : ""}</small></div></li>)}</ol>}
           <CodeProposalReview key={run.id} client={client} runId={run.id} />
           {run.action_proposals.length > 0 && <AgentActionProposals proposals={run.action_proposals} matchingConnections={matchingConnections}
             promote={promote} dismiss={dismiss} openActions={openActions} busy={busy}
             openPromotedAction={proposal => void perform("open:" + proposal.id, async () => reviewAction(await client.action(proposal.promoted_action_id!)))} />}
-          {!["completed", "failed", "cancelled"].includes(run.state) && <button className="cw-text-button cw-cancel" disabled={Boolean(busy)} onClick={() => void perform("cancel", async () => { const next = await client.cancelAgentRun(run.id); setRun(next); })}>Cancel Agent run</button>}
-        </section> : <section className="cw-empty"><span className="cw-empty-mark" aria-hidden="true">✦</span><span className="cw-eyebrow">Bounded by design</span><h2>Give the Agent a goal.</h2><p>It can plan registered tools and suggest inert actions, while provider identity, promotion, approval, and execution stay under your control.</p></section>}
-        {runs.length > 0 && <section className="cw-history"><div className="cw-history-title"><h2>Recent Agent runs</h2><button className="cw-text-button" onClick={() => setReload(value => value + 1)}>Refresh</button></div><ul>{runs.map(item => <li key={item.id}><button aria-pressed={run?.id === item.id} onClick={() => setRun(item)}><div><strong dir="auto">{item.goal}</strong><small>{item.planner_mode ?? "pending"} · {new Date(item.created_at).toLocaleString()}</small></div><span className={`cw-status cw-status-${item.state}`}>{runStateLabel(item)}</span></button></li>)}</ul></section>}
+          {!["completed", "failed", "cancelled"].includes(run.state) && <button className={`${cwTextBtnClass} cw-cancel text-destructive`} disabled={Boolean(busy)} onClick={() => void perform("cancel", async () => { const next = await client.cancelAgentRun(run.id); setRun(next); })}>Cancel Agent run</button>}
+        </section> : <section className={cwEmptyClass}><span className="cw-empty-mark mb-2 text-2xl text-primary" aria-hidden="true">✦</span><span className={cwEyebrowClass}>Bounded by design</span><h2 className="m-0 mt-2 text-[18px] font-semibold text-foreground">Give the Agent a goal.</h2><p className="m-0 mt-1.5 max-w-[46ch] text-[13px] leading-relaxed text-muted-foreground">It can plan registered tools and suggest inert actions, while provider identity, promotion, approval, and execution stay under your control.</p></section>}
+        {runs.length > 0 && <section className="cw-history grid gap-2.5"><div className="cw-history-title flex items-center justify-between gap-3"><h2 className="m-0 text-[14px] font-semibold text-foreground">Recent Agent runs</h2><button className={cwTextBtnClass} onClick={() => setReload(value => value + 1)}>Refresh</button></div><ul className={cwHistoryListClass}>{runs.map(item => <li className="border-b border-border last:border-b-0" key={item.id}><button className={cwHistoryItemBtnClass} aria-pressed={run?.id === item.id} onClick={() => setRun(item)}><div className="grid min-w-0 gap-0.5"><strong className="truncate text-[13px] text-foreground" dir="auto">{item.goal}</strong><small className="text-[11px] text-muted-foreground">{item.planner_mode ?? "pending"} · {new Date(item.created_at).toLocaleString()}</small></div><span className={cwStatusClass(item.state)}>{runStateLabel(item)}</span></button></li>)}</ul></section>}
       </div>
     </div>
   </section>;

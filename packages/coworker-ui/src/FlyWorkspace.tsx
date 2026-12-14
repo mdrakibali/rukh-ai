@@ -18,6 +18,7 @@ import { useFlyTaskConversation } from "./features/fly/useFlyTaskConversation";
 import { useFlySandbox } from "./features/fly/useFlySandbox";
 import { createFlySourcePersistence } from "./features/fly/flySourcePersistence";
 import { flyErrorMessage as errorMessage } from "./features/fly/flyErrorMessage";
+import { flyTopBtnClass } from "./uiClasses";
 
 export { normalizeStoredDraft } from "./features/fly/flyDraft";
 export { buildLineDiff } from "./features/fly/buildLineDiff";
@@ -232,37 +233,37 @@ export default function FlyWorkspace({ client, accountId }: { client: CoworkerCl
     file.saved && baseWorkspace.files.some(item => item.path === workspacePath(file) && item.sha256 === file.saved!.sha256)));
   const pristineStarter = files.length === 1 && files[0].id === DEFAULT_FILE.id && files[0].content === DEFAULT_FILE.content && !files[0].saved && !files[0].origin;
   const localCodeChanges = !localMatches && !pristineStarter;
-  if (draftOwner !== accountId) return <section aria-label="Fly code workspace"><p>Loading your workspace…</p></section>;
-  return <section className="rukh-fly-workspace" aria-label="Fly code workspace">
-    <header className="rukh-fly-v2-topbar">
-      <div className="rukh-fly-v2-brand">
-        <a href="/coworker" aria-label="Back to Rukh AI Coworker">rukh<sup>AI</sup></a>
-        <span>/</span><strong>Fly</strong>
-        <small>{projects.find(project => project.id === selectedProject)?.name ?? "Personal workspace"}</small>
+  if (draftOwner !== accountId) return <section className="p-4 text-[13px] text-muted-foreground" aria-label="Fly code workspace"><p className="m-0">Loading your workspace…</p></section>;
+  return <section className="rukh-fly-workspace flex min-h-screen w-full flex-col bg-background text-foreground" aria-label="Fly code workspace">
+    <header className="rukh-fly-v2-topbar flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5">
+      <div className="rukh-fly-v2-brand flex items-center gap-2 text-[13px]">
+        <a className="font-display text-[15px] font-bold tracking-tight text-foreground no-underline hover:text-primary" href="/coworker" aria-label="Back to Rukh AI Coworker">rukh<sup className="ml-0.5 text-[10px] text-primary">AI</sup></a>
+        <span className="text-muted-foreground">/</span><strong className="font-semibold text-foreground">Fly</strong>
+        <small className="text-[11px] text-muted-foreground">{projects.find(project => project.id === selectedProject)?.name ?? "Personal workspace"}</small>
       </div>
-      <div className="rukh-fly-v2-top-actions">
-        <span className="rukh-fly-v2-repo-badge" title={repositoryName ? "Connected GitHub repository · read-only source access" : "No GitHub repository connected"}>{repositoryName ? "GitHub · " + repositoryName : "Local workspace"}</span>
-        <span className={"rukh-fly-v2-runtime" + (runtimeEnabled ? " is-enabled" : "")} role="status">
-          <i />{runtimeLoading ? "Checking runtime" : runtimeEnabled ? "Python 3.11 ready" : "Runtime unavailable"}
+      <div className="rukh-fly-v2-top-actions flex flex-wrap items-center gap-2">
+        <span className="rukh-fly-v2-repo-badge inline-flex items-center rounded-md border border-border bg-surface-raised px-2 py-1 text-[11px] font-medium text-muted-foreground" title={repositoryName ? "Connected GitHub repository · read-only source access" : "No GitHub repository connected"}>{repositoryName ? "GitHub · " + repositoryName : "Local workspace"}</span>
+        <span className={`rukh-fly-v2-runtime inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium ${runtimeEnabled ? "is-enabled border-success-border bg-success-soft text-success" : "border-border bg-muted text-muted-foreground"}`} role="status">
+          <i className={`inline-block size-1.5 rounded-full ${runtimeEnabled ? "bg-success" : "bg-muted-foreground"}`} />{runtimeLoading ? "Checking runtime" : runtimeEnabled ? "Python 3.11 ready" : "Runtime unavailable"}
         </span>
-        <button type="button" onClick={createFile} disabled={Boolean(busy) || files.length >= MAX_FILES}>New file</button>
-        <button type="button" onClick={() => fileInput.current?.click()} disabled={Boolean(busy) || files.length >= MAX_FILES}>Upload</button>
-        <button type="button" onClick={saveFile} disabled={Boolean(busy) || !active}>{busy === "save" ? "Saving…" : "Save"}</button>
-        <button type="button" className="is-primary" onClick={() => void runPython()} disabled={Boolean(busy) || Boolean(runningExecutionId) || runtimeLoading || runtimeEnabled !== true || active?.language !== "python" || !active?.content.trim()}>{busy === "run" ? "Running…" : "Run Python 3.11"}</button>
-        <input ref={fileInput} className="rukh-fly-file-input" type="file" aria-label="Upload source file" accept=".py,.js,.jsx,.mjs,.cjs,.ts,.tsx,.html,.htm,.css,.scss,.json,.md,.markdown,.txt,.yaml,.yml,.toml,.xml,.sql,.sh,.bash,.go,.rs,.java,.kt,.dart,.swift,.c,.h,.cpp,.hpp,.cs,.php,.rb,.vue,.svelte,.astro,.graphql" onChange={event => void uploadFile(event)} />
+        <button className={flyTopBtnClass} type="button" onClick={createFile} disabled={Boolean(busy) || files.length >= MAX_FILES}>New file</button>
+        <button className={flyTopBtnClass} type="button" onClick={() => fileInput.current?.click()} disabled={Boolean(busy) || files.length >= MAX_FILES}>Upload</button>
+        <button className={flyTopBtnClass} type="button" onClick={saveFile} disabled={Boolean(busy) || !active}>{busy === "save" ? "Saving…" : "Save"}</button>
+        <button className={`is-primary inline-flex min-h-[32px] shrink-0 items-center justify-center rounded-lg border-0 bg-primary px-3 text-[11px] font-semibold text-primary-foreground cursor-pointer transition-colors hover:bg-primary-hover disabled:opacity-45 disabled:cursor-not-allowed`} type="button" onClick={() => void runPython()} disabled={Boolean(busy) || Boolean(runningExecutionId) || runtimeLoading || runtimeEnabled !== true || active?.language !== "python" || !active?.content.trim()}>{busy === "run" ? "Running…" : "Run Python 3.11"}</button>
+        <input ref={fileInput} className="rukh-fly-file-input hidden" type="file" aria-label="Upload source file" accept=".py,.js,.jsx,.mjs,.cjs,.ts,.tsx,.html,.htm,.css,.scss,.json,.md,.markdown,.txt,.yaml,.yml,.toml,.xml,.sql,.sh,.bash,.go,.rs,.java,.kt,.dart,.swift,.c,.h,.cpp,.hpp,.cs,.php,.rb,.vue,.svelte,.astro,.graphql" onChange={event => void uploadFile(event)} />
       </div>
     </header>
 
-    {(error || runtimeError || projectsError || storageWarning || notice || conversationError) && <div className="rukh-fly-v2-feedback">
-      {error && <p role="alert">{error}</p>}
-      {runtimeError && <p role="alert">Runtime status could not be verified: {runtimeError}</p>}
-      {projectsError && <p role="alert">Projects could not be loaded: {projectsError}</p>}
-      {storageWarning && <p role="alert">Save source files to Rukh Files before leaving; this tab cannot preserve local drafts.</p>}
-      {notice && <p role="status">{notice}</p>}
-      {conversationError && <p role="alert">{conversationError}</p>}
+    {(error || runtimeError || projectsError || storageWarning || notice || conversationError) && <div className="rukh-fly-v2-feedback grid gap-1.5 border-b border-border bg-surface-raised px-4 py-2 text-[12px]">
+      {error && <p className="m-0 text-destructive" role="alert">{error}</p>}
+      {runtimeError && <p className="m-0 text-destructive" role="alert">Runtime status could not be verified: {runtimeError}</p>}
+      {projectsError && <p className="m-0 text-destructive" role="alert">Projects could not be loaded: {projectsError}</p>}
+      {storageWarning && <p className="m-0 text-warning" role="alert">Save source files to Rukh Files before leaving; this tab cannot preserve local drafts.</p>}
+      {notice && <p className="m-0 text-primary" role="status">{notice}</p>}
+      {conversationError && <p className="m-0 text-destructive" role="alert">{conversationError}</p>}
     </div>}
 
-    <div className="rukh-fly-v2-layout">
+    <div className="rukh-fly-v2-layout grid min-h-0 flex-1 grid-cols-[235px_minmax(320px,.95fr)_minmax(360px,1.25fr)] grid-rows-[minmax(360px,1fr)_225px] bg-background max-[1180px]:grid-cols-[220px_minmax(0,1fr)] max-[1180px]:grid-rows-none max-[900px]:grid-cols-1">
       <FlyExplorer projects={projects} selectedProject={selectedProject} changeProject={changeProject}
         runtimeLabel={runtimeLabel} busy={busy} flyTasks={flyTasks} activeConversationId={activeConversationId}
         openTask={openTask} startNewTask={startNewTask} files={files} activeId={active?.id} createFile={createFile} removeFile={removeFile}
@@ -282,12 +283,12 @@ export default function FlyWorkspace({ client, accountId }: { client: CoworkerCl
         agentComposerRef={agentComposerRef} setAssistantPrompt={setAssistantPrompt} submitAssistant={submitAssistant}
         busy={busy} conversationError={conversationError} />
 
-      <section className="rukh-fly-v2-code" aria-label="Code editor and changes">
-        <header className="rukh-fly-v2-code-heading">
-          <div><span>WORKSPACE</span><h2>Code &amp; changes</h2></div>
-          <div className="rukh-fly-v2-tabs" role="tablist" aria-label="Code workspace views">
-            <button type="button" role="tab" aria-selected={workspacePanel === "editor"} className={workspacePanel === "editor" ? "is-active" : ""} onClick={() => setWorkspacePanel("editor")}>Editor</button>
-            <button type="button" role="tab" aria-selected={workspacePanel === "changes"} className={workspacePanel === "changes" ? "is-active" : ""} onClick={() => setWorkspacePanel("changes")}>Changes <span>{changedFiles.length}</span></button>
+      <section className="rukh-fly-v2-code flex min-h-[380px] min-w-0 flex-col overflow-hidden bg-code-bg text-code-text" aria-label="Code editor and changes">
+        <header className="rukh-fly-v2-code-heading flex items-center justify-between gap-3 border-b border-code-border bg-code-panel px-4 py-2.5">
+          <div className="grid gap-0.5"><span className="text-[9px] font-bold uppercase tracking-[0.14em] text-code-muted">WORKSPACE</span><h2 className="m-0 text-[13px] font-semibold text-code-text">Code &amp; changes</h2></div>
+          <div className="rukh-fly-v2-tabs inline-flex gap-1 rounded-lg border border-code-border bg-code-bg p-0.5" role="tablist" aria-label="Code workspace views">
+            <button type="button" role="tab" aria-selected={workspacePanel === "editor"} className={`rounded-md border-0 px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${workspacePanel === "editor" ? "is-active bg-code-surface text-code-text" : "bg-transparent text-code-muted hover:text-code-text"}`} onClick={() => setWorkspacePanel("editor")}>Editor</button>
+            <button type="button" role="tab" aria-selected={workspacePanel === "changes"} className={`inline-flex items-center gap-1.5 rounded-md border-0 px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${workspacePanel === "changes" ? "is-active bg-code-surface text-code-text" : "bg-transparent text-code-muted hover:text-code-text"}`} onClick={() => setWorkspacePanel("changes")}>Changes <span className="rounded bg-code-panel px-1.5 py-0.5 font-mono text-[10px] text-code-muted">{changedFiles.length}</span></button>
           </div>
         </header>
 

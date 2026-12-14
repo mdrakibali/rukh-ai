@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { CoworkerClient, type SourceDocument } from "@rukh/coworker-client";
 import NavigationIcon from "./WorkspaceNavigationIcon";
+import { cwDesignedPageClass, cwErrorClass, cwNoticeClass, cwPageHeadingClass, cwPrimaryCompactClass, cwTextBtnClass } from "./uiClasses";
 
 export default function FilesWorkspace({ client }: { client: CoworkerClient }) {
   const [files, setFiles] = useState<SourceDocument[]>([]);
@@ -32,13 +33,13 @@ export default function FilesWorkspace({ client }: { client: CoworkerClient }) {
     catch (error) { setError(error instanceof Error ? error.message : "File could not be deleted."); }
     finally { setBusy(false); }
   }
-  return <section className="rukh-designed-page" aria-label="Files">
-    <header className="rukh-page-heading"><div><h1>Your work, all together.</h1><p>Files you upload stay in your private workspace.</p></div><button className="cw-primary" disabled={busy} onClick={() => uploadRef.current?.click()}>{busy ? "Uploading…" : "+ Upload file"}</button></header>
-    <input ref={uploadRef} className="rukh-sr-only" type="file" aria-label="Upload workspace file" accept=".txt,.docx,.pdf,.csv,.xlsx,.pptx" onChange={event => { void upload(event); }} disabled={busy} />
-    {error && <p className="cw-error" role="alert">{error}<button className="cw-text-button" onClick={() => setRevision(value => value + 1)}>Retry</button></p>}
-    {notice && <p className="cw-notice" role="status">{notice}</p>}
-    <label className="rukh-page-search"><NavigationIcon name="search" /><input type="search" placeholder="Search files" aria-label="Search files" value={search} onChange={event => setSearch(event.target.value)} /></label>
-    {loading ? <p role="status">Loading files…</p> : files.length === 0 ? <p className="rukh-page-empty">Upload a file to keep your source material close to your work.</p> : <ul className="rukh-file-list">{files.filter(item => item.filename.toLocaleLowerCase().includes(search.toLocaleLowerCase())).map(item => <li key={item.id}><NavigationIcon name="file-text" /><div><strong>{item.filename}</strong><small>{Math.ceil(item.byte_size / 1024)} KB · {item.state}</small></div><button className="cw-text-button" disabled={busy} onClick={() => { void remove(item); }}>Delete</button></li>)}</ul>}
-    <p className="rukh-panel-footnote">Choose files explicitly in a conversation. Uploading does not start Agent work.</p>
+  return <section className={cwDesignedPageClass} aria-label="Files">
+    <header className={cwPageHeadingClass}><div><h1 className="m-0 mb-3 text-[28px] font-semibold tracking-[-0.5px] max-[900px]:text-[25px]">Your work, all together.</h1><p className="m-0 max-w-[630px] whitespace-pre-wrap text-[14px] leading-[1.7] text-muted-foreground">Files you upload stay in your private workspace.</p></div><button className={cwPrimaryCompactClass} disabled={busy} onClick={() => uploadRef.current?.click()}>{busy ? "Uploading…" : "+ Upload file"}</button></header>
+    <input ref={uploadRef} className="sr-only" type="file" aria-label="Upload workspace file" accept=".txt,.docx,.pdf,.csv,.xlsx,.pptx" onChange={event => { void upload(event); }} disabled={busy} />
+    {error && <p className={cwErrorClass} role="alert">{error}<button className={cwTextBtnClass} onClick={() => setRevision(value => value + 1)}>Retry</button></p>}
+    {notice && <p className={cwNoticeClass} role="status">{notice}</p>}
+    <label className="mb-6 flex max-w-[360px] items-center gap-3 rounded-[10px] border border-border bg-card px-3.5 py-2.5 [&_svg]:size-[18px] [&_svg]:text-muted-foreground"><NavigationIcon name="search" /><input className="w-full min-w-0 border-0 bg-transparent p-0 text-[14px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none max-[900px]:text-[16px]" type="search" placeholder="Search files" aria-label="Search files" value={search} onChange={event => setSearch(event.target.value)} /></label>
+    {loading ? <p role="status">Loading files…</p> : files.length === 0 ? <p className="text-[13px] leading-[1.7] text-muted-foreground">Upload a file to keep your source material close to your work.</p> : <ul className="my-5 list-none p-0">{files.filter(item => item.filename.toLocaleLowerCase().includes(search.toLocaleLowerCase())).map(item => <li className="flex items-center gap-3.5 border-b border-border px-2 py-[18px] text-[14px] [&_svg]:size-[22px] [&_svg]:shrink-0 [&_svg]:text-primary" key={item.id}><NavigationIcon name="file-text" /><div><strong className="break-words">{item.filename}</strong><small className="mt-[5px] block text-[11px] text-muted-foreground">{Math.ceil(item.byte_size / 1024)} KB · {item.state}</small></div><button className={`${cwTextBtnClass} ml-auto shrink-0`} disabled={busy} onClick={() => { void remove(item); }}>Delete</button></li>)}</ul>}
+    <p className="mt-3.5 mb-0 text-[10px] leading-[1.65] text-muted-foreground">Choose files explicitly in a conversation. Uploading does not start Agent work.</p>
   </section>;
 }

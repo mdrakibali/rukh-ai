@@ -5,6 +5,7 @@ import { RukhCompanionMark } from "@rukh/design-system";
 import CoworkerEntry from "./CoworkerEntry";
 import CoworkerWorkspace from "./CoworkerWorkspace";
 import { CoworkerClient } from "@rukh/coworker-client";
+import { cwErrorClass, cwFieldLabelClass, cwInputClass, cwNoticeClass, cwPrimaryBtnClass } from "./uiClasses";
 
 const ENTRY_DRAFT_STORAGE_KEY = "rukh-coworker-entry-draft:v1";
 
@@ -212,69 +213,69 @@ export default function CoworkerGate({ authClientFactory = getRukhAuthClient }: 
 
   if (authOpen && auth) {
     return (
-      <main className="rukh-login-page" aria-label="Rukh AI sign in">
-        <aside className="rukh-login-story">
-          <div className="rukh-login-brand"><RukhCompanionMark /><strong>rukh AI</strong></div>
-          <div className="rukh-login-story-copy">
-            <h1>A little less busy.<br />A lot more possible.</h1>
-            <p>Your ideas, your projects, your AI coworker. One calm place to move things forward.</p>
-            <section>
-              <h2>One conversation. Real progress.</h2>
-              <p>Start with a message. Rukh helps you plan, create, and follow through — with you in control.</p>
+      <main className="rukh-login-page grid min-h-dvh w-full grid-cols-[minmax(0,704px)_minmax(0,1fr)] bg-background font-sans text-foreground max-[760px]:grid-cols-1" aria-label="Rukh AI sign in">
+        <aside className="flex min-h-dvh min-w-0 flex-col bg-brand-surface px-[clamp(32px,5vw,72px)] pb-12 pt-10 text-brand-surface-foreground max-[760px]:hidden">
+          <div className="flex min-h-[42px] items-center gap-[13px]"><span className="inline-flex size-[42px] shrink-0 [&_.rukh-companion-mark]:size-full"><RukhCompanionMark /></span><strong className="text-[25px] font-semibold tracking-[-0.04em] text-brand-surface-foreground">rukh AI</strong></div>
+          <div className="mx-auto mt-[clamp(92px,15vh,150px)] w-full max-w-[546px] max-[760px]:mt-12 [@media(max-height:680px)]:mt-[54px]">
+            <h1 className="m-0 text-[clamp(38px,3.35vw,48px)] font-semibold leading-[1.18] tracking-[-0.055em] text-brand-surface-foreground">A little less busy.<br />A lot more possible.</h1>
+            <p className="mt-5 max-w-[510px] text-[18px] leading-[1.65] text-brand-surface-muted">Your ideas, your projects, your AI coworker. One calm place to move things forward.</p>
+            <section className="mt-[clamp(48px,10vh,98px)] rounded-[20px] bg-brand-surface-elevated p-7">
+              <h2 className="m-0 text-[19px] font-semibold text-brand-surface-foreground">One conversation. Real progress.</h2>
+              <p className="mt-[13px] mb-0 text-[15px] leading-[1.7] text-brand-surface-muted">Start with a message. Rukh helps you plan, create, and follow through — with you in control.</p>
             </section>
           </div>
-          <p className="rukh-login-story-footer">Designed around the way you work.</p>
+          <p className="mt-auto mb-0 text-[12px] text-brand-surface-muted">Designed around the way you work.</p>
         </aside>
-        <section className="rukh-login-form-panel">
-          {mode !== "recovery" && <button type="button" className="rukh-login-back" onClick={closeAuth}>← Back to {flyIntent ? "Fly" : projectsIntent ? "Projects" : "Coworker"}</button>}
-          <div className="rukh-login-form-content">
-            <h2 id="rukh-login-title">
+        <section className="relative grid min-h-dvh min-w-0 place-items-center bg-background px-12 pb-12 pt-[72px] max-[760px]:items-start max-[760px]:px-6 max-[760px]:pb-9 max-[760px]:pt-[116px]">
+          {mode !== "recovery" && <button type="button" className="rukh-login-back absolute left-8 top-[26px] min-h-9 rounded-lg border-0 bg-transparent px-2.5 py-[7px] text-[12px] text-muted-foreground cursor-pointer hover:bg-primary-soft hover:text-primary max-[760px]:left-4 max-[760px]:top-5" onClick={closeAuth}>← Back to {flyIntent ? "Fly" : projectsIntent ? "Projects" : "Coworker"}</button>}
+          <div className="w-full max-w-[370px] max-[760px]:mx-auto">
+            <h2 id="rukh-login-title" className="m-0 mb-2 text-[30px] font-semibold leading-[1.2] tracking-[-0.045em] text-foreground max-[760px]:text-[28px]">
               {mode === "signup" ? "Create your account" : mode === "reset" ? "Reset your password" : mode === "recovery" ? "Choose a new password" : "Welcome back"}
             </h2>
-            <p id="rukh-login-description">
+            <p id="rukh-login-description" className="m-0 mb-[26px] text-[14px] leading-[1.65] text-muted-foreground">
               {mode === "signup" ? (flyIntent ? "Create an account to open Fly." : projectsIntent ? "Create an account to open Projects." : "Create an account to open your personal AI workspace.") : mode === "reset" ? "Enter your email and we will send you a password reset link." : mode === "recovery" ? "Choose a new password for your Rukh account." : (flyIntent ? "Sign in to open Fly." : projectsIntent ? "Sign in to open Projects." : "Sign in to your AI coworker.")}
             </p>
             {mode === "signin" && (
               <>
-                <button type="button" className="rukh-login-google" disabled={busy} onClick={() => void signInWithGoogle()}>
-                  <svg className="rukh-google-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.7-.4-4H24v7.5h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.9 6.1-14.7Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.6 16 44 24 44Z"/><path fill="#FBBC05" d="M12.6 27.8a12 12 0 0 1 0-7.6V15H5.8a20 20 0 0 0 0 18l6.8-5.2Z"/><path fill="#EA4335" d="M24 11.8c3 0 5.6 1 7.7 3l5.8-5.8C34 5.7 29.5 4 24 4 16 4 9.2 8.4 5.8 15l6.8 5.2c1.6-4.8 6.1-8.4 11.4-8.4Z"/></svg> Continue with Google
+                <button type="button" className="rukh-login-google flex min-h-[42px] w-full items-center justify-center gap-3 rounded-[10px] border border-border bg-card text-[13px] font-semibold text-foreground cursor-pointer hover:border-border-strong hover:bg-surface-raised disabled:cursor-wait disabled:opacity-55" disabled={busy} onClick={() => void signInWithGoogle()}>
+                  <svg className="size-[18px] shrink-0" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.7-.4-4H24v7.5h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.9 6.1-14.7Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.6 16 44 24 44Z"/><path fill="#FBBC05" d="M12.6 27.8a12 12 0 0 1 0-7.6V15H5.8a20 20 0 0 0 0 18l6.8-5.2Z"/><path fill="#EA4335" d="M24 11.8c3 0 5.6 1 7.7 3l5.8-5.8C34 5.7 29.5 4 24 4 16 4 9.2 8.4 5.8 15l6.8 5.2c1.6-4.8 6.1-8.4 11.4-8.4Z"/></svg> Continue with Google
                 </button>
-                <div className="rukh-login-divider"><span>or use email</span></div>
+                <div className="my-[18px] mb-6 flex items-center gap-3.5 text-[12px] text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"><span>or use email</span></div>
               </>
             )}
-            <form aria-label="Account access" aria-describedby="rukh-login-description" onSubmit={submit}>
+            <form className="grid gap-[17px]" aria-label="Account access" aria-describedby="rukh-login-description" onSubmit={submit}>
               {mode !== "recovery" && (
-                <label htmlFor="rukh-login-email">Email address
-                  <input id="rukh-login-email" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} autoFocus />
+                <label className={cwFieldLabelClass} htmlFor="rukh-login-email">Email address
+                  <input id="rukh-login-email" className={`${cwInputClass} min-h-[48px] rounded-[10px] border-border bg-card text-[14px]`} type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} autoFocus />
                 </label>
               )}
               {mode !== "reset" && (
-                <div className="rukh-login-password-group">
-                  <label htmlFor="rukh-login-password">Password</label>
-                  <span className="rukh-login-password-field">
-                    <input id="rukh-login-password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signin" ? "Enter your password" : "Choose a password"} minLength={mode === "signin" ? 1 : 12} required maxLength={128} value={password} onChange={event => setPassword(event.target.value)} />
-                    <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)}>{showPassword ? "Hide" : "Show"}</button>
+                <div className="grid gap-2">
+                  <label className={cwFieldLabelClass} htmlFor="rukh-login-password">Password</label>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <input id="rukh-login-password" className={`${cwInputClass} min-h-[48px] flex-1 rounded-[10px] border-border bg-card text-[14px]`} type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signin" ? "Enter your password" : "Choose a password"} minLength={mode === "signin" ? 1 : 12} required maxLength={128} value={password} onChange={event => setPassword(event.target.value)} />
+                    <button type="button" className="min-h-[42px] min-w-[44px] shrink-0 border-0 bg-transparent px-2 py-1.5 text-[11px] text-muted-foreground cursor-pointer hover:text-foreground" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(value => !value)}>{showPassword ? "Hide" : "Show"}</button>
                   </span>
-                  {mode !== "signin" && <small>Use at least 12 characters.</small>}
+                  {mode !== "signin" && <small className="text-[11px] text-muted-foreground">Use at least 12 characters.</small>}
                 </div>
               )}
-              <button className="cw-primary rukh-login-submit" aria-label={mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : mode === "reset" ? "Send reset link" : "Save password"} disabled={busy} type="submit">
+              <button className={`${cwPrimaryBtnClass} mt-[5px] min-h-[48px] justify-center font-bold`} aria-label={mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : mode === "reset" ? "Send reset link" : "Save password"} disabled={busy} type="submit">
                 {busy ? "Please wait…" : mode === "signup" ? "Create account" : mode === "reset" ? "Send reset link" : mode === "recovery" ? "Save password" : "Sign in →"}
               </button>
             </form>
-            {error && <p className="cw-error" role="alert">{error}</p>}
-            {notice && <p className="cw-notice" role="status">{notice}</p>}
+            {error && <p className={`${cwErrorClass} mt-3.5`} role="alert">{error}</p>}
+            {notice && <p className={`${cwNoticeClass} mt-3.5`} role="status">{notice}</p>}
             {mode !== "recovery" && (
-              <div className="rukh-login-links">
-                <button type="button" onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); setNotice(""); }}>
+              <div className="mt-[22px] grid gap-[13px]">
+                <button type="button" className="w-fit border-0 bg-transparent p-0 text-left text-[12px] text-primary cursor-pointer hover:underline" onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); setNotice(""); }}>
                   {mode === "signup" ? "Already have an account? Sign in" : "New here? Create an account"}
                 </button>
-                <button type="button" onClick={() => { setMode(mode === "reset" ? "signin" : "reset"); setError(""); setNotice(""); }}>
+                <button type="button" className="w-fit border-0 bg-transparent p-0 text-left text-[12px] text-primary cursor-pointer hover:underline" onClick={() => { setMode(mode === "reset" ? "signin" : "reset"); setError(""); setNotice(""); }}>
                   {mode === "reset" ? "Back to sign in" : "Forgot password?"}
                 </button>
               </div>
             )}
-            <p className="rukh-login-legal">By continuing, you agree to our Terms and Privacy Policy.</p>
+            <p className="mt-[38px] text-[11px] leading-[1.65] text-muted-foreground max-[760px]:mt-[30px]">By continuing, you agree to our Terms and Privacy Policy.</p>
           </div>
         </section>
       </main>

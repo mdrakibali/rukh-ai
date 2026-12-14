@@ -1,3 +1,5 @@
+import { cwFieldLabelClass, cwInputClass } from "./uiClasses";
+
 export const outputLanguages = [
   ["auto", "Same as source"], ["en", "English"], ["bn", "বাংলা · Bangla"], ["hi", "हिन्दी · Hindi"],
   ["ar", "العربية · Arabic"], ["es", "Español · Spanish"], ["fr", "Français · French"], ["de", "Deutsch · German"],
@@ -26,11 +28,11 @@ type Props = {
 
 export default function OutputLanguagePicker({ choice, customTag, onChoice, onCustomTag, disabled }: Props) {
   return <>
-    <label>Output language<select value={choice} disabled={disabled} onChange={event => onChoice(event.target.value)}>
+    <label className={cwFieldLabelClass}>Output language<select className={cwInputClass} value={choice} disabled={disabled} onChange={event => onChoice(event.target.value)}>
       {outputLanguages.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
       <option value="custom">Another language</option>
     </select></label>
-    {choice === "custom" && <label>Language code<input value={customTag} disabled={disabled}
+    {choice === "custom" && <label className={cwFieldLabelClass}>Language code<input className={cwInputClass} value={customTag} disabled={disabled}
       onChange={event => onCustomTag(event.target.value)} placeholder="For example, en-GB or si"
       pattern={customLanguagePattern} maxLength={35} required /></label>}
   </>;

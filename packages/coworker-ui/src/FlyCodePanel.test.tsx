@@ -567,7 +567,7 @@ test("Fly retains each uncertain admission key across case A to B to A", async (
 for (const state of ["prepared", "running", "cancelled", "expired"] as const) {
   test(`Fly labels a ${state} stdio run from safe server metadata without a result body`, async () => {
     await mounted(async tree => {
-      const row = tree.root.findAllByType("article").find(item => item.props.className === "rukh-fly-code-test-result");
+      const row = tree.root.findAllByType("article").find(item => String(item.props.className ?? "").split(/\s+/).includes("rukh-fly-code-test-result"));
       assert.ok(row);
       assert.equal(row.findByType("header").findByType("span").children.join(""), "python_stdio_v1");
       assert.ok(!text(tree).includes('"Passed"'));
@@ -760,7 +760,7 @@ test("Fly refuses a pass when the result differs from its admitted profile or ca
 
 test("Fly does not guess a profile for explicitly unknown scrubbed history", async () => {
   await mounted(async tree => {
-    const row = tree.root.findAllByType("article").find(item => item.props.className === "rukh-fly-code-test-result");
+    const row = tree.root.findAllByType("article").find(item => String(item.props.className ?? "").split(/\s+/).includes("rukh-fly-code-test-result"));
     assert.ok(row);
     assert.equal(row.findByType("header").findByType("span").children.join(""), "Unavailable profile");
     assert.ok(!text(tree).includes('"Passed"'));

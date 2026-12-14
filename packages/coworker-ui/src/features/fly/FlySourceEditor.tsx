@@ -1,5 +1,6 @@
 import { useMemo, useRef, type KeyboardEvent } from "react";
 import { MAX_FILE_BYTES, languageOptions, safeFilename, type FlyFile, type FlyLanguage } from "./flyDraft";
+import { flyCodeBtnClass } from "../../uiClasses";
 
 const pythonKeywords = new Set("and as assert async await break class continue def del elif else except False finally for from global if import in is lambda nonlocal not or pass raise return True try while with yield None".split(" "));
 const scriptKeywords = new Set("async await break case catch class const continue default delete do else export extends false finally for from function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while".split(" "));
@@ -80,13 +81,13 @@ export function FlySourceEditor({ active, previewOpen, togglePreview, busy, onCo
   }
 
   return <>
-    <div className="rukh-fly-v2-editor-header">
-      <div className="rukh-fly-v2-file-tab"><span />{active?.name ?? "No file"}<small>{active?.saved?.sha256 ? "Saved snapshot" : "Local draft"}</small></div>
-      <label>Language<select aria-label="Language" value={active?.language ?? "text"} onChange={event => onLanguageChange(event.target.value as FlyLanguage)} disabled={Boolean(busy)}>
+    <div className="rukh-fly-v2-editor-header flex flex-wrap items-center gap-2.5 border-b border-code-border bg-code-panel px-4 py-2 text-[12px] text-code-text">
+      <div className="rukh-fly-v2-file-tab mr-auto flex items-center gap-2 font-mono text-[12px] font-semibold text-code-text"><span className="size-2 rounded-full bg-code-accent" />{active?.name ?? "No file"}<small className="font-sans text-[11px] font-normal text-code-muted">{active?.saved?.sha256 ? "Saved snapshot" : "Local draft"}</small></div>
+      <label className="flex items-center gap-1.5 text-[11px] text-code-muted">Language<select className="rounded-md border border-code-border bg-code-bg px-2 py-1 text-[11px] text-code-text" aria-label="Language" value={active?.language ?? "text"} onChange={event => onLanguageChange(event.target.value as FlyLanguage)} disabled={Boolean(busy)}>
         {languageOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select></label>
-      <button type="button" onClick={downloadFile} disabled={!active}>Download</button>
-      {active?.language === "html" && <button type="button" onClick={togglePreview}>{previewOpen ? "Hide preview" : "Preview"}</button>}
+      <button className={flyCodeBtnClass} type="button" onClick={downloadFile} disabled={!active}>Download</button>
+      {active?.language === "html" && <button className={flyCodeBtnClass} type="button" onClick={togglePreview}>{previewOpen ? "Hide preview" : "Preview"}</button>}
     </div>
     <div className="rukh-fly-code-shell rukh-fly-v2-code-shell">
       <pre ref={lineGutter} className="rukh-fly-line-numbers" aria-hidden="true">{lineNumbers}</pre>
@@ -101,8 +102,8 @@ export function FlySourceEditor({ active, previewOpen, togglePreview, busy, onCo
         }} />
       </div>
     </div>
-    {previewOpen && active?.language === "html" && <section className="rukh-fly-preview" aria-label="HTML preview">
-      <header><strong>Isolated HTML preview</strong><span>Scripts, remote assets and form submission are disabled.</span></header>
+    {previewOpen && active?.language === "html" && <section className="rukh-fly-preview grid gap-2 border-t border-code-border bg-card p-3 text-foreground [&_iframe]:block [&_iframe]:h-[240px] [&_iframe]:w-full [&_iframe]:rounded-lg [&_iframe]:border [&_iframe]:border-border [&_iframe]:bg-white" aria-label="HTML preview">
+      <header className="flex items-center justify-between gap-2 text-[12px]"><strong>Isolated HTML preview</strong><span className="text-[11px] text-muted-foreground">Scripts, remote assets and form submission are disabled.</span></header>
       <iframe title="Fly HTML preview" sandbox="" referrerPolicy="no-referrer" srcDoc={previewDocument} />
     </section>}
   </>;

@@ -9,7 +9,7 @@ import type {
 } from "@rukh/coworker-client";
 import { clearCallbackParameters, safeGitHubRedirect } from "./features/fly/githubCallback";
 import { FlyRepositoryFiles, MAX_IMPORT_FILES } from "./features/fly/FlyRepositoryFiles";
-import "./fly-repository-panel.css";
+import { cwErrorClass, cwFieldLabelClass, cwInputClass, cwNoticeClass, flyTopBtnClass } from "./uiClasses";
 
 type Props = {
   client: CoworkerClient;
@@ -305,73 +305,75 @@ export default function FlyRepositoryPanel({
     }
   }
 
-  return <section className="rukh-fly-github" aria-label="GitHub repository">
-    <div className="rukh-fly-github-heading">
-      <div><span>REPOSITORY</span><strong>GitHub</strong></div>
-      {binding && <span className="rukh-fly-github-connected">Connected</span>}
+  return <section className="rukh-fly-github grid gap-2.5 rounded-xl border border-border bg-card p-3" aria-label="GitHub repository">
+    <div className="rukh-fly-github-heading flex items-center justify-between gap-2">
+      <div><span className="block text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">REPOSITORY</span><strong className="text-[12px] text-foreground">GitHub</strong></div>
+      {binding && <span className="rukh-fly-github-connected rounded bg-success-soft px-2 py-0.5 text-[10px] font-semibold text-success">Connected</span>}
     </div>
-    {enabled === null && <p className="rukh-fly-github-muted" role="status">Checking GitHub integration…</p>}
-    {enabled === false && <p className="rukh-fly-github-muted">GitHub App integration is not configured in this deployment. Fly's local editor remains available.</p>}
-    {enabled === true && !projectId && <p className="rukh-fly-github-muted">Select or create a Fly project before connecting a repository.</p>}
+    {enabled === null && <p className="rukh-fly-github-muted m-0 text-[11px] leading-relaxed text-muted-foreground" role="status">Checking GitHub integration…</p>}
+    {enabled === false && <p className="rukh-fly-github-muted m-0 text-[11px] leading-relaxed text-muted-foreground">GitHub App integration is not configured in this deployment. Fly's local editor remains available.</p>}
+    {enabled === true && !projectId && <p className="rukh-fly-github-muted m-0 text-[11px] leading-relaxed text-muted-foreground">Select or create a Fly project before connecting a repository.</p>}
     {enabled === true && projectId && !binding && !pickerOpen && installations.length === 0 && <>
-      <p className="rukh-fly-github-muted">Connect a GitHub App installation to browse files from a repository you can access.</p>
-      <button type="button" className="rukh-fly-github-primary" onClick={() => void connectGitHub()} disabled={Boolean(busy)}>
+      <p className="rukh-fly-github-muted m-0 text-[11px] leading-relaxed text-muted-foreground">Connect a GitHub App installation to browse files from a repository you can access.</p>
+      <button type="button" className="rukh-fly-github-primary inline-flex min-h-[34px] w-full items-center justify-center rounded-lg border-0 bg-primary px-3 text-[11px] font-semibold text-primary-foreground cursor-pointer hover:bg-primary-hover disabled:opacity-50" onClick={() => void connectGitHub()} disabled={Boolean(busy)}>
         {busy === "connect" || busy === "oauth" ? "Connecting…" : "Connect GitHub"}
       </button>
     </>}
     {enabled === true && !binding && !pickerOpen && installations.length > 0 && <>
-      <p className="rukh-fly-github-muted">Choose a verified GitHub App installation to browse its repositories.</p>
-      <label className="rukh-fly-github-label">GitHub installation
-        <select value={installationRecordId} onChange={event => setInstallationRecordId(event.target.value)} disabled={Boolean(busy)}>
+      <p className="rukh-fly-github-muted m-0 text-[11px] leading-relaxed text-muted-foreground">Choose a verified GitHub App installation to browse its repositories.</p>
+      <label className={`${cwFieldLabelClass} rukh-fly-github-label`}>GitHub installation
+        <select className={cwInputClass} value={installationRecordId} onChange={event => setInstallationRecordId(event.target.value)} disabled={Boolean(busy)}>
           <option value="">Choose an installation…</option>
           {installations.map(item => <option key={item.id} value={item.id}>{item.account_login} · @{item.github_login}</option>)}
         </select>
       </label>
       {projectId
-        ? <button type="button" className="rukh-fly-github-primary" onClick={() => void openRepositoryPicker()} disabled={Boolean(busy) || !installationRecordId}>
+        ? <button type="button" className="rukh-fly-github-primary inline-flex min-h-[34px] w-full items-center justify-center rounded-lg border-0 bg-primary px-3 text-[11px] font-semibold text-primary-foreground cursor-pointer hover:bg-primary-hover disabled:opacity-50" onClick={() => void openRepositoryPicker()} disabled={Boolean(busy) || !installationRecordId}>
             {busy === "repositories" ? "Loading…" : "Choose repository"}
           </button>
-        : <p className="rukh-fly-github-muted">Select or create a Fly project to browse repositories. You can revoke this GitHub authorization without selecting a project.</p>}
-      <p className="rukh-fly-github-muted">One GitHub user authorization is supported per Rukh account. Revoke the current authorization before connecting a different GitHub account.</p>
+        : <p className="rukh-fly-github-muted m-0 text-[11px] leading-relaxed text-muted-foreground">Select or create a Fly project to browse repositories. You can revoke this GitHub authorization without selecting a project.</p>}
+      <p className="rukh-fly-github-muted m-0 text-[11px] leading-relaxed text-muted-foreground">One GitHub user authorization is supported per Rukh account. Revoke the current authorization before connecting a different GitHub account.</p>
     </>}
     {enabled === true && projectId && pickerOpen && <>
-      <p className="rukh-fly-github-muted">Installation: <strong>{installation?.account_login ?? installations.find(item => item.id === installationRecordId)?.account_login ?? "Verified GitHub installation"}</strong></p>
-      <label className="rukh-fly-github-label">Repository
-        <select value={repositoryId} onChange={event => setRepositoryId(event.target.value)} disabled={Boolean(busy)}>
+      <p className="rukh-fly-github-muted m-0 text-[11px] leading-relaxed text-muted-foreground">Installation: <strong>{installation?.account_login ?? installations.find(item => item.id === installationRecordId)?.account_login ?? "Verified GitHub installation"}</strong></p>
+      <label className={`${cwFieldLabelClass} rukh-fly-github-label`}>Repository
+        <select className={cwInputClass} value={repositoryId} onChange={event => setRepositoryId(event.target.value)} disabled={Boolean(busy)}>
           <option value="">Choose a repository…</option>
           {eligibleRepositories.map(repo => <option key={repo.id} value={String(repo.id)}>{repo.full_name}{repo.private ? " · private" : ""}</option>)}
         </select>
       </label>
-      {eligibleRepositories.length === 0 && <p className="rukh-fly-github-warning">No repository in this installation currently grants this GitHub user read access.</p>}
-      <div className="rukh-fly-github-actions">
-        <button type="button" className="rukh-fly-github-primary" onClick={() => void bindRepository()} disabled={Boolean(busy) || !repositoryId}>
+      {eligibleRepositories.length === 0 && <p className="rukh-fly-github-warning m-0 rounded-lg border border-warning-border bg-warning-soft p-2 text-[11px] text-warning">No repository in this installation currently grants this GitHub user read access.</p>}
+      <div className="rukh-fly-github-actions flex flex-wrap gap-1.5">
+        <button type="button" className="rukh-fly-github-primary inline-flex min-h-[32px] items-center justify-center rounded-lg border-0 bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground cursor-pointer hover:bg-primary-hover disabled:opacity-50" onClick={() => void bindRepository()} disabled={Boolean(busy) || !repositoryId}>
           {busy === "bind" ? "Connecting…" : "Connect repository"}
         </button>
-        <button type="button" onClick={() => setPickerOpen(false)} disabled={Boolean(busy)}>Cancel</button>
-        <button type="button" onClick={() => void openRepositoryPicker()} disabled={Boolean(busy) || !installationRecordId}>Refresh list</button>
+        <button className={flyTopBtnClass} type="button" onClick={() => setPickerOpen(false)} disabled={Boolean(busy)}>Cancel</button>
+        <button className={flyTopBtnClass} type="button" onClick={() => void openRepositoryPicker()} disabled={Boolean(busy) || !installationRecordId}>Refresh list</button>
       </div>
     </>}
     {enabled === true && projectId && binding && !pickerOpen && <>
-      <div className="rukh-fly-github-repo-name"><strong>{binding.full_name}</strong><small>{binding.default_branch} · {binding.can_write_contents ? "GitHub write permission granted; Fly patch application is not enabled" : "Read-only access"}</small></div>
-      <div className="rukh-fly-github-actions">
-        <button type="button" onClick={() => void openRepositoryPicker()} disabled={Boolean(busy)}>Change repository</button>
-        <button type="button" onClick={() => void refreshTree()} disabled={Boolean(busy)}>{busy === "refresh" ? "Refreshing…" : "Refresh files"}</button>
-        <button type="button" onClick={() => void disconnectRepository()} disabled={Boolean(busy)}>Disconnect project</button>
+      <div className="rukh-fly-github-repo-name grid gap-0.5"><strong className="truncate text-[12px] text-foreground">{binding.full_name}</strong><small className="text-[11px] text-muted-foreground">{binding.default_branch} · {binding.can_write_contents ? "GitHub write permission granted; Fly patch application is not enabled" : "Read-only access"}</small></div>
+      <div className="rukh-fly-github-actions flex flex-wrap gap-1.5">
+        <button className={flyTopBtnClass} type="button" onClick={() => void openRepositoryPicker()} disabled={Boolean(busy)}>Change repository</button>
+        <button className={flyTopBtnClass} type="button" onClick={() => void refreshTree()} disabled={Boolean(busy)}>{busy === "refresh" ? "Refreshing…" : "Refresh files"}</button>
+        <button className={flyTopBtnClass} type="button" onClick={() => void disconnectRepository()} disabled={Boolean(busy)}>Disconnect project</button>
       </div>
-      {!binding.can_read_contents && <p className="rukh-fly-github-warning">The App and GitHub user must both have repository read permission.</p>}
+      {!binding.can_read_contents && <p className="rukh-fly-github-warning m-0 rounded-lg border border-warning-border bg-warning-soft p-2 text-[11px] text-warning">The App and GitHub user must both have repository read permission.</p>}
       {tree && <FlyRepositoryFiles tree={tree} search={search} setSearch={setSearch} selectedPaths={selectedPaths}
         togglePath={togglePath} importSelectedFiles={importSelectedFiles} busy={busy} />}
     </>}
     {enabled === true && installationRecordId && !confirmRevoke &&
-      <button type="button" className="rukh-fly-github-text" onClick={() => setConfirmRevoke(true)} disabled={Boolean(busy)}>
+      <button type="button" className="rukh-fly-github-text border-0 bg-transparent p-0 text-left text-[11px] font-medium text-primary cursor-pointer hover:underline" onClick={() => setConfirmRevoke(true)} disabled={Boolean(busy)}>
         Revoke GitHub authorization for @{installation?.github_login ?? installations.find(item => item.id === installationRecordId)?.github_login ?? "this account"}
       </button>}
-    {confirmRevoke && <div className="rukh-fly-github-revoke">
-      <p>This revokes the GitHub App authorization for this GitHub user, including every active installation and Fly project connected through that account. The App may remain installed in GitHub settings, but Rukh will no longer have an authorization token.</p>
-      <button type="button" onClick={() => void revokeInstallation()} disabled={Boolean(busy)}>{busy === "revoke" ? "Revoking…" : "Confirm revoke access"}</button>
-      <button type="button" onClick={() => setConfirmRevoke(false)} disabled={Boolean(busy)}>Cancel</button>
+    {confirmRevoke && <div className="rukh-fly-github-revoke grid gap-2 rounded-lg border border-destructive-border bg-destructive-soft p-2.5 text-[11px] text-destructive">
+      <p className="m-0 leading-relaxed">This revokes the GitHub App authorization for this GitHub user, including every active installation and Fly project connected through that account. The App may remain installed in GitHub settings, but Rukh will no longer have an authorization token.</p>
+      <div className="flex flex-wrap gap-2">
+        <button className="inline-flex min-h-[30px] items-center rounded-md border border-destructive-border bg-card px-2.5 text-[11px] font-semibold text-destructive cursor-pointer" type="button" onClick={() => void revokeInstallation()} disabled={Boolean(busy)}>{busy === "revoke" ? "Revoking…" : "Confirm revoke access"}</button>
+        <button className={flyTopBtnClass} type="button" onClick={() => setConfirmRevoke(false)} disabled={Boolean(busy)}>Cancel</button>
+      </div>
     </div>}
-    {error && <p className="rukh-fly-github-error" role="alert">{error}</p>}
-    {notice && <p className="rukh-fly-github-notice" role="status">{notice}</p>}
+    {error && <p className={`${cwErrorClass} rukh-fly-github-error`} role="alert">{error}</p>}
+    {notice && <p className={`${cwNoticeClass} rukh-fly-github-notice`} role="status">{notice}</p>}
   </section>;
 }

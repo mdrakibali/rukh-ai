@@ -8,6 +8,20 @@ import {
 
 import { parseLimits, limitsText, parseTerms } from "./features/negotiations/negotiationDraft";
 import { NegotiationDraftReview } from "./features/negotiations/NegotiationDraftReview";
+import {
+  cwActionDetailsClass,
+  cwCardClass,
+  cwErrorClass,
+  cwEyebrowClass,
+  cwFieldLabelClass,
+  cwFineprintClass,
+  cwInputClass,
+  cwNoticeClass,
+  cwPrimaryCompactClass,
+  cwSecondaryBtnClass,
+  cwTextBtnClass,
+  cwTextareaClass,
+} from "./uiClasses";
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "This negotiation update could not be completed.";
@@ -218,54 +232,56 @@ export default function NegotiationWorkspace({ client, reviewAction }: { client:
     });
   }
 
-  if (enabled === null) return <section className="cw-card"><p>Loading negotiation cases…</p></section>;
-  if (!enabled) return <section className="cw-card"><h2>Negotiations</h2><p>Negotiation case tracking is not enabled in this deployment.</p>{error && <p className="cw-error">{error}</p>}</section>;
+  if (enabled === null) return <section className={cwCardClass}><p className="m-0 text-[13px] text-muted-foreground">Loading negotiation cases…</p></section>;
+  if (!enabled) return <section className={`${cwCardClass} grid gap-2`}><h2 className="m-0 text-[18px] font-semibold text-foreground">Negotiations</h2><p className="m-0 text-[13px] text-muted-foreground">Negotiation case tracking is not enabled in this deployment.</p>{error && <p className={cwErrorClass}>{error}</p>}</section>;
 
-  return <section className="cw-card" aria-label="Negotiation cases">
-    <div className="cw-card-title"><div><span className="cw-eyebrow">PA-09</span><h2>Negotiations</h2><p>Keep counterparty scope, user limits, and offer history separate from execution authority.</p></div></div>
-    {error && <p className="cw-error" role="alert">{error}</p>}
-    {notice && <p className="cw-notice" role="status">{notice}</p>}
+  return <section className={`${cwCardClass} grid gap-5`} aria-label="Negotiation cases">
+    <div className="cw-card-title"><div><span className={cwEyebrowClass}>PA-09</span><h2 className="m-0 mt-1 font-display text-[20px] font-semibold text-foreground">Negotiations</h2><p className="m-0 mt-1 text-[13px] text-muted-foreground">Keep counterparty scope, user limits, and offer history separate from execution authority.</p></div></div>
+    {error && <p className={cwErrorClass} role="alert">{error}</p>}
+    {notice && <p className={cwNoticeClass} role="status">{notice}</p>}
 
-    <form onSubmit={createCase}>
-      <h3>New case</h3>
-      <label>Email connection<select value={connectionId} required onChange={event => setConnectionId(event.target.value)}>
+    <form className="grid gap-3.5" onSubmit={createCase}>
+      <h3 className="m-0 text-[15px] font-semibold text-foreground">New case</h3>
+      <label className={cwFieldLabelClass}>Email connection<select className={cwInputClass} value={connectionId} required onChange={event => setConnectionId(event.target.value)}>
         <option value="">Choose a qualified connection</option>
         {eligibleConnections.map(item => <option key={item.id} value={item.id}>{item.provider} · {item.email}</option>)}
       </select></label>
-      <label>Counterparty name<input value={counterpartyName} required maxLength={300} onChange={event => setCounterpartyName(event.target.value)} /></label>
-      <label>Counterparty email<input dir="ltr" value={counterpartyAddress} required maxLength={254} onChange={event => setCounterpartyAddress(event.target.value)} /></label>
-      <label>Subject<input value={subject} required maxLength={300} onChange={event => setSubject(event.target.value)} /></label>
-      <label>Objective<textarea rows={3} value={objective} required maxLength={4000} onChange={event => setObjective(event.target.value)} /></label>
-      <label>User limits<textarea rows={4} value={limits} onChange={event => setLimits(event.target.value)} placeholder={"at_most | Price | USD 5,000\nat_most | Delivery | 30 days"} /><small>One limit per line. Comparisons: at_most, at_least, exact, avoid.</small></label>
-      <button className="cw-primary" type="submit" disabled={Boolean(busy) || !connectionId}>Create case</button>
+      <label className={cwFieldLabelClass}>Counterparty name<input className={cwInputClass} value={counterpartyName} required maxLength={300} onChange={event => setCounterpartyName(event.target.value)} /></label>
+      <label className={cwFieldLabelClass}>Counterparty email<input className={cwInputClass} dir="ltr" value={counterpartyAddress} required maxLength={254} onChange={event => setCounterpartyAddress(event.target.value)} /></label>
+      <label className={cwFieldLabelClass}>Subject<input className={cwInputClass} value={subject} required maxLength={300} onChange={event => setSubject(event.target.value)} /></label>
+      <label className={cwFieldLabelClass}>Objective<textarea className={cwTextareaClass} rows={3} value={objective} required maxLength={4000} onChange={event => setObjective(event.target.value)} /></label>
+      <label className={cwFieldLabelClass}>User limits<textarea className={cwTextareaClass} rows={4} value={limits} onChange={event => setLimits(event.target.value)} placeholder={"at_most | Price | USD 5,000\nat_most | Delivery | 30 days"} /><small className="font-normal text-muted-foreground">One limit per line. Comparisons: at_most, at_least, exact, avoid.</small></label>
+      <button className={cwPrimaryCompactClass} type="submit" disabled={Boolean(busy) || !connectionId}>Create case</button>
     </form>
 
-    {cases.length > 0 && <label>Saved cases<select value={selected?.id ?? ""} onChange={event => setSelectedId(event.target.value)}>
+    {cases.length > 0 && <label className={cwFieldLabelClass}>Saved cases<select className={cwInputClass} value={selected?.id ?? ""} onChange={event => setSelectedId(event.target.value)}>
       {cases.map(item => <option key={item.id} value={item.id}>{item.counterparty_name} · {item.subject} · {item.state}</option>)}
     </select></label>}
 
-    {selected && <div>
-      <h3>Case scope</h3>
-      <dl className="cw-action-details">
+    {selected && <div className="grid gap-4 border-t border-border pt-4">
+      <h3 className="m-0 text-[15px] font-semibold text-foreground">Case scope</h3>
+      <dl className={`${cwActionDetailsClass} [&>dt]:font-medium [&>dt]:text-muted-foreground [&>dd]:m-0 [&>dd]:whitespace-pre-wrap [&>dd]:[overflow-wrap:anywhere]`}>
         <dt>Provider</dt><dd>{selected.provider}</dd>
         <dt>Counterparty</dt><dd>{selected.counterparty_name}</dd>
         <dt>Address</dt><dd>{selected.counterparty_address}</dd>
         <dt>State</dt><dd>{selected.state}</dd>
         <dt>Revision</dt><dd>{selected.revision}</dd>
       </dl>
-      <p className="cw-fineprint">Provider, connection, and counterparty address are immutable. Changing them requires a new case.</p>
+      <p className={cwFineprintClass}>Provider, connection, and counterparty address are immutable. Changing them requires a new case.</p>
 
-      {selected.state !== "closed" && selected.state !== "cancelled" && <>
-        <label>Subject<input value={editSubject} maxLength={300} onChange={event => setEditSubject(event.target.value)} /></label>
-        <label>Objective<textarea rows={3} value={editObjective} maxLength={4000} onChange={event => setEditObjective(event.target.value)} /></label>
-        <label>User limits<textarea rows={4} value={editLimits} onChange={event => setEditLimits(event.target.value)} /></label>
-        <button className="cw-secondary" type="button" disabled={Boolean(busy)} onClick={saveCase}>Save strategy</button>
-        {selected.state === "active"
-          ? <button className="cw-secondary" type="button" disabled={Boolean(busy)} onClick={() => transition("paused")}>Pause</button>
-          : <button className="cw-secondary" type="button" disabled={Boolean(busy)} onClick={() => transition("active")}>Resume</button>}
-        <button className="cw-secondary" type="button" disabled={Boolean(busy)} onClick={() => transition("closed")}>Close</button>
-        <button className="cw-text-button" type="button" disabled={Boolean(busy)} onClick={() => transition("cancelled")}>Cancel case</button>
-      </>}
+      {selected.state !== "closed" && selected.state !== "cancelled" && <div className="grid gap-3">
+        <label className={cwFieldLabelClass}>Subject<input className={cwInputClass} value={editSubject} maxLength={300} onChange={event => setEditSubject(event.target.value)} /></label>
+        <label className={cwFieldLabelClass}>Objective<textarea className={cwTextareaClass} rows={3} value={editObjective} maxLength={4000} onChange={event => setEditObjective(event.target.value)} /></label>
+        <label className={cwFieldLabelClass}>User limits<textarea className={cwTextareaClass} rows={4} value={editLimits} onChange={event => setEditLimits(event.target.value)} /></label>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button className={cwSecondaryBtnClass} type="button" disabled={Boolean(busy)} onClick={saveCase}>Save strategy</button>
+          {selected.state === "active"
+            ? <button className={cwSecondaryBtnClass} type="button" disabled={Boolean(busy)} onClick={() => transition("paused")}>Pause</button>
+            : <button className={cwSecondaryBtnClass} type="button" disabled={Boolean(busy)} onClick={() => transition("active")}>Resume</button>}
+          <button className={cwSecondaryBtnClass} type="button" disabled={Boolean(busy)} onClick={() => transition("closed")}>Close</button>
+          <button className={cwTextBtnClass} type="button" disabled={Boolean(busy)} onClick={() => transition("cancelled")}>Cancel case</button>
+        </div>
+      </div>}
 
       <NegotiationDraftReview selected={selected} proposalsEnabled={proposalsEnabled} promotionEnabled={promotionEnabled}
         busy={busy} proposalKind={proposalKind} setProposalKind={setProposalKind}
@@ -273,27 +289,27 @@ export default function NegotiationWorkspace({ client, reviewAction }: { client:
         promoteProposal={promoteProposal} dismissProposal={dismissProposal} reviewPromotedAction={reviewPromotedAction}
         recordConfirmedSend={recordConfirmedSend} />
 
-      <h3>Offer history</h3>
-      {selected.offers.length === 0 ? <p>No offers recorded yet.</p> : <ol>
-        {selected.offers.map(item => <li key={item.id}>
+      <h3 className="m-0 text-[15px] font-semibold text-foreground">Offer history</h3>
+      {selected.offers.length === 0 ? <p className="m-0 text-[12px] text-muted-foreground">No offers recorded yet.</p> : <ol className="m-0 grid gap-2.5 pl-5 text-[12px]">
+        {selected.offers.map(item => <li className="grid gap-1" key={item.id}>
           <strong>#{item.sequence} · {item.direction} · {item.kind}</strong>
-          <p>{item.summary}</p>
-          {item.terms.length > 0 && <ul>{item.terms.map(term => <li key={term.name}><strong>{term.name}:</strong> {term.value}</li>)}</ul>}
-          <small>{new Date(item.occurred_at).toLocaleString()}{item.external_action_id ? " · confirmed PA-09 action linked" : ""}</small>
+          <p className="m-0 text-foreground">{item.summary}</p>
+          {item.terms.length > 0 && <ul className="m-0 grid gap-0.5 pl-4 text-muted-foreground">{item.terms.map(term => <li key={term.name}><strong>{term.name}:</strong> {term.value}</li>)}</ul>}
+          <small className="text-[11px] text-muted-foreground">{new Date(item.occurred_at).toLocaleString()}{item.external_action_id ? " · confirmed PA-09 action linked" : ""}</small>
         </li>)}
       </ol>}
 
-      {selected.state === "active" && <form onSubmit={addOffer}>
-        <label>Direction<select value={offerDirection} onChange={event => setOfferDirection(event.target.value as "ours" | "theirs")}>
+      {selected.state === "active" && <form className="grid gap-3.5 border-t border-border pt-4" onSubmit={addOffer}>
+        <label className={cwFieldLabelClass}>Direction<select className={cwInputClass} value={offerDirection} onChange={event => setOfferDirection(event.target.value as "ours" | "theirs")}>
           <option value="theirs">Counterparty</option><option value="ours">Ours</option>
         </select></label>
-        <label>Type<select value={offerKind} onChange={event => setOfferKind(event.target.value as typeof offerKind)}>
+        <label className={cwFieldLabelClass}>Type<select className={cwInputClass} value={offerKind} onChange={event => setOfferKind(event.target.value as typeof offerKind)}>
           <option value="proposal">Proposal</option><option value="counteroffer">Counteroffer</option><option value="response">Response</option>
         </select></label>
-        <label>Summary<textarea rows={3} required maxLength={4000} value={offerSummary} onChange={event => setOfferSummary(event.target.value)} /></label>
-        <label>Terms<textarea rows={4} value={offerTerms} onChange={event => setOfferTerms(event.target.value)} placeholder={"Price=USD 5,100\nDelivery=28 days"} /><small>One term per line as Name=Value.</small></label>
-        <button className="cw-secondary" type="submit" disabled={Boolean(busy)}>Record offer</button>
-        <p className="cw-fineprint">Recording history never sends a message. Binding commitments still require the existing immutable action preview and explicit approval.</p>
+        <label className={cwFieldLabelClass}>Summary<textarea className={cwTextareaClass} rows={3} required maxLength={4000} value={offerSummary} onChange={event => setOfferSummary(event.target.value)} /></label>
+        <label className={cwFieldLabelClass}>Terms<textarea className={cwTextareaClass} rows={4} value={offerTerms} onChange={event => setOfferTerms(event.target.value)} placeholder={"Price=USD 5,100\nDelivery=28 days"} /><small className="font-normal text-muted-foreground">One term per line as Name=Value.</small></label>
+        <button className={cwSecondaryBtnClass} type="submit" disabled={Boolean(busy)}>Record offer</button>
+        <p className={cwFineprintClass}>Recording history never sends a message. Binding commitments still require the existing immutable action preview and explicit approval.</p>
       </form>}
     </div>}
   </section>;

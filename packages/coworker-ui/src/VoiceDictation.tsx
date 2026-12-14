@@ -136,29 +136,39 @@ export default function VoiceDictation({ draft, onDraftChange, onListeningChange
     setStatus("");
   }
 
-  return <div className={"rukh-voice-controls" + (compact ? " rukh-voice-compact" : "")}>
-    {compact ? <details className="rukh-voice-language"><summary aria-label="Dictation language options">⌄</summary>    <label className="rukh-sr-only" htmlFor="cw-dictation-language">Dictation language</label>
-    <select id="cw-dictation-language" aria-label="Dictation language" value={language}
+  const selectClasses = compact
+    ? "absolute bottom-12 right-0 z-[24] min-h-[44px] min-w-[112px] max-w-[136px] rounded-full border border-border bg-card px-2.5 text-[11px] text-foreground disabled:cursor-not-allowed disabled:opacity-55 max-[720px]:text-[16px]"
+    : "min-h-[44px] min-w-[112px] max-w-[136px] rounded-full border border-border bg-card px-2.5 text-[11px] text-foreground disabled:cursor-not-allowed disabled:opacity-55 max-[720px]:max-w-[124px] max-[720px]:text-[16px]";
+  const btnClasses = compact
+    ? "inline-flex size-10 min-h-[40px] items-center justify-center border-0 bg-transparent p-2.5 text-muted-foreground cursor-pointer hover:text-foreground disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0 [&_span]:sr-only"
+    : "inline-flex min-h-[44px] items-center justify-center gap-[7px] rounded-full border border-border bg-card px-[13px] text-[11px] text-foreground cursor-pointer aria-[pressed=true]:border-primary aria-[pressed=true]:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0";
+  const statusClasses = compact
+    ? "absolute bottom-12 right-0 z-[25] w-[240px] rounded-[10px] border border-border bg-card p-2.5 text-[11px] leading-[1.45] text-muted-foreground break-words shadow-md"
+    : "flex-[1_0_100%] min-w-0 text-[11px] leading-[1.45] text-muted-foreground break-words";
+
+  return <div className={compact ? "relative flex flex-nowrap items-center gap-0 min-w-0" : "flex flex-wrap items-center gap-[7px] min-w-0 max-[720px]:gap-1.5"}>
+    {compact ? <details><summary className="cursor-pointer list-none p-2 text-muted-foreground [&::-webkit-details-marker]:hidden" aria-label="Dictation language options">⌄</summary>    <label className="sr-only" htmlFor="cw-dictation-language">Dictation language</label>
+    <select id="cw-dictation-language" className={selectClasses} aria-label="Dictation language" value={language}
       disabled={disabled || listening} onChange={changeLanguage}>
       <option value="device">Device language</option>
       <option value="bn-BD">বাংলা</option>
       <option value="en-US">English</option>
     </select>
-</details> : <>    <label className="rukh-sr-only" htmlFor="cw-dictation-language">Dictation language</label>
-    <select id="cw-dictation-language" aria-label="Dictation language" value={language}
+</details> : <>    <label className="sr-only" htmlFor="cw-dictation-language">Dictation language</label>
+    <select id="cw-dictation-language" className={selectClasses} aria-label="Dictation language" value={language}
       disabled={disabled || listening} onChange={changeLanguage}>
       <option value="device">Device language</option>
       <option value="bn-BD">বাংলা</option>
       <option value="en-US">English</option>
     </select>
 </>}
-    <button type="button" aria-label={listening ? "Stop voice dictation" : "Start voice dictation"}
+    <button type="button" className={btnClasses} aria-label={listening ? "Stop voice dictation" : "Start voice dictation"}
       aria-pressed={listening} disabled={disabled || !supported}
       title={supported ? (listening ? "Stop dictation" : "Dictate. Your browser may process microphone audio.") : "Voice dictation is not supported in this browser"}
       onClick={() => { if (listening) stopRecognition(); else startRecognition(); }}>
       <MicrophoneIcon /><span>{listening ? "Stop" : "Dictate"}</span>
     </button>
-    {status ? <span className="rukh-voice-status" role="status" aria-live="polite">{status}</span> :
-      !supported && !compact ? <span className="rukh-voice-status" role="status">Voice dictation is not supported in this browser.</span> : null}
+    {status ? <span className={statusClasses} role="status" aria-live="polite">{status}</span> :
+      !supported && !compact ? <span className={statusClasses} role="status">Voice dictation is not supported in this browser.</span> : null}
   </div>;
 }

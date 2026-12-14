@@ -26,7 +26,7 @@ test("Agent proposal navigation exposes its approval preview without granting ap
     await act(async () => {
       tree = create(view(true), {
         createNodeMock: node =>
-          node.type === "details" && node.props.className === "rukh-plugin-management"
+          node.type === "details" && String(node.props.className ?? "").split(/\s+/).includes("rukh-plugin-management")
             ? management : null,
       });
     });
@@ -55,7 +55,7 @@ test("ordinary Plugins navigation leaves approvals collapsed", async () => {
     await act(async () => {
       tree = create(view(false), {
         createNodeMock: node =>
-          node.type === "details" && node.props.className === "rukh-plugin-management"
+          node.type === "details" && String(node.props.className ?? "").split(/\s+/).includes("rukh-plugin-management")
             ? management : null,
       });
     });
@@ -67,7 +67,7 @@ test("ordinary Plugins navigation leaves approvals collapsed", async () => {
     await act(async () => {
       tree = create(view(true), {
         createNodeMock: node =>
-          node.type === "details" && node.props.className === "rukh-plugin-management"
+          node.type === "details" && String(node.props.className ?? "").split(/\s+/).includes("rukh-plugin-management")
             ? management : null,
       });
     });

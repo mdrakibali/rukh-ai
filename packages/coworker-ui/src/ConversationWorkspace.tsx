@@ -17,9 +17,9 @@ import { ConversationHistoryPanel } from "./features/conversations/ConversationH
 import { ConversationContextPanel } from "./features/conversations/ConversationContextPanel";
 import { ConversationComposer } from "./features/conversations/ConversationComposer";
 import { ConversationTaskBrief, ConversationTaskMemoryPreview } from "./features/conversations/ConversationTaskReview";
-import "./conversation-enhancements.css";
 import { memorySelectionLimit } from "./taskMemoryReview";
 import { getInitialConversationId } from "./navigation.mjs";
+import { cwErrorClass, cwMutedClass, cwNoticeClass, cwTextareaClass, cwTextBtnClass } from "./uiClasses";
 
 
 /** CW-07: messages are not run authorizations; explicit dispatch is a separate click. */
@@ -486,19 +486,19 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  return <section className={"rukh-conversation-workspace" + (contextOpen ? " rukh-context-open" : "")} aria-label="Coworker workspace">
-    <div className="rukh-mobile-workspace-tools" aria-label="Workspace panels" aria-hidden={mobilePanel !== null ? true : undefined}>
-      <button type="button" aria-label="Open navigation" aria-controls="rukh-conversation-list"
+  return <section className={"rukh-conversation-workspace grid h-full min-h-0 w-full gap-0 overflow-hidden bg-background max-[900px]:flex max-[900px]:flex-col " + (contextOpen ? "rukh-context-open grid-cols-[248px_minmax(0,1fr)_300px] max-[900px]:grid-cols-1" : "grid-cols-[248px_minmax(0,1fr)] max-[900px]:grid-cols-1")} aria-label="Coworker workspace">
+    <div className="rukh-mobile-workspace-tools hidden min-h-[64px] flex-none items-center gap-2 border-b border-border bg-background px-3 py-2 max-[900px]:sticky max-[900px]:top-0 max-[900px]:z-20 max-[900px]:flex" aria-label="Workspace panels" aria-hidden={mobilePanel !== null ? true : undefined}>
+      <button type="button" className="inline-flex min-h-[44px] items-center justify-center gap-[7px] border-0 bg-transparent px-2 py-2 text-[13px] text-foreground cursor-pointer [&_svg]:size-[18px]" aria-label="Open navigation" aria-controls="rukh-conversation-list"
         aria-expanded={mobilePanel === "conversations"}
         onClick={event => openMobilePanel("conversations", event.currentTarget)}>
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 4.5h14M3 9.9h14M3 15.3h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
         <strong>Coworker</strong>
       </button>
-      <button type="button" aria-label="Open workspace context" aria-controls="rukh-context-panel"
+      <button type="button" className="ml-auto inline-flex min-h-[44px] items-center justify-center gap-[7px] border-0 bg-transparent px-2 py-2 text-[13px] text-muted-foreground cursor-pointer [&_svg]:size-[18px]" aria-label="Open workspace context" aria-controls="rukh-context-panel"
         aria-expanded={mobilePanel === "context"}
         onClick={event => openMobilePanel("context", event.currentTarget)}>
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 5h12M4 10h8M4 15h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="15" cy="10" r="2" stroke="currentColor" strokeWidth="1.3"/></svg>
-        <span className="rukh-sr-only">Activity &amp; context</span>
+        <span className="sr-only">Activity &amp; context</span>
       </button>
     </div>
     <ConversationHistoryPanel panelRef={conversationPanelRef} closeRef={mobilePanelCloseRef}
@@ -508,49 +508,49 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
       onNavigate={view => { onNavigate?.(view); closeMobilePanel(); }} disabled={disabled}
       working={working} error={error} email={email} signOut={signOut} />
 
-    <section aria-hidden={mobilePanel !== null ? true : undefined} className="rukh-conversation-thread" aria-label="Conversation">
-      <header className={"rukh-thread-header" + (!selectedConversation ? " is-new" : "")}>
-        {editingTitle && selectedConversation ? <form className="rukh-rename-form" aria-label="Rename conversation form" onSubmit={saveConversationTitle}>
-          <label className="rukh-sr-only" htmlFor="cw-conversation-rename">Conversation title</label>
-          <input id="cw-conversation-rename" aria-label="Conversation title" value={renameDraft} maxLength={160}
+    <section aria-hidden={mobilePanel !== null ? true : undefined} className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-background pb-6 max-[900px]:flex-1 max-[900px]:h-auto max-[900px]:pb-[calc(12px+env(safe-area-inset-bottom))]" aria-label="Conversation">
+      <header className={"flex min-h-[83px] flex-none flex-wrap items-start justify-between gap-3 border-b border-border bg-background px-8 py-4 max-[900px]:min-h-0 max-[900px]:px-4 max-[900px]:py-1.5 " + (!selectedConversation ? "max-[900px]:hidden" : "")}>
+        {editingTitle && selectedConversation ? <form className="flex min-w-0 flex-[1_1_280px] flex-wrap items-center gap-2 max-[720px]:w-full" aria-label="Rename conversation form" onSubmit={saveConversationTitle}>
+          <label className="sr-only" htmlFor="cw-conversation-rename">Conversation title</label>
+          <input id="cw-conversation-rename" className="min-h-[44px] min-w-0 flex-[1_1_180px] rounded-[10px] border border-border bg-surface-raised px-3 py-2.5 text-[13px] text-foreground max-[720px]:basis-full max-[900px]:text-[16px]" aria-label="Conversation title" value={renameDraft} maxLength={160}
             disabled={working} autoFocus onChange={event => setRenameDraft(event.target.value)} />
-          <div className="rukh-rename-actions">
-            <button type="submit" aria-label="Save conversation name" disabled={working || !renameDraft.trim()}>Save</button>
-            <button type="button" aria-label="Cancel conversation rename" disabled={working} onClick={cancelRename}>Cancel</button>
+          <div className="flex flex-wrap gap-1.5">
+            <button type="submit" className="min-h-[44px] rounded-full border border-primary bg-primary px-[13px] text-[12px] text-primary-foreground cursor-pointer disabled:opacity-55" aria-label="Save conversation name" disabled={working || !renameDraft.trim()}>Save</button>
+            <button type="button" className="min-h-[44px] rounded-full border border-border bg-card px-[13px] text-[12px] text-foreground cursor-pointer disabled:opacity-55" aria-label="Cancel conversation rename" disabled={working} onClick={cancelRename}>Cancel</button>
           </div>
-        </form> : <div className="rukh-thread-title"><span className="cw-eyebrow">YOUR COWORKER</span><h2>{selectedConversation?.title ?? "Coworker"}</h2></div>}
-        <div className="rukh-thread-tools">
-          <button type="button" className="cw-text-button" aria-label="New conversation" disabled={composerDisabled} onClick={startNew}>+ New chat</button>
-          {selectedConversation && !editingTitle && <button type="button" className="cw-text-button" aria-label="Rename conversation" onClick={beginRename} disabled={working}>Rename</button>}
-          {selectedConversation && <details className="rukh-export-menu">
-            <summary aria-label="Export conversation">Export</summary>
-            <div className="rukh-export-menu-items">
-              <button type="button" onClick={() => downloadConversation("markdown")}>Markdown (.md)</button>
-              <button type="button" onClick={() => downloadConversation("json")}>JSON (.json)</button>
+        </form> : <div className="min-w-0 flex-[1_1_220px] max-[900px]:hidden"><h2 className="m-0 max-w-full break-words text-[15px] tracking-normal text-foreground">{selectedConversation?.title ?? "Coworker"}</h2></div>}
+        <div className="flex flex-wrap items-center justify-end gap-2 max-[720px]:justify-start max-[720px]:gap-1 [&_button]:min-h-[44px]">
+          <button type="button" className={`${cwTextBtnClass} hidden`} aria-label="New conversation" disabled={composerDisabled} onClick={startNew}>+ New chat</button>
+          {selectedConversation && !editingTitle && <button type="button" className={cwTextBtnClass} aria-label="Rename conversation" onClick={beginRename} disabled={working}>Rename</button>}
+          {selectedConversation && <details className="relative">
+            <summary className="inline-flex min-h-[44px] list-none items-center justify-center rounded-full border border-border bg-card px-[13px] text-[12px] text-foreground cursor-pointer [&::-webkit-details-marker]:hidden" aria-label="Export conversation">Export</summary>
+            <div className="absolute right-0 top-[calc(100%+6px)] z-40 grid min-w-[176px] gap-[3px] rounded-xl border border-border bg-surface-raised p-1.5 shadow-md max-[720px]:left-0 max-[720px]:right-auto">
+              <button type="button" className="min-h-[40px] rounded-lg border-0 bg-transparent px-2.5 py-2 text-left text-[12px] text-foreground cursor-pointer hover:bg-primary-soft" onClick={() => downloadConversation("markdown")}>Markdown (.md)</button>
+              <button type="button" className="min-h-[40px] rounded-lg border-0 bg-transparent px-2.5 py-2 text-left text-[12px] text-foreground cursor-pointer hover:bg-primary-soft" onClick={() => downloadConversation("json")}>JSON (.json)</button>
             </div>
           </details>}
-          <button type="button" className="cw-text-button rukh-context-toggle" aria-label="Activity and context" aria-expanded={contextOpen || mobilePanel === "context"} onClick={toggleContext}>Activity &amp; context</button>
-          {selectedConversation && <button type="button" className="cw-text-button" onClick={() => { void remove(); }} disabled={working}>Delete conversation</button>}
+          <button type="button" className={`${cwTextBtnClass} rounded-[10px] border border-border bg-card px-3 py-2 text-[12px] text-foreground max-[900px]:hidden`} aria-label="Activity and context" aria-expanded={contextOpen || mobilePanel === "context"} onClick={toggleContext}>Activity &amp; context</button>
+          {selectedConversation && <button type="button" className={cwTextBtnClass} onClick={() => { void remove(); }} disabled={working}>Delete conversation</button>}
         </div>
       </header>
-      {projectId && <section className="rukh-project-chat-context" aria-label="Project context" aria-busy={projectContextLoading}>
-        <span className="rukh-project-chat-context-icon"><NavigationIcon name="folder" /></span>
-        <div className="rukh-project-chat-context-copy">
-          <span className="rukh-project-chat-context-eyebrow">PROJECT CHAT</span>
-          <strong>{projectContext?.name ?? (projectContextLoading ? "Loading project…" : "Project unavailable")}</strong>
-          {projectContext?.description && <p>{projectContext.description}</p>}
-          <small>{projectContext?.description ? "Saved project instructions are applied to Rukh’s replies." : "No custom instructions saved. Edit this project to guide Rukh’s replies."} Linked files are not read automatically; select a supported file to Ask Rukh, or choose Start task for Agent work.</small>
-          {projectContextError && <span className="cw-error" role="alert">{projectContextError}</span>}
+      {projectId && <section className="mx-8 mb-3.5 mt-2 flex items-start gap-3 rounded-[13px] border border-border bg-card px-3.5 py-3 max-[720px]:mx-4 max-[720px]:flex-wrap" aria-label="Project context" aria-busy={projectContextLoading}>
+        <span className="grid size-[34px] shrink-0 place-items-center rounded-[9px] bg-muted text-primary [&_svg]:size-[18px]"><NavigationIcon name="folder" /></span>
+        <div className="grid min-w-0 flex-1 gap-1 max-[720px]:basis-[calc(100%-48px)]">
+          <span className="text-[9px] font-bold tracking-[0.09em] text-muted-foreground">PROJECT CHAT</span>
+          <strong className="break-words text-[13px] font-semibold text-foreground">{projectContext?.name ?? (projectContextLoading ? "Loading project…" : "Project unavailable")}</strong>
+          {projectContext?.description && <p className="mt-0.5 mb-0 whitespace-pre-wrap break-words text-[11px] leading-[1.5] text-foreground">{projectContext.description}</p>}
+          <small className="text-[10px] leading-[1.5] text-muted-foreground">{projectContext?.description ? "Saved project instructions are applied to Rukh’s replies." : "No custom instructions saved. Edit this project to guide Rukh’s replies."} Linked files are not read automatically; select a supported file to Ask Rukh, or choose Start task for Agent work.</small>
+          {projectContextError && <span className={cwErrorClass} role="alert">{projectContextError}</span>}
         </div>
-        <button type="button" className="cw-text-button rukh-project-chat-back" onClick={() => onNavigate?.("projects")}>All projects</button>
+        <button type="button" className={`${cwTextBtnClass} shrink-0 self-center whitespace-nowrap max-[720px]:ml-[46px]`} onClick={() => onNavigate?.("projects")}>All projects</button>
       </section>}
-      {error && <div className="rukh-thread-error"><p className="cw-error" role="alert">{error}</p>
-        {!listReady && <button type="button" className="cw-text-button" aria-label="Retry conversations" onClick={() => setListRevision(value => value + 1)}>Retry loading conversations</button>}
+      {error && <div className="mx-6 mt-2.5"><p className={cwErrorClass} role="alert">{error}</p>
+        {!listReady && <button type="button" className={cwTextBtnClass} aria-label="Retry conversations" onClick={() => setListRevision(value => value + 1)}>Retry loading conversations</button>}
       </div>}
-      {notice && <p className="cw-notice" role="status">{notice}</p>}
-      {disabled && <p className="rukh-muted" role="status">Conversations are not enabled for this workspace. Contact your workspace administrator.</p>}
+      {notice && <p className={`${cwNoticeClass} mx-6 mt-2.5`} role="status">{notice}</p>}
+      {disabled && <p className={`${cwMutedClass} mx-6 mt-2.5`} role="status">Conversations are not enabled for this workspace. Contact your workspace administrator.</p>}
       {messages.length === 0 ? <CoworkerWelcome disabled={composerDisabled} onChoose={prompt => { setDraft(prompt); onInitialDraftChange?.(prompt); composerRef.current?.focus(); }} /> :
-          <ol ref={messageListRef} className="rukh-message-list" aria-label="Conversation messages"
+          <ol ref={messageListRef} className="rukh-message-list mx-auto my-0 grid min-h-0 w-[min(calc(100%-64px),970px)] flex-1 list-none content-start gap-3 overflow-y-auto overscroll-contain px-[3px] pb-5 pt-[18px] [scrollbar-width:thin] max-[900px]:w-[calc(100%-32px)]" aria-label="Conversation messages"
             onScroll={event => { const list = event.currentTarget; followLatest.current = list.scrollHeight - list.scrollTop - list.clientHeight < 96; }}>
             {messages.map(item => {
               const run = statusByMessage.get(item.id);
@@ -559,33 +559,34 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
               const canSteer = Boolean(activeRun && run?.runtime_version === 3
                 && ["queued", "planning", "running"].includes(run.state) && !run.cancel_requested);
               const canDispatch = !linked && item.sequence === selectedConversation?.message_sequence;
-              return <li className="rukh-message rukh-chat-turn" key={item.id}>
-                <div className="rukh-user-message">
-                <span className="rukh-message-author">You</span>
-                <p dir="auto">{item.text}</p>
-                {item.selected_sources.length > 0 && <ul className="rukh-message-sources" aria-label="Attached sources">
-                  {item.selected_sources.map((source, sourceIndex) => <li key={String(source.resource_id ?? sourceIndex)}>{sourceLabel(source, manifest)}</li>)}
+              return <li className="w-full max-w-full border-0 bg-transparent p-0" key={item.id}>
+                <div className="ml-auto w-fit max-w-[88%] rounded-[18px_18px_5px_18px] bg-muted px-[18px] py-3.5 max-[720px]:max-w-[94%] max-[720px]:px-3.5 max-[720px]:py-3">
+                <span className="mb-2 block text-[11px] font-semibold text-muted-foreground">You</span>
+                <p className="m-0 whitespace-pre-wrap break-words text-[14px] leading-[1.75] text-foreground" dir="auto">{item.text}</p>
+                {item.selected_sources.length > 0 && <ul className="rukh-message-sources mt-2 flex list-none flex-wrap gap-1.5 p-0" aria-label="Attached sources">
+                  {item.selected_sources.map((source, sourceIndex) => <li className="max-w-full break-words rounded-full border border-border bg-card px-[9px] py-1 text-[10px] text-muted-foreground" key={String(source.resource_id ?? sourceIndex)}>{sourceLabel(source, manifest)}</li>)}
                 </ul>}
-                <div className="rukh-message-meta"><small>Message {item.sequence} · {new Date(item.created_at).toLocaleString()}</small>
-                  {run && <span role="status">Agent {run.state}: {run.detail}</span>}
+                <div className="mt-[9px] grid gap-[5px] text-[9px] text-muted-foreground"><small>Message {item.sequence} · {new Date(item.created_at).toLocaleString()}</small>
+                  {run && <span className="leading-[1.5] text-muted-foreground" role="status">Agent {run.state}: {run.detail}</span>}
                 </div>
                 </div>
-                {(activeRun || canDispatch || linked || chatAvailable) && <div className="rukh-message-actions">
+                {(activeRun || canDispatch || linked || chatAvailable) && <div className="mt-[9px] flex flex-wrap justify-end gap-[7px]">
                   {chatAvailable && !item.assistant_reply && item.sequence === selectedConversation?.message_sequence && <button type="button"
+                    className="min-h-[44px] rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground cursor-pointer hover:border-primary hover:text-primary disabled:opacity-55"
                     disabled={composerDisabled || (item.selected_sources.length > 0 &&
                       (!groundedAvailable || !item.selected_sources.every(source => chatSupportsSource(source, manifest))))}
                     title={item.selected_sources.length && (!groundedAvailable || !item.selected_sources.every(source => chatSupportsSource(source, manifest)))
                       ? "These attached sources are unavailable or unsupported for chat. Select a supported file again." : undefined}
                     onClick={() => { void askForReply(item); }}>Ask Rukh</button>}
-                  {canSteer && <button type="button" aria-label="Steer Agent task" disabled={working}
+                  {canSteer && <button type="button" className="min-h-[44px] rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground cursor-pointer hover:border-primary hover:text-primary disabled:opacity-55" aria-label="Steer Agent task" disabled={working}
                     onClick={() => { setSteeringMessageId(current => current === item.id ? "" : item.id); setSteeringDraft(""); }}>
                     {steeringMessageId === item.id ? "Close steering" : "Steer"}
                   </button>}
-                  {activeRun && run && <button type="button" disabled={working} onClick={() => { void cancel(item, run); }}>Cancel Agent work</button>}
-                  {canDispatch && <button type="button" disabled={working} onClick={() => { void proposeBrief(item); }}>
+                  {activeRun && run && <button type="button" className="min-h-[44px] rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground cursor-pointer hover:border-primary hover:text-primary disabled:opacity-55" disabled={working} onClick={() => { void cancel(item, run); }}>Cancel Agent work</button>}
+                  {canDispatch && <button type="button" className="min-h-[44px] rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground cursor-pointer hover:border-primary hover:text-primary disabled:opacity-55" disabled={working} onClick={() => { void proposeBrief(item); }}>
                     {briefMessageId === item.id ? "Close task brief" : "Start task"}
                   </button>}
-                  {linked && <button type="button" onClick={() => openAgent(linked.resource_id)}>View Agent run</button>}
+                  {linked && <button type="button" className="min-h-[44px] rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground cursor-pointer hover:border-primary hover:text-primary" onClick={() => openAgent(linked.resource_id)}>View Agent run</button>}
                 </div>}
                 {canDispatch && memoryEnabled && <ConversationTaskMemoryPreview selectedMemoryPins={selectedMemoryPins}
                   memoryFacts={memoryFacts} maxSelectedMemoryFacts={maxSelectedMemoryFacts} memorySelectionValid={memorySelectionValid} />}
@@ -593,16 +594,16 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
                   briefDraft={briefDraft} memoryEnabled={memoryEnabled} reviewedDigest={reviewedDigest}
                   memorySelectionValid={memorySelectionValid} messages={messages} manifest={manifest} working={working}
                   editBrief={editBrief} onSubmit={() => { if (reviewedDigest) void dispatch(item); else void previewBrief(item); }} />}
-                {canSteer && steeringMessageId === item.id && run && <form className="rukh-steer-form" aria-label="Steer Agent form"
+                {canSteer && steeringMessageId === item.id && run && <form className="my-2.5 mb-3 grid gap-[9px] rounded-xl border border-border bg-card p-3" aria-label="Steer Agent form"
                   onSubmit={event => { event.preventDefault(); void steer(item, run); }}>
-                  <label className="rukh-sr-only" htmlFor={`cw-steer-${item.id}`}>Instruction for Agent</label>
-                  <textarea id={`cw-steer-${item.id}`} aria-label="Instruction for Agent" dir="auto" rows={2}
+                  <label className="sr-only" htmlFor={`cw-steer-${item.id}`}>Instruction for Agent</label>
+                  <textarea id={`cw-steer-${item.id}`} className={`${cwTextareaClass} min-h-[68px] bg-muted text-[12px]`} aria-label="Instruction for Agent" dir="auto" rows={2}
                     maxLength={4000} value={steeringDraft} disabled={working}
                     onChange={event => setSteeringDraft(event.target.value)}
                     placeholder="Add an instruction for the next planning checkpoint…" />
-                  <div className="rukh-steer-form-actions">
-                    <small>Applies to this Agent run only. It does not approve external actions.</small>
-                    <button type="submit" disabled={working || !steeringDraft.trim()}>Send instruction</button>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <small className="flex-[1_1_180px] text-[10px] leading-[1.4] text-muted-foreground">Applies to this Agent run only. It does not approve external actions.</small>
+                    <button type="submit" className="min-h-9 rounded-full border border-border bg-primary px-[13px] text-[11px] font-semibold text-primary-foreground cursor-pointer disabled:opacity-55" disabled={working || !steeringDraft.trim()}>Send instruction</button>
                   </div>
                 </form>}
                 {(item.assistant_reply || replyingId === item.id || replyErrors[item.id]) && <ConversationReply reply={item.assistant_reply}
@@ -631,6 +632,6 @@ export default function ConversationWorkspace({ client, openAgent, initialDraft 
         beginMemoryEdit: fact => { setEditingMemory(fact.id); setMemoryDraft(fact.value); },
         cancelMemoryEdit: () => { setEditingMemory(""); setMemoryDraft(""); },
         saveMemory, removeMemory }} />
-    {mobilePanel && <button className="rukh-mobile-backdrop" type="button" aria-hidden="true" tabIndex={-1} onClick={closeMobilePanel} />}
+    {mobilePanel && <button className="rukh-mobile-backdrop fixed inset-0 z-[70] hidden border-0 bg-scrim p-0 max-[900px]:block" type="button" aria-hidden="true" tabIndex={-1} onClick={closeMobilePanel} />}
   </section>;
 }

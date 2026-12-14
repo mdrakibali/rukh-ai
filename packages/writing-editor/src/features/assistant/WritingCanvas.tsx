@@ -3,6 +3,20 @@ import type { RewriteIntent, Suggestion } from "@shared/schemas/contracts";
 import { getReplacementOptions } from "../../lib/suggestionAdapter";
 import { buildInlineSegments, displaySuggestionType } from "./suggestionDisplay";
 
+function issueTone(type: string) {
+  switch (type.toLowerCase()) {
+    case "grammar":
+      return { text: "text-[var(--writing-grammar)]", dot: "bg-[var(--writing-grammar)]" };
+    case "punctuation":
+    case "clarity":
+      return { text: "text-[var(--writing-clarity)]", dot: "bg-[var(--writing-clarity)]" };
+    case "spacing":
+      return { text: "text-[var(--writing-success)]", dot: "bg-[var(--writing-success)]" };
+    default:
+      return { text: "text-[var(--writing-spelling)]", dot: "bg-[var(--writing-spelling)]" };
+  }
+}
+
 export function InlineSuggestion({ suggestion, close, apply, dismiss, rewrite, dialogRef }: {
   suggestion: Suggestion;
   close: () => void;
@@ -12,10 +26,11 @@ export function InlineSuggestion({ suggestion, close, apply, dismiss, rewrite, d
   dialogRef?: RefObject<HTMLSpanElement>;
 }) {
   const replacement = getReplacementOptions(suggestion)[0];
+  const tone = issueTone(displaySuggestionType(suggestion));
   return (
     <span
       ref={dialogRef}
-      className="correction-popover"
+      className="correction-popover absolute left-0 top-[calc(100%+10px)] z-50 grid gap-2.5 w-[min(300px,calc(100vw-32px))] p-[14px] border border-border rounded-[var(--rukh-radius-md)] bg-card shadow-md font-sans text-[0.9rem] leading-[1.45] no-underline text-foreground"
       role="dialog"
       aria-label={`Suggestion for ${suggestion.original_text}`}
       onKeyDown={(event) => {
@@ -25,12 +40,19 @@ export function InlineSuggestion({ suggestion, close, apply, dismiss, rewrite, d
         }
       }}
     >
-      <button type="button" className="popover-close" aria-label="Close suggestion" onClick={close}>×</button>
-      <span className="correction-type">
-        <span className="issue-dot" aria-hidden="true" />
+      <button
+        type="button"
+        className="popover-close inline-grid place-items-center justify-self-end w-9 h-9 border-0 rounded-full bg-muted text-foreground cursor-pointer hover:bg-border"
+        aria-label="Close suggestion"
+        onClick={close}
+      >
+        ×
+      </button>
+      <span className={`correction-type inline-flex items-center gap-[7px] text-[0.77rem] font-extrabold uppercase tracking-[0.04em] ${tone.text}`}>
+        <span className={`issue-dot inline-block w-2 h-2 rounded-full ${tone.dot}`} aria-hidden="true" />
         {displaySuggestionType(suggestion)}
       </span>
-      <span className="correction-change">
+      <span className="correction-change flex items-center gap-2 font-bold [&>strong]:text-success">
         <span>{suggestion.original_text}</span>
         {replacement !== undefined ? <span aria-hidden="true">→</span> : null}
         {replacement !== undefined ? <strong>{replacement || "Delete"}</strong> : null}
@@ -40,19 +62,31 @@ export function InlineSuggestion({ suggestion, close, apply, dismiss, rewrite, d
           suggestion.explanation_bn ??
           "এই অংশটি সংশোধন করলে লেখা আরও পরিষ্কার হবে।"}
       </span>
-      <span className="correction-actions">
+      <span className="correction-actions flex items-center gap-2.5 flex-wrap max-[640px]:items-stretch">
         {replacement !== undefined ? (
           <button
             type="button"
-            className="button-primary button-compact"
+            className="button-primary button-compact inline-flex items-center justify-center min-h-[34px] px-3 border-0 rounded-[8px] bg-primary text-primary-foreground text-[11px] font-bold cursor-pointer hover:bg-primary-hover max-[640px]:w-full max-[640px]:min-h-[44px]"
             aria-label={replacement === "" ? `Delete ${suggestion.original_text}` : undefined}
             onClick={() => apply(replacement)}
           >
             Apply
           </button>
         ) : null}
-        <button type="button" className="button-secondary button-compact" onClick={dismiss}>Ignore</button>
-        <button type="button" className="text-button" onClick={() => rewrite("clarity")}>Explain</button>
+        <button
+          type="button"
+          className="button-secondary button-compact inline-flex items-center justify-center min-h-[34px] px-3 border border-border rounded-[8px] bg-card text-foreground text-[11px] font-bold cursor-pointer hover:border-border-strong hover:bg-muted max-[640px]:w-full max-[640px]:min-h-[44px]"
+          onClick={dismiss}
+        >
+          Ignore
+        </button>
+        <button
+          type="button"
+          className="text-button inline-flex items-center justify-center min-h-[34px] px-2 border-0 rounded-full bg-transparent text-primary text-[11px] font-bold cursor-pointer hover:underline max-[640px]:w-full max-[640px]:min-h-[44px]"
+          onClick={() => rewrite("clarity")}
+        >
+          Explain
+        </button>
       </span>
     </span>
   );
@@ -116,20 +150,27 @@ export function WritingCanvas({
   }
 
   return (
-    <article className="editor-card rukh-writing-document" aria-busy={isChecking}>
-      <div className="editor-card__header">
+    <article
+      className="editor-card rukh-writing-document grid min-h-0 p-[22px] gap-[15px] border border-border rounded-[15px] bg-card max-[1200px]:p-[17px] max-[560px]:p-[14px]"
+      aria-busy={isChecking}
+    >
+      <div className="editor-card__header flex items-start justify-between gap-[18px] max-[560px]:grid max-[560px]:gap-[9px]">
         <div>
-          <p className="eyebrow">Document</p>
-          <h1>Write in Bangla with context-aware review</h1>
-          <p className="editor-card__subtitle">Keep your draft in focus while spelling, grammar, clarity and flow suggestions stay alongside it.</p>
+          <p className="eyebrow m-0 mb-1.5 text-primary text-[9px] font-bold uppercase tracking-[0.12em]">Document</p>
+          <h1 className="m-0 text-foreground text-[clamp(18px,1.5vw,21px)] font-bold tracking-[-0.035em] leading-[1.3]">
+            Write in Bangla with context-aware review
+          </h1>
+          <p className="editor-card__subtitle max-w-[560px] m-0 mt-[7px] text-muted-foreground text-[11px] leading-[1.6]">
+            Keep your draft in focus while spelling, grammar, clarity and flow suggestions stay alongside it.
+          </p>
         </div>
-        <p className="editor-card__status">
+        <p className="editor-card__status flex-none max-w-[220px] m-0 px-[10px] py-[7px] border border-border rounded-full bg-muted text-muted-foreground text-[10px] leading-[1.4] max-[560px]:max-w-full max-[560px]:justify-self-start">
           {suggestions.length
             ? `${suggestions.length} suggestions ready.`
             : "Start writing; quick checks run quietly."}
         </p>
       </div>
-      <div className="editor-frame">
+      <div className="editor-frame relative flex-1 min-h-[clamp(420px,57vh,690px)] overflow-hidden border border-border rounded-[12px] bg-card dark:bg-surface-raised shadow-[inset_0_1px_2px_rgba(32,41,31,0.025)] max-[900px]:min-h-[56dvh] max-[560px]:min-h-[52dvh]">
         <div ref={highlightLayer} className="editor-highlight-layer">
           {segments.map(({ key, suggestion, text: mirroredText }) => {
             if (!suggestion) return <span key={key} aria-hidden="true">{mirroredText}</span>;
@@ -199,10 +240,10 @@ export function WritingCanvas({
           }}
         />
       </div>
-      <div className="editor-statusbar">
+      <div className="editor-statusbar flex items-center flex-wrap gap-[14px] min-h-[34px] pt-[7px] px-[2px] border-t border-border text-muted-foreground text-[10px]">
         <span>{wordCount} words</span>
         <span>{text.length} characters</span>
-        <span>{sourceLabel}</span>
+        <span className="ml-auto text-primary font-semibold">{sourceLabel}</span>
       </div>
     </article>
   );

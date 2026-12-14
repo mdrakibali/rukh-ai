@@ -33,7 +33,7 @@ export default function WritingAssistant(props: WritingAssistantProps = {}) {
   }
 
   return (
-    <main className="app-shell rukh-writing-studio">
+    <main className="app-shell rukh-writing-studio flex flex-col w-full h-full min-h-0 overflow-hidden bg-background text-foreground max-[900px]:h-auto max-[900px]:min-h-[calc(100dvh-64px)] max-[900px]:overflow-visible">
       <WritingToolbar
         documentTitle={props.documentTitle}
         friendlyStatus={studio.friendlyStatus}
@@ -47,18 +47,31 @@ export default function WritingAssistant(props: WritingAssistantProps = {}) {
       />
       <div className="sr-only" aria-live="polite">{studio.status}</div>
       {notice ? (
-        <div className="runtime-banner" role="status">
+        <div
+          className="runtime-banner flex items-center gap-3 px-[clamp(16px,3vw,40px)] py-2.5 border-b border-warning-border bg-warning-soft text-warning text-[12px] max-[640px]:flex-col max-[640px]:items-start"
+          role="status"
+        >
           <strong>{studio.reviewUnavailable ? "Limited mode" : "Notice"}</strong>
           <span>{notice}</span>
           {studio.reviewUnavailable ? (
-            <button type="button" className="text-button" onClick={() => void backend.retestBackendDiagnostics()}>
+            <button
+              type="button"
+              className="text-button inline-flex items-center justify-center min-h-[34px] px-2 border-0 rounded-full bg-transparent text-primary text-[11px] font-bold cursor-pointer hover:underline max-[640px]:min-h-[44px]"
+              onClick={() => void backend.retestBackendDiagnostics()}
+            >
               Retry
             </button>
           ) : null}
         </div>
       ) : null}
-      <section className="workspace rukh-writing-workspace" aria-label="Bangla writing assistant workspace">
-        <section className="editor-column rukh-writing-editor-column" aria-label="Writing workspace">
+      <section
+        className="workspace rukh-writing-workspace items-stretch flex-1 min-h-0 w-full m-0 gap-[18px] px-[22px] pt-[18px] pb-[22px] overflow-hidden bg-background max-[1200px]:gap-[13px] max-[1200px]:px-[14px] max-[900px]:gap-3 max-[900px]:p-3 max-[900px]:overflow-visible max-[560px]:p-[9px]"
+        aria-label="Bangla writing assistant workspace"
+      >
+        <section
+          className="editor-column rukh-writing-editor-column min-w-0 min-h-0 flex flex-col gap-[13px] overflow-auto pr-[2px] pb-[2px] [scrollbar-width:thin] [scrollbar-color:var(--rukh-border-strong)_transparent] max-[900px]:overflow-visible"
+          aria-label="Writing workspace"
+        >
           {COMPETITION_DEMO_MODE ? (
             <CompetitionDemoPanel
               selectedFixtureId={demo.selectedFixtureId}

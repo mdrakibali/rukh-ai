@@ -541,7 +541,12 @@ test("production analysis queue debounces edits, aborts superseded work and subm
     });
     assert.equal(requests.length, 2);
     assert.equal(requests[1].body.text, "সর্বশেষ খসড়া।");
-    assert.equal(tree.root.findAllByProps({ className: "suggestion-card" }).length, 0);
+    assert.equal(
+      tree.root.findAll(
+        (node) => typeof node.props.className === "string" && node.props.className.split(/\s+/).includes("suggestion-card"),
+      ).length,
+      0,
+    );
     await act(async () => { requests[1].respond({ suggestions: [] }); });
     const review = tree.root.findAllByType("button").find((button) => button.props.children === "Deep AI Review");
     assert.ok(review);

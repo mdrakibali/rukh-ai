@@ -92,12 +92,14 @@ test("Projects view uses the approved sidebar, recent chats, account footer and 
     assert.ok(tree!.root.findAllByType("h1").some(node => node.children.includes("Projects")));
     assert.ok(tree!.root.findByProps({ "aria-label": "Projects workspace" }));
     assert.ok(tree!.root.findByProps({ "aria-label": "Search projects" }));
-    assert.equal(tree!.root.findAllByProps({ className: "rukh-project-create-form" }).length, 0);
+    const hasClass = (node: { props: Record<string, unknown> }, token: string) =>
+      typeof node.props.className === "string" && node.props.className.split(/\s+/).includes(token);
+    assert.equal(tree!.root.findAll(node => hasClass(node, "rukh-project-create-form")).length, 0);
     assert.ok(tree!.root.findAllByType("button").some(node => node.children.join("") === "+ New project"));
     assert.ok(tree!.root.findByProps({ "aria-label": "Recent chats" }));
-    assert.ok(tree!.root.findAllByProps({ className: "rukh-design-history-list" }).length > 0);
+    assert.ok(tree!.root.findAll(node => hasClass(node, "rukh-design-history-list")).length > 0);
     assert.ok(tree!.root.findAllByType("button").some(node => node.children.includes("Launch plan for Rukh")));
-    assert.ok(tree!.root.findByProps({ className: "rukh-section-context" }));
+    assert.ok(tree!.root.find(node => hasClass(node, "rukh-section-context")));
     assert.ok(tree!.root.findByProps({ "aria-label": "Settings" }));
     assert.ok(tree!.root.findByProps({ "aria-label": "Sign out" }));
     assert.ok(tree!.root.findAllByType("strong").some(node => node.children.includes("Anowar")));

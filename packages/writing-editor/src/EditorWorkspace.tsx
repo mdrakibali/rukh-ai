@@ -558,56 +558,131 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className={"rukh-editor-app" + (editorOpen ? "" : " rukh-editor-app--documents")}>
-        <header className="rukh-editor-topbar" aria-hidden={mobileLibraryOpen ? true : undefined}>
-          <div className="rukh-editor-topbar-heading">
+      <div
+        className={
+          "rukh-editor-app w-full h-screen h-dvh min-h-0 overflow-hidden bg-background text-foreground font-sans antialiased [text-rendering:optimizeLegibility]" +
+          (coworkerEnabled ? "" : " flex flex-col") +
+          (editorOpen ? "" : " rukh-editor-app--documents")
+        }
+      >
+        <header
+          className="rukh-editor-topbar flex items-center justify-between gap-4 min-w-0 min-h-[72px] px-6 border-b border-border bg-card max-[900px]:flex-none max-[900px]:w-full max-[900px]:min-h-[64px] max-[900px]:h-auto max-[900px]:flex-wrap max-[900px]:gap-2 max-[900px]:px-3 max-[900px]:py-2"
+          aria-hidden={mobileLibraryOpen ? true : undefined}
+        >
+          <div className="rukh-editor-topbar-heading flex items-center gap-3 min-w-0 max-[900px]:gap-2 max-[560px]:flex-1">
             {coworkerEnabled && <button
               ref={mobileLibraryTriggerRef}
-              className="rukh-editor-mobile-files"
+              className="rukh-editor-mobile-files hidden max-[900px]:inline-flex flex-none items-center justify-center min-h-[44px] px-3 border border-border rounded-full bg-card text-foreground text-[11px] font-semibold cursor-pointer"
               type="button"
               aria-label="Open navigation"
               aria-controls="rukh-editor-library"
               aria-expanded={mobileLibraryOpen}
               onClick={() => { setEditorContextOpen(false); setMobileLibraryOpen(true); }}
             ><span aria-hidden="true">☰</span></button>}
-            <strong>Writing Assistant</strong>
+            <strong className="text-foreground text-[16px] font-bold tracking-[-0.035em] max-[900px]:text-[14px]">Writing Assistant</strong>
           </div>
-          <div className="rukh-editor-top-actions">
+          <div
+            className="rukh-editor-top-actions flex items-center justify-end flex-wrap gap-2.5 min-w-0 max-[900px]:justify-end max-[560px]:flex-1 max-[560px]:basis-full max-[560px]:w-full max-[560px]:max-w-full max-[560px]:flex-nowrap max-[560px]:justify-start max-[560px]:gap-[7px] max-[560px]:overflow-x-auto [scrollbar-width:none]"
+          >
             {!editorOpen ? (
-              <span className="rukh-documents-session-status" role="status">
+              <span className="rukh-documents-session-status text-muted-foreground text-[10px] font-semibold" role="status">
                 {authLoading ? "Restoring workspace…" : client ? "Private workspace" : "Sign in to upload documents"}
               </span>
             ) : (
               <>
-                <button type="button" className="rukh-editor-back-button" onClick={backToDocuments}>← Documents</button>
-                {openedArtifact && <span className="rukh-opened-file" title={openedArtifact}>Editing a copy of {openedArtifact}</span>}
+                <button
+                  type="button"
+                  className="rukh-editor-back-button min-h-[34px] px-[11px] border border-border rounded-[8px] bg-card text-foreground text-[10px] font-semibold cursor-pointer whitespace-nowrap hover:border-primary hover:text-primary max-[640px]:min-h-[44px]"
+                  onClick={backToDocuments}
+                >
+                  ← Documents
+                </button>
+                {openedArtifact && (
+                  <span
+                    className="rukh-opened-file max-w-[260px] overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-[10px] max-[560px]:hidden"
+                    title={openedArtifact}
+                  >
+                    Editing a copy of {openedArtifact}
+                  </span>
+                )}
                 {coworkerEnabled && <>
-                  {saveStatus && <span className="rukh-editor-save-status" role="status">{saveStatus}</span>}
-                  {saveError && <span className="rukh-editor-save-error" role="alert">{saveError}</span>}
-                  {handoffError && <span className="rukh-editor-save-error" role="alert">{handoffError}</span>}
-                  <button type="button" className="rukh-save-workspace-button" onClick={() => void saveToWorkspace()}
+                  {saveStatus && (
+                    <span
+                      className="rukh-editor-save-status max-w-[180px] overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-[11px] max-[760px]:flex-[1_1_100%] max-[760px]:max-w-full max-[760px]:whitespace-normal"
+                      role="status"
+                    >
+                      {saveStatus}
+                    </span>
+                  )}
+                  {saveError && (
+                    <span
+                      className="rukh-editor-save-error max-w-[230px] text-destructive text-[11px] leading-[1.35] max-[760px]:flex-[1_1_100%] max-[760px]:max-w-full"
+                      role="alert"
+                    >
+                      {saveError}
+                    </span>
+                  )}
+                  {handoffError && (
+                    <span
+                      className="rukh-editor-save-error max-w-[230px] text-destructive text-[11px] leading-[1.35] max-[760px]:flex-[1_1_100%] max-[760px]:max-w-full"
+                      role="alert"
+                    >
+                      {handoffError}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="rukh-save-workspace-button inline-flex items-center justify-center min-h-[38px] px-[13px] py-2 border border-primary rounded-full bg-primary text-primary-foreground text-[12px] font-semibold whitespace-nowrap cursor-pointer hover:bg-primary-hover disabled:cursor-default disabled:opacity-70 max-[760px]:min-h-[42px]"
+                    onClick={() => void saveToWorkspace()}
                     disabled={!editorText.trim() || Boolean(busy) || saveStatus === "Verifying saved copy…" || (Boolean(savedDocumentId) && saveStatus === "Saved to workspace")}
-                    aria-label="Save editor copy to workspace">
+                    aria-label="Save editor copy to workspace"
+                  >
                     {busy === "save" ? "Saving…" : saveStatus === "Verifying saved copy…" ? "Verifying…" : savedDocumentId && saveStatus === "Saved to workspace" ? "Saved" : "Save to workspace"}
                   </button>
-                  <button type="button" className="rukh-handoff-button" onClick={() => void sendToCoworker()} disabled={Boolean(busy) || saveStatus === "Verifying saved copy…"}>
+                  <button
+                    type="button"
+                    className="rukh-handoff-button inline-flex items-center justify-center min-h-[40px] px-[14px] border-0 rounded-full bg-primary text-primary-foreground text-[11px] font-bold whitespace-nowrap cursor-pointer hover:bg-primary-hover disabled:opacity-60 disabled:cursor-wait"
+                    onClick={() => void sendToCoworker()}
+                    disabled={Boolean(busy) || saveStatus === "Verifying saved copy…"}
+                  >
                     {busy === "handoff" ? "Sending…" : "Send to AI Coworker ↗"}
                   </button>
-                  <a href={coworkerReturnUrl} className="rukh-coworker-link">{originConversationId ? "Return to Coworker" : "AI Coworker"}</a>
+                  <a
+                    href={coworkerReturnUrl}
+                    className="rukh-coworker-link inline-flex items-center min-h-[40px] px-3 border border-border rounded-full text-muted-foreground text-[11px] font-semibold no-underline whitespace-nowrap hover:border-border-strong hover:bg-muted hover:text-primary"
+                  >
+                    {originConversationId ? "Return to Coworker" : "AI Coworker"}
+                  </a>
                 </>}
                 {coworkerEnabled && <button
                   type="button"
-                  className="rukh-editor-context-trigger"
+                  className="rukh-editor-context-trigger inline-flex items-center justify-center min-h-[42px] px-[14px] border border-border rounded-[10px] bg-card text-foreground text-[12px] font-semibold whitespace-nowrap cursor-pointer hover:border-border-strong hover:bg-muted max-[900px]:min-h-[40px] max-[900px]:px-2.5 max-[900px]:text-[11px] max-[560px]:w-[42px] max-[560px]:px-0"
+                  aria-label="Activity and context"
                   aria-controls="rukh-editor-context"
                   aria-expanded={editorContextOpen}
                   onClick={() => { setMobileLibraryOpen(false); setEditorContextOpen(value => !value); }}
-                >Activity &amp; context</button>}
-                {!coworkerEnabled && <a className="rukh-workspace-home" href="/workspaces" target="_blank" rel="noreferrer">All workspaces</a>}
+                ><span className="max-[560px]:hidden">Activity &amp; context</span><span className="hidden max-[560px]:inline text-[20px]" aria-hidden="true">☷</span></button>}
+                {!coworkerEnabled && (
+                  <a
+                    className="rukh-workspace-home inline-flex items-center justify-center min-h-[40px] px-[14px] border border-border rounded-full text-foreground text-[11px] font-semibold no-underline whitespace-nowrap hover:border-border-strong hover:bg-muted hover:text-primary max-[560px]:min-h-[36px] max-[560px]:px-2.5 max-[560px]:text-[10px]"
+                    href="/workspaces"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    All workspaces
+                  </a>
+                )}
               </>
             )}
           </div>
         </header>
-        <div className={`rukh-editor-content${coworkerEnabled ? "" : " rukh-editor-content--standalone"}`}>
+        <div
+          className={
+            coworkerEnabled
+              ? "rukh-editor-content"
+              : "rukh-editor-content rukh-editor-content--standalone grid grid-cols-[minmax(0,1fr)] flex-1 min-h-0 p-4 max-[900px]:p-2.5 max-[560px]:p-2"
+          }
+        >
           {coworkerEnabled && <EditorLibrarySidebar
             mobileLibraryPanelRef={mobileLibraryPanelRef} mobileLibraryCloseRef={mobileLibraryCloseRef}
             mobileLibraryOpen={mobileLibraryOpen} editorOpen={editorOpen} libraryView={libraryView}
@@ -626,24 +701,95 @@ export default function App() {
             openSourceDocument={openSourceDocument} downloadSourceDocument={downloadSourceDocument}
             openArtifact={openArtifact} downloadArtifactFile={downloadArtifactFile} removeSourceDocument={removeSourceDocument}
           />
-          {mobileLibraryOpen && <button className="rukh-editor-mobile-backdrop" type="button" aria-hidden="true" tabIndex={-1} onClick={() => setMobileLibraryOpen(false)} />}
-          <section className="rukh-editor-canvas" aria-label="Writing editor" hidden={!editorOpen} aria-hidden={mobileLibraryOpen || !editorOpen ? true : undefined}>
-            <div className="rukh-writing-mode">
+          {mobileLibraryOpen && (
+            <button
+              className="rukh-editor-mobile-backdrop border-0 p-0 bg-scrim backdrop-blur-[3px] cursor-pointer"
+              type="button"
+              aria-hidden="true"
+              tabIndex={-1}
+              onClick={() => setMobileLibraryOpen(false)}
+            />
+          )}
+          <section
+            className="rukh-editor-canvas w-full h-full min-h-0 overflow-hidden border-0 rounded-none bg-background max-[900px]:block max-[900px]:h-auto max-[900px]:overflow-visible"
+            aria-label="Writing editor"
+            hidden={!editorOpen}
+            aria-hidden={mobileLibraryOpen || !editorOpen ? true : undefined}
+          >
+            <div className="rukh-writing-mode h-full">
             <WritingAssistant initialText={initialText} key={`${session?.user.id ?? "local"}:${documentRevision}`} onTextChange={onTextChange} documentTitle={savedDocumentName || openedArtifact || "Untitled document"} />
             </div>
           </section>
         </div>
-        {coworkerEnabled && editorContextOpen && <button className="rukh-editor-context-backdrop" type="button" aria-label="Dismiss activity and context panel" onClick={() => setEditorContextOpen(false)} />}
-        {coworkerEnabled && <aside id="rukh-editor-context" className={"rukh-editor-context-panel" + (editorContextOpen ? " is-open" : "")} aria-label="Activity and context" hidden={!editorContextOpen}>
-          <header><h2>Activity &amp; context</h2><button type="button" aria-label="Close activity and context" onClick={() => setEditorContextOpen(false)}>×</button></header>
-          <section><span>WORKSPACE</span><strong>{session?.user.email ?? "Personal workspace"}</strong><p>Your writing work stays in your private workspace.</p></section>
-          <section><span>PROJECT CONTEXT</span><p>{originProjectId ? "This writing session was opened with project context." : "No project is linked to this writing session."}</p></section>
-          <section><span>COWORKER CONVERSATION</span><p>{originConversationId ? "This editor was opened from a Coworker conversation." : "No Coworker conversation is linked yet."}</p><a href={coworkerReturnUrl}>Open Coworker</a></section>
-          <section><span>RECENT OUTPUTS</span>
-            {artifacts.length === 0 ? <p>No generated outputs are available yet.</p> : <ul>{artifacts.slice(0, 3).map(item => <li key={item.artifact.id}><button type="button" disabled={Boolean(busy)} onClick={() => void openArtifact(item.artifact.id)}>{item.artifact.filename}</button></li>)}</ul>}
-          </section>
-          <p className="rukh-editor-context-note">Writing Assistant keeps your text in a private workspace. Save a copy or send it to AI Coworker when you are ready.</p>
-        </aside>}
+        {coworkerEnabled && editorContextOpen && (
+          <button
+            className="rukh-editor-context-backdrop fixed inset-0 z-[93] border-0 p-0 bg-scrim cursor-pointer"
+            type="button"
+            aria-label="Dismiss activity and context panel"
+            onClick={() => setEditorContextOpen(false)}
+          />
+        )}
+        {coworkerEnabled && (
+          <aside
+            id="rukh-editor-context"
+            className={
+              "rukh-editor-context-panel fixed inset-[83px_0_0_auto] z-[94] flex-col gap-[18px] w-[min(360px,100vw)] overflow-auto p-[22px] border-l border-border bg-card shadow-md max-[900px]:inset-[0_0_0_auto] max-[900px]:w-[min(360px,calc(100vw-20px))] max-[900px]:px-[18px] max-[900px]:pt-[max(18px,env(safe-area-inset-top))] max-[900px]:pb-[max(18px,env(safe-area-inset-bottom))] " +
+              (editorContextOpen ? "flex is-open" : "hidden")
+            }
+            aria-label="Activity and context"
+            hidden={!editorContextOpen}
+          >
+            <header className="flex items-center justify-between gap-3 pb-[14px] border-b border-border">
+              <h2 className="m-0 text-[16px] tracking-[-0.03em]">Activity &amp; context</h2>
+              <button
+                type="button"
+                className="w-[34px] h-[34px] border border-border rounded-[8px] bg-card text-muted-foreground text-[19px] cursor-pointer hover:bg-muted hover:text-foreground"
+                aria-label="Close activity and context"
+                onClick={() => setEditorContextOpen(false)}
+              >
+                ×
+              </button>
+            </header>
+            <section className="grid gap-2 pb-4 border-b border-border">
+              <span className="text-muted-foreground text-[9px] font-bold tracking-[0.1em]">WORKSPACE</span>
+              <strong className="text-foreground text-[13px] [overflow-wrap:anywhere]">{session?.user.email ?? "Personal workspace"}</strong>
+              <p className="m-0 text-muted-foreground text-[12px] leading-[1.65]">Your writing work stays in your private workspace.</p>
+            </section>
+            <section className="grid gap-2 pb-4 border-b border-border">
+              <span className="text-muted-foreground text-[9px] font-bold tracking-[0.1em]">PROJECT CONTEXT</span>
+              <p className="m-0 text-muted-foreground text-[12px] leading-[1.65]">{originProjectId ? "This writing session was opened with project context." : "No project is linked to this writing session."}</p>
+            </section>
+            <section className="grid gap-2 pb-4 border-b border-border">
+              <span className="text-muted-foreground text-[9px] font-bold tracking-[0.1em]">COWORKER CONVERSATION</span>
+              <p className="m-0 text-muted-foreground text-[12px] leading-[1.65]">{originConversationId ? "This editor was opened from a Coworker conversation." : "No Coworker conversation is linked yet."}</p>
+              <a className="text-primary text-[12px] font-semibold no-underline hover:underline" href={coworkerReturnUrl}>Open Coworker</a>
+            </section>
+            <section className="grid gap-2 pb-4 border-b border-border">
+              <span className="text-muted-foreground text-[9px] font-bold tracking-[0.1em]">RECENT OUTPUTS</span>
+              {artifacts.length === 0 ? (
+                <p className="m-0 text-muted-foreground text-[12px] leading-[1.65]">No generated outputs are available yet.</p>
+              ) : (
+                <ul className="grid gap-[7px] m-0 p-0 list-none">
+                  {artifacts.slice(0, 3).map(item => (
+                    <li key={item.artifact.id}>
+                      <button
+                        type="button"
+                        className="w-full overflow-hidden px-2.5 py-[9px] border border-border rounded-[8px] bg-card text-foreground text-left text-ellipsis whitespace-nowrap cursor-pointer hover:border-border-strong hover:bg-muted"
+                        disabled={Boolean(busy)}
+                        onClick={() => void openArtifact(item.artifact.id)}
+                      >
+                        {item.artifact.filename}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+            <p className="rukh-editor-context-note m-0 p-3 rounded-[10px] bg-muted text-muted-foreground text-[12px] leading-[1.65]">
+              Writing Assistant keeps your text in a private workspace. Save a copy or send it to AI Coworker when you are ready.
+            </p>
+          </aside>
+        )}
       </div>
     </ErrorBoundary>
   );

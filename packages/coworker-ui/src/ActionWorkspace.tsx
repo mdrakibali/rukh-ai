@@ -5,6 +5,11 @@ import { beginMicrosoftConnection, finishMicrosoftCallback } from "./microsoftCa
 import { beginLinkedInConnection, finishLinkedInCallback } from "./linkedinCallback";
 import { ActionPreview, ActionReview } from "./features/actions/ActionReview";
 import { isDocumentShare, isEmail, isNegotiation, isReservation, isSocial, labels, title } from "./features/actions/actionLabels";
+import {
+  cwComposeClass, cwErrorClass, cwEyebrowClass, cwFieldLabelClass, cwFieldsetClass,
+  cwFineprintClass, cwHistoryItemBtnClass, cwHistoryListClass, cwInputClass, cwLayoutClass,
+  cwNoticeClass, cwPrimaryBtnClass, cwSecondaryBtnClass, cwStatusClass, cwTextareaClass, cwTextBtnClass,
+} from "./uiClasses";
 
 const message = (error: unknown) => error instanceof Error ? error.message : "This action could not finish. Please try again.";
 const recipients = (text: string) => text.split(/[;,\n]/).map(value => value.trim()).filter(Boolean);
@@ -275,10 +280,10 @@ export default function ActionWorkspace({ client, account, emailDraft, socialDra
   }
 
   return <section className="cw-actions" aria-label={socialPublishingEnabled ? "Approved external actions" : documentSharingEnabled ? "Email, calendar, and document sharing actions" : "Email and calendar actions"}>
-    <div className="cw-action-intro"><div><span className="cw-eyebrow">Your final say</span><h2>From a good draft to done.</h2><p>Prepare an external action, review every detail, then approve it.</p></div></div>
-    {error && <p className="cw-error" role="alert">{error}</p>}{notice && <p className="cw-notice" role="status">{notice}</p>}
-    {!loaded ? <p role="status">Loading connections…</p> : !enabled && <p className="cw-notice">New actions are not enabled in this workspace. Saved previews and receipts remain available.</p>}
-    {(microsoftEnabled || socialPublishingEnabled) && <label>Provider<select aria-label="Action provider" value={provider} onChange={event => {
+    <div className="mb-4"><span className={cwEyebrowClass}>Your final say</span><h2 className="my-3 text-[25px] font-semibold tracking-[-0.04em]">From a good draft to done.</h2><p className="m-0 text-[13px] leading-[1.8] text-muted-foreground">Prepare an external action, review every detail, then approve it.</p></div>
+    {error && <p className={cwErrorClass} role="alert">{error}</p>}{notice && <p className={cwNoticeClass} role="status">{notice}</p>}
+    {!loaded ? <p role="status">Loading connections…</p> : !enabled && <p className={cwNoticeClass}>New actions are not enabled in this workspace. Saved previews and receipts remain available.</p>}
+    {(microsoftEnabled || socialPublishingEnabled) && <label className={cwFieldLabelClass}>Provider<select className={cwInputClass} aria-label="Action provider" value={provider} onChange={event => {
       const next = event.target.value as "google" | "microsoft" | "linkedin";
       setProvider(next);
       setReplyParentId(null);
@@ -289,7 +294,7 @@ export default function ActionWorkspace({ client, account, emailDraft, socialDra
       {microsoftEnabled && <option value="microsoft">Microsoft</option>}
       {socialPublishingEnabled && <option value="linkedin">LinkedIn</option>}
     </select></label>}
-    <div className="cw-connection-grid">{(
+    <div className="my-6 mb-2.5 grid grid-cols-2 gap-4 max-[680px]:grid-cols-1">{(
       provider === "google"
         ? (readsEnabled
           ? (["email", "calendar", "drive", "email_read", "calendar_read"] as const)
@@ -340,56 +345,56 @@ export default function ActionWorkspace({ client, account, emailDraft, socialDra
               : capability === "calendar_read"
                 ? "Read bounded calendar events only after a separate Agent read grant"
                 : "Share one approved Shuddho artifact";
-      return <div className="cw-connection" key={provider + capability}><div><strong>{label}</strong><small>{connected ? accountLabel : description}</small></div>
-        {connected ? <button className="cw-text-button" disabled={Boolean(busy)} onClick={() => {
+      return <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-[18px]" key={provider + capability}><div><strong className="text-[13px]">{label}</strong><small className="mt-[7px] block break-words text-[11px] text-muted-foreground">{connected ? accountLabel : description}</small></div>
+        {connected ? <button className={cwTextBtnClass} disabled={Boolean(busy)} onClick={() => {
           const confirmation = provider === "linkedin"
             ? `Disconnect LinkedIn? Pending actions will be cancelled. An action already executing may still finish.`
             : `Disconnect ${connected.email} for ${capability}? Pending actions will be cancelled. An action already executing may still finish.`;
           if (!window.confirm(confirmation)) return;
           void run("disconnect", async () => { const result = await client.disconnect(connected.id); setNotice(result.message); setReload(x => x + 1); if (action) updateAction(await client.action(action.id)); });
-        }}>Disconnect {controlLabel}</button> : <button className="cw-secondary" disabled={!enabled || Boolean(busy)} onClick={() => void run("connect", () => google
+        }}>Disconnect {controlLabel}</button> : <button className={cwSecondaryBtnClass} disabled={!enabled || Boolean(busy)} onClick={() => void run("connect", () => google
           ? beginGoogleConnection(client, account, capability as "email" | "calendar" | "drive" | "email_read" | "calendar_read")
           : provider === "microsoft"
             ? beginMicrosoftConnection(client, account, capability as "email" | "calendar" | "email_read" | "calendar_read")
             : beginLinkedInConnection(client, account))}>Connect {controlLabel}</button>}
       </div>;
     })}</div>
-    <p className="cw-fineprint">{provider === "google"
+    <p className={cwFineprintClass}>{provider === "google"
       ? <>Google permissions can also be removed in your <a href="https://myaccount.google.com/connections" target="_blank" rel="noreferrer">Google Account</a>.</>
       : provider === "microsoft"
         ? <>Microsoft permissions can also be reviewed in your Microsoft account's app permissions.</>
         : <>LinkedIn publishing uses only your connected personal member and the post text you explicitly approve. No feed-read, company-page, media, comments, likes, scheduling, edit, or delete permission is used.</>}</p>
-    <div className="cw-layout"><div className="cw-compose cw-action-compose">
-      <div className="cw-card-title"><span className="cw-step-number">01</span><div><h2>{composing ? "Prepare an action" : "Action details"}</h2><p>{composing ? "Nothing is sent when you prepare a preview." : "This preview is saved exactly as shown."}</p></div></div>
-      {composing ? <form onSubmit={prepare}>
-        <label>Action type<select aria-label="Action type" value={mode} onChange={event => setMode(event.target.value as "email" | "negotiation" | "calendar" | "drive" | "social")} disabled={Boolean(busy) || Boolean(replyParentId)}>
+    <div className={`${cwLayoutClass} mt-6 max-[680px]:flex max-[680px]:flex-col`}><div className={cwComposeClass}>
+      <div className="mb-[27px] flex items-start gap-[13px]"><span className="rounded-lg bg-primary-soft p-[9px] text-[11px] font-semibold text-primary">01</span><div><h2 className="mb-[5px] mt-px text-[16px] font-semibold tracking-[-0.025em]">{composing ? "Prepare an action" : "Action details"}</h2><p className="m-0 text-[11px] text-muted-foreground">{composing ? "Nothing is sent when you prepare a preview." : "This preview is saved exactly as shown."}</p></div></div>
+      {composing ? <form className="grid gap-[19px]" onSubmit={prepare}>
+        <label className={cwFieldLabelClass}>Action type<select className={cwInputClass} aria-label="Action type" value={mode} onChange={event => setMode(event.target.value as "email" | "negotiation" | "calendar" | "drive" | "social")} disabled={Boolean(busy) || Boolean(replyParentId)}>
           {provider === "linkedin" ? <option value="social">Publish a LinkedIn post</option> : <>
             <option value="email">Send an email</option>{negotiationEnabled && <option value="negotiation">Commit negotiated terms by email</option>}<option value="calendar">Create a calendar event</option>{provider === "google" && documentSharingEnabled && <option value="drive">Share a document</option>}
           </>}
         </select></label>
-        <p className="cw-action-account">{currentConnection ? <>{mode === "social" ? <strong>Connected LinkedIn personal member</strong> : <>From <strong>{currentConnection.email}</strong></>}{mode === "calendar" && " · Primary calendar"}{mode === "drive" && " · Google Drive"}</> : `Connect ${provider === "linkedin" ? "LinkedIn" : provider === "google" ? (mode === "email" || mode === "negotiation" ? "Gmail" : mode === "calendar" ? "Google Calendar" : "Google Drive") : (mode === "email" || mode === "negotiation" ? "Microsoft Mail" : "Microsoft Calendar")} above to continue.`}</p>
-        {mode !== "social" && !replyParentId && (recipientDirectoryEnabled || savedRecipients.length > 0) && <fieldset className="cw-agent-files">
-          <legend>Saved recipients</legend>
-          {recipientDirectoryEnabled && <><div className="cw-action-row">
-            <label>Name<input dir="auto" value={recipientName} onChange={event => setRecipientName(event.target.value)} maxLength={80} placeholder="e.g. Finance team" /></label>
-            <label>Email<input dir="ltr" type="email" value={recipientEmail} onChange={event => setRecipientEmail(event.target.value)} maxLength={254} placeholder="name@example.com" /></label>
+        <p className="m-0 break-words rounded-[7px] bg-primary-soft p-3 text-[12px] text-muted-foreground">{currentConnection ? <>{mode === "social" ? <strong>Connected LinkedIn personal member</strong> : <>From <strong>{currentConnection.email}</strong></>}{mode === "calendar" && " · Primary calendar"}{mode === "drive" && " · Google Drive"}</> : `Connect ${provider === "linkedin" ? "LinkedIn" : provider === "google" ? (mode === "email" || mode === "negotiation" ? "Gmail" : mode === "calendar" ? "Google Calendar" : "Google Drive") : (mode === "email" || mode === "negotiation" ? "Microsoft Mail" : "Microsoft Calendar")} above to continue.`}</p>
+        {mode !== "social" && !replyParentId && (recipientDirectoryEnabled || savedRecipients.length > 0) && <fieldset className={cwFieldsetClass}>
+          <legend className="px-1.5 text-[12px] text-muted-foreground">Saved recipients</legend>
+          {recipientDirectoryEnabled && <><div className="grid grid-cols-2 gap-3 max-[680px]:grid-cols-1">
+            <label className={cwFieldLabelClass}>Name<input className={cwInputClass} dir="auto" value={recipientName} onChange={event => setRecipientName(event.target.value)} maxLength={80} placeholder="e.g. Finance team" /></label>
+            <label className={cwFieldLabelClass}>Email<input className={cwInputClass} dir="ltr" type="email" value={recipientEmail} onChange={event => setRecipientEmail(event.target.value)} maxLength={254} placeholder="name@example.com" /></label>
           </div>
-          <button type="button" className="cw-secondary" disabled={Boolean(busy) || !recipientName.trim() || !recipientEmail.trim()} onClick={() => void saveRecipient()}>{busy === "save-recipient" ? "Saving…" : "Save recipient"}</button></>}
-          {savedRecipients.length > 0 ? <div className="cw-connection-grid">{savedRecipients.map(item => <div className="cw-connection" key={item.id}>
-            <div><strong dir="auto">{item.name}</strong><small dir="ltr">{item.email}</small></div>
-            <div><button type="button" className="cw-text-button" disabled={Boolean(busy) || !recipientDirectoryEnabled} onClick={() => addSavedRecipient(item)}>{mode === "email" || mode === "negotiation" ? "Add to To" : mode === "calendar" ? "Add guest" : "Use recipient"}</button>
-              <button type="button" className="cw-text-button" disabled={Boolean(busy)} onClick={() => void removeSavedRecipient(item)}>Remove</button></div>
-          </div>)}</div> : recipientDirectoryEnabled && <small>No saved recipients yet.</small>}
-          <small>Saved recipients are private Shuddho shortcuts. Selecting one only copies its exact email address into this draft; the final immutable preview is still what you approve. Agents cannot resolve or select saved recipients.</small>
+          <button type="button" className={cwSecondaryBtnClass} disabled={Boolean(busy) || !recipientName.trim() || !recipientEmail.trim()} onClick={() => void saveRecipient()}>{busy === "save-recipient" ? "Saving…" : "Save recipient"}</button></>}
+          {savedRecipients.length > 0 ? <div className="grid grid-cols-2 gap-4 max-[680px]:grid-cols-1">{savedRecipients.map(item => <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-[18px]" key={item.id}>
+            <div><strong className="text-[13px]" dir="auto">{item.name}</strong><small className="mt-[7px] block break-words text-[11px] text-muted-foreground" dir="ltr">{item.email}</small></div>
+            <div><button type="button" className={cwTextBtnClass} disabled={Boolean(busy) || !recipientDirectoryEnabled} onClick={() => addSavedRecipient(item)}>{mode === "email" || mode === "negotiation" ? "Add to To" : mode === "calendar" ? "Add guest" : "Use recipient"}</button>
+              <button type="button" className={cwTextBtnClass} disabled={Boolean(busy)} onClick={() => void removeSavedRecipient(item)}>Remove</button></div>
+          </div>)}</div> : recipientDirectoryEnabled && <small className="text-[11px] leading-[1.7] text-muted-foreground">No saved recipients yet.</small>}
+          <small className="text-[11px] leading-[1.7] text-muted-foreground">Saved recipients are private Shuddho shortcuts. Selecting one only copies its exact email address into this draft; the final immutable preview is still what you approve. Agents cannot resolve or select saved recipients.</small>
         </fieldset>}
         {mode === "email" ? <>
-          {replyParentId && <p className="cw-notice">This reply keeps the original To/Cc recipients and subject. Bcc and attachments are disabled so the approved Gmail thread cannot be widened.</p>}
-          <label>To<input dir="ltr" value={to} onChange={event => setTo(event.target.value)} required readOnly={Boolean(replyParentId)} maxLength={5100} placeholder="name@example.com" /></label>
-          <div className="cw-action-row"><label>Cc<input dir="ltr" value={cc} onChange={event => setCc(event.target.value)} readOnly={Boolean(replyParentId)} maxLength={5100} /></label><label>Bcc<input dir="ltr" value={bcc} onChange={event => setBcc(event.target.value)} readOnly={Boolean(replyParentId)} maxLength={5100} /></label></div>
-          <small>{replyParentId ? "Thread authority comes only from the confirmed Shuddho parent email; Shuddho does not read your mailbox." : "Use full email addresses, separated by commas. Up to 20 recipients in total."}</small>
-          <label>Subject<input dir="auto" value={subject} onChange={event => setSubject(event.target.value)} required readOnly={Boolean(replyParentId)} maxLength={300} /></label>
-          <label>Message<textarea dir="auto" rows={9} value={body} onChange={event => setBody(event.target.value)} required maxLength={20000} /></label>
-          {!replyParentId && attachmentsEnabled && artifacts.length > 0 && <fieldset className="cw-agent-files"><legend>Attach Shuddho artifacts (optional)</legend>
+          {replyParentId && <p className={cwNoticeClass}>This reply keeps the original To/Cc recipients and subject. Bcc and attachments are disabled so the approved Gmail thread cannot be widened.</p>}
+          <label className={cwFieldLabelClass}>To<input className={cwInputClass} dir="ltr" value={to} onChange={event => setTo(event.target.value)} required readOnly={Boolean(replyParentId)} maxLength={5100} placeholder="name@example.com" /></label>
+          <div className="grid grid-cols-2 gap-3 max-[680px]:grid-cols-1"><label className={cwFieldLabelClass}>Cc<input className={cwInputClass} dir="ltr" value={cc} onChange={event => setCc(event.target.value)} readOnly={Boolean(replyParentId)} maxLength={5100} /></label><label className={cwFieldLabelClass}>Bcc<input className={cwInputClass} dir="ltr" value={bcc} onChange={event => setBcc(event.target.value)} readOnly={Boolean(replyParentId)} maxLength={5100} /></label></div>
+          <small className="text-[11px] leading-[1.7] text-muted-foreground">{replyParentId ? "Thread authority comes only from the confirmed Shuddho parent email; Shuddho does not read your mailbox." : "Use full email addresses, separated by commas. Up to 20 recipients in total."}</small>
+          <label className={cwFieldLabelClass}>Subject<input className={cwInputClass} dir="auto" value={subject} onChange={event => setSubject(event.target.value)} required readOnly={Boolean(replyParentId)} maxLength={300} /></label>
+          <label className={cwFieldLabelClass}>Message<textarea className={cwTextareaClass} dir="auto" rows={9} value={body} onChange={event => setBody(event.target.value)} required maxLength={20000} /></label>
+          {!replyParentId && attachmentsEnabled && artifacts.length > 0 && <fieldset className={cwFieldsetClass}><legend className="px-1.5 text-[12px] text-muted-foreground">Attach Shuddho artifacts (optional)</legend>
             {artifacts.filter(item => {
               const type = item.content_type.split(";", 1)[0].toLowerCase();
               return ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text/plain"].includes(type);
@@ -397,7 +402,7 @@ export default function ActionWorkspace({ client, account, emailDraft, socialDra
               const selected = selectedAttachments.includes(item.id);
               const selectedBytes = artifacts.filter(value => selectedAttachments.includes(value.id)).reduce((sum, value) => sum + value.byte_size, 0);
               const unavailable = !selected && (selectedAttachments.length >= 3 || selectedBytes + item.byte_size > 2 * 1024 * 1024);
-              return <label key={item.id}><input type="checkbox" name="attachment_id" value={item.id} checked={selected} disabled={Boolean(busy) || unavailable}
+              return <label className="flex items-center gap-2 text-[12px]" key={item.id}><input type="checkbox" name="attachment_id" value={item.id} checked={selected} disabled={Boolean(busy) || unavailable}
                 onChange={event => {
                   const next = event.target.checked
                     ? [...selectedAttachmentsRef.current, item.id]
@@ -406,58 +411,58 @@ export default function ActionWorkspace({ client, account, emailDraft, socialDra
                 }} />
                 <span>{item.filename} · {(item.byte_size / 1024).toFixed(0)} KB · SHA {item.sha256.slice(0, 8)}{item.created_at ? ` · ${new Date(item.created_at).toLocaleDateString()}` : ""}</span></label>;
             })}
-            <small>Up to 3 existing Shuddho artifacts, 2 MB total. The exact artifact hashes are bound to approval.</small>
+            <small className="text-[11px] leading-[1.7] text-muted-foreground">Up to 3 existing Shuddho artifacts, 2 MB total. The exact artifact hashes are bound to approval.</small>
           </fieldset>}
-          <p className="cw-fineprint">Plain-text email, sent immediately after approval.{attachmentsEnabled ? " Attachments must already exist in this Shuddho workspace." : " Attachments are disabled in this deployment."}</p>
+          <p className={cwFineprintClass}>Plain-text email, sent immediately after approval.{attachmentsEnabled ? " Attachments must already exist in this Shuddho workspace." : " Attachments are disabled in this deployment."}</p>
         </> : mode === "negotiation" ? <>
-          <p className="cw-notice">This is a binding commitment action. A changed recipient, message, summary, or term requires a completely fresh approval preview.</p>
-          <label>Primary counterparty email<input dir="ltr" value={to} onChange={event => setTo(event.target.value)} required maxLength={254} placeholder="counterparty@example.com" /></label>
-          <label>Cc<input dir="ltr" value={cc} onChange={event => setCc(event.target.value)} maxLength={5100} /></label>
-          <label>Counterparty name or organization<input dir="auto" value={counterparty} onChange={event => setCounterparty(event.target.value)} required maxLength={300} /></label>
-          <label>Subject<input dir="auto" value={subject} onChange={event => setSubject(event.target.value)} required maxLength={300} /></label>
-          <label>Commitment summary<textarea dir="auto" rows={4} value={commitmentSummary} onChange={event => setCommitmentSummary(event.target.value)} required maxLength={2000} placeholder="Exact binding commitment being made" /></label>
-          <label>Final terms<textarea dir="auto" rows={6} value={negotiationTerms} onChange={event => setNegotiationTerms(event.target.value)} required maxLength={12000} placeholder={"Price=USD 5,000\nDelivery=30 days\nCancellation=Non-refundable after acceptance"} /><small>One exact term per line as Name=Value. Each name must be unique.</small></label>
-          <label>Message<textarea dir="auto" rows={9} value={body} onChange={event => setBody(event.target.value)} required maxLength={20000} /></label>
-          <p className="cw-fineprint">Exactly one primary counterparty; Bcc and attachments are disabled. The immutable approval binds the full message and every final term. If provider acceptance becomes uncertain, Shuddho will not resend blindly.</p>
+          <p className={cwNoticeClass}>This is a binding commitment action. A changed recipient, message, summary, or term requires a completely fresh approval preview.</p>
+          <label className={cwFieldLabelClass}>Primary counterparty email<input className={cwInputClass} dir="ltr" value={to} onChange={event => setTo(event.target.value)} required maxLength={254} placeholder="counterparty@example.com" /></label>
+          <label className={cwFieldLabelClass}>Cc<input className={cwInputClass} dir="ltr" value={cc} onChange={event => setCc(event.target.value)} maxLength={5100} /></label>
+          <label className={cwFieldLabelClass}>Counterparty name or organization<input className={cwInputClass} dir="auto" value={counterparty} onChange={event => setCounterparty(event.target.value)} required maxLength={300} /></label>
+          <label className={cwFieldLabelClass}>Subject<input className={cwInputClass} dir="auto" value={subject} onChange={event => setSubject(event.target.value)} required maxLength={300} /></label>
+          <label className={cwFieldLabelClass}>Commitment summary<textarea className={cwTextareaClass} dir="auto" rows={4} value={commitmentSummary} onChange={event => setCommitmentSummary(event.target.value)} required maxLength={2000} placeholder="Exact binding commitment being made" /></label>
+          <label className={cwFieldLabelClass}>Final terms<textarea className={cwTextareaClass} dir="auto" rows={6} value={negotiationTerms} onChange={event => setNegotiationTerms(event.target.value)} required maxLength={12000} placeholder={"Price=USD 5,000\nDelivery=30 days\nCancellation=Non-refundable after acceptance"} /><small className="text-[10px] font-normal text-muted-foreground">One exact term per line as Name=Value. Each name must be unique.</small></label>
+          <label className={cwFieldLabelClass}>Message<textarea className={cwTextareaClass} dir="auto" rows={9} value={body} onChange={event => setBody(event.target.value)} required maxLength={20000} /></label>
+          <p className={cwFineprintClass}>Exactly one primary counterparty; Bcc and attachments are disabled. The immutable approval binds the full message and every final term. If provider acceptance becomes uncertain, Shuddho will not resend blindly.</p>
         </> : mode === "calendar" ? <>
-          <label>Event title<input dir="auto" required maxLength={300} value={eventTitle} onChange={event => setEventTitle(event.target.value)} /></label>
-          <div className="cw-action-row"><label>Starts<input type="datetime-local" required value={start} onChange={event => setStart(event.target.value)} /></label><label>Ends<input type="datetime-local" required value={end} onChange={event => setEnd(event.target.value)} /></label></div>
-          <label>Time zone<input required maxLength={80} value={timeZone} onChange={event => setTimeZone(event.target.value)} placeholder="Asia/Dhaka" /></label>
-          <small>Use an IANA time zone such as Asia/Dhaka, Asia/Kolkata or America/New_York.</small>
-          <label>Guests<input dir="ltr" value={attendees} onChange={event => setAttendees(event.target.value)} maxLength={5100} placeholder="Optional email addresses, separated by commas" /></label>
-          <label>Location<input dir="auto" value={location} onChange={event => setLocation(event.target.value)} maxLength={500} /></label>
-          <label>Event description<textarea dir="auto" rows={4} value={description} onChange={event => setDescription(event.target.value)} maxLength={20000} /></label>
-          {remindersEnabled && <label>Reminder<select aria-label="Reminder" value={reminderMinutes} onChange={event => setReminderMinutes(Number(event.target.value) as 0 | 5 | 10 | 15 | 30 | 60 | 120 | 1440)} disabled={Boolean(busy)}>
+          <label className={cwFieldLabelClass}>Event title<input className={cwInputClass} dir="auto" required maxLength={300} value={eventTitle} onChange={event => setEventTitle(event.target.value)} /></label>
+          <div className="grid grid-cols-2 gap-3 max-[680px]:grid-cols-1"><label className={cwFieldLabelClass}>Starts<input className={cwInputClass} type="datetime-local" required value={start} onChange={event => setStart(event.target.value)} /></label><label className={cwFieldLabelClass}>Ends<input className={cwInputClass} type="datetime-local" required value={end} onChange={event => setEnd(event.target.value)} /></label></div>
+          <label className={cwFieldLabelClass}>Time zone<input className={cwInputClass} required maxLength={80} value={timeZone} onChange={event => setTimeZone(event.target.value)} placeholder="Asia/Dhaka" /></label>
+          <small className="text-[11px] leading-[1.7] text-muted-foreground">Use an IANA time zone such as Asia/Dhaka, Asia/Kolkata or America/New_York.</small>
+          <label className={cwFieldLabelClass}>Guests<input className={cwInputClass} dir="ltr" value={attendees} onChange={event => setAttendees(event.target.value)} maxLength={5100} placeholder="Optional email addresses, separated by commas" /></label>
+          <label className={cwFieldLabelClass}>Location<input className={cwInputClass} dir="auto" value={location} onChange={event => setLocation(event.target.value)} maxLength={500} /></label>
+          <label className={cwFieldLabelClass}>Event description<textarea className={cwTextareaClass} dir="auto" rows={4} value={description} onChange={event => setDescription(event.target.value)} maxLength={20000} /></label>
+          {remindersEnabled && <label className={cwFieldLabelClass}>Reminder<select className={cwInputClass} aria-label="Reminder" value={reminderMinutes} onChange={event => setReminderMinutes(Number(event.target.value) as 0 | 5 | 10 | 15 | 30 | 60 | 120 | 1440)} disabled={Boolean(busy)}>
             <option value={0}>None</option><option value={5}>5 minutes before</option><option value={10}>10 minutes before</option><option value={15}>15 minutes before</option><option value={30}>30 minutes before</option><option value={60}>1 hour before</option><option value={120}>2 hours before</option><option value={1440}>1 day before</option>
           </select></label>}
-          <p className="cw-fineprint">A single event in your primary calendar. Invitations are sent to all listed guests, who can see each other.{remindersEnabled ? " You may add one explicit reminder." : " Reminders are disabled in this deployment."} No video link is requested.</p>
+          <p className={cwFineprintClass}>A single event in your primary calendar. Invitations are sent to all listed guests, who can see each other.{remindersEnabled ? " You may add one explicit reminder." : " Reminders are disabled in this deployment."} No video link is requested.</p>
         </> : mode === "drive" ? <>
-          <label>Recipient<input dir="ltr" type="email" value={shareRecipient} onChange={event => setShareRecipient(event.target.value)} required maxLength={254} placeholder="name@example.com" /></label>
-          <fieldset className="cw-agent-files"><legend>Document to share</legend>
+          <label className={cwFieldLabelClass}>Recipient<input className={cwInputClass} dir="ltr" type="email" value={shareRecipient} onChange={event => setShareRecipient(event.target.value)} required maxLength={254} placeholder="name@example.com" /></label>
+          <fieldset className={cwFieldsetClass}><legend className="px-1.5 text-[12px] text-muted-foreground">Document to share</legend>
             {artifacts.filter(item => {
               const type = item.content_type.split(";", 1)[0].toLowerCase();
               return item.byte_size <= 8 * 1024 * 1024 && ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text/plain"].includes(type);
-            }).slice(0, 30).map(item => <label key={item.id}><input type="radio" name="shared_artifact_id" value={item.id} checked={selectedSharedArtifact === item.id} disabled={Boolean(busy)} onChange={() => setSelectedSharedArtifact(item.id)} /><span>{item.filename} · {(item.byte_size / 1024).toFixed(0)} KB · SHA {item.sha256.slice(0, 8)}</span></label>)}
-            <small>Exactly one existing Shuddho artifact, up to 8 MB. Its full SHA-256 is bound to your approval.</small>
+            }).slice(0, 30).map(item => <label className="flex items-center gap-2 text-[12px]" key={item.id}><input type="radio" name="shared_artifact_id" value={item.id} checked={selectedSharedArtifact === item.id} disabled={Boolean(busy)} onChange={() => setSelectedSharedArtifact(item.id)} /><span>{item.filename} · {(item.byte_size / 1024).toFixed(0)} KB · SHA {item.sha256.slice(0, 8)}</span></label>)}
+            <small className="text-[11px] leading-[1.7] text-muted-foreground">Exactly one existing Shuddho artifact, up to 8 MB. Its full SHA-256 is bound to your approval.</small>
           </fieldset>
-          <p className="cw-fineprint">Google Drive only. Shuddho uploads this exact artifact and grants this exact recipient reader access. No public link, folder browsing, writer access, or contact lookup.</p>
+          <p className={cwFineprintClass}>Google Drive only. Shuddho uploads this exact artifact and grants this exact recipient reader access. No public link, folder browsing, writer access, or contact lookup.</p>
         </> : <>
-          <label>LinkedIn post<textarea dir="auto" rows={10} value={socialText} onChange={event => setSocialText(event.target.value)} required minLength={1} maxLength={3000} /></label>
-          <span className="cw-field-meta">{socialText.length.toLocaleString()} / 3,000 characters</span>
-          <p className="cw-fineprint">Personal LinkedIn profile only. Public text post only. The exact text and connected member are bound to your immutable approval preview. No media, organization page, feed read, scheduling, comments, reactions, edit, delete, or Agent publishing authority.</p>
+          <label className={cwFieldLabelClass}>LinkedIn post<textarea className={cwTextareaClass} dir="auto" rows={10} value={socialText} onChange={event => setSocialText(event.target.value)} required minLength={1} maxLength={3000} /></label>
+          <span className="text-right text-[10px] font-normal text-muted-foreground">{socialText.length.toLocaleString()} / 3,000 characters</span>
+          <p className={cwFineprintClass}>Personal LinkedIn profile only. Public text post only. The exact text and connected member are bound to your immutable approval preview. No media, organization page, feed read, scheduling, comments, reactions, edit, delete, or Agent publishing authority.</p>
         </>}
-        <button className="cw-primary" disabled={!enabled || !currentConnection || Boolean(busy) || (mode === "drive" && (!selectedSharedArtifact || recipients(shareRecipient).length !== 1)) || (mode === "negotiation" && (!personalTransactionsEnabled || recipients(to).length !== 1 || !counterparty.trim() || !commitmentSummary.trim() || !negotiationTerms.trim()))}>{busy === "prepare" ? "Preparing…" : "Review action"}<span aria-hidden="true">→</span></button>
+        <button className={cwPrimaryBtnClass} disabled={!enabled || !currentConnection || Boolean(busy) || (mode === "drive" && (!selectedSharedArtifact || recipients(shareRecipient).length !== 1)) || (mode === "negotiation" && (!personalTransactionsEnabled || recipients(to).length !== 1 || !counterparty.trim() || !commitmentSummary.trim() || !negotiationTerms.trim()))}>{busy === "prepare" ? "Preparing…" : "Review action"}<span aria-hidden="true">→</span></button>
       </form> : action ? <ActionPreview action={action} busy={busy} edit={edit} /> : null}
     </div>
-    <div className="cw-output-column"><ActionReview action={action} composing={composing} busy={busy}
+    <div className="min-w-0 scroll-mt-[18px]"><ActionReview action={action} composing={composing} busy={busy}
       checked={checked} setChecked={setChecked} enabled={enabled} personalTransactionsEnabled={personalTransactionsEnabled}
       threadingEnabled={threadingEnabled} startThreadReply={startThreadReply}
       approve={reviewed => void run("approve", async () => updateAction(await client.approveAction(reviewed)))}
       cancel={id => void run("cancel", async () => updateAction(await client.cancelAction(id)))}
       reconcile={id => void run("reconcile", async () => updateAction(await client.reconcileAction(id)))} />
-    <section className="cw-history"><div className="cw-history-title"><h2>Recent actions</h2><button className="cw-text-button" onClick={() => { setReload(x => x + 1); if (action) void run("refresh", async () => updateAction(await client.action(action.id))); }}>Refresh actions</button></div>
-      {history.length ? <ul>{history.map(item => <li key={item.id}><button aria-pressed={action?.id === item.id} disabled={Boolean(busy)} onClick={() => void run("open", async () => openAction(await client.action(item.id)))}><div><strong dir="auto">{title(item)}</strong><small>{isReservation(item.kind) ? "Restaurant reservation" : isSocial(item.kind) ? "LinkedIn post" : isNegotiation(item.kind) ? "Negotiation commitment" : isEmail(item.kind) ? "Email" : isDocumentShare(item.kind) ? "Document" : "Calendar"} · {isReservation(item.kind) ? "OpenTable" : isSocial(item.kind) ? "personal member" : item.preview.account}</small></div><span className="cw-status">{labels[item.state]}</span></button></li>)}</ul> : <p className="cw-fineprint">Your approved actions and receipts will appear here.</p>}
-      {!composing && action && <button type="button" className="cw-secondary cw-new-action" disabled={Boolean(busy)} onClick={() => startNewAction()}>Prepare another action</button>}
+    <section className="cw-history mt-7"><div className="flex items-center justify-between px-0.5 pb-[13px]"><h2 className="m-0 text-[13px] font-semibold text-muted-foreground">Recent actions</h2><button className={cwTextBtnClass} onClick={() => { setReload(x => x + 1); if (action) void run("refresh", async () => updateAction(await client.action(action.id))); }}>Refresh actions</button></div>
+      {history.length ? <ul className={cwHistoryListClass}>{history.map((item, idx) => <li className={idx > 0 ? "border-t border-border" : ""} key={item.id}><button className={cwHistoryItemBtnClass} aria-pressed={action?.id === item.id} disabled={Boolean(busy)} onClick={() => void run("open", async () => openAction(await client.action(item.id)))}><div className="min-w-0"><strong className="block truncate text-[11px] font-medium text-muted-foreground" dir="auto">{title(item)}</strong><small className="mt-1.5 block text-[9px] text-subtle">{isReservation(item.kind) ? "Restaurant reservation" : isSocial(item.kind) ? "LinkedIn post" : isNegotiation(item.kind) ? "Negotiation commitment" : isEmail(item.kind) ? "Email" : isDocumentShare(item.kind) ? "Document" : "Calendar"} · {isReservation(item.kind) ? "OpenTable" : isSocial(item.kind) ? "personal member" : item.preview.account}</small></div><span className={cwStatusClass(item.state)}>{labels[item.state]}</span></button></li>)}</ul> : <p className={cwFineprintClass}>Your approved actions and receipts will appear here.</p>}
+      {!composing && action && <button type="button" className={`${cwSecondaryBtnClass} mt-[18px]`} disabled={Boolean(busy)} onClick={() => startNewAction()}>Prepare another action</button>}
     </section></div></div>
   </section>;
 }

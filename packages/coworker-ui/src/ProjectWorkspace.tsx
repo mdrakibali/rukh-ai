@@ -8,7 +8,11 @@ import {
 } from "@rukh/coworker-client";
 import NavigationIcon from "./WorkspaceNavigationIcon";
 import { ProjectDetailPanel, updatedLabel, type ProjectTab } from "./features/projects/ProjectDetailPanel";
-import "./project-workspace.css";
+import {
+  cwDesignedPageClass, cwErrorClass, cwFieldLabelClass, cwInputClass, cwNoticeClass,
+  cwPageHeadingClass, cwPrimaryCompactClass, cwProjectCardClass, cwSecondaryBtnClass,
+  cwTextareaClass, cwTextBtnClass,
+} from "./uiClasses";
 
 const message = (error: unknown) => error instanceof Error ? error.message : "The project could not be updated.";
 
@@ -235,83 +239,84 @@ export default function ProjectWorkspace({ client, onCreateModeChange }: {
     return !query || item.name.toLocaleLowerCase().includes(query) || item.description.toLocaleLowerCase().includes(query);
   });
 
-  return <section className="rukh-designed-page rukh-projects-page" aria-label={editing && !project ? "New project form" : "Projects"}>
-    {editing && !project ? <div className="rukh-project-create-page" aria-label="New project form">
-      <form className="rukh-project-create-form" onSubmit={save}>
-        <h2 id="rukh-project-create-title">Create a project</h2>
-        <p id="rukh-project-create-description">Keep related chats and files together.</p>
-        {error && <div className="cw-error" role="alert">{error}</div>}
-        <label htmlFor="rukh-project-create-name">Project name
-          <input id="rukh-project-create-name" aria-label="Project name" autoFocus maxLength={100} required
+  const dangerBtnClass = "inline-flex min-h-[40px] w-auto items-center justify-center rounded-[10px] border border-destructive-border bg-card px-3.5 py-2 text-[12px] font-semibold text-destructive cursor-pointer hover:bg-destructive-soft disabled:cursor-not-allowed disabled:opacity-65";
+  return <section className={`${cwDesignedPageClass} rukh-projects-page max-w-[1320px] px-[clamp(20px,4vw,52px)] pb-14 pt-[34px] max-[900px]:px-5 max-[900px]:pb-10 max-[900px]:pt-[26px] max-[640px]:px-4 max-[640px]:pb-8 max-[640px]:pt-[22px]`} aria-label={editing && !project ? "New project form" : "Projects"}>
+    {editing && !project ? <div className="rukh-project-create-page grid min-h-[calc(100dvh-96px)] w-full place-items-center px-6 pb-[104px] pt-7 max-[640px]:min-h-[calc(100dvh-88px)] max-[640px]:items-start max-[640px]:px-4 max-[640px]:pb-8 max-[640px]:pt-[18px]" aria-label="New project form">
+      <form className="rukh-project-create-form flex min-h-[472px] w-[min(100%,532px)] flex-col gap-[18px] rounded-[14px] border border-border bg-card px-6 pb-6 pt-7 text-foreground max-[640px]:min-h-[min(500px,calc(100dvh-130px))] max-[640px]:px-[18px] max-[640px]:pb-5 max-[640px]:pt-[22px]" onSubmit={save}>
+        <h2 id="rukh-project-create-title" className="m-0 text-[26px] font-semibold leading-[1.25] tracking-[-0.025em] text-foreground">Create a project</h2>
+        <p id="rukh-project-create-description" className="mb-2 mt-[-10px] text-[13px] leading-[1.55] text-muted-foreground">Keep related chats and files together.</p>
+        {error && <div className={cwErrorClass} role="alert">{error}</div>}
+        <label className={cwFieldLabelClass} htmlFor="rukh-project-create-name">Project name
+          <input id="rukh-project-create-name" className={`${cwInputClass} min-h-[44px] bg-background`} aria-label="Project name" autoFocus maxLength={100} required
             value={name} onChange={event => setName(event.target.value)} disabled={busy} placeholder="Rukh launch" />
         </label>
-        <label htmlFor="rukh-project-create-instructions">Instructions · optional
-          <textarea id="rukh-project-create-instructions" aria-label="Project instructions" maxLength={2000} rows={4}
+        <label className={cwFieldLabelClass} htmlFor="rukh-project-create-instructions">Instructions · optional
+          <textarea id="rukh-project-create-instructions" className={`${cwTextareaClass} min-h-[104px] bg-background`} aria-label="Project instructions" maxLength={2000} rows={4}
             value={description} onChange={event => setDescription(event.target.value)} disabled={busy}
             placeholder="What should Rukh know about this project?" />
         </label>
-        <div className="rukh-project-create-actions">
-          <button className="cw-secondary" type="button" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
-          <button className="cw-primary" type="submit" disabled={busy || !name.trim()}>{busy ? "Creating…" : "Create project"}</button>
+        <div className="mt-auto grid grid-cols-2 gap-2.5">
+          <button className={`${cwSecondaryBtnClass} w-full justify-center`} type="button" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
+          <button className={`${cwPrimaryCompactClass} w-full justify-center`} type="submit" disabled={busy || !name.trim()}>{busy ? "Creating…" : "Create project"}</button>
         </div>
       </form>
     </div> : !project ? <>
-      <header className="rukh-page-heading rukh-projects-heading">
+      <header className={`${cwPageHeadingClass} mb-[41px] items-start pt-3.5 max-[640px]:mb-6 max-[640px]:flex-col max-[640px]:items-stretch max-[640px]:gap-[18px] max-[640px]:pt-0`}>
         <div>
-          <h1>Projects</h1>
-          <p>Give every idea a place to grow.</p>
+          <h1 className="m-0 text-[26px] font-semibold leading-[39px] tracking-[-0.02em] text-foreground">Projects</h1>
+          <p className="mt-[5px] mb-0 text-[13px] leading-5 text-muted-foreground">Give every idea a place to grow.</p>
         </div>
-        <button className="cw-primary" disabled={loading || Boolean(error)} onClick={() => edit(null)}>+ New project</button>
+        <button className={`${cwPrimaryCompactClass} max-[640px]:self-start`} disabled={loading || Boolean(error)} onClick={() => edit(null)}>+ New project</button>
       </header>
-      {error && <div className="cw-error" role="alert">{error}<button className="cw-text-button" onClick={() => setRevision(value => value + 1)}>Refresh</button></div>}
-      {notice && <p className="cw-notice" role="status">{notice}</p>}
-      <div className="rukh-projects-toolbar">
-        <label className="rukh-project-search">
+      {error && <div className={cwErrorClass} role="alert">{error}<button className={cwTextBtnClass} onClick={() => setRevision(value => value + 1)}>Refresh</button></div>}
+      {notice && <p className={cwNoticeClass} role="status">{notice}</p>}
+      <div className="mb-[23px] flex items-center justify-between gap-4 max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-[9px]">
+        <label className="flex min-h-[44px] w-full items-center gap-[11px] rounded-[11px] border border-border bg-card px-3.5 [&_svg]:size-[18px] [&_svg]:text-muted-foreground">
           <NavigationIcon name="search" />
-          <input type="search" aria-label="Search projects" placeholder="Search projects…" value={search} onChange={event => setSearch(event.target.value)} />
+          <input className="w-full min-w-0 border-0 bg-transparent p-0 text-[13px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none max-[900px]:text-[16px]" type="search" aria-label="Search projects" placeholder="Search projects…" value={search} onChange={event => setSearch(event.target.value)} />
         </label>
       </div>
-      {loading ? <p className="rukh-project-loading" role="status">Loading projects…</p> : error && projects.length === 0 ? null : filteredProjects.length > 0 ? <div className="rukh-project-grid">
-        {filteredProjects.map(item => <button type="button" className="rukh-project-card" key={item.id} disabled={busy} onClick={() => { void open(item.id); }}>
-          <span className="rukh-project-card-icon"><NavigationIcon name="folder" /></span>
-          <span className="rukh-project-card-title">{item.name}</span>
-          <span className="rukh-project-card-meta">{typeof item.conversation_count === "number" ? `${item.conversation_count} ${item.conversation_count === 1 ? "chat" : "chats"} · ` : ""}Updated {updatedLabel(item.updated_at)}</span>
+      {loading ? <p className="py-[26px] text-[13px] text-muted-foreground" role="status">Loading projects…</p> : error && projects.length === 0 ? null : filteredProjects.length > 0 ? <div className="grid grid-cols-3 gap-5 max-[1050px]:grid-cols-2 max-[640px]:grid-cols-1">
+        {filteredProjects.map(item => <button type="button" className={cwProjectCardClass} key={item.id} disabled={busy} onClick={() => { void open(item.id); }}>
+          <span className="grid size-[34px] shrink-0 place-items-center rounded-[9px] bg-muted text-primary [&_svg]:size-5"><NavigationIcon name="folder" /></span>
+          <span className="mt-3.5 block w-full truncate text-[15px] font-semibold text-foreground">{item.name}</span>
+          <span className="rukh-project-card-meta mt-[7px] block w-full break-words text-[12px] leading-[1.5] text-muted-foreground">{typeof item.conversation_count === "number" ? `${item.conversation_count} ${item.conversation_count === 1 ? "chat" : "chats"} · ` : ""}Updated {updatedLabel(item.updated_at)}</span>
         </button>)}
-      </div> : projects.length === 0 ? <div className="rukh-project-empty-home">
-        <span className="rukh-project-empty-icon"><NavigationIcon name="folder" /></span>
-        <h2>Your projects start here</h2>
-        <p>Create a project to keep its conversations and source files in one organized space.</p>
-        <button className="cw-primary" disabled={loading} onClick={() => edit(null)}>Create your first project</button>
-      </div> : <p className="rukh-project-no-results">No projects match “{search}”. Try another search.</p>}
+      </div> : projects.length === 0 ? <div className="mx-auto my-6 mt-16 flex max-w-[540px] flex-col items-center rounded-[18px] border border-dashed border-border-strong bg-card px-7 py-[42px] text-center">
+        <span className="grid size-[52px] place-items-center rounded-[15px] bg-primary-soft text-primary [&_svg]:size-[25px]"><NavigationIcon name="folder" /></span>
+        <h2 className="mb-[7px] mt-[18px] text-[18px] font-semibold text-foreground">Your projects start here</h2>
+        <p className="mb-5 mt-0 max-w-[390px] text-[13px] leading-[1.65] text-muted-foreground">Create a project to keep its conversations and source files in one organized space.</p>
+        <button className={cwPrimaryCompactClass} disabled={loading} onClick={() => edit(null)}>Create your first project</button>
+      </div> : <p className="py-[26px] text-[13px] text-muted-foreground">No projects match “{search}”. Try another search.</p>}
     </> : <ProjectDetailPanel project={project} activeTab={activeTab} setActiveTab={setActiveTab} backToProjects={backToProjects}
       editProject={() => edit(project)} confirmDelete={() => setConfirmDelete(true)} refreshProject={() => { void open(project.id); }}
       chats={chats} files={files} resource={resource} setResource={setResource} link={link} unlink={unlink}
       uploadFile={uploadFile} error={error} notice={notice} busy={busy} />}
-    {confirmDelete && project && <div className="rukh-project-dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) setConfirmDelete(false); }}>
-      <section className="rukh-project-dialog rukh-project-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="rukh-project-delete-title" aria-describedby="rukh-project-delete-description" onKeyDown={event => { if (event.key === "Escape" && !busy) setConfirmDelete(false); }}>
-        <div className="rukh-project-form">
-          <span className="rukh-project-eyebrow">DELETE PROJECT</span>
-          <h2 id="rukh-project-delete-title">Delete “{project.name}”?</h2>
-          <p id="rukh-project-delete-description">This removes the project and its links. Your conversations and files will remain in your workspace.</p>
-          <div className="rukh-project-dialog-actions">
-            <button className="cw-secondary" type="button" autoFocus disabled={busy} onClick={() => setConfirmDelete(false)}>Cancel</button>
-            <button className="rukh-project-danger" type="button" disabled={busy} aria-label="Confirm delete project" onClick={() => { void removeProject(); }}>{busy ? "Deleting…" : "Delete project"}</button>
+    {confirmDelete && project && <div className="rukh-project-dialog-backdrop fixed inset-0 z-[300] grid place-items-center bg-scrim p-5 max-[640px]:items-end max-[640px]:p-0" onMouseDown={event => { if (event.target === event.currentTarget && !busy) setConfirmDelete(false); }}>
+      <section className="w-[min(100%,520px)] max-h-[min(90dvh,720px)] overflow-y-auto rounded-[18px] border border-border bg-card shadow-md max-[640px]:w-full max-[640px]:max-h-[92dvh] max-[640px]:rounded-b-none" role="alertdialog" aria-modal="true" aria-labelledby="rukh-project-delete-title" aria-describedby="rukh-project-delete-description" onKeyDown={event => { if (event.key === "Escape" && !busy) setConfirmDelete(false); }}>
+        <div className="grid gap-4 p-[26px] max-[640px]:px-[18px] max-[640px]:pb-[26px] max-[640px]:pt-[22px]">
+          <span className="m-0 block text-[10px] font-bold tracking-[0.1em] text-muted-foreground">DELETE PROJECT</span>
+          <h2 id="rukh-project-delete-title" className="m-0 text-[21px] font-semibold tracking-[-0.025em] text-foreground">Delete “{project.name}”?</h2>
+          <p id="rukh-project-delete-description" className="-mt-1 mb-0.5 text-[13px] leading-[1.65] text-muted-foreground">This removes the project and its links. Your conversations and files will remain in your workspace.</p>
+          <div className="mt-1 flex justify-end gap-[9px]">
+            <button className={cwSecondaryBtnClass} type="button" autoFocus disabled={busy} onClick={() => setConfirmDelete(false)}>Cancel</button>
+            <button className={dangerBtnClass} type="button" disabled={busy} aria-label="Confirm delete project" onClick={() => { void removeProject(); }}>{busy ? "Deleting…" : "Delete project"}</button>
           </div>
         </div>
       </section>
     </div>}
-    {editing && project && <div className="rukh-project-dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) setEditing(false); }}>
-      <section className="rukh-project-dialog" role="dialog" aria-modal="true" aria-labelledby="rukh-project-dialog-title" onKeyDown={event => { if (event.key === "Escape" && !busy) setEditing(false); }}>
-        <form className="rukh-project-form" onSubmit={save}>
-          <span className="rukh-project-eyebrow">{project ? "PROJECT SETTINGS" : "NEW PROJECT"}</span>
-          <h2 id="rukh-project-dialog-title">{project ? "Edit project" : "Create a new project"}</h2>
-          <p className="rukh-project-dialog-description">Give this workspace a clear name and a short description so it is easy to find later.</p>
-          <label>Project name<input autoFocus aria-label="Project name" maxLength={100} required value={name} onChange={event => setName(event.target.value)} disabled={busy} placeholder="e.g. Website redesign" /></label>
-          <label>Instructions · optional<textarea aria-label="Project instructions" maxLength={2000} rows={4} value={description} onChange={event => setDescription(event.target.value)} disabled={busy} placeholder="What should Rukh know about this project?" /></label>
-          <p className="rukh-project-privacy-note">Only you can access this project. Linking a file or conversation does not authorize an Agent to read or act on it.</p>
-          <div className="rukh-project-dialog-actions">
-            <button className="cw-secondary" type="button" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
-            <button className="cw-primary" disabled={busy || !name.trim()}>{busy ? "Saving…" : "Save project"}</button>
+    {editing && project && <div className="rukh-project-dialog-backdrop fixed inset-0 z-[300] grid place-items-center bg-scrim p-5 max-[640px]:items-end max-[640px]:p-0" onMouseDown={event => { if (event.target === event.currentTarget && !busy) setEditing(false); }}>
+      <section className="w-[min(100%,520px)] max-h-[min(90dvh,720px)] overflow-y-auto rounded-[18px] border border-border bg-card shadow-md max-[640px]:w-full max-[640px]:max-h-[92dvh] max-[640px]:rounded-b-none" role="dialog" aria-modal="true" aria-labelledby="rukh-project-dialog-title" onKeyDown={event => { if (event.key === "Escape" && !busy) setEditing(false); }}>
+        <form className="grid gap-3.5 p-[26px] max-[640px]:px-[18px] max-[640px]:pb-[26px] max-[640px]:pt-[22px]" onSubmit={save}>
+          <span className="m-0 block text-[10px] font-bold tracking-[0.1em] text-muted-foreground">{project ? "PROJECT SETTINGS" : "NEW PROJECT"}</span>
+          <h2 id="rukh-project-dialog-title" className="m-0 text-[22px] font-semibold tracking-[-0.025em] text-foreground">{project ? "Edit project" : "Create a new project"}</h2>
+          <p className="-mt-[7px] mb-[3px] text-[12px] leading-[1.6] text-muted-foreground">Give this workspace a clear name and a short description so it is easy to find later.</p>
+          <label className={cwFieldLabelClass}>Project name<input className={`${cwInputClass} bg-background`} autoFocus aria-label="Project name" maxLength={100} required value={name} onChange={event => setName(event.target.value)} disabled={busy} placeholder="e.g. Website redesign" /></label>
+          <label className={cwFieldLabelClass}>Instructions · optional<textarea className={`${cwTextareaClass} bg-background`} aria-label="Project instructions" maxLength={2000} rows={4} value={description} onChange={event => setDescription(event.target.value)} disabled={busy} placeholder="What should Rukh know about this project?" /></label>
+          <p className="m-0 rounded-[9px] bg-muted px-3 py-[11px] text-[10px] leading-[1.6] text-muted-foreground">Only you can access this project. Linking a file or conversation does not authorize an Agent to read or act on it.</p>
+          <div className="mt-1 flex justify-end gap-[9px]">
+            <button className={cwSecondaryBtnClass} type="button" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
+            <button className={cwPrimaryCompactClass} disabled={busy || !name.trim()}>{busy ? "Saving…" : "Save project"}</button>
           </div>
         </form>
       </section>

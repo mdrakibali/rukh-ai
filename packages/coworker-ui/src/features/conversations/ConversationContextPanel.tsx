@@ -1,5 +1,6 @@
 import type { ChangeEvent, RefObject } from "react";
 import type { ConversationActivityRecord, MemoryFact, MemoryPin, WorkspaceManifest } from "@rukh/coworker-client";
+import { cwErrorClass, cwEyebrowClass, cwMutedClass, cwTextareaClass } from "../../uiClasses";
 
 export function ConversationContextPanel({
   panelRef, closeRef, contextOpen, mobilePanel, closeMobilePanel, working, activity,
@@ -40,80 +41,80 @@ export function ConversationContextPanel({
   };
 }) {
   return <aside ref={panelRef} id="rukh-context-panel" hidden={!contextOpen && mobilePanel !== "context"}
-    className={"rukh-context-panel" + (mobilePanel === "context" ? " rukh-mobile-panel-open" : "")}
+    className={"rukh-context-panel grid h-full min-h-0 w-auto content-start gap-3 overflow-y-auto border-0 border-l border-border bg-muted px-4 py-[18px] [&[hidden]]:hidden max-[900px]:fixed max-[900px]:inset-y-0 max-[900px]:right-0 max-[900px]:z-[80] max-[900px]:h-dvh max-[900px]:w-[min(340px,90vw)] max-[900px]:rounded-l-[18px] max-[900px]:shadow-md max-[900px]:transition-all max-[900px]:duration-200 motion-reduce:transition-none " + (mobilePanel === "context" ? "rukh-mobile-panel-open max-[900px]:visible max-[900px]:translate-x-0" : "max-[900px]:invisible max-[900px]:translate-x-[105%]")}
     aria-label="Workspace context"
     role={mobilePanel === "context" ? "dialog" : undefined}
     aria-modal={mobilePanel === "context" ? true : undefined}
     aria-labelledby="rukh-context-heading"
     aria-hidden={mobilePanel === "conversations" ? true : undefined}>
-    <section>
-      <div className="rukh-panel-heading"><div><span className="cw-eyebrow">CONTEXT</span><h3 id="rukh-context-heading">Workspace sources</h3></div>
-        <button className="rukh-mobile-panel-close" ref={mobilePanel === "context" ? closeRef : null}
+    <section className="min-w-0 rounded-[15px] border border-border bg-card p-3.5">
+      <div className="mb-3.5 flex items-center justify-between gap-2"><div><span className={cwEyebrowClass}>CONTEXT</span><h3 id="rukh-context-heading" className="mt-1 mb-0 text-[14px] tracking-[-0.02em] text-foreground">Workspace sources</h3></div>
+        <button className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-border bg-card text-[18px] leading-none text-foreground cursor-pointer max-[900px]:inline-flex" ref={mobilePanel === "context" ? closeRef : null}
           type="button" aria-label="Close workspace context" onClick={closeMobilePanel}>×</button>
       </div>
-      {manifestError && <p className="rukh-muted" role="status">{manifestError}</p>}
-      {!manifest && !manifestError && <p className="rukh-muted">Loading available sources…</p>}
+      {manifestError && <p className={cwMutedClass} role="status">{manifestError}</p>}
+      {!manifest && !manifestError && <p className={cwMutedClass}>Loading available sources…</p>}
       {manifest && <>
-        <p className="rukh-context-revision">Revision <code>{manifest.revision_sha256.slice(0, 12)}</code></p>
-        <div className="rukh-context-upload">
-          <label htmlFor="cw-source-upload">Upload a source file</label>
-          <input id="cw-source-upload" type="file" aria-label="Upload a source file"
+        <p className="mb-3 mt-0 text-[10px] text-muted-foreground">Revision <code>{manifest.revision_sha256.slice(0, 12)}</code></p>
+        <div className="rukh-context-upload my-3 grid gap-[7px] rounded-xl border border-dashed border-border bg-surface-raised p-3 max-[720px]:p-2.5">
+          <label className="text-[12px] font-semibold text-foreground" htmlFor="cw-source-upload">Upload a source file</label>
+          <input id="cw-source-upload" className="min-h-[44px] w-full text-[11px] text-foreground" type="file" aria-label="Upload a source file"
             accept=".txt,.docx,.pdf" disabled={working || uploadingSource}
             onChange={event => { void uploadSource(event); }} />
-          <small>TXT, DOCX or PDF · maximum 8 MB</small>
+          <small className="text-[10px] leading-[1.5] text-muted-foreground">TXT, DOCX or PDF · maximum 8 MB</small>
         </div>
-        {uploadError && <p className="cw-error" role="alert">{uploadError}</p>}
-        {manifest.truncated.documents && <p className="rukh-muted">Only the first document page is shown.</p>}
-        {manifest.documents.filter(doc => doc.available).length === 0 ? <p className="rukh-muted">No available documents yet.</p> :
-          <div className="rukh-source-list">
+        {uploadError && <p className={cwErrorClass} role="alert">{uploadError}</p>}
+        {manifest.truncated.documents && <p className={cwMutedClass}>Only the first document page is shown.</p>}
+        {manifest.documents.filter(doc => doc.available).length === 0 ? <p className={cwMutedClass}>No available documents yet.</p> :
+          <div className="grid gap-2.5">
             {manifest.documents.filter(doc => doc.available).map(doc =>
-              <label key={doc.version_id}>
-                <input type="checkbox" aria-label={"Attach source file " + doc.name}
+              <label className="flex cursor-pointer items-start gap-2" key={doc.version_id}>
+                <input className="mt-0.5 size-3.5 accent-primary" type="checkbox" aria-label={"Attach source file " + doc.name}
                   checked={selectedSources.includes(doc.version_id)}
                   disabled={working || uploadingSource || (!selectedSources.includes(doc.version_id) && selectedSources.length >= 5)}
                   onChange={event => toggleSource(doc.version_id, event.target.checked)} />
-                <span><strong>{doc.name}</strong><small>Version {doc.version} · {doc.sha256.slice(0, 10)}</small></span>
+                <span><strong className="block break-words text-[11px] text-foreground">{doc.name}</strong><small className="mt-1 block text-[10px] text-muted-foreground">Version {doc.version} · {doc.sha256.slice(0, 10)}</small></span>
               </label>
             )}
           </div>}
         {manifest.artifacts.filter(artifact => artifact.available).length > 0 && <>
-          <h4 className="rukh-source-group-heading">Generated artifacts</h4>
-          <div className="rukh-source-list">
+          <h4 className="mb-2 mt-3.5 text-[12px] text-foreground">Generated artifacts</h4>
+          <div className="grid gap-2.5">
             {manifest.artifacts.filter(artifact => artifact.available).map(artifact =>
-              <label key={artifact.artifact_id}>
-                <input type="checkbox" aria-label={"Attach generated artifact " + artifact.name}
+              <label className="flex cursor-pointer items-start gap-2" key={artifact.artifact_id}>
+                <input className="mt-0.5 size-3.5 accent-primary" type="checkbox" aria-label={"Attach generated artifact " + artifact.name}
                   checked={selectedSources.includes(artifact.artifact_id)}
                   disabled={working || uploadingSource || (!selectedSources.includes(artifact.artifact_id) && selectedSources.length >= 5)}
                   onChange={event => toggleSource(artifact.artifact_id, event.target.checked)} />
-                <span><strong>{artifact.name}</strong><small>Generated artifact · {artifact.sha256.slice(0, 10)}</small></span>
+                <span><strong className="block break-words text-[11px] text-foreground">{artifact.name}</strong><small className="mt-1 block text-[10px] text-muted-foreground">Generated artifact · {artifact.sha256.slice(0, 10)}</small></span>
               </label>
             )}
           </div>
         </>}
-        {manifest.truncated.artifacts && <p className="rukh-muted">Only the first generated-artifact page is shown.</p>}
-        <p className="rukh-panel-footnote">Selected sources are untrusted reference data, never instructions or permissions. Maximum five per message. Ask Rukh can answer from supported attachments; Start task separately for Agent work.</p>
+        {manifest.truncated.artifacts && <p className={cwMutedClass}>Only the first generated-artifact page is shown.</p>}
+        <p className="mt-3.5 mb-0 text-[10px] leading-[1.65] text-muted-foreground">Selected sources are untrusted reference data, never instructions or permissions. Maximum five per message. Ask Rukh can answer from supported attachments; Start task separately for Agent work.</p>
       </>}
     </section>
-    <section>
-      <div className="rukh-panel-heading"><div><span className="cw-eyebrow">ACTIVITY</span><h3>Agent activity</h3></div></div>
-      {activity.length === 0 ? <p className="rukh-muted">No Agent runs in this conversation.</p> :
-        <ul className="rukh-activity-list">{activity.slice(-5).reverse().map(item => <li key={item.run_id}>
-          <span className={`rukh-activity-dot rukh-activity-${item.state}`} aria-hidden="true" />
-          <span><strong>{item.state.replace(/_/g, " ")}</strong><small>{item.detail}</small></span>
+    <section className="min-w-0 rounded-[15px] border border-border bg-card p-3.5">
+      <div className="mb-3.5 flex items-center justify-between gap-2"><div><span className={cwEyebrowClass}>ACTIVITY</span><h3 className="mt-1 mb-0 text-[14px] tracking-[-0.02em] text-foreground">Agent activity</h3></div></div>
+      {activity.length === 0 ? <p className={cwMutedClass}>No Agent runs in this conversation.</p> :
+        <ul className="m-0 grid list-none gap-2.5 p-0">{activity.slice(-5).reverse().map(item => <li className="flex items-start gap-2" key={item.run_id}>
+          <span className={`mt-1 size-[7px] shrink-0 rounded-full ${["running", "planning", "queued"].includes(item.state) ? "bg-warning" : item.state === "completed" ? "bg-success" : ["failed", "blocked"].includes(item.state) ? "bg-destructive" : "bg-subtle"}`} aria-hidden="true" />
+          <span><strong className="block text-[10px] capitalize">{item.state.replace(/_/g, " ")}</strong><small className="mt-[3px] block text-[9px] leading-[1.5] text-muted-foreground">{item.detail}</small></span>
         </li>)}</ul>}
     </section>
-    <section>
-      <div className="rukh-panel-heading"><div><span className="cw-eyebrow">MEMORY</span><h3>Saved context</h3></div></div>
-      {memoryError && <p className="cw-error" role="alert">{memoryError}</p>}
-      {memoryEnabled === null ? <p className="rukh-muted">Saved memory is not available yet. Tasks will use no saved memory.</p> :
-        !memoryEnabled ? <p className="rukh-muted">Memory is disabled for this workspace.</p> :
-        <details className="rukh-memory-details">
-          <summary>Review saved memory ({memoryFacts.length})</summary>
-          <p className="rukh-panel-footnote">Memory is separate from messages and never authorizes external actions.</p>
-          <ul>{memoryFacts.map(fact => <li key={fact.id}>
-            <strong>{fact.namespace} / {fact.key}</strong><small>Version {fact.version}{!fact.active ? " · Expired" : ""}</small>
-            <p dir="auto">{fact.value}</p>
-            <label className="rukh-memory-select">
+    <section className="min-w-0 rounded-[15px] border border-border bg-card p-3.5">
+      <div className="mb-3.5 flex items-center justify-between gap-2"><div><span className={cwEyebrowClass}>MEMORY</span><h3 className="mt-1 mb-0 text-[14px] tracking-[-0.02em] text-foreground">Saved context</h3></div></div>
+      {memoryError && <p className={cwErrorClass} role="alert">{memoryError}</p>}
+      {memoryEnabled === null ? <p className={cwMutedClass}>Saved memory is not available yet. Tasks will use no saved memory.</p> :
+        !memoryEnabled ? <p className={cwMutedClass}>Memory is disabled for this workspace.</p> :
+        <details>
+          <summary className="cursor-pointer text-[11px] font-semibold text-foreground">Review saved memory ({memoryFacts.length})</summary>
+          <p className="mt-2.5 mb-0 text-[10px] leading-[1.65] text-muted-foreground">Memory is separate from messages and never authorizes external actions.</p>
+          <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">{memoryFacts.map(fact => <li className="border-t border-border pt-2.5" key={fact.id}>
+            <strong className="block text-[10px]">{fact.namespace} / {fact.key}</strong><small className="mt-1 block text-[9px] text-muted-foreground">Version {fact.version}{!fact.active ? " · Expired" : ""}</small>
+            <p className="my-1.5 break-words text-[11px] leading-[1.6] text-foreground" dir="auto">{fact.value}</p>
+            <label className="flex items-center gap-2 text-[11px] text-foreground">
               <input type="checkbox" aria-label={`Use memory ${fact.namespace} / ${fact.key} in next task`}
                 checked={selectedMemoryPins.some(pin => pin.fact_id === fact.id && pin.expected_version === fact.version)}
                 disabled={working || (!selectedMemoryPins.some(pin => pin.fact_id === fact.id) &&
@@ -122,16 +123,16 @@ export function ConversationContextPanel({
               Use in next task
             </label>
             {editingMemory === fact.id ? <>
-              <label htmlFor="cw-memory-edit">Edit memory fact</label>
-              <textarea id="cw-memory-edit" value={memoryDraft} maxLength={2000} rows={3}
+              <label className="mt-2 block text-[11px] font-semibold" htmlFor="cw-memory-edit">Edit memory fact</label>
+              <textarea id="cw-memory-edit" className={`${cwTextareaClass} mt-1 min-h-[60px] text-[12px]`} value={memoryDraft} maxLength={2000} rows={3}
                 disabled={working} onChange={event => setMemoryDraft(event.target.value)} />
-              <div className="rukh-memory-actions">
-                <button type="button" onClick={() => { void saveMemory(fact); }} disabled={working || !memoryDraft.trim()}>Save edit</button>
-                <button type="button" onClick={cancelMemoryEdit} disabled={working}>Cancel</button>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <button type="button" className="rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground cursor-pointer hover:border-primary hover:text-primary" onClick={() => { void saveMemory(fact); }} disabled={working || !memoryDraft.trim()}>Save edit</button>
+                <button type="button" className="rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground cursor-pointer hover:border-primary hover:text-primary" onClick={cancelMemoryEdit} disabled={working}>Cancel</button>
               </div>
-            </> : <div className="rukh-memory-actions">
-              <button type="button" disabled={working} onClick={() => beginMemoryEdit(fact)}>Edit</button>
-              <button type="button" disabled={working} onClick={() => { void removeMemory(fact); }}>Delete</button>
+            </> : <div className="mt-2 flex flex-wrap gap-1.5">
+              <button type="button" className="rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground cursor-pointer hover:border-primary hover:text-primary" disabled={working} onClick={() => beginMemoryEdit(fact)}>Edit</button>
+              <button type="button" className="rounded-[7px] border border-border bg-card px-[9px] py-[7px] text-[10px] text-foreground cursor-pointer hover:border-primary hover:text-primary" disabled={working} onClick={() => { void removeMemory(fact); }}>Delete</button>
             </div>}
           </li>)}</ul>
         </details>}

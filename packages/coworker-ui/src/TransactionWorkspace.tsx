@@ -10,6 +10,20 @@ import {
 import RestaurantReservationForm from "./RestaurantReservationForm";
 import { parseTerms, integer, localIso, localInput } from "./features/transactions/transactionDraft";
 import { TransactionExecutionEvidence } from "./features/transactions/TransactionExecutionEvidence";
+import {
+  cwActionDetailsClass,
+  cwCardClass,
+  cwErrorClass,
+  cwEyebrowClass,
+  cwFieldLabelClass,
+  cwFineprintClass,
+  cwInputClass,
+  cwNoticeClass,
+  cwPrimaryCompactClass,
+  cwSecondaryBtnClass,
+  cwTextBtnClass,
+  cwTextareaClass,
+} from "./uiClasses";
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "This transaction update could not be completed.";
@@ -293,38 +307,38 @@ export default function TransactionWorkspace({ client, reviewAction }: { client:
     });
   }
 
-  if (enabled === null) return <section className="cw-card"><p>Loading transactions…</p></section>;
-  if (!enabled) return <section className="cw-card"><h2>Transactions</h2><p>Transaction review is not enabled in this deployment.</p>{error && <p className="cw-error">{error}</p>}</section>;
+  if (enabled === null) return <section className={cwCardClass}><p className="m-0 text-[13px] text-muted-foreground">Loading transactions…</p></section>;
+  if (!enabled) return <section className={`${cwCardClass} grid gap-2`}><h2 className="m-0 text-[18px] font-semibold text-foreground">Transactions</h2><p className="m-0 text-[13px] text-muted-foreground">Transaction review is not enabled in this deployment.</p>{error && <p className={cwErrorClass}>{error}</p>}</section>;
 
   const editable = surface
     && surface.transaction.provider === "internal"
     && ["draft", "terms_ready", "awaiting_review", "awaiting_approval"].includes(surface.transaction.state);
   const cancellable = surface && !["cancelled", "expired", "confirmed", "failed", "outcome_unknown"].includes(surface.transaction.state);
 
-  return <section className="cw-card" aria-label="Transaction review">
-    <div className="cw-card-title"><div><span className="cw-eyebrow">Transactions</span><h2>Review exact transaction terms</h2><p>Business intent and human review only. Provider execution remains a separate approved ExternalAction.</p></div></div>
-    {error && <p className="cw-error" role="alert">{error}</p>}
-    {notice && <p className="cw-notice" role="status">{notice}</p>}
+  return <section className={`${cwCardClass} grid gap-5`} aria-label="Transaction review">
+    <div className="cw-card-title"><div><span className={cwEyebrowClass}>Transactions</span><h2 className="m-0 mt-1 font-display text-[20px] font-semibold text-foreground">Review exact transaction terms</h2><p className="m-0 mt-1 text-[13px] text-muted-foreground">Business intent and human review only. Provider execution remains a separate approved ExternalAction.</p></div></div>
+    {error && <p className={cwErrorClass} role="alert">{error}</p>}
+    {notice && <p className={cwNoticeClass} role="status">{notice}</p>}
 
     <RestaurantReservationForm client={client} onCreated={value => void reservationCreated(value)} />
 
-    <form onSubmit={createTransaction}>
-      <h3>New review record</h3>
-      <label>Transaction type<input value={kind} required pattern="[a-z][a-z0-9_]*" maxLength={40} onChange={event => setKind(event.target.value.toLowerCase())} /></label>
-      <label>Counterparty<input value={counterparty} required maxLength={300} onChange={event => setCounterparty(event.target.value)} /></label>
-      <label>Currency<input value={currency} required minLength={3} maxLength={3} onChange={event => setCurrency(event.target.value.toUpperCase())} /></label>
-      <label>Optional transaction expiry<input type="datetime-local" value={transactionExpiry} onChange={event => setTransactionExpiry(event.target.value)} /></label>
-      <button className="cw-primary" type="submit" disabled={Boolean(busy)}>Create review record</button>
-      <p className="cw-fineprint">This creates an internal review record only. It cannot select a connected provider or create an external action.</p>
+    <form className="grid gap-3.5 border-t border-border pt-4" onSubmit={createTransaction}>
+      <h3 className="m-0 text-[15px] font-semibold text-foreground">New review record</h3>
+      <label className={cwFieldLabelClass}>Transaction type<input className={cwInputClass} value={kind} required pattern="[a-z][a-z0-9_]*" maxLength={40} onChange={event => setKind(event.target.value.toLowerCase())} /></label>
+      <label className={cwFieldLabelClass}>Counterparty<input className={cwInputClass} value={counterparty} required maxLength={300} onChange={event => setCounterparty(event.target.value)} /></label>
+      <label className={cwFieldLabelClass}>Currency<input className={cwInputClass} value={currency} required minLength={3} maxLength={3} onChange={event => setCurrency(event.target.value.toUpperCase())} /></label>
+      <label className={cwFieldLabelClass}>Optional transaction expiry<input className={cwInputClass} type="datetime-local" value={transactionExpiry} onChange={event => setTransactionExpiry(event.target.value)} /></label>
+      <button className={cwPrimaryCompactClass} type="submit" disabled={Boolean(busy)}>Create review record</button>
+      <p className={cwFineprintClass}>This creates an internal review record only. It cannot select a connected provider or create an external action.</p>
     </form>
 
-    {transactions.length > 0 && <label>Saved transactions<select value={selected?.id ?? ""} onChange={event => setSelectedId(event.target.value)}>
+    {transactions.length > 0 && <label className={cwFieldLabelClass}>Saved transactions<select className={cwInputClass} value={selected?.id ?? ""} onChange={event => setSelectedId(event.target.value)}>
       {transactions.map(item => <option key={item.id} value={item.id}>{item.counterparty ?? item.transaction_kind} · {item.state} · r{item.revision}</option>)}
     </select></label>}
 
-    {surface && <div>
-      <h3>Current scope</h3>
-      <dl className="cw-action-details">
+    {surface && <div className="grid gap-4 border-t border-border pt-4">
+      <h3 className="m-0 text-[15px] font-semibold text-foreground">Current scope</h3>
+      <dl className={`${cwActionDetailsClass} [&>dt]:font-medium [&>dt]:text-muted-foreground [&>dd]:m-0 [&>dd]:whitespace-pre-wrap [&>dd]:[overflow-wrap:anywhere]`}>
         <dt>Type</dt><dd>{surface.transaction.transaction_kind}</dd>
         <dt>Counterparty</dt><dd>{surface.transaction.counterparty}</dd>
         <dt>State</dt><dd>{surface.transaction.state}</dd>
@@ -333,45 +347,47 @@ export default function TransactionWorkspace({ client, reviewAction }: { client:
         <dt>Execution</dt><dd>{surface.transaction.provider === "opentable" ? "Separate OpenTable ExternalAction approval required" : "Not available in this review surface"}</dd>
       </dl>
 
-      {editable && <form onSubmit={replaceTerms}>
-        <h3>Exact final terms</h3>
-        <label>Terms<textarea rows={5} required value={termsText} onChange={event => setTermsText(event.target.value)} placeholder={"Room=Deluxe room\nCancellation=Free until 24 hours before arrival"} /><small>One exact term per line as Name=Value.</small></label>
-        <p className="cw-fineprint">Money is entered as integer minor units to avoid floating-point ambiguity. For USD, 12500 means USD 125.00.</p>
-        <label>Subtotal (minor units)<input inputMode="numeric" value={subtotal} onChange={event => setSubtotal(event.target.value)} /></label>
-        <label>Tax (minor units)<input inputMode="numeric" value={tax} onChange={event => setTax(event.target.value)} /></label>
-        <label>Fees (minor units)<input inputMode="numeric" value={fees} onChange={event => setFees(event.target.value)} /></label>
-        <label>Shipping (minor units)<input inputMode="numeric" value={shipping} onChange={event => setShipping(event.target.value)} /></label>
-        <label>Discount (minor units)<input inputMode="numeric" value={discount} onChange={event => setDiscount(event.target.value)} /></label>
-        <label>Provider quote ID (optional)<input value={providerQuoteId} maxLength={255} onChange={event => setProviderQuoteId(event.target.value)} /></label>
-        <label>Quote expires<input type="datetime-local" required value={quoteExpiry} onChange={event => setQuoteExpiry(event.target.value)} /></label>
-        <button className="cw-secondary" type="submit" disabled={Boolean(busy)}>Save exact terms</button>
+      {editable && <form className="grid gap-3.5 border-t border-border pt-4" onSubmit={replaceTerms}>
+        <h3 className="m-0 text-[15px] font-semibold text-foreground">Exact final terms</h3>
+        <label className={cwFieldLabelClass}>Terms<textarea className={cwTextareaClass} rows={5} required value={termsText} onChange={event => setTermsText(event.target.value)} placeholder={"Room=Deluxe room\nCancellation=Free until 24 hours before arrival"} /><small className="font-normal text-muted-foreground">One exact term per line as Name=Value.</small></label>
+        <p className={cwFineprintClass}>Money is entered as integer minor units to avoid floating-point ambiguity. For USD, 12500 means USD 125.00.</p>
+        <label className={cwFieldLabelClass}>Subtotal (minor units)<input className={cwInputClass} inputMode="numeric" value={subtotal} onChange={event => setSubtotal(event.target.value)} /></label>
+        <label className={cwFieldLabelClass}>Tax (minor units)<input className={cwInputClass} inputMode="numeric" value={tax} onChange={event => setTax(event.target.value)} /></label>
+        <label className={cwFieldLabelClass}>Fees (minor units)<input className={cwInputClass} inputMode="numeric" value={fees} onChange={event => setFees(event.target.value)} /></label>
+        <label className={cwFieldLabelClass}>Shipping (minor units)<input className={cwInputClass} inputMode="numeric" value={shipping} onChange={event => setShipping(event.target.value)} /></label>
+        <label className={cwFieldLabelClass}>Discount (minor units)<input className={cwInputClass} inputMode="numeric" value={discount} onChange={event => setDiscount(event.target.value)} /></label>
+        <label className={cwFieldLabelClass}>Provider quote ID (optional)<input className={cwInputClass} value={providerQuoteId} maxLength={255} onChange={event => setProviderQuoteId(event.target.value)} /></label>
+        <label className={cwFieldLabelClass}>Quote expires<input className={cwInputClass} type="datetime-local" required value={quoteExpiry} onChange={event => setQuoteExpiry(event.target.value)} /></label>
+        <button className={cwSecondaryBtnClass} type="submit" disabled={Boolean(busy)}>Save exact terms</button>
       </form>}
 
-      {surface.terms && <div>
-        <h3>Review binding</h3>
-        <dl className="cw-action-details">
+      {surface.terms && <div className="grid gap-2.5 border-t border-border pt-4">
+        <h3 className="m-0 text-[15px] font-semibold text-foreground">Review binding</h3>
+        <dl className={`${cwActionDetailsClass} [&>dt]:font-medium [&>dt]:text-muted-foreground [&>dd]:m-0 [&>dd]:whitespace-pre-wrap [&>dd]:[overflow-wrap:anywhere]`}>
           <dt>Total</dt><dd>{surface.terms.total_minor} {surface.terms.currency} minor units</dd>
           <dt>Quote expires</dt><dd>{new Date(surface.terms.quote_expires_at).toLocaleString()}</dd>
           <dt>Terms revision</dt><dd>{surface.terms.revision}</dd>
-          <dt>Terms SHA-256</dt><dd><code>{surface.terms.terms_sha256}</code></dd>
+          <dt>Terms SHA-256</dt><dd><code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]">{surface.terms.terms_sha256}</code></dd>
         </dl>
-        <ul>{surface.terms.terms.map(term => <li key={term.name}><strong>{term.name}:</strong> {term.value}</li>)}</ul>
+        <ul className="m-0 grid gap-1 pl-5 text-[12px] text-foreground">{surface.terms.terms.map(term => <li key={term.name}><strong>{term.name}:</strong> {term.value}</li>)}</ul>
       </div>}
 
-      {surface.transaction.state === "terms_ready" && <button className="cw-secondary" type="button" disabled={Boolean(busy)} onClick={startReview}>Start review</button>}
-      {surface.transaction.state === "awaiting_review" && surface.terms && <button className="cw-primary" type="button" disabled={Boolean(busy)} onClick={confirmReview}>Confirm this exact hash</button>}
-      {surface.transaction.state === "awaiting_approval" && surface.transaction.provider === "opentable" && !execution?.link && <div>
-        <p className="cw-notice">Human review is confirmed. Preparing the reservation creates one immutable OpenTable ExternalAction; it still will not book until you approve that action separately.</p>
-        <button className="cw-primary" type="button" disabled={Boolean(busy) || !surface.terms} onClick={() => void prepareRestaurantAction()}>{busy === "prepare-reservation" ? "Preparing…" : "Prepare reservation for final approval"}</button>
+      <div className="flex flex-wrap items-center gap-2.5">
+        {surface.transaction.state === "terms_ready" && <button className={cwSecondaryBtnClass} type="button" disabled={Boolean(busy)} onClick={startReview}>Start review</button>}
+        {surface.transaction.state === "awaiting_review" && surface.terms && <button className={cwPrimaryCompactClass} type="button" disabled={Boolean(busy)} onClick={confirmReview}>Confirm this exact hash</button>}
+        {cancellable && <button className={cwTextBtnClass} type="button" disabled={Boolean(busy)} onClick={cancelTransaction}>Cancel transaction review</button>}
+      </div>
+      {surface.transaction.state === "awaiting_approval" && surface.transaction.provider === "opentable" && !execution?.link && <div className="grid gap-2.5">
+        <p className={cwNoticeClass}>Human review is confirmed. Preparing the reservation creates one immutable OpenTable ExternalAction; it still will not book until you approve that action separately.</p>
+        <button className={cwPrimaryCompactClass} type="button" disabled={Boolean(busy) || !surface.terms} onClick={() => void prepareRestaurantAction()}>{busy === "prepare-reservation" ? "Preparing…" : "Prepare reservation for final approval"}</button>
       </div>}
-      {surface.transaction.state === "awaiting_approval" && surface.transaction.provider !== "opentable" && <p className="cw-notice">Human review is confirmed. Provider execution requires a separately reviewed ExternalAction.</p>}
-      {cancellable && <button className="cw-text-button" type="button" disabled={Boolean(busy)} onClick={cancelTransaction}>Cancel transaction review</button>}
+      {surface.transaction.state === "awaiting_approval" && surface.transaction.provider !== "opentable" && <p className={cwNoticeClass}>Human review is confirmed. Provider execution requires a separately reviewed ExternalAction.</p>}
 
       <TransactionExecutionEvidence provider={surface.transaction.provider} execution={execution} busy={busy}
         syncExecution={syncExecution} reconcileExecution={reconcileExecution} />
 
-      <h3>History</h3>
-      {surface.events.length === 0 ? <p>No events recorded.</p> : <ol>
+      <h3 className="m-0 text-[15px] font-semibold text-foreground">History</h3>
+      {surface.events.length === 0 ? <p className="m-0 text-[12px] text-muted-foreground">No events recorded.</p> : <ol className="m-0 grid gap-1 pl-5 text-[12px] text-muted-foreground">
         {surface.events.map(event => <li key={event.sequence}>#{event.sequence} · {event.event_type} · {event.state} · revision {event.revision}</li>)}
       </ol>}
     </div>}

@@ -113,24 +113,34 @@ async function mount(
   }
 }
 
+function hasClass(node: ReactTestInstance, token: string) {
+  return typeof node.props.className === "string" && node.props.className.split(/\s+/).includes(token);
+}
+function findAllByClass(root: ReactTestInstance, token: string) {
+  return root.findAll(node => hasClass(node, token));
+}
+function findByClass(root: ReactTestInstance, token: string) {
+  return root.find(node => hasClass(node, token));
+}
+
 test("Projects entry opens the project dashboard and creation is an explicit action", async () => {
   const createModes: boolean[] = [];
   await mount(async tree => {
     assert.ok(tree.root.findAllByType("h1").some(item => item.children.includes("Projects")));
-    assert.equal(tree.root.findAllByProps({ className: "rukh-project-card" }).length, 1);
+    assert.equal(findAllByClass(tree.root, "rukh-project-card").length, 1);
     assert.ok(tree.root.findByProps({ "aria-label": "Search projects" }));
-    assert.equal(tree.root.findAllByProps({ className: "rukh-project-create-form" }).length, 0);
+    assert.equal(findAllByClass(tree.root, "rukh-project-create-form").length, 0);
 
     const createButton = tree.root.findAllByType("button").find(item => item.children.join("") === "+ New project");
     assert.ok(createButton);
     await act(async () => createButton!.props.onClick());
-    assert.equal(tree.root.findByProps({ className: "rukh-project-create-page" }).props["aria-label"], "New project form");
+    assert.equal(findByClass(tree.root, "rukh-project-create-page").props["aria-label"], "New project form");
 
     const cancel = tree.root.findAllByType("button").find(item => item.children.join("") === "Cancel");
     assert.ok(cancel);
     await act(async () => cancel!.props.onClick());
-    assert.equal(tree.root.findAllByProps({ className: "rukh-project-create-form" }).length, 0);
-    assert.equal(tree.root.findAllByProps({ className: "rukh-project-card" }).length, 1);
+    assert.equal(findAllByClass(tree.root, "rukh-project-create-form").length, 0);
+    assert.equal(findAllByClass(tree.root, "rukh-project-card").length, 1);
   }, value => createModes.push(value));
   assert.ok(createModes.includes(true));
   assert.equal(createModes[createModes.length - 1], false);
@@ -138,16 +148,16 @@ test("Projects entry opens the project dashboard and creation is an explicit act
 
 test("Projects home searches real project records and opens the project workspace", async () => {
   await mount(async tree => {
-    assert.equal(tree.root.findAllByProps({ className: "rukh-project-card" }).length, 1);
-    assert.equal(tree.root.findByProps({ className: "rukh-project-card-meta" }).children.join(""), "1 chat · Updated today");
+    assert.equal(findAllByClass(tree.root, "rukh-project-card").length, 1);
+    assert.equal(findByClass(tree.root, "rukh-project-card-meta").children.join(""), "1 chat · Updated today");
     await act(async () => {
       tree.root.findByProps({ "aria-label": "Search projects" }).props.onChange({ target: { value: "missing" } });
     });
-    assert.equal(tree.root.findAllByProps({ className: "rukh-project-card" }).length, 0);
+    assert.equal(findAllByClass(tree.root, "rukh-project-card").length, 0);
     await act(async () => {
       tree.root.findByProps({ "aria-label": "Search projects" }).props.onChange({ target: { value: "research" } });
     });
-    const card = tree.root.findByProps({ className: "rukh-project-card" });
+    const card = findByClass(tree.root, "rukh-project-card");
     await act(async () => card.props.onClick());
     assert.equal(tree.root.findByProps({ role: "tablist" }).props["aria-label"], "Project sections");
     assert.ok(tree.root.findAllByProps({ role: "tab" }).some(item => item.children.includes("Chats")));
@@ -163,8 +173,8 @@ test("New project opens the dedicated reference form and saves its instructions"
     assert.ok(trigger);
     await act(async () => trigger!.props.onClick());
 
-    assert.equal(tree.root.findByProps({ className: "rukh-project-create-page" }).props["aria-label"], "New project form");
-    assert.equal(tree.root.findAllByProps({ className: "rukh-project-dialog-backdrop" }).length, 0);
+    assert.equal(findByClass(tree.root, "rukh-project-create-page").props["aria-label"], "New project form");
+    assert.equal(findAllByClass(tree.root, "rukh-project-dialog-backdrop").length, 0);
     assert.equal(tree.root.findByProps({ id: "rukh-project-create-title" }).children.join(""), "Create a project");
     assert.ok(tree.root.findByProps({ id: "rukh-project-create-description" }).children.join("").includes("Keep related chats and files together."));
 
@@ -172,7 +182,7 @@ test("New project opens the dedicated reference form and saves its instructions"
       tree.root.findByProps({ "aria-label": "Project name" }).props.onChange({ target: { value: "Rukh launch" } });
       tree.root.findByProps({ "aria-label": "Project instructions" }).props.onChange({ target: { value: "Use concise Bangla-first project updates." } });
     });
-    const form = tree.root.findByProps({ className: "rukh-project-create-form" });
+    const form = findByClass(tree.root, "rukh-project-create-form");
     await act(async () => form.props.onSubmit({ preventDefault() {} }));
 
     assert.deepEqual(data.calls.creates.map(({ name, description }) => ({ name, description })), [{
@@ -205,7 +215,7 @@ test("a disabled Projects backend does not show a misleading create-project empt
 
 test("project deletion is confirmed, revision-bound, and preserves conversations and files", async () => {
   await mount(async (tree, data) => {
-    const card = tree.root.findByProps({ className: "rukh-project-card" });
+    const card = findByClass(tree.root, "rukh-project-card");
     await act(async () => card.props.onClick());
     const trigger = tree.root.findByProps({ "aria-label": "Delete project Research desk" });
     await act(async () => trigger.props.onClick());
@@ -220,14 +230,14 @@ test("project deletion is confirmed, revision-bound, and preserves conversations
     await act(async () => tree.root.findByProps({ "aria-label": "Delete project Research desk" }).props.onClick());
     await act(async () => tree.root.findByProps({ "aria-label": "Confirm delete project" }).props.onClick());
     assert.deepEqual(data.calls.deletions, [{ projectId, revision: 1 }]);
-    assert.equal(tree.root.findAllByProps({ className: "rukh-project-card" }).length, 0);
+    assert.equal(findAllByClass(tree.root, "rukh-project-card").length, 0);
     assert.ok(tree.root.findAllByProps({ role: "status" }).some(item => item.children.join("").includes("conversations and files are preserved")));
   });
 });
 
 test("a project can link an existing conversation using the owner-scoped project API", async () => {
   await mount(async (tree, data) => {
-    const card = tree.root.findByProps({ className: "rukh-project-card" });
+    const card = findByClass(tree.root, "rukh-project-card");
     await act(async () => card.props.onClick());
     await act(async () => {
       tree.root.findByProps({ id: "rukh-project-link-select" }).props.onChange({
@@ -249,7 +259,7 @@ test("a project can link an existing conversation using the owner-scoped project
 
 test("the Files tab exposes the real project upload control", async () => {
   await mount(async tree => {
-    const card = tree.root.findByProps({ className: "rukh-project-card" });
+    const card = findByClass(tree.root, "rukh-project-card");
     await act(async () => card.props.onClick());
     const filesTab = tree.root.findAllByProps({ role: "tab" }).find(item => item.children.includes("Files"));
     assert.ok(filesTab);

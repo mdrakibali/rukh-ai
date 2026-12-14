@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CoworkerClient, type RestaurantReservationSurface } from "@rukh/coworker-client";
+import { cwErrorClass, cwFieldLabelClass, cwFineprintClass, cwInputClass, cwPrimaryCompactClass, cwTextareaClass } from "./uiClasses";
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "This reservation review could not be created.";
@@ -95,60 +96,60 @@ export default function RestaurantReservationForm({
     }
   }
 
-  if (!loaded) return <p>Checking restaurant reservation availability…</p>;
+  if (!loaded) return <p className="m-0 text-[12px] text-muted-foreground">Checking restaurant reservation availability…</p>;
   if (!available) return null;
 
-  return <form onSubmit={submit}>
-    <h3>New OpenTable reservation review</h3>
-    <p className="cw-fineprint">
+  return <form className="grid gap-3.5 border-t border-border pt-4" onSubmit={submit}>
+    <h3 className="m-0 text-[15px] font-semibold text-foreground">New OpenTable reservation review</h3>
+    <p className={cwFineprintClass}>
       Shuddho checks the exact requested slot first. Creating this review does not book a table.
       Only a later separately approved ExternalAction can submit one standard no-payment reservation.
     </p>
-    {error && <p className="cw-error" role="alert">{error}</p>}
-    <label>OpenTable restaurant ID<input inputMode="numeric" value={restaurantId} required onChange={event => setRestaurantId(event.target.value)} /></label>
-    <label>Restaurant name<input value={restaurantName} required maxLength={300} onChange={event => setRestaurantName(event.target.value)} /></label>
-    <label>Reservation date and time<input type="datetime-local" step={900} value={dateTime} required onChange={event => setDateTime(event.target.value)} /></label>
-    <label>IANA time zone<input value={timeZone} required maxLength={80} onChange={event => setTimeZone(event.target.value)} /></label>
-    <label>Party size<input inputMode="numeric" min={1} max={20} value={partySize} required onChange={event => setPartySize(event.target.value)} /></label>
-    <label>Seating<select value={seating} onChange={event => setSeating(event.target.value as typeof seating)}>
+    {error && <p className={cwErrorClass} role="alert">{error}</p>}
+    <label className={cwFieldLabelClass}>OpenTable restaurant ID<input className={cwInputClass} inputMode="numeric" value={restaurantId} required onChange={event => setRestaurantId(event.target.value)} /></label>
+    <label className={cwFieldLabelClass}>Restaurant name<input className={cwInputClass} value={restaurantName} required maxLength={300} onChange={event => setRestaurantName(event.target.value)} /></label>
+    <label className={cwFieldLabelClass}>Reservation date and time<input className={cwInputClass} type="datetime-local" step={900} value={dateTime} required onChange={event => setDateTime(event.target.value)} /></label>
+    <label className={cwFieldLabelClass}>IANA time zone<input className={cwInputClass} value={timeZone} required maxLength={80} onChange={event => setTimeZone(event.target.value)} /></label>
+    <label className={cwFieldLabelClass}>Party size<input className={cwInputClass} inputMode="numeric" min={1} max={20} value={partySize} required onChange={event => setPartySize(event.target.value)} /></label>
+    <label className={cwFieldLabelClass}>Seating<select className={cwInputClass} value={seating} onChange={event => setSeating(event.target.value as typeof seating)}>
       <option value="default">Standard / default</option>
       <option value="hightop">High-top</option>
       <option value="bar">Bar</option>
       <option value="counter">Counter</option>
       <option value="outdoor">Outdoor</option>
     </select></label>
-    <label>Dining area ID (optional)<input inputMode="numeric" value={diningAreaId} onChange={event => setDiningAreaId(event.target.value)} /></label>
-    <label>Environment (optional)<select value={environment} onChange={event => setEnvironment(event.target.value as typeof environment)}>
+    <label className={cwFieldLabelClass}>Dining area ID (optional)<input className={cwInputClass} inputMode="numeric" value={diningAreaId} onChange={event => setDiningAreaId(event.target.value)} /></label>
+    <label className={cwFieldLabelClass}>Environment (optional)<select className={cwInputClass} value={environment} onChange={event => setEnvironment(event.target.value as typeof environment)}>
       <option value="">Any approved environment</option>
       <option value="Indoor">Indoor</option>
       <option value="Outdoor">Outdoor</option>
     </select></label>
-    <label>Guest first name<input value={firstName} required maxLength={100} autoComplete="given-name" onChange={event => setFirstName(event.target.value)} /></label>
-    <label>Guest last name<input value={lastName} required maxLength={100} autoComplete="family-name" onChange={event => setLastName(event.target.value)} /></label>
-    <label>Guest email<input type="email" value={email} required maxLength={254} autoComplete="email" onChange={event => setEmail(event.target.value)} /></label>
-    <label>Guest phone<input value={phone} required maxLength={20} autoComplete="tel" placeholder="+14155550123" onChange={event => setPhone(event.target.value)} /></label>
-    <label>Phone country code<input value={country} required minLength={2} maxLength={2} placeholder="US" onChange={event => setCountry(event.target.value.toUpperCase())} /></label>
-    <label>Special request (optional)<textarea rows={2} maxLength={75} value={specialRequest} onChange={event => setSpecialRequest(event.target.value)} /></label>
+    <label className={cwFieldLabelClass}>Guest first name<input className={cwInputClass} value={firstName} required maxLength={100} autoComplete="given-name" onChange={event => setFirstName(event.target.value)} /></label>
+    <label className={cwFieldLabelClass}>Guest last name<input className={cwInputClass} value={lastName} required maxLength={100} autoComplete="family-name" onChange={event => setLastName(event.target.value)} /></label>
+    <label className={cwFieldLabelClass}>Guest email<input className={cwInputClass} type="email" value={email} required maxLength={254} autoComplete="email" onChange={event => setEmail(event.target.value)} /></label>
+    <label className={cwFieldLabelClass}>Guest phone<input className={cwInputClass} value={phone} required maxLength={20} autoComplete="tel" placeholder="+14155550123" onChange={event => setPhone(event.target.value)} /></label>
+    <label className={cwFieldLabelClass}>Phone country code<input className={cwInputClass} value={country} required minLength={2} maxLength={2} placeholder="US" onChange={event => setCountry(event.target.value.toUpperCase())} /></label>
+    <label className={cwFieldLabelClass}>Special request (optional)<textarea className={cwTextareaClass} rows={2} maxLength={75} value={specialRequest} onChange={event => setSpecialRequest(event.target.value)} /></label>
 
-    <label className="cw-approval-check">
-      <input type="checkbox" checked={termsAccepted} required onChange={event => setTermsAccepted(event.target.checked)} />
+    <label className="cw-approval-check flex items-start gap-2.5 rounded-lg border border-border bg-surface-raised p-3 text-[12px] leading-relaxed text-foreground">
+      <input className="mt-0.5" type="checkbox" checked={termsAccepted} required onChange={event => setTermsAccepted(event.target.checked)} />
       <span>
         I have read and accept the{" "}
-        <a href="https://www.opentable.com/c/legal/terms-and-conditions/" target="_blank" rel="noopener noreferrer">
+        <a className="text-primary underline" href="https://www.opentable.com/c/legal/terms-and-conditions/" target="_blank" rel="noopener noreferrer">
           OpenTable Terms of Use
         </a>{" "}
         for this reservation.
       </span>
     </label>
-    <label className="cw-approval-check">
-      <input type="checkbox" checked={contactSharing} required onChange={event => setContactSharing(event.target.checked)} />
+    <label className="cw-approval-check flex items-start gap-2.5 rounded-lg border border-border bg-surface-raised p-3 text-[12px] leading-relaxed text-foreground">
+      <input className="mt-0.5" type="checkbox" checked={contactSharing} required onChange={event => setContactSharing(event.target.checked)} />
       I authorize Shuddho to send the guest name, email and phone entered above to OpenTable for this reservation and its confirmation.
     </label>
 
-    <button className="cw-primary" type="submit" disabled={busy || !termsAccepted || !contactSharing}>
+    <button className={cwPrimaryCompactClass} type="submit" disabled={busy || !termsAccepted || !contactSharing}>
       {busy ? "Checking exact availability…" : "Check availability & create review"}
     </button>
-    <p className="cw-fineprint">
+    <p className={cwFineprintClass}>
       TX-06 excludes credit-card, deposit, hold, prepayment and experience inventory. If the provider requires payment, Shuddho will not escalate into a payment flow.
     </p>
   </form>;

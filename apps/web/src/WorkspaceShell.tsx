@@ -1,6 +1,5 @@
 import { lazy, Suspense } from "react";
 import RukhHome from "./RukhHome";
-import "./rukh-home.css";
 import { getWorkspaceAppRoute } from "./appRoutes.mjs";
 import "@rukh/coworker-ui/workspace.css";
 import "@rukh/coworker-ui/coworker-entry.css";
@@ -20,7 +19,7 @@ export default function WorkspaceShell() {
 
   if (route === "coworker") {
     return (
-      <Suspense fallback={<p className="cw-loading" role="status">Opening Rukh AI Coworker…</p>}>
+      <Suspense fallback={<p className="cw-loading grid min-h-dvh place-items-center p-6 text-sm text-muted-foreground" role="status">Opening Rukh AI Coworker…</p>}>
         <CoworkerStandalone />
       </Suspense>
     );
@@ -28,7 +27,7 @@ export default function WorkspaceShell() {
 
   if (route === "writing") {
     return (
-      <Suspense fallback={<p className="cw-loading" role="status">Opening Rukh AI Writing Assistant…</p>}>
+      <Suspense fallback={<p className="cw-loading grid min-h-dvh place-items-center p-6 text-sm text-muted-foreground" role="status">Opening Rukh AI Writing Assistant…</p>}>
         <WritingStandalone />
       </Suspense>
     );

@@ -4,6 +4,7 @@ import {
   type CodeProposalDetail,
   type CodeProposalSummary,
 } from "@rukh/coworker-client";
+import { cwActionDetailsClass, cwErrorClass, cwEyebrowClass, cwFineprintClass, cwNoticeClass, cwPrimaryCompactClass, cwSecondaryBtnClass, cwTextBtnClass } from "./uiClasses";
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "The code review request was rejected.";
@@ -141,27 +142,27 @@ export default function CodeProposalReview({
 
   const remaining = detail && Date.parse(detail.expires_at) > Date.now();
   const approved = detail?.human_review?.decision === "approve";
-  return <section className="cw-proposals" aria-label="Review generated code">
+  return <section className="mt-6 border-t border-border pt-[22px]" aria-label="Review generated code">
     <div>
-      <span className="cw-eyebrow">Exact code review</span>
-      <h3>Inspect before deciding</h3>
-      <p>Stored proposals are untrusted Python. Read the complete source and limits before approving. A review decision is not permission to execute: generated-code dispatch remains unavailable.</p>
+      <span className={cwEyebrowClass}>Exact code review</span>
+      <h3 className="my-2 text-[17px] font-semibold">Inspect before deciding</h3>
+      <p className="m-0 text-[12px] leading-[1.7] text-muted-foreground">Stored proposals are untrusted Python. Read the complete source and limits before approving. A review decision is not permission to execute: generated-code dispatch remains unavailable.</p>
     </div>
-    {generationEnabled && <div className="cw-proposal-controls"><button className="cw-secondary" type="button" disabled={busy || loading} onClick={() => void generateDraft()}>Generate Python draft for review</button><span className="cw-fineprint">Model proposal only. No execution or approval.</span></div>}
+    {generationEnabled && <div className="mt-4 flex flex-wrap items-center gap-2.5"><button className={cwSecondaryBtnClass} type="button" disabled={busy || loading} onClick={() => void generateDraft()}>Generate Python draft for review</button><span className={cwFineprintClass}>Model proposal only. No execution or approval.</span></div>}
     {loading && <p role="status">Loading owned proposals…</p>}
-    {error && <p role="alert" className="cw-error">{error}</p>}
-    {message && <p role="status" className="cw-notice">{message}</p>}
-    {!loading && proposals.length === 0 && <p className="cw-fineprint">No currently authorized, unexpired code proposals for this run.</p>}
-    {proposals.length > 0 && <div className="cw-proposal-controls" role="group" aria-label="Reviewable code proposals">
-      {proposals.map(item => <button type="button" className="cw-secondary"
+    {error && <p role="alert" className={cwErrorClass}>{error}</p>}
+    {message && <p role="status" className={cwNoticeClass}>{message}</p>}
+    {!loading && proposals.length === 0 && <p className={cwFineprintClass}>No currently authorized, unexpired code proposals for this run.</p>}
+    {proposals.length > 0 && <div className="mt-4 flex flex-wrap gap-2.5" role="group" aria-label="Reviewable code proposals">
+      {proposals.map(item => <button type="button" className={cwSecondaryBtnClass}
         key={item.id} disabled={busy} aria-pressed={detail?.id === item.id}
         onClick={() => void inspect(item)}>
         Inspect proposal {item.id.slice(0, 8)} · {item.human_review?.decision ?? "unreviewed"}
       </button>)}
     </div>}
-    {detail && <article className="cw-proposal-card" aria-label="Exact code and review authority">
-      <div className="cw-proposal-heading"><div><strong>Python source (untrusted)</strong><small>Proposal {detail.id} · expires {new Date(detail.expires_at).toLocaleString()}</small></div></div>
-      <dl className="cw-action-details">
+    {detail && <article className="mt-4 rounded-xl border border-border-strong bg-surface-raised p-[18px] max-[680px]:p-[15px]" aria-label="Exact code and review authority">
+      <div className="cw-proposal-heading flex items-start justify-between gap-3 max-[680px]:flex-col"><div><strong className="block text-[13px]">Python source (untrusted)</strong><small className="mt-[5px] block text-[11px] text-muted-foreground">Proposal {detail.id} · expires {new Date(detail.expires_at).toLocaleString()}</small></div></div>
+      <dl className={`${cwActionDetailsClass} mt-3 [&_dt]:text-muted-foreground [&_dd]:m-0 [&_dd]:break-words`}>
         <dt>Immutable review SHA-256</dt><dd><code>{detail.review_sha256}</code></dd>
         <dt>Source SHA-256</dt><dd><code>{detail.proposal.source_sha256}</code></dd>
         <dt>Network access</dt><dd>{detail.proposal.egress_profile === "none" && detail.proposal.destinations.length === 0 ? "No network destinations" : "Unreviewable policy"}</dd>
@@ -173,20 +174,20 @@ export default function CodeProposalReview({
           output {detail.proposal.limits.stdout_bytes} bytes
         </dd>
       </dl>
-      <pre className="cw-code-source"><code>{detail.proposal.source}</code></pre>
-      {detail.human_review && <p className="cw-fineprint">Decision: {detail.human_review.decision} · {detail.human_review.revoked ? "revoked" : detail.human_review.expired ? "expired" : "recorded"} · execution authorized: no.</p>}
-      {!approved && remaining && <label className="cw-inspection-ack">
-        <input type="checkbox" checked={inspected} onChange={event => setInspected(event.target.checked)} disabled={busy} />
+      <pre className="my-3 max-h-[260px] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted p-3 font-mono text-[11px] leading-[1.6] text-foreground"><code>{detail.proposal.source}</code></pre>
+      {detail.human_review && <p className={cwFineprintClass}>Decision: {detail.human_review.decision} · {detail.human_review.revoked ? "revoked" : detail.human_review.expired ? "expired" : "recorded"} · execution authorized: no.</p>}
+      {!approved && remaining && <label className="mt-3 flex items-start gap-2 text-[12px]">
+        <input className="mt-1" type="checkbox" checked={inspected} onChange={event => setInspected(event.target.checked)} disabled={busy} />
         I inspected the exact Python source, inputs, hash, expiry, compute ceilings and network policy shown above.
       </label>}
-      <div className="cw-proposal-controls">
-        {!detail.human_review && remaining && <div>
-          <button type="button" className="cw-primary" disabled={!inspected || busy} onClick={() => void review("approve")}>Record human approval only</button>
-          <button type="button" className="cw-secondary" disabled={!inspected || busy} onClick={() => void review("reject")}>Reject and erase</button>
+      <div className="mt-4 grid gap-2.5">
+        {!detail.human_review && remaining && <div className="flex flex-wrap items-center gap-2.5">
+          <button type="button" className={cwPrimaryCompactClass} disabled={!inspected || busy} onClick={() => void review("approve")}>Record human approval only</button>
+          <button type="button" className={cwSecondaryBtnClass} disabled={!inspected || busy} onClick={() => void review("reject")}>Reject and erase</button>
         </div>}
-        <button className="cw-text-button" type="button" disabled={busy} onClick={() => void revoke()}>Revoke and erase source</button>
+        <button className={cwTextBtnClass} type="button" disabled={busy} onClick={() => void revoke()}>Revoke and erase source</button>
       </div>
-      <p className="cw-fineprint">Reviewing does not enqueue Python, start a sandbox, grant a tool, or approve an external action. The server revalidates ownership, scope, and exact identity.</p>
+      <p className={cwFineprintClass}>Reviewing does not enqueue Python, start a sandbox, grant a tool, or approve an external action. The server revalidates ownership, scope, and exact identity.</p>
     </article>}
   </section>;
 }

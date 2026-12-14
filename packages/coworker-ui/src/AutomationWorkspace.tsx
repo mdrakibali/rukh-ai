@@ -3,6 +3,24 @@ import { CoworkerClient, type AgentNotification, type AutomationHistoryItem, typ
 import OutputLanguagePicker, { outputLanguages, validCustomLanguageTag } from "./OutputLanguagePicker";
 
 import { AutomationNotifications } from "./features/automations/AutomationNotifications";
+import {
+  cwAgentRunClass,
+  cwComposeClass,
+  cwEmptyClass,
+  cwErrorClass,
+  cwEyebrowClass,
+  cwFieldLabelClass,
+  cwFieldsetClass,
+  cwFineprintClass,
+  cwHistoryListClass,
+  cwInputClass,
+  cwLayoutClass,
+  cwNoticeClass,
+  cwPrimaryBtnClass,
+  cwPrimaryCompactClass,
+  cwSecondaryBtnClass,
+  cwTextBtnClass,
+} from "./uiClasses";
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 const PROACTIVE_TOOLS: { id: PersonalAutomation["tool_allowlist"][number]; label: string }[] = [
@@ -418,25 +436,25 @@ export default function AutomationWorkspace({ client }: { client: CoworkerClient
     finally { setBusy(""); }
   }
 
-  if (enabled === null && !error) return <p className="cw-loading" role="status">Loading automations…</p>;
+  if (enabled === null && !error) return <p className="cw-loading m-0 text-[13px] text-muted-foreground" role="status">Loading automations…</p>;
 
-  return <section className="cw-agent cw-automations" aria-label="Automations and notifications">
-    <div className="cw-action-intro">
-      <span className="cw-eyebrow">Personal agent · PA-02</span>
-      <h2>Durable scheduled and event-driven work without a permanent chat session.</h2>
-      <p>PostgreSQL stores automation authority. Temporal owns due-time schedules; authenticated connector events may wake only explicitly bound automations. Every occurrence is deduplicated before one bounded run or one reminder notification can be admitted.</p>
+  return <section className="cw-agent cw-automations grid gap-5" aria-label="Automations and notifications">
+    <div className="cw-action-intro grid gap-1.5">
+      <span className={cwEyebrowClass}>Personal agent · PA-02</span>
+      <h2 className="m-0 font-display text-[22px] font-semibold tracking-tight text-foreground">Durable scheduled and event-driven work without a permanent chat session.</h2>
+      <p className="m-0 max-w-[76ch] text-[13px] leading-relaxed text-muted-foreground">PostgreSQL stores automation authority. Temporal owns due-time schedules; authenticated connector events may wake only explicitly bound automations. Every occurrence is deduplicated before one bounded run or one reminder notification can be admitted.</p>
     </div>
-    {error && <p className="cw-error" role="alert">{error}</p>}
-    {notice && <p className="cw-notice" role="status">{notice}</p>}
-    {enabled === false ? <div className="cw-agent-run"><strong>Automations are disabled.</strong><p className="cw-fineprint">The production-safe default remains off until migration, CI and controlled staging evidence are complete.</p></div> :
-    <div className="cw-layout">
-      <section className="cw-compose">
-        <div className="cw-card-title"><span className="cw-step-number">02</span><div><h2>Automate bounded work</h2><p>Attach a reviewed schedule or connected-event trigger to an active persistent goal.</p></div></div>
-        <form onSubmit={create}>
-          <label>Goal<select required value={goalId} onChange={event => { setGoalId(event.target.value); createKey.current = ""; }}>
+    {error && <p className={cwErrorClass} role="alert">{error}</p>}
+    {notice && <p className={cwNoticeClass} role="status">{notice}</p>}
+    {enabled === false ? <div className={`${cwAgentRunClass} grid gap-2`}><strong>Automations are disabled.</strong><p className={cwFineprintClass}>The production-safe default remains off until migration, CI and controlled staging evidence are complete.</p></div> :
+    <div className={cwLayoutClass}>
+      <section className={cwComposeClass}>
+        <div className="cw-card-title mb-4 flex items-start gap-3"><span className="cw-step-number inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-soft font-mono text-[11px] font-bold text-primary">02</span><div><h2 className="m-0 text-[15px] font-semibold text-foreground">Automate bounded work</h2><p className="m-0 mt-0.5 text-[12px] text-muted-foreground">Attach a reviewed schedule or connected-event trigger to an active persistent goal.</p></div></div>
+        <form className="grid gap-4" onSubmit={create}>
+          <label className={cwFieldLabelClass}>Goal<select className={cwInputClass} required value={goalId} onChange={event => { setGoalId(event.target.value); createKey.current = ""; }}>
             <option value="">Choose an active goal</option>{goals.map(goal => <option key={goal.id} value={goal.id}>{goal.objective}</option>)}
           </select></label>
-          <label>Trigger<select value={kind} onChange={event => {
+          <label className={cwFieldLabelClass}>Trigger<select className={cwInputClass} value={kind} onChange={event => {
             const nextKind = event.target.value as "daily" | "weekly" | "reminder" | "once" | "event" | "meeting" | "email" | "deadline" | "proactive";
             setKind(nextKind);
             if (nextKind === "reminder" || nextKind === "once" || nextKind === "event" || nextKind === "meeting" || nextKind === "email" || nextKind === "deadline" || nextKind === "proactive") setBriefing(false);
@@ -444,31 +462,31 @@ export default function AutomationWorkspace({ client }: { client: CoworkerClient
           }}>
             <option value="daily">Daily schedule</option><option value="weekly">Selected weekdays</option><option value="reminder">Simple reminder</option><option value="once">One-time reminder</option><option value="event">Authorized connected update</option><option value="email">Important email coworker</option><option value="meeting">Upcoming meeting preparation</option><option value="deadline">Deadline coworker</option><option value="proactive">Goal-driven coworker</option>
           </select></label>
-          {kind === "event" && <label>Connected read authorization<select required value={eventGrantId} onChange={event => { setEventGrantId(event.target.value); createKey.current = ""; }}>
+          {kind === "event" && <label className={cwFieldLabelClass}>Connected read authorization<select className={cwInputClass} required value={eventGrantId} onChange={event => { setEventGrantId(event.target.value); createKey.current = ""; }}>
             <option value="">Choose an active connection grant</option>
             {activeConnectorGrants.map(grant => <option key={grant.id} value={grant.id}>{grant.provider} · {grant.capability}</option>)}
           </select></label>}
-          {kind === "event" && activeConnectorGrants.length === 0 && <p className="cw-fineprint">Create an active Gmail/Calendar read authorization before enabling an event-triggered automation.</p>}
-          {kind === "email" && <label>Email read authorization<select required value={emailGrantId} onChange={event => { setEmailGrantId(event.target.value); createKey.current = ""; }}>
+          {kind === "event" && activeConnectorGrants.length === 0 && <p className={cwFineprintClass}>Create an active Gmail/Calendar read authorization before enabling an event-triggered automation.</p>}
+          {kind === "email" && <label className={cwFieldLabelClass}>Email read authorization<select className={cwInputClass} required value={emailGrantId} onChange={event => { setEmailGrantId(event.target.value); createKey.current = ""; }}>
             <option value="">Choose an active email connection</option>
             {activeEmailGrants.map(grant => <option key={grant.id} value={grant.id}>{grant.provider} · email</option>)}
           </select></label>}
-          {kind === "email" && activeEmailGrants.length === 0 && <p className="cw-fineprint">Create an active Gmail/Outlook read authorization before enabling Email Coworker.</p>}
-          {kind === "meeting" && <><label>Calendar read authorization<select required value={meetingGrantId} onChange={event => { setMeetingGrantId(event.target.value); createKey.current = ""; }}>
+          {kind === "email" && activeEmailGrants.length === 0 && <p className={cwFineprintClass}>Create an active Gmail/Outlook read authorization before enabling Email Coworker.</p>}
+          {kind === "meeting" && <><label className={cwFieldLabelClass}>Calendar read authorization<select className={cwInputClass} required value={meetingGrantId} onChange={event => { setMeetingGrantId(event.target.value); createKey.current = ""; }}>
             <option value="">Choose an active calendar connection</option>
             {activeCalendarGrants.map(grant => <option key={grant.id} value={grant.id}>{grant.provider} · calendar</option>)}
           </select></label>
-          <label>Prepare before meeting<select value={meetingPreparationMinutes} onChange={event => { setMeetingPreparationMinutes(Number(event.target.value)); createKey.current = ""; }}>
+          <label className={cwFieldLabelClass}>Prepare before meeting<select className={cwInputClass} value={meetingPreparationMinutes} onChange={event => { setMeetingPreparationMinutes(Number(event.target.value)); createKey.current = ""; }}>
             <option value={15}>15 minutes</option><option value={30}>30 minutes</option><option value={60}>1 hour</option><option value={120}>2 hours</option><option value={1440}>1 day</option>
           </select></label>
-          <fieldset><legend>Optional related email sources</legend><div className="cw-agent-meta">{activeEmailGrants.length === 0
+          <fieldset className={cwFieldsetClass}><legend className="px-1 font-semibold text-foreground">Optional related email sources</legend><div className="cw-agent-meta flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px] text-muted-foreground">{activeEmailGrants.length === 0
             ? <span>No active email read grants</span>
-            : activeEmailGrants.map(grant => <label key={grant.id}><input type="checkbox" checked={meetingEmailGrantIds.includes(grant.id)} onChange={event => {
+            : activeEmailGrants.map(grant => <label className="flex items-center gap-1.5 text-foreground" key={grant.id}><input type="checkbox" checked={meetingEmailGrantIds.includes(grant.id)} onChange={event => {
                 setMeetingEmailGrantIds(previous => event.target.checked ? [...new Set([...previous, grant.id])] : previous.filter(value => value !== grant.id)); createKey.current = "";
               }} /> {grant.provider} · email</label>)}</div></fieldset></>}
-          {kind === "proactive" && <><fieldset><legend>Allowed work</legend>
-            <p className="cw-fineprint">Choose up to four private, non-consequential tools. Sending, publishing, purchases, calendar writes, research and sandbox execution are unavailable here.</p>
-            <div className="cw-agent-meta">{PROACTIVE_TOOLS.map(tool => <label key={tool.id}><input type="checkbox"
+          {kind === "proactive" && <><fieldset className={cwFieldsetClass}><legend className="px-1 font-semibold text-foreground">Allowed work</legend>
+            <p className={cwFineprintClass}>Choose up to four private, non-consequential tools. Sending, publishing, purchases, calendar writes, research and sandbox execution are unavailable here.</p>
+            <div className="cw-agent-meta flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px] text-muted-foreground">{PROACTIVE_TOOLS.map(tool => <label className="flex items-center gap-1.5 text-foreground" key={tool.id}><input type="checkbox"
               checked={proactiveTools.includes(tool.id)}
               onChange={event => {
                 setProactiveTools(previous => event.target.checked
@@ -477,11 +495,11 @@ export default function AutomationWorkspace({ client }: { client: CoworkerClient
                 createKey.current = "";
               }} /> {tool.label}</label>)}</div>
           </fieldset>
-          <fieldset><legend>Optional connected context</legend>
-            <p className="cw-fineprint">Only selected active read grants can become context. Provider content stays untrusted data.</p>
-            <div className="cw-agent-meta">{activeConnectorGrants.length === 0
+          <fieldset className={cwFieldsetClass}><legend className="px-1 font-semibold text-foreground">Optional connected context</legend>
+            <p className={cwFineprintClass}>Only selected active read grants can become context. Provider content stays untrusted data.</p>
+            <div className="cw-agent-meta flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px] text-muted-foreground">{activeConnectorGrants.length === 0
               ? <span>No active connected read grants</span>
-              : activeConnectorGrants.map(grant => <label key={grant.id}><input type="checkbox"
+              : activeConnectorGrants.map(grant => <label className="flex items-center gap-1.5 text-foreground" key={grant.id}><input type="checkbox"
                   checked={proactiveGrantIds.includes(grant.id)}
                   onChange={event => {
                     setProactiveGrantIds(previous => event.target.checked
@@ -490,22 +508,22 @@ export default function AutomationWorkspace({ client }: { client: CoworkerClient
                     createKey.current = "";
                   }} /> {grant.provider} · {grant.capability}</label>)}</div>
           </fieldset></>}
-          {(kind === "daily" || kind === "weekly") && briefing && <label>Schedule expires<input type="datetime-local"
+          {(kind === "daily" || kind === "weekly") && briefing && <label className={cwFieldLabelClass}>Schedule expires<input className={cwInputClass} type="datetime-local"
              required value={expiresAtLocal} onChange={event => { setExpiresAtLocal(event.target.value); createKey.current = ""; }} />
-             <span className="cw-fineprint">Default: 8 days from now. Set expiry after the planned natural occurrences; the Day 7 pilot must remain active through Day 8.</span>
+             <span className={cwFineprintClass}>Default: 8 days from now. Set expiry after the planned natural occurrences; the Day 7 pilot must remain active through Day 8.</span>
            </label>}
-           {kind === "weekly" && <fieldset><legend>Weekdays</legend><div className="cw-agent-meta">{DAYS.map(day =>
-            <label key={day}><input type="checkbox" checked={weekdays.includes(day)} onChange={event => {
+           {kind === "weekly" && <fieldset className={cwFieldsetClass}><legend className="px-1 font-semibold text-foreground">Weekdays</legend><div className="cw-agent-meta flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px] text-muted-foreground">{DAYS.map(day =>
+            <label className="flex items-center gap-1.5 text-foreground" key={day}><input type="checkbox" checked={weekdays.includes(day)} onChange={event => {
               setWeekdays(previous => event.target.checked ? [...previous, day] : previous.filter(value => value !== day)); createKey.current = "";
             }} /> {day.toUpperCase()}</label>)}</div></fieldset>}
-          {kind !== "reminder" && kind !== "once" && kind !== "event" && kind !== "meeting" && kind !== "email" && kind !== "deadline" && kind !== "proactive" && <label><input type="checkbox" checked={briefing} onChange={event => {
+          {kind !== "reminder" && kind !== "once" && kind !== "event" && kind !== "meeting" && kind !== "email" && kind !== "deadline" && kind !== "proactive" && <label className="flex items-center gap-2 text-[12px] text-foreground"><input type="checkbox" checked={briefing} onChange={event => {
             setBriefing(event.target.checked); createKey.current = "";
           }} /> Create a private daily/weekly briefing</label>}
-          {kind !== "reminder" && kind !== "once" && kind !== "event" && kind !== "meeting" && kind !== "email" && kind !== "deadline" && kind !== "proactive" && briefing && <fieldset><legend>Optional connected sources</legend>
-            <p className="cw-fineprint">Only selected, active read grants become briefing context. Provider content stays untrusted and cannot authorize writes. Day 7 staging qualification is document-only, so leave this list empty for that pilot.</p>
-            <div className="cw-agent-meta">{activeConnectorGrants.length === 0
+          {kind !== "reminder" && kind !== "once" && kind !== "event" && kind !== "meeting" && kind !== "email" && kind !== "deadline" && kind !== "proactive" && briefing && <fieldset className={cwFieldsetClass}><legend className="px-1 font-semibold text-foreground">Optional connected sources</legend>
+            <p className={cwFineprintClass}>Only selected, active read grants become briefing context. Provider content stays untrusted and cannot authorize writes. Day 7 staging qualification is document-only, so leave this list empty for that pilot.</p>
+            <div className="cw-agent-meta flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px] text-muted-foreground">{activeConnectorGrants.length === 0
               ? <span>No active connected read grants</span>
-              : activeConnectorGrants.map(grant => <label key={grant.id}><input type="checkbox"
+              : activeConnectorGrants.map(grant => <label className="flex items-center gap-1.5 text-foreground" key={grant.id}><input type="checkbox"
                   checked={briefingGrantIds.includes(grant.id)}
                   onChange={event => {
                     setBriefingGrantIds(previous => event.target.checked
@@ -514,16 +532,16 @@ export default function AutomationWorkspace({ client }: { client: CoworkerClient
                     createKey.current = "";
                   }} /> {grant.provider} · {grant.capability}</label>)}</div>
           </fieldset>}
-          {kind === "once" && <label>One-time instant (ISO 8601 with UTC offset)<input required type="text" value={onceAt} placeholder="2027-01-15T09:00:00+06:00" onChange={event => { setOnceAt(event.target.value); createKey.current = ""; }} /><span className="cw-fineprint">The explicit offset fixes the actual instant even when daylight saving changes. The timezone below is used for quiet hours and display.</span></label>}
-          {kind !== "once" && kind !== "event" && kind !== "meeting" && kind !== "email" && <label>Local time<input type="time" required value={at} onChange={event => { setAt(event.target.value); createKey.current = ""; }} /></label>}
-          <label>Timezone<input required maxLength={64} value={timezone} onChange={event => { setTimezone(event.target.value); createKey.current = ""; }} /></label>
+          {kind === "once" && <label className={cwFieldLabelClass}>One-time instant (ISO 8601 with UTC offset)<input className={cwInputClass} required type="text" value={onceAt} placeholder="2027-01-15T09:00:00+06:00" onChange={event => { setOnceAt(event.target.value); createKey.current = ""; }} /><span className={cwFineprintClass}>The explicit offset fixes the actual instant even when daylight saving changes. The timezone below is used for quiet hours and display.</span></label>}
+          {kind !== "once" && kind !== "event" && kind !== "meeting" && kind !== "email" && <label className={cwFieldLabelClass}>Local time<input className={cwInputClass} type="time" required value={at} onChange={event => { setAt(event.target.value); createKey.current = ""; }} /></label>}
+          <label className={cwFieldLabelClass}>Timezone<input className={cwInputClass} required maxLength={64} value={timezone} onChange={event => { setTimezone(event.target.value); createKey.current = ""; }} /></label>
           <OutputLanguagePicker choice={languageChoice} customTag={customLanguage} disabled={Boolean(busy)}
             onChoice={value => { setLanguageChoice(value); invalidateLanguageReview(); }}
             onCustomTag={value => { setCustomLanguage(value); invalidateLanguageReview(); }} />
-          <label><input type="checkbox" checked={quiet} onChange={event => { setQuiet(event.target.checked); createKey.current = ""; }} /> Delay in-app notifications during 22:00–07:00 quiet hours</label>
-          {(kind === "daily" || kind === "weekly") && briefing && <fieldset>
-            <legend>Approve this exact recurring briefing</legend>
-            <p className="cw-fineprint">
+          <label className="flex items-center gap-2 text-[12px] text-foreground"><input type="checkbox" checked={quiet} onChange={event => { setQuiet(event.target.checked); createKey.current = ""; }} /> Delay in-app notifications during 22:00–07:00 quiet hours</label>
+          {(kind === "daily" || kind === "weekly") && briefing && <fieldset className={cwFieldsetClass}>
+            <legend className="px-1 font-semibold text-foreground">Approve this exact recurring briefing</legend>
+            <p className={cwFineprintClass}>
               {kind === "daily" ? "Every day" : weekdays.join(", ")} at {at} ({timezone}).
               Output language: {languageValid ? languageLabel : "Choose a valid language"}.
               Goal revision {selectedGoal?.revision ?? "not selected"}; {selectedGoal?.project_id ? "project-bound" : "no project selected"}; {selectedGoalDocumentCount} authorized project document(s).
@@ -533,44 +551,44 @@ export default function AutomationWorkspace({ client }: { client: CoworkerClient
               {quiet ? " Notifications are delayed during 22:00–07:00; the Agent run is not delayed." : " Notifications are not quiet-hours delayed."}
               Each occurrence starts at most one bounded private run; it cannot send or publish.
             </p>
-            <label><input type="checkbox" disabled={!languageValid} checked={briefingScheduleApproved}
+            <label className="flex items-start gap-2 font-normal text-foreground"><input className="mt-0.5" type="checkbox" disabled={!languageValid} checked={briefingScheduleApproved}
               onChange={event => setAcceptedBriefingSchedule(event.target.checked ? briefingScheduleSnapshot : null)} />
               I approve this exact repeating time, timezone, output language, goal revision, and read scope.</label>
           </fieldset>}
-          <button className="cw-primary" type="submit" disabled={Boolean(busy) || !languageValid || !selectedGoal || ((kind === "daily" || kind === "weekly") && briefing && (!briefingScopeReady || !briefingExpiryReady || !briefingScheduleApproved)) || (kind === "once" && !futureOneTimeInstant(onceAt)) || (kind === "weekly" && weekdays.length === 0) || (kind === "event" && !eventGrantId) || (kind === "email" && !emailGrantId) || (kind === "meeting" && !meetingGrantId) || (kind === "proactive" && proactiveTools.length === 0)}>{busy === "create" ? "Saving…" : "Create automation"}<span aria-hidden="true">↗</span></button>
-          <p className="cw-fineprint">A schedule or connected event never grants email, calendar-write, purchase, or provider authority. Briefings are restricted to the existing daily-plan tool; selected provider content remains untrusted context. Consequential actions still use the separate approval boundary.</p>
+          <button className={cwPrimaryBtnClass} type="submit" disabled={Boolean(busy) || !languageValid || !selectedGoal || ((kind === "daily" || kind === "weekly") && briefing && (!briefingScopeReady || !briefingExpiryReady || !briefingScheduleApproved)) || (kind === "once" && !futureOneTimeInstant(onceAt)) || (kind === "weekly" && weekdays.length === 0) || (kind === "event" && !eventGrantId) || (kind === "email" && !emailGrantId) || (kind === "meeting" && !meetingGrantId) || (kind === "proactive" && proactiveTools.length === 0)}>{busy === "create" ? "Saving…" : "Create automation"}<span aria-hidden="true">↗</span></button>
+          <p className={cwFineprintClass}>A schedule or connected event never grants email, calendar-write, purchase, or provider authority. Briefings are restricted to the existing daily-plan tool; selected provider content remains untrusted context. Consequential actions still use the separate approval boundary.</p>
         </form>
       </section>
-      <div className="cw-output-column">
-        <div className="cw-history-title"><h2>Automations</h2></div>
-        {automations.length === 0 ? <section className="cw-empty"><h2>No automation yet.</h2><p>Create one from an active goal.</p></section> :
-        <div className="cw-history"><ul>{automations.map(item => <li key={item.id}><div className="cw-agent-run">
-          <strong>{goals.find(goal => goal.id === item.goal_id)?.objective ?? "Persistent goal"}</strong>
-          <p>{triggerSummary(item)}{item.run_profile === "reminder" ? " · simple reminder" : item.run_profile === "briefing" ? " · private briefing" : item.run_profile === "meeting" ? " · meeting coworker" : item.run_profile === "email" ? " · email coworker" : item.run_profile === "deadline" ? " · deadline coworker" : item.run_profile === "proactive" ? " · goal-driven coworker" : ""}</p>
-          <div className="cw-agent-meta"><span>{item.state}</span><span>revision {item.revision}</span><span>{item.schedule_applied_revision === item.revision ? (item.schedule.kind === "event" ? "event trigger reconciled" : "Temporal reconciled") : "reconciliation pending"}</span>{item.schedule_error_code && <span>{item.schedule_error_code}</span>}</div>
-          <div>
-            {item.state === "active" && <button className="cw-secondary" disabled={Boolean(busy)} onClick={() => transition(item, "pause")}>Pause</button>}
-            {item.state === "paused" && (item.schedule.kind !== "once" || Date.parse(item.schedule.run_at) > Date.now()) && <button className="cw-secondary" disabled={Boolean(busy)} onClick={() => transition(item, "resume")}>Resume</button>}
-            {item.state !== "cancelled" && item.schedule.kind !== "event" && (item.schedule.kind !== "once" || Date.parse(item.schedule.run_at) > Date.now()) && <button className="cw-secondary" disabled={Boolean(busy)} onClick={() => beginEdit(item)}>Edit</button>}
-            {item.state !== "cancelled" && (item.schedule.kind !== "once" || Date.parse(item.schedule.run_at) > Date.now()) && <button className="cw-text-button" disabled={Boolean(busy)} onClick={() => toggleQuietHours(item)}>{item.quiet_hours ? "Quiet hours off" : "Quiet hours on"}</button>}
-            <button className="cw-text-button" disabled={Boolean(busy)} onClick={() => showHistory(item)}>{historyOpen === item.id ? "Hide activity" : "Recent activity"}</button>
-            {item.state !== "cancelled" && <button className="cw-text-button" disabled={Boolean(busy)} onClick={() => transition(item, "cancel")}>Cancel</button>}
+      <div className="cw-output-column grid min-w-0 gap-4">
+        <div className="cw-history-title flex items-center justify-between gap-3"><h2 className="m-0 text-[14px] font-semibold text-foreground">Automations</h2></div>
+        {automations.length === 0 ? <section className={cwEmptyClass}><h2 className="m-0 text-[18px] font-semibold text-foreground">No automation yet.</h2><p className="m-0 mt-1.5 text-[13px] text-muted-foreground">Create one from an active goal.</p></section> :
+        <div className="cw-history"><ul className={cwHistoryListClass}>{automations.map(item => <li className="border-b border-border p-3 last:border-b-0" key={item.id}><div className={`${cwAgentRunClass} grid gap-2.5 border-0 p-1 shadow-none`}>
+          <strong className="text-[13px] text-foreground">{goals.find(goal => goal.id === item.goal_id)?.objective ?? "Persistent goal"}</strong>
+          <p className="m-0 text-[12px] text-muted-foreground">{triggerSummary(item)}{item.run_profile === "reminder" ? " · simple reminder" : item.run_profile === "briefing" ? " · private briefing" : item.run_profile === "meeting" ? " · meeting coworker" : item.run_profile === "email" ? " · email coworker" : item.run_profile === "deadline" ? " · deadline coworker" : item.run_profile === "proactive" ? " · goal-driven coworker" : ""}</p>
+          <div className="cw-agent-meta flex flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-muted-foreground"><span>{item.state}</span><span>revision {item.revision}</span><span>{item.schedule_applied_revision === item.revision ? (item.schedule.kind === "event" ? "event trigger reconciled" : "Temporal reconciled") : "reconciliation pending"}</span>{item.schedule_error_code && <span>{item.schedule_error_code}</span>}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            {item.state === "active" && <button className={cwSecondaryBtnClass} disabled={Boolean(busy)} onClick={() => transition(item, "pause")}>Pause</button>}
+            {item.state === "paused" && (item.schedule.kind !== "once" || Date.parse(item.schedule.run_at) > Date.now()) && <button className={cwSecondaryBtnClass} disabled={Boolean(busy)} onClick={() => transition(item, "resume")}>Resume</button>}
+            {item.state !== "cancelled" && item.schedule.kind !== "event" && (item.schedule.kind !== "once" || Date.parse(item.schedule.run_at) > Date.now()) && <button className={cwSecondaryBtnClass} disabled={Boolean(busy)} onClick={() => beginEdit(item)}>Edit</button>}
+            {item.state !== "cancelled" && (item.schedule.kind !== "once" || Date.parse(item.schedule.run_at) > Date.now()) && <button className={cwTextBtnClass} disabled={Boolean(busy)} onClick={() => toggleQuietHours(item)}>{item.quiet_hours ? "Quiet hours off" : "Quiet hours on"}</button>}
+            <button className={cwTextBtnClass} disabled={Boolean(busy)} onClick={() => showHistory(item)}>{historyOpen === item.id ? "Hide activity" : "Recent activity"}</button>
+            {item.state !== "cancelled" && <button className={cwTextBtnClass} disabled={Boolean(busy)} onClick={() => transition(item, "cancel")}>Cancel</button>}
           </div>
-          {item.schedule.kind === "event" && item.state !== "cancelled" && <p className="cw-fineprint">To change this connected-event source, cancel it and create a newly reviewed automation so authority cannot change silently.</p>}
-          {editingId === item.id && <div className="cw-agent-run">
-            {(item.schedule.kind === "daily" || item.schedule.kind === "weekly") && <label>Local trigger time<input type="time" value={editTime} onChange={event => setEditTime(event.target.value)} /></label>}
-            {item.schedule.kind === "once" && <label>One-time instant (ISO 8601 with UTC offset)<input required type="text" value={editOnceAt} onChange={event => setEditOnceAt(event.target.value)} /></label>}
-            {item.schedule.kind === "meeting" && <label>Prepare before meeting<select value={editPreparationMinutes} onChange={event => setEditPreparationMinutes(Number(event.target.value))}>
+          {item.schedule.kind === "event" && item.state !== "cancelled" && <p className={cwFineprintClass}>To change this connected-event source, cancel it and create a newly reviewed automation so authority cannot change silently.</p>}
+          {editingId === item.id && <div className="cw-agent-run grid gap-2.5 rounded-xl border border-border bg-surface-raised p-3">
+            {(item.schedule.kind === "daily" || item.schedule.kind === "weekly") && <label className={cwFieldLabelClass}>Local trigger time<input className={cwInputClass} type="time" value={editTime} onChange={event => setEditTime(event.target.value)} /></label>}
+            {item.schedule.kind === "once" && <label className={cwFieldLabelClass}>One-time instant (ISO 8601 with UTC offset)<input className={cwInputClass} required type="text" value={editOnceAt} onChange={event => setEditOnceAt(event.target.value)} /></label>}
+            {item.schedule.kind === "meeting" && <label className={cwFieldLabelClass}>Prepare before meeting<select className={cwInputClass} value={editPreparationMinutes} onChange={event => setEditPreparationMinutes(Number(event.target.value))}>
               <option value={15}>15 minutes</option><option value={30}>30 minutes</option><option value={60}>1 hour</option><option value={120}>2 hours</option><option value={1440}>1 day</option>
             </select></label>}
-            <button className="cw-primary" type="button" disabled={Boolean(busy)} onClick={() => saveEdit(item)}>Save edit</button>
-            <button className="cw-text-button" type="button" disabled={Boolean(busy)} onClick={() => setEditingId(null)}>Cancel edit</button>
+            <div className="flex flex-wrap items-center gap-2.5"><button className={cwPrimaryCompactClass} type="button" disabled={Boolean(busy)} onClick={() => saveEdit(item)}>Save edit</button>
+            <button className={cwTextBtnClass} type="button" disabled={Boolean(busy)} onClick={() => setEditingId(null)}>Cancel edit</button></div>
           </div>}
-          {historyOpen === item.id && <div className="cw-agent-run"><strong>Recent execution evidence</strong>
-            {(automationHistory[item.id] ?? []).length === 0 ? <p className="cw-fineprint">No occurrence has been admitted yet.</p> :
-              <ul>{(automationHistory[item.id] ?? []).map(entry => <li key={entry.occurrence_id}>
-                <small>{new Date(entry.due_at).toLocaleString()} · {entry.trigger_type} · {entry.occurrence_state}{entry.run_state ? ` · run ${entry.run_state}` : ""}</small>
-                <p>{entry.reason ? `Why: ${entry.reason}` : entry.run_message || "Accepted by the reviewed automation trigger."}</p>
+          {historyOpen === item.id && <div className="cw-agent-run grid gap-2 rounded-xl border border-border bg-surface-raised p-3"><strong className="text-[12px] text-foreground">Recent execution evidence</strong>
+            {(automationHistory[item.id] ?? []).length === 0 ? <p className={cwFineprintClass}>No occurrence has been admitted yet.</p> :
+              <ul className="m-0 grid list-none gap-2 p-0">{(automationHistory[item.id] ?? []).map(entry => <li className="grid gap-0.5 text-[12px]" key={entry.occurrence_id}>
+                <small className="text-[11px] text-muted-foreground">{new Date(entry.due_at).toLocaleString()} · {entry.trigger_type} · {entry.occurrence_state}{entry.run_state ? ` · run ${entry.run_state}` : ""}</small>
+                <p className="m-0 text-foreground">{entry.reason ? `Why: ${entry.reason}` : entry.run_message || "Accepted by the reviewed automation trigger."}</p>
               </li>)}</ul>}
           </div>}
         </div></li>)}</ul></div>}

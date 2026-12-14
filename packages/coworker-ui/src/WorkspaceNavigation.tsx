@@ -19,16 +19,16 @@ export default function WorkspaceNavigation({ active, onNavigate, writingHref = 
       {item("projects", "Projects", "folder")}
       {item("actions", "Plugins", "grid")}
     </nav>
-    <nav className="rukh-design-workspace-links" aria-label="Workspace tools">
-      <span className="rukh-design-section-label">WORKSPACE</span>
+    <nav className="mt-7 [&_.rukh-design-nav-link]:min-h-[34px] [&_.rukh-design-nav-link]:mb-[5px] [&_.rukh-design-nav-link]:text-[13px]" aria-label="Workspace tools">
+      <span className="block p-3 text-[10px] font-bold text-muted-foreground">WORKSPACE</span>
       {item("library", "Files", "file-text")}
       {item("goals", "Goals", "target")}
       {item("automations", "Automations", "clock")}
     </nav>
-    {!settingsInFooter && <button type="button" className="rukh-design-settings" onClick={() => onNavigate("settings")}>Settings</button>}
-    <details className="rukh-design-more-tools">
-      <summary>More tools</summary>
-      <nav aria-label="Additional tools">{coworkerNavigation.filter(value => ["drafts", "agent", "browser", "transactions", "negotiations"].includes(value.view)).map(value => item(value.view as CoworkerView, value.label, value.icon))}</nav>
+    {!settingsInFooter && <button type="button" className="mx-3 mt-3 w-fit border-0 bg-transparent p-0 text-[12px] text-muted-foreground cursor-pointer hover:text-foreground" onClick={() => onNavigate("settings")}>Settings</button>}
+    <details className="rukh-design-more-tools mx-3 mb-4 mt-2 text-[11px] text-muted-foreground">
+      <summary className="cursor-pointer py-1.5">More tools</summary>
+      <nav className="pt-2 [&_.rukh-design-nav-link]:text-[12px]" aria-label="Additional tools">{coworkerNavigation.filter(value => ["drafts", "agent", "browser", "transactions", "negotiations"].includes(value.view)).map(value => item(value.view as CoworkerView, value.label, value.icon))}</nav>
     </details>
   </>;
 }

@@ -155,8 +155,10 @@ async function withEditor(options: { search?: string; existing?: boolean; loseMe
       await act(async () => { await delay(1); });
     }
   };
+  const findByClassToken = (token: string) =>
+    tree.root.find((node) => typeof node.props.className === "string" && node.props.className.split(/\s+/).includes(token));
   const mount = async () => { await act(async () => { tree = create(<Editor />); }); await settle(); };
-  const click = async (className: string) => { await act(async () => { tree.root.findByProps({ className }).props.onClick(); }); await settle(); };
+  const click = async (className: string) => { await act(async () => { findByClassToken(className).props.onClick(); }); await settle(); };
   const text = async (value: string) => { await act(async () => { tree.root.findByProps({ "aria-label": "Bangla editor" }).props.onChange({ target: { value } }); }); };
   const newDocument = async () => { await act(async () => { tree.root.findAllByType("button").find(node => node.children.some(child => typeof child === "string" && child.includes("New document")))!.props.onClick(); }); };
   try {
@@ -170,7 +172,7 @@ async function withEditor(options: { search?: string; existing?: boolean; loseMe
         });
         await settle();
       },
-      async beginClick(className: string) { await act(async () => { tree.root.findByProps({ className }).props.onClick(); }); },
+      async beginClick(className: string) { await act(async () => { findByClassToken(className).props.onClick(); }); },
       async waitForUpload() {
         const deadline = Date.now() + 2000;
         while (!state.uploadPaused) {
@@ -276,7 +278,7 @@ test("Writing App keeps save failures visible and reuses the accepted version on
     await f.click("rukh-save-workspace-button");
     assert.equal(visibleAlertText(f.tree), "");
     assert.equal(f.state.uploads, 1); assert.equal(f.state.creates, 0); assert.equal(f.state.appends, 0);
-    assert.equal(f.tree.root.findByProps({ className: "rukh-save-workspace-button" }).children.join(""), "Saved");
+    assert.equal(f.tree.root.find((node: ReactTestInstance) => typeof node.props.className === "string" && node.props.className.split(/\s+/).includes("rukh-save-workspace-button")).children.join(""), "Saved");
   });
 });
 
@@ -409,7 +411,7 @@ test("Writing App preserves newer text as unsaved when an earlier save finishes"
     await f.newDocument(); await f.text("First immutable version"); await f.beginClick("rukh-save-workspace-button");
     await f.waitForUpload(); await f.text("New user edit while save is pending");
     f.state.releaseUpload(); await f.settle();
-    const saveButton = f.tree.root.findByProps({ className: "rukh-save-workspace-button" });
+    const saveButton = f.tree.root.find((node: ReactTestInstance) => typeof node.props.className === "string" && node.props.className.split(/\s+/).includes("rukh-save-workspace-button"));
     assert.equal(saveButton.props.disabled, false);
     assert.equal(saveButton.children.join(""), "Save to workspace");
     assert.equal(f.tree.root.findByProps({ "aria-label": "Bangla editor" }).props.value, "New user edit while save is pending");
@@ -427,7 +429,7 @@ test("Writing App pauses a handoff if the editor changes while its immutable upl
     f.state.releaseUpload(); await f.settle();
     assert.equal(f.state.creates, 0); assert.equal(f.state.appends, 0); assert.equal(f.state.destinations.length, 0);
     assert.equal(f.tree.root.findByProps({ "aria-label": "Bangla editor" }).props.value, "New text to review first");
-    assert.equal(f.tree.root.findByProps({ className: "rukh-save-workspace-button" }).props.disabled, false);
+    assert.equal(f.tree.root.find((node: ReactTestInstance) => typeof node.props.className === "string" && node.props.className.split(/\s+/).includes("rukh-save-workspace-button")).props.disabled, false);
     assert.match(visibleAlertText(f.tree), /editor changed during this handoff/i);
   });
 });

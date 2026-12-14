@@ -95,16 +95,20 @@ test("unsent Coworker drafts are preserved in the current tab session for OAuth 
   });
 });
 
+function byClass(root: ReactTestInstance, token: string) {
+  return root.find(node => typeof node.props.className === "string" && node.props.className.split(/\s+/).includes(token));
+}
+
 test("configured auth opens the Figma split-screen sign-in and returning preserves the typed message", async () => {
   await withGate(() => ({}), async (tree, auth) => {
     const input = tree.root.findByProps({ id: "rukh-first-message" });
     await act(async () => input.props.onChange({ target: { value: "Keep this draft through sign-in" } }));
     await act(async () => tree.root.findByProps({ "aria-label": "Start a conversation" }).props.onSubmit({ preventDefault() {} }));
-    assert.ok(tree.root.findByProps({ className: "rukh-login-page" }));
+    assert.ok(byClass(tree.root, "rukh-login-page"));
     assert.ok(tree.root.findByProps({ id: "rukh-login-title" }));
     assert.ok(tree.root.findByProps({ "aria-label": "Account access" }));
     assert.equal(tree.root.findByProps({ id: "rukh-login-email" }).props.value, "");
-    await act(async () => tree.root.findByProps({ className: "rukh-login-back" }).props.onClick());
+    await act(async () => byClass(tree.root, "rukh-login-back").props.onClick());
     assert.equal(tree.root.findByProps({ id: "rukh-first-message" }).props.value, "Keep this draft through sign-in");
     assert.equal(auth!.calls.signIns, 0);
   });
@@ -115,7 +119,7 @@ test("Google sign-in uses the configured Supabase OAuth provider", async () => {
     const input = tree.root.findByProps({ id: "rukh-first-message" });
     await act(async () => input.props.onChange({ target: { value: "Open my workspace" } }));
     await act(async () => tree.root.findByProps({ "aria-label": "Start a conversation" }).props.onSubmit({ preventDefault() {} }));
-    await act(async () => tree.root.findByProps({ className: "rukh-login-google" }).props.onClick());
+    await act(async () => byClass(tree.root, "rukh-login-google").props.onClick());
     assert.deepEqual(auth!.calls.oauthProviders, ["google"]);
     assert.deepEqual(auth!.calls.redirectUrls, ["https://rukh.test/coworker"]);
     assert.equal(tree.root.findByProps({ id: "rukh-login-email" }).props.value, "");
@@ -124,8 +128,8 @@ test("Google sign-in uses the configured Supabase OAuth provider", async () => {
 
 test("Fly sign-in returns OAuth callbacks to the Fly workspace", async () => {
   await withGate(() => ({}), async (tree, auth) => {
-    await act(async () => tree.root.findByProps({ className: "rukh-fly-entry-primary" }).props.onClick());
-    await act(async () => tree.root.findByProps({ className: "rukh-login-google" }).props.onClick());
+    await act(async () => byClass(tree.root, "rukh-fly-entry-primary").props.onClick());
+    await act(async () => byClass(tree.root, "rukh-login-google").props.onClick());
     assert.deepEqual(auth!.calls.oauthProviders, ["google"]);
     assert.deepEqual(auth!.calls.redirectUrls, ["https://rukh.test/fly"]);
   }, "/fly");
@@ -139,19 +143,19 @@ test("signed-out Projects entry opens sign-in and preserves the Projects destina
     assert.ok(projects, "Projects must remain available in signed-out navigation");
     assert.equal(projects!.props.disabled, false);
     await act(async () => projects!.props.onClick());
-    assert.ok(tree.root.findByProps({ className: "rukh-login-page" }));
+    assert.ok(byClass(tree.root, "rukh-login-page"));
     assert.equal((globalThis.window as unknown as Window).location.search, "?view=projects");
-    await act(async () => tree.root.findByProps({ className: "rukh-login-google" }).props.onClick());
+    await act(async () => byClass(tree.root, "rukh-login-google").props.onClick());
     assert.deepEqual(auth!.calls.redirectUrls, ["https://rukh.test/coworker?view=projects"]);
   });
 });
 
 test("direct Projects deep links open Projects sign-in and preserve the destination through OAuth", async () => {
   await withGate(() => ({}), async (tree, auth) => {
-    assert.ok(tree.root.findByProps({ className: "rukh-login-page" }));
+    assert.ok(byClass(tree.root, "rukh-login-page"));
     assert.match(tree.root.findByProps({ id: "rukh-login-description" }).children.join(""), /Projects/);
     assert.equal(tree.root.findAllByProps({ id: "rukh-first-message" }).length, 0);
-    await act(async () => tree.root.findByProps({ className: "rukh-login-google" }).props.onClick());
+    await act(async () => byClass(tree.root, "rukh-login-google").props.onClick());
     assert.deepEqual(auth!.calls.redirectUrls, ["https://rukh.test/coworker?view=projects"]);
   }, "/coworker", "?view=projects");
 });
@@ -161,15 +165,15 @@ test("Projects deep links without auth configuration show a Projects access scre
     assert.ok(tree.root.findByProps({ "aria-label": "Rukh AI Projects" }));
     assert.ok(tree.root.findByProps({ id: "rukh-project-entry-title" }));
     assert.equal(tree.root.findAllByProps({ id: "rukh-first-message" }).length, 0);
-    await act(async () => tree.root.findByProps({ className: "rukh-project-entry-primary" }).props.onClick());
+    await act(async () => byClass(tree.root, "rukh-project-entry-primary").props.onClick());
     assert.match(tree.root.findByProps({ role: "alert" }).children.join(""), /projects remain private/i);
   }, "/coworker", "?view=projects");
 });
 
 test("Back from Projects sign-in returns to the Projects entry without losing the deep link", async () => {
   await withGate(() => ({}), async tree => {
-    assert.ok(tree.root.findByProps({ className: "rukh-login-page" }));
-    await act(async () => tree.root.findByProps({ className: "rukh-login-back" }).props.onClick());
+    assert.ok(byClass(tree.root, "rukh-login-page"));
+    await act(async () => byClass(tree.root, "rukh-login-back").props.onClick());
     assert.ok(tree.root.findByProps({ "aria-label": "Rukh AI Projects" }));
     assert.ok(tree.root.findByProps({ id: "rukh-project-entry-title" }));
     assert.equal((globalThis.window as unknown as Window).location.search, "?view=projects");
@@ -187,7 +191,7 @@ test("prompt starters populate the first-message composer without sending", asyn
 test("signed-out Coworker uses the approved workspace navigation and New chat clears only its draft", async () => {
   await withGate(undefined, async tree => {
     assert.ok(tree.root.findByProps({ "aria-label": "Primary workspace navigation" }));
-    assert.ok(tree.root.findByProps({ className: "rukh-welcome" }));
+    assert.ok(byClass(tree.root, "rukh-welcome"));
     assert.equal(tree.root.findByProps({ href: "/fly", className: "rukh-design-nav-link" }).children.length > 0, true);
     assert.equal(tree.root.findByProps({ href: "/writing", className: "rukh-design-nav-link" }).children.length > 0, true);
     assert.equal(tree.root.findAllByProps({ href: "/editor" }).length, 0);

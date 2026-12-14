@@ -4,6 +4,7 @@ import NavigationIcon from "./WorkspaceNavigationIcon";
 import { hasPendingGoogleCallback } from "./googleCallback";
 import { hasPendingMicrosoftCallback } from "./microsoftCallback";
 import { hasPendingLinkedInCallback } from "./linkedinCallback";
+import { cwDesignedPageClass, cwErrorClass, cwPageHeadingClass, cwProjectCardClass, cwTextBtnClass } from "./uiClasses";
 const catalog = [
   { name: "Google Drive", provider: "google", capability: "drive", icon: "folder", description: "Find and work with your documents.", supported: true, featured: true },
   { name: "GitHub", provider: "github", capability: "code", icon: "terminal", description: "Bring repositories into your work.", supported: false, featured: true },
@@ -38,9 +39,9 @@ export default function PluginsWorkspace({ client, children, openForReview = fal
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [client]);
-  return <section className="rukh-designed-page" aria-label="Plugins"><header className="rukh-page-heading"><div><h1>Plugins</h1><p>Connect the tools you already use. You stay in control.</p></div></header>
-    {error && <p className="cw-error" role="alert">{error}</p>}
-    <label className="rukh-page-search"><NavigationIcon name="search" /><input type="search" aria-label="Search plugins" placeholder="Search plugins…" value={search} onChange={event => setSearch(event.target.value)} /></label>
+  return <section className={cwDesignedPageClass} aria-label="Plugins"><header className={cwPageHeadingClass}><div><h1 className="m-0 mb-3 text-[28px] font-semibold tracking-[-0.5px] max-[900px]:text-[25px]">Plugins</h1><p className="m-0 max-w-[630px] whitespace-pre-wrap text-[14px] leading-[1.7] text-muted-foreground">Connect the tools you already use. You stay in control.</p></div></header>
+    {error && <p className={cwErrorClass} role="alert">{error}</p>}
+    <label className="mb-6 flex max-w-[360px] items-center gap-3 rounded-[10px] border border-border bg-card px-3.5 py-2.5 [&_svg]:size-[18px] [&_svg]:text-muted-foreground"><NavigationIcon name="search" /><input className="w-full min-w-0 border-0 bg-transparent p-0 text-[14px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none max-[900px]:text-[16px]" type="search" aria-label="Search plugins" placeholder="Search plugins…" value={search} onChange={event => setSearch(event.target.value)} /></label>
     {loading && <p role="status">Loading connections…</p>}
     {(() => {
       const filtered = catalog.filter(item => item.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
@@ -50,14 +51,14 @@ export default function PluginsWorkspace({ client, children, openForReview = fal
         const connected = connections.some(value => value.provider === item.provider && value.capability === item.capability && value.active);
         const available = item.supported && enabled && (item.provider !== "microsoft" || import.meta.env.VITE_MICROSOFT_ACTIONS_ENABLED === "true") && (item.provider !== "linkedin" || socialEnabled);
         const status = !item.supported ? "Coming soon" : loading ? "Checking…" : error ? "Status unavailable" : connected ? "Connected" : available ? "Not connected" : "Unavailable in this workspace";
-        return <button type="button" key={item.name} className="rukh-project-card" onClick={() => setSelected(item.name)}><span className="rukh-welcome-icon"><NavigationIcon name={item.icon} /></span><strong>{item.name}</strong><p>{item.description}</p><small>{status}</small></button>;
+        return <button type="button" key={item.name} className={`${cwProjectCardClass} p-[22px]`} onClick={() => setSelected(item.name)}><span className="mb-[15px] grid size-[34px] place-items-center rounded-[9px] bg-muted text-primary [&_svg]:size-5"><NavigationIcon name={item.icon} /></span><strong className="text-[16px] text-foreground">{item.name}</strong><p className="my-2 whitespace-pre-wrap break-words text-[13px] leading-[1.6] text-muted-foreground">{item.description}</p><small className="mt-auto text-[11px] text-muted-foreground">{status}</small></button>;
       };
       return <>
-        <div className="rukh-project-grid">{primary.map(card)}</div>
-        {additional.length > 0 && <details className="rukh-plugin-additional"><summary>More integrations</summary><div className="rukh-project-grid">{additional.map(card)}</div></details>}
+        <div className="grid grid-cols-3 gap-[18px] max-[900px]:grid-cols-2 max-[560px]:grid-cols-1">{primary.map(card)}</div>
+        {additional.length > 0 && <details className="mt-[26px] border-t border-border pt-4"><summary className="w-fit cursor-pointer py-2 text-[12px] font-semibold text-muted-foreground">More integrations</summary><div className="mt-4 grid grid-cols-3 gap-[18px] max-[900px]:grid-cols-2 max-[560px]:grid-cols-1">{additional.map(card)}</div></details>}
       </>;
     })()}
-    {selected && <section className="rukh-plugin-detail"><h2>{selected}</h2><p>{catalog.find(item => item.name === selected)?.supported ? "Use the connection controls below to review permissions and connect or disconnect your account. A connection alone does not approve external actions." : "This connector is shown in the approved design but is not currently enabled by a provider integration. No account access is granted."}</p><button className="cw-text-button" type="button" onClick={() => setSelected("")}>Close details</button></section>}
-    <details ref={management} className="rukh-plugin-management"><summary>Connections, permissions &amp; approvals</summary>{children(setConnections)}</details>
+    {selected && <section className="mt-[22px] rounded-[14px] border border-border bg-card p-5"><h2 className="m-0 mb-5 text-[18px] font-semibold text-foreground">{selected}</h2><p className="max-w-[680px] text-[13px] leading-[1.65] text-muted-foreground">{catalog.find(item => item.name === selected)?.supported ? "Use the connection controls below to review permissions and connect or disconnect your account. A connection alone does not approve external actions." : "This connector is shown in the approved design but is not currently enabled by a provider integration. No account access is granted."}</p><button className={cwTextBtnClass} type="button" onClick={() => setSelected("")}>Close details</button></section>}
+    <details ref={management} className="rukh-plugin-management mt-[26px] rounded-xl border border-border bg-card px-[18px] py-4 [&[open]>summary]:mb-4"><summary className="cursor-pointer text-[13px] font-semibold text-foreground">Connections, permissions &amp; approvals</summary>{children(setConnections)}</details>
   </section>;
 }

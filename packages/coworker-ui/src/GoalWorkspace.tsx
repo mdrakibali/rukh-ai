@@ -2,6 +2,26 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CoworkerClient, WorkspaceError, type PersonalGoal, type PersonalSuggestion, type PersonalSuggestionPreferences, type ProjectRecord, type ProjectDetail, type SourceDocument } from "@rukh/coworker-client";
 
 import { GoalSuggestions } from "./features/goals/GoalSuggestions";
+import {
+  cwAgentRunClass,
+  cwComposeClass,
+  cwEmptyClass,
+  cwErrorClass,
+  cwEyebrowClass,
+  cwFieldLabelClass,
+  cwFieldsetClass,
+  cwFineprintClass,
+  cwHistoryItemBtnClass,
+  cwHistoryListClass,
+  cwInputClass,
+  cwLayoutClass,
+  cwNoticeClass,
+  cwPrimaryBtnClass,
+  cwPrimaryCompactClass,
+  cwSecondaryBtnClass,
+  cwTextBtnClass,
+  cwTextareaClass,
+} from "./uiClasses";
 
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : "This goal action could not finish.";
 
@@ -273,40 +293,40 @@ export default function GoalWorkspace({ client, openAgent, openAutomations }: { 
     finally { setBusy(""); }
   }
 
-  if (enabled === null && !error) return <p className="cw-loading" role="status">Loading persistent goals…</p>;
+  if (enabled === null && !error) return <p className="cw-loading m-0 text-[13px] text-muted-foreground" role="status">Loading persistent goals…</p>;
 
-  return <section className="cw-agent cw-goals" aria-label="Persistent goals">
-    <div className="cw-action-intro">
-      <span className="cw-eyebrow">Personal agent · PA-01</span>
-      <h2>Goals persist. Runs stay bounded.</h2>
-      <p>A goal can live for days or weeks. Each execution remains a finite Agent run tied to the exact goal revision it accepted.</p>
+  return <section className="cw-agent cw-goals grid gap-5" aria-label="Persistent goals">
+    <div className="cw-action-intro grid gap-1.5">
+      <span className={cwEyebrowClass}>Personal agent · PA-01</span>
+      <h2 className="m-0 font-display text-[22px] font-semibold tracking-tight text-foreground">Goals persist. Runs stay bounded.</h2>
+      <p className="m-0 max-w-[76ch] text-[13px] leading-relaxed text-muted-foreground">A goal can live for days or weeks. Each execution remains a finite Agent run tied to the exact goal revision it accepted.</p>
     </div>
-    {error && <p className="cw-error" role="alert">{error}</p>}
-    {notice && <p className="cw-notice" role="status">{notice} {notice.includes("Bounded run") && <button type="button" className="cw-text-button" onClick={openAgent}>Open Agent</button>}</p>}
-    {enabled === false ? <div className="cw-agent-run"><strong>Persistent goals are disabled.</strong><p className="cw-fineprint">The production-safe default is off until migrations, CI and controlled staging are verified.</p></div> :
-    <div className="cw-layout">
-      <section className="cw-compose">
-        <div className="cw-card-title"><span className="cw-step-number">01</span><div><h2>Create a persistent goal</h2><p>Describe the outcome, not an endless chat session.</p></div></div>
-        <form onSubmit={create}>
-          <label>Objective<textarea rows={4} minLength={3} maxLength={4000} required value={objective} onChange={event => { setObjective(event.target.value); createKey.current = ""; }} placeholder="Prepare for my final exams over the next three weeks." /></label>
-          <label>Success criteria <small>One per line</small><textarea rows={3} maxLength={5000} value={criteria} onChange={event => { setCriteria(event.target.value); createKey.current = ""; }} /></label>
-          <label>Constraints <small>One per line</small><textarea rows={3} maxLength={5000} value={constraints} onChange={event => { setConstraints(event.target.value); createKey.current = ""; }} /></label>
-          <label>Timezone<input value={timezone} maxLength={64} required onChange={event => { setTimezone(event.target.value); createKey.current = ""; }} /></label>
-          <label>Deadline (optional)<input type="datetime-local" value={deadline} onChange={event => { setDeadline(event.target.value); createKey.current = ""; }} /></label>
-          <label>Maximum bounded runs<input type="number" min={1} max={1000} value={maxRuns} onChange={event => { setMaxRuns(Number(event.target.value)); createKey.current = ""; }} /></label>
-          <fieldset><legend>Project documents (optional)</legend>
-            <p className="cw-fineprint">Select documents already linked to an owned project. This grants read context only for these document IDs; scheduling requires separate approval.</p>
-            <label>Source project<select value={projectId} onChange={event => {
+    {error && <p className={cwErrorClass} role="alert">{error}</p>}
+    {notice && <p className={cwNoticeClass} role="status">{notice} {notice.includes("Bounded run") && <button type="button" className={cwTextBtnClass} onClick={openAgent}>Open Agent</button>}</p>}
+    {enabled === false ? <div className={`${cwAgentRunClass} grid gap-2`}><strong>Persistent goals are disabled.</strong><p className={cwFineprintClass}>The production-safe default is off until migrations, CI and controlled staging are verified.</p></div> :
+    <div className={cwLayoutClass}>
+      <section className={cwComposeClass}>
+        <div className="cw-card-title mb-4 flex items-start gap-3"><span className="cw-step-number inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-soft font-mono text-[11px] font-bold text-primary">01</span><div><h2 className="m-0 text-[15px] font-semibold text-foreground">Create a persistent goal</h2><p className="m-0 mt-0.5 text-[12px] text-muted-foreground">Describe the outcome, not an endless chat session.</p></div></div>
+        <form className="grid gap-4" onSubmit={create}>
+          <label className={cwFieldLabelClass}>Objective<textarea className={cwTextareaClass} rows={4} minLength={3} maxLength={4000} required value={objective} onChange={event => { setObjective(event.target.value); createKey.current = ""; }} placeholder="Prepare for my final exams over the next three weeks." /></label>
+          <label className={cwFieldLabelClass}>Success criteria <small className="font-normal text-muted-foreground">One per line</small><textarea className={cwTextareaClass} rows={3} maxLength={5000} value={criteria} onChange={event => { setCriteria(event.target.value); createKey.current = ""; }} /></label>
+          <label className={cwFieldLabelClass}>Constraints <small className="font-normal text-muted-foreground">One per line</small><textarea className={cwTextareaClass} rows={3} maxLength={5000} value={constraints} onChange={event => { setConstraints(event.target.value); createKey.current = ""; }} /></label>
+          <label className={cwFieldLabelClass}>Timezone<input className={cwInputClass} value={timezone} maxLength={64} required onChange={event => { setTimezone(event.target.value); createKey.current = ""; }} /></label>
+          <label className={cwFieldLabelClass}>Deadline (optional)<input className={cwInputClass} type="datetime-local" value={deadline} onChange={event => { setDeadline(event.target.value); createKey.current = ""; }} /></label>
+          <label className={cwFieldLabelClass}>Maximum bounded runs<input className={cwInputClass} type="number" min={1} max={1000} value={maxRuns} onChange={event => { setMaxRuns(Number(event.target.value)); createKey.current = ""; }} /></label>
+          <fieldset className={cwFieldsetClass}><legend className="px-1 font-semibold text-foreground">Project documents (optional)</legend>
+            <p className={cwFineprintClass}>Select documents already linked to an owned project. This grants read context only for these document IDs; scheduling requires separate approval.</p>
+            <label className={cwFieldLabelClass}>Source project<select className={cwInputClass} value={projectId} onChange={event => {
               setProjectId(event.target.value); setProjectDetail(null); setAuthorizedDocumentIds([]);
               setApprovedGoalSnapshot(null); createKey.current = "";
             }}>
               <option value="">No project documents</option>
               {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
             </select></label>
-            {documentError && <p className="cw-fineprint">Document selection unavailable: {documentError}</p>}
-            {projectId && <div className="cw-agent-meta">{projectDocuments.length === 0
+            {documentError && <p className={cwFineprintClass}>Document selection unavailable: {documentError}</p>}
+            {projectId && <div className="cw-agent-meta flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px] text-muted-foreground">{projectDocuments.length === 0
               ? <span>No uploaded documents currently linked to this project.</span>
-              : projectDocuments.map(doc => <label key={doc.resource_id}><input type="checkbox"
+              : projectDocuments.map(doc => <label className="flex items-center gap-1.5 text-foreground" key={doc.resource_id}><input type="checkbox"
                   checked={authorizedDocumentIds.includes(doc.resource_id)}
                   disabled={Boolean(busy) || (authorizedDocumentIds.length >= 5 && !authorizedDocumentIds.includes(doc.resource_id))}
                   onChange={event => {
@@ -316,43 +336,43 @@ export default function GoalWorkspace({ client, openAgent, openAutomations }: { 
                     setApprovedGoalSnapshot(null); createKey.current = "";
                   }} /> {doc.title}</label>)}</div>}
             {authorizedDocumentIds.length > 0 && <>
-              <p className="cw-fineprint">{authorizedDocumentIds.length} approved source candidate(s) · maximum five.</p>
-              <label><input type="checkbox" checked={documentsApproved}
+              <p className={cwFineprintClass}>{authorizedDocumentIds.length} approved source candidate(s) · maximum five.</p>
+              <label className="flex items-center gap-2 font-normal text-foreground"><input type="checkbox" checked={documentsApproved}
                 onChange={event => setApprovedGoalSnapshot(event.target.checked ? goalSnapshot : null)} />
                 I approve this exact goal and document read scope.</label>
             </>}
           </fieldset>
-          <button className="cw-primary" type="submit" disabled={Boolean(busy) || !objective.trim() || !documentsApproved}>{busy === "create" ? "Creating…" : "Create goal"}<span aria-hidden="true">↗</span></button>
-          <p className="cw-fineprint">Creating a goal does not send email, mutate calendars, connect accounts or grant provider permissions.</p>
+          <button className={cwPrimaryBtnClass} type="submit" disabled={Boolean(busy) || !objective.trim() || !documentsApproved}>{busy === "create" ? "Creating…" : "Create goal"}<span aria-hidden="true">↗</span></button>
+          <p className={cwFineprintClass}>Creating a goal does not send email, mutate calendars, connect accounts or grant provider permissions.</p>
         </form>
       </section>
-      <div className="cw-output-column">
+      <div className="cw-output-column grid min-w-0 gap-4">
         {suggestionPreferences?.available && <GoalSuggestions suggestionPreferences={suggestionPreferences} busy={busy}
           setSuggestionsEnabled={setSuggestionsEnabled} setSuggestionDeliveryEnabled={setSuggestionDeliveryEnabled}
           setSuggestionEventDeliveryEnabled={setSuggestionEventDeliveryEnabled} eventTimezone={eventTimezone}
           suggestionRankingMode={suggestionRankingMode} suggestions={suggestions} goals={goals} rankSuggestions={rankSuggestions}
           reviewSuggestion={reviewSuggestion} dismissSuggestion={dismissSuggestion} />}
-        {goals.length === 0 ? <section className="cw-empty"><span className="cw-empty-mark" aria-hidden="true">◎</span><span className="cw-eyebrow">Persistent goals</span><h2>No active goal yet.</h2><p>Create one to preserve an objective across bounded Agent runs.</p></section> :
+        {goals.length === 0 ? <section className={cwEmptyClass}><span className="cw-empty-mark mb-2 text-2xl text-primary" aria-hidden="true">◎</span><span className={cwEyebrowClass}>Persistent goals</span><h2 className="m-0 mt-2 text-[18px] font-semibold text-foreground">No active goal yet.</h2><p className="m-0 mt-1.5 max-w-[46ch] text-[13px] leading-relaxed text-muted-foreground">Create one to preserve an objective across bounded Agent runs.</p></section> :
         <>
-          <div className="cw-history-title"><h2>Saved goals</h2></div>
-          <div className="cw-history"><ul>{goals.map(goal => <li key={goal.id}><button type="button" aria-pressed={goal.id === selected} onClick={() => setSelected(goal.id)}><div><strong>{goal.objective}</strong><small>Revision {goal.revision} · {goal.state} · {goal.run_links.length} linked run{goal.run_links.length === 1 ? "" : "s"}</small></div></button></li>)}</ul></div>
-          {current && <article className="cw-agent-run">
-            <span className="cw-eyebrow">Revision {current.revision}</span>
-            <h2>{current.objective}</h2>
-            <div className="cw-agent-meta"><span>{current.state}</span><span>{current.timezone}</span><span>{current.budget.max_runs} max runs</span>{current.deadline_at && <span>Due {new Date(current.deadline_at).toLocaleString()}</span>}</div>
-            {current.authorized_resources.some(resource => resource.kind === "document") && <p className="cw-fineprint">
+          <div className="cw-history-title flex items-center justify-between gap-3"><h2 className="m-0 text-[14px] font-semibold text-foreground">Saved goals</h2></div>
+          <div className="cw-history"><ul className={cwHistoryListClass}>{goals.map(goal => <li className="border-b border-border last:border-b-0" key={goal.id}><button className={cwHistoryItemBtnClass} type="button" aria-pressed={goal.id === selected} onClick={() => setSelected(goal.id)}><div className="grid min-w-0 gap-0.5"><strong className="truncate text-[13px] text-foreground">{goal.objective}</strong><small className="text-[11px] text-muted-foreground">Revision {goal.revision} · {goal.state} · {goal.run_links.length} linked run{goal.run_links.length === 1 ? "" : "s"}</small></div></button></li>)}</ul></div>
+          {current && <article className={`${cwAgentRunClass} grid gap-3`}>
+            <span className={cwEyebrowClass}>Revision {current.revision}</span>
+            <h2 className="m-0 text-[16px] font-semibold text-foreground">{current.objective}</h2>
+            <div className="cw-agent-meta flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px] text-muted-foreground"><span>{current.state}</span><span>{current.timezone}</span><span>{current.budget.max_runs} max runs</span>{current.deadline_at && <span>Due {new Date(current.deadline_at).toLocaleString()}</span>}</div>
+            {current.authorized_resources.some(resource => resource.kind === "document") && <p className={cwFineprintClass}>
               Authorized sources: {current.authorized_resources.filter(resource => resource.kind === "document").map(resource =>
                 documents.find(doc => doc.id === resource.reference)?.filename ?? resource.reference).join(", ")}
             </p>}
-            {current.success_criteria.length > 0 && <><strong>Success criteria</strong><ul>{current.success_criteria.map(item => <li key={item}>{item}</li>)}</ul></>}
-            <div className="cw-proposal-controls"><div>
-              <button type="button" className="cw-primary" disabled={Boolean(busy) || current.state !== "active"} onClick={runNow}>{busy === "run" ? "Starting…" : "Run bounded work now"}</button>
-              <button type="button" className="cw-secondary" disabled={Boolean(busy) || ["cancelled", "archived"].includes(current.state)} onClick={reviseObjective}>Revise</button>
-              {current.state === "active" && <button type="button" className="cw-secondary" disabled={Boolean(busy)} onClick={() => transition("pause")}>Pause</button>}
-              {current.state === "paused" && <button type="button" className="cw-secondary" disabled={Boolean(busy)} onClick={() => transition("resume")}>Resume</button>}
-              {!["cancelled", "completed", "archived"].includes(current.state) && <button type="button" className="cw-text-button" disabled={Boolean(busy)} onClick={() => transition("cancel")}>Cancel goal</button>}
+            {current.success_criteria.length > 0 && <><strong className="text-[12px] text-foreground">Success criteria</strong><ul className="m-0 grid gap-1 pl-5 text-[12px] text-muted-foreground">{current.success_criteria.map(item => <li key={item}>{item}</li>)}</ul></>}
+            <div className="cw-proposal-controls"><div className="flex flex-wrap items-center gap-2.5">
+              <button type="button" className={cwPrimaryCompactClass} disabled={Boolean(busy) || current.state !== "active"} onClick={runNow}>{busy === "run" ? "Starting…" : "Run bounded work now"}</button>
+              <button type="button" className={cwSecondaryBtnClass} disabled={Boolean(busy) || ["cancelled", "archived"].includes(current.state)} onClick={reviseObjective}>Revise</button>
+              {current.state === "active" && <button type="button" className={cwSecondaryBtnClass} disabled={Boolean(busy)} onClick={() => transition("pause")}>Pause</button>}
+              {current.state === "paused" && <button type="button" className={cwSecondaryBtnClass} disabled={Boolean(busy)} onClick={() => transition("resume")}>Resume</button>}
+              {!["cancelled", "completed", "archived"].includes(current.state) && <button type="button" className={cwTextBtnClass} disabled={Boolean(busy)} onClick={() => transition("cancel")}>Cancel goal</button>}
             </div></div>
-            {current.run_links.length > 0 && <div className="cw-proposals"><h3>Bounded run history</h3>{current.run_links.map(run => <p key={run.run_id}><code>{run.run_id.slice(0, 8)}</code> · goal revision {run.goal_revision} · {run.state}</p>)}</div>}
+            {current.run_links.length > 0 && <div className="cw-proposals grid gap-1.5 border-t border-border pt-3"><h3 className="m-0 text-[13px] font-semibold text-foreground">Bounded run history</h3>{current.run_links.map(run => <p className="m-0 text-[12px] text-muted-foreground" key={run.run_id}><code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]">{run.run_id.slice(0, 8)}</code> · goal revision {run.goal_revision} · {run.state}</p>)}</div>}
           </article>}
         </>}
       </div>

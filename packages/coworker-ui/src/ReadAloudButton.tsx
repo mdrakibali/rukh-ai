@@ -78,15 +78,15 @@ export default function ReadAloudButton({ text, disabled }: { text: string; disa
     setStatus("Reading answer aloud.");
   }
 
-  return <span className="rukh-read-aloud">
-    <button type="button" className="cw-text-button"
+  return <span className="flex min-w-0 flex-wrap items-center gap-2">
+    <button type="button" className="cw-text-button inline-flex min-h-[44px] items-center gap-[7px] rounded-full border border-border bg-card px-3 py-2 text-[12px] font-medium text-primary cursor-pointer hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0"
       aria-label={speaking ? "Stop reading aloud" : "Read AI reply aloud"}
       aria-pressed={speaking} disabled={disabled || !supported}
       title={supported ? (speaking ? "Stop reading aloud" : "Read this answer aloud") : "Read aloud is not supported in this browser"}
       onClick={toggle}>
       <SpeakerIcon speaking={speaking} /><span>{speaking ? "Stop reading" : "Read aloud"}</span>
     </button>
-    {status && <span className="rukh-speech-status" role="status" aria-live="polite">{status}</span>}
-    {!supported && <span className="rukh-speech-status" role="status">Read aloud is not supported in this browser.</span>}
+    {status && <span className="min-w-0 flex-[1_0_100%] break-words text-[11px] leading-[1.45] text-muted-foreground" role="status" aria-live="polite">{status}</span>}
+    {!supported && <span className="min-w-0 flex-[1_0_100%] break-words text-[11px] leading-[1.45] text-muted-foreground" role="status">Read aloud is not supported in this browser.</span>}
   </span>;
 }
