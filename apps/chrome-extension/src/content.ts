@@ -1,5 +1,9 @@
 import { DebouncedAnalyzer } from "./analyzer";
-import { EXTENSION_SETTINGS_STORAGE_KEY, getExtensionSettings, updateExtensionSettings } from "./config";
+import {
+  EXTENSION_SETTINGS_STORAGE_KEY,
+  getExtensionSettings,
+  updateExtensionSettings,
+} from "./config";
 import {
   applyTextReplacement,
   extractEditableText,
@@ -10,7 +14,13 @@ import {
   type SupportedEditable,
 } from "./editable";
 import { IssueOverlay } from "./overlay";
-import type { ExtensionSettings, FeedbackRequest, RewriteIntent, RewriteResponse, SuggestionRange } from "./types";
+import type {
+  ExtensionSettings,
+  FeedbackRequest,
+  RewriteIntent,
+  RewriteResponse,
+  SuggestionRange,
+} from "./types";
 
 const analyzer = new DebouncedAnalyzer();
 const overlay = new IssueOverlay();
@@ -101,7 +111,12 @@ function scheduleAnalyze(target: SupportedEditable): void {
 
       const suppressedRuleKeys = new Set(settings.suppressedRuleKeys);
       const ranges: SuggestionRange[] = response.suggestions
-        .filter((suggestion) => !suppressedRuleKeys.has(`${suggestion.rule_id}:${suggestion.subtype}`))
+        .filter(
+          (suggestion) =>
+            !suppressedRuleKeys.has(
+              `${suggestion.rule_id}:${suggestion.subtype}`,
+            ),
+        )
         .map((suggestion) => ({
           suggestion,
           start: suggestion.span_start,
@@ -117,12 +132,16 @@ function scheduleAnalyze(target: SupportedEditable): void {
         },
         {
           canApplySuggestion: supportsDirectApply(target),
-          onAccept: (range, replacement) => applySuggestion(target, range, replacement),
+          onAccept: (range, replacement) =>
+            applySuggestion(target, range, replacement),
           onDismiss: (range) => dismissSuggestion(target, range),
           onIgnoreForever: (range) => ignoreForever(target, range),
           onAddToDictionary: (range) => addToDictionary(target, range),
-          onRewrite: settings.rewritesEnabled ? (range, intent) => requestRewrite(response.text, range, intent) : undefined,
-          onApplyRewrite: (rewriteResponse, replacement) => applyRewrite(target, rewriteResponse, replacement),
+          onRewrite: settings.rewritesEnabled
+            ? (range, intent) => requestRewrite(response.text, range, intent)
+            : undefined,
+          onApplyRewrite: (rewriteResponse, replacement) =>
+            applyRewrite(target, rewriteResponse, replacement),
         },
       );
     },
@@ -146,7 +165,9 @@ function attachTargetScrollListener(target: SupportedEditable): void {
 
   detachTargetScrollListener();
   activeScrollTarget = target;
-  activeScrollTarget.addEventListener("scroll", handleTargetScroll, { passive: true });
+  activeScrollTarget.addEventListener("scroll", handleTargetScroll, {
+    passive: true,
+  });
 }
 
 function detachTargetScrollListener(): void {
@@ -162,12 +183,21 @@ function handleTargetScroll(): void {
   overlay.syncPosition();
 }
 
-function applySuggestion(target: SupportedEditable, range: SuggestionRange, replacement: string): boolean {
+function applySuggestion(
+  target: SupportedEditable,
+  range: SuggestionRange,
+  replacement: string,
+): boolean {
   if (!settings || !activeTarget || activeTarget !== target) {
     return false;
   }
   const originalText = extractEditableText(target);
-  const applied = applyTextReplacement(target, range.start, range.end, replacement);
+  const applied = applyTextReplacement(
+    target,
+    range.start,
+    range.end,
+    replacement,
+  );
   if (!applied) {
     return false;
   }
@@ -188,7 +218,10 @@ function applySuggestion(target: SupportedEditable, range: SuggestionRange, repl
   return true;
 }
 
-function dismissSuggestion(target: SupportedEditable, range: SuggestionRange): boolean {
+function dismissSuggestion(
+  target: SupportedEditable,
+  range: SuggestionRange,
+): boolean {
   if (!settings || !activeTarget || activeTarget !== target) {
     return false;
   }
@@ -207,7 +240,10 @@ function dismissSuggestion(target: SupportedEditable, range: SuggestionRange): b
   return true;
 }
 
-function ignoreForever(target: SupportedEditable, range: SuggestionRange): boolean {
+function ignoreForever(
+  target: SupportedEditable,
+  range: SuggestionRange,
+): boolean {
   if (!settings || !activeTarget || activeTarget !== target) {
     return false;
   }
@@ -216,7 +252,9 @@ function ignoreForever(target: SupportedEditable, range: SuggestionRange): boole
     ...settings,
     suppressedRuleKeys: upsertUnique(settings.suppressedRuleKeys, ruleKey),
   };
-  void updateExtensionSettings({ suppressedRuleKeys: settings.suppressedRuleKeys });
+  void updateExtensionSettings({
+    suppressedRuleKeys: settings.suppressedRuleKeys,
+  });
   void sendFeedback({
     suggestion_id: range.suggestion.id,
     action: "ignore_forever",
@@ -233,7 +271,10 @@ function ignoreForever(target: SupportedEditable, range: SuggestionRange): boole
   return true;
 }
 
-function addToDictionary(target: SupportedEditable, range: SuggestionRange): boolean {
+function addToDictionary(
+  target: SupportedEditable,
+  range: SuggestionRange,
+): boolean {
   if (!settings || !activeTarget || activeTarget !== target) {
     return false;
   }
@@ -243,7 +284,10 @@ function addToDictionary(target: SupportedEditable, range: SuggestionRange): boo
   }
   settings = {
     ...settings,
-    localPersonalDictionaryMirror: upsertUnique(settings.localPersonalDictionaryMirror, entry),
+    localPersonalDictionaryMirror: upsertUnique(
+      settings.localPersonalDictionaryMirror,
+      entry,
+    ),
   };
   void updateExtensionSettings({
     localPersonalDictionaryMirror: settings.localPersonalDictionaryMirror,
@@ -264,7 +308,11 @@ function addToDictionary(target: SupportedEditable, range: SuggestionRange): boo
   return true;
 }
 
-async function requestRewrite(text: string, range: SuggestionRange, intent: RewriteIntent): Promise<RewriteResponse | null> {
+async function requestRewrite(
+  text: string,
+  range: SuggestionRange,
+  intent: RewriteIntent,
+): Promise<RewriteResponse | null> {
   if (!settings) {
     return null;
   }
@@ -276,14 +324,28 @@ async function requestRewrite(text: string, range: SuggestionRange, intent: Rewr
   }
 }
 
-function applyRewrite(target: SupportedEditable, response: RewriteResponse, replacement: string): boolean {
+function applyRewrite(
+  target: SupportedEditable,
+  response: RewriteResponse,
+  replacement: string,
+): boolean {
   if (!activeTarget || activeTarget !== target) {
     return false;
   }
-  if (response.selection_start === null || response.selection_start === undefined || response.selection_end === null || response.selection_end === undefined) {
+  if (
+    response.selection_start === null ||
+    response.selection_start === undefined ||
+    response.selection_end === null ||
+    response.selection_end === undefined
+  ) {
     return false;
   }
-  const applied = applyTextReplacement(target, response.selection_start, response.selection_end, replacement);
+  const applied = applyTextReplacement(
+    target,
+    response.selection_start,
+    response.selection_end,
+    replacement,
+  );
   if (applied && settings) {
     void sendFeedback({
       suggestion_id: `rewrite:${response.intent}`,
@@ -312,7 +374,9 @@ function isSiteDisabled(): boolean {
   if (!settings) {
     return false;
   }
-  return settings.disabledSites.includes(window.location.hostname.toLowerCase());
+  return settings.disabledSites.includes(
+    window.location.hostname.toLowerCase(),
+  );
 }
 
 function upsertUnique(items: string[], value: string): string[] {

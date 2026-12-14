@@ -1,4 +1,5 @@
-export type SupportedEditable = HTMLTextAreaElement | HTMLInputElement | HTMLElement;
+export type SupportedEditable =
+  HTMLTextAreaElement | HTMLInputElement | HTMLElement;
 export interface EditableSelection {
   start: number;
   end: number;
@@ -53,7 +54,9 @@ const BLOCK_BREAK_TAGS = new Set([
 ]);
 const NON_SERIALIZED_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT"]);
 
-export function isSupportedEditable(target: EventTarget | null): target is SupportedEditable {
+export function isSupportedEditable(
+  target: EventTarget | null,
+): target is SupportedEditable {
   if (!(target instanceof HTMLElement)) {
     return false;
   }
@@ -69,13 +72,19 @@ export function isSupportedEditable(target: EventTarget | null): target is Suppo
   return target.isContentEditable;
 }
 
-export function resolveEditableRoot(target: EventTarget | null): SupportedEditable | null {
-  let current: HTMLElement | null = target instanceof HTMLElement ? target : null;
+export function resolveEditableRoot(
+  target: EventTarget | null,
+): SupportedEditable | null {
+  let current: HTMLElement | null =
+    target instanceof HTMLElement ? target : null;
   while (current) {
     if (current instanceof HTMLTextAreaElement) {
       return current;
     }
-    if (current instanceof HTMLInputElement && SUPPORTED_INPUT_TYPES.has(current.type)) {
+    if (
+      current instanceof HTMLInputElement &&
+      SUPPORTED_INPUT_TYPES.has(current.type)
+    ) {
       return current;
     }
     if (current.isContentEditable) {
@@ -87,7 +96,10 @@ export function resolveEditableRoot(target: EventTarget | null): SupportedEditab
 }
 
 export function extractEditableText(target: SupportedEditable): string {
-  if (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) {
+  if (
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLInputElement
+  ) {
     return target.value;
   }
   return buildContentEditableTextModel(target).text;
@@ -120,7 +132,9 @@ export function isSupportedEditor(target: SupportedEditable): boolean {
   return true;
 }
 
-export function supportsInlineMirror(target: SupportedEditable): target is HTMLTextAreaElement | HTMLInputElement {
+export function supportsInlineMirror(
+  target: SupportedEditable,
+): target is HTMLTextAreaElement | HTMLInputElement {
   if (target instanceof HTMLTextAreaElement) {
     return true;
   }
@@ -134,7 +148,9 @@ export function supportsDirectApply(target: SupportedEditable): boolean {
   return supportsInlineMirror(target) || target.isContentEditable;
 }
 
-export function getEditableSelection(target: SupportedEditable): EditableSelection | null {
+export function getEditableSelection(
+  target: SupportedEditable,
+): EditableSelection | null {
   if (supportsInlineMirror(target)) {
     const start = target.selectionStart ?? 0;
     const end = target.selectionEnd ?? start;
@@ -154,7 +170,7 @@ export function getEditableSelection(target: SupportedEditable): EditableSelecti
 export function selectEditableRange(
   target: SupportedEditable,
   start: number,
-  end: number
+  end: number,
 ): void {
   if (supportsInlineMirror(target)) {
     target.focus();
@@ -189,7 +205,7 @@ export function applyTextReplacement(
   target: SupportedEditable,
   start: number,
   end: number,
-  replacement: string
+  replacement: string,
 ): boolean {
   if (supportsInlineMirror(target)) {
     const safeStart = Math.max(0, start);
@@ -234,19 +250,28 @@ export function applyTextReplacement(
   return true;
 }
 
-function getContentEditableSelection(target: HTMLElement): EditableSelection | null {
+function getContentEditableSelection(
+  target: HTMLElement,
+): EditableSelection | null {
   const selection = window.getSelection();
   if (!selection || selection.rangeCount === 0) {
     return null;
   }
 
   const range = selection.getRangeAt(0);
-  if (!isNodeWithinTarget(target, range.startContainer) || !isNodeWithinTarget(target, range.endContainer)) {
+  if (
+    !isNodeWithinTarget(target, range.startContainer) ||
+    !isNodeWithinTarget(target, range.endContainer)
+  ) {
     return null;
   }
 
   const model = buildContentEditableTextModel(target);
-  const start = domPointToOffset(model, range.startContainer, range.startOffset);
+  const start = domPointToOffset(
+    model,
+    range.startContainer,
+    range.startOffset,
+  );
   const end = domPointToOffset(model, range.endContainer, range.endOffset);
   return {
     start: Math.max(0, start),
@@ -254,7 +279,9 @@ function getContentEditableSelection(target: HTMLElement): EditableSelection | n
   };
 }
 
-function buildContentEditableTextModel(target: HTMLElement): ContentEditableTextModel {
+function buildContentEditableTextModel(
+  target: HTMLElement,
+): ContentEditableTextModel {
   const points: EditablePoint[] = [{ node: target, offset: 0 }];
   const state = {
     text: "",
@@ -291,10 +318,7 @@ function serializeNodeChildren(
   });
 }
 
-function serializeNode(
-  node: Node,
-  state: ContentEditableTextModel,
-): void {
+function serializeNode(node: Node, state: ContentEditableTextModel): void {
   if (node instanceof Text) {
     appendTextContent(state, node);
     return;
@@ -395,10 +419,7 @@ function domPointToOffset(
   return clamp(resolvedOffset, 0, model.text.length);
 }
 
-function compareDomPoints(
-  left: EditablePoint,
-  right: EditablePoint,
-): number {
+function compareDomPoints(left: EditablePoint, right: EditablePoint): number {
   if (left.node === right.node) {
     return Math.sign(left.offset - right.offset);
   }

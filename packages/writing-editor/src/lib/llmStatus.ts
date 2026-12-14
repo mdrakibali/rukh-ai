@@ -33,8 +33,14 @@ export function normalizeLlmStatus(status: unknown): string {
   return value === "succeeded" ? "completed" : value;
 }
 
-export function isAiUnavailableStatus(status: unknown, requested?: boolean): boolean {
-  return Boolean(requested) && AI_UNAVAILABLE_STATUSES.has(normalizeLlmStatus(status));
+export function isAiUnavailableStatus(
+  status: unknown,
+  requested?: boolean,
+): boolean {
+  return (
+    Boolean(requested) &&
+    AI_UNAVAILABLE_STATUSES.has(normalizeLlmStatus(status))
+  );
 }
 
 export function isProviderFailureStatus(status: unknown): boolean {
@@ -46,16 +52,31 @@ export function mergeLlmJobIntoAnalysis(
   job: LlmReviewJobResponse,
 ): Partial<AnalyzeResponse> {
   const status = normalizeLlmStatus(job.llm_status ?? job.status);
-  const currentSuggestions = normalizeGatewaySuggestions(current.suggestions, current.text);
-  const jobSuggestions = normalizeGatewaySuggestions(job.suggestions, current.text);
-  const providerFailureWithNoSuggestions = isProviderFailureStatus(status) && jobSuggestions.length === 0;
-  const terminalSuccess = ["completed", "completed_empty", "completed_rejected"].includes(status);
+  const currentSuggestions = normalizeGatewaySuggestions(
+    current.suggestions,
+    current.text,
+  );
+  const jobSuggestions = normalizeGatewaySuggestions(
+    job.suggestions,
+    current.text,
+  );
+  const providerFailureWithNoSuggestions =
+    isProviderFailureStatus(status) && jobSuggestions.length === 0;
+  const terminalSuccess = [
+    "completed",
+    "completed_empty",
+    "completed_rejected",
+  ].includes(status);
   const selectedSuggestions = providerFailureWithNoSuggestions
     ? currentSuggestions
     : terminalSuccess || jobSuggestions.length > 0
       ? jobSuggestions
       : currentSuggestions;
-  const dedupedSuggestions = Array.from(new Map(selectedSuggestions.map((suggestion) => [suggestion.id, suggestion])).values());
+  const dedupedSuggestions = Array.from(
+    new Map(
+      selectedSuggestions.map((suggestion) => [suggestion.id, suggestion]),
+    ).values(),
+  );
   return {
     ...current,
     ...job,
@@ -72,12 +93,18 @@ export function mergeLlmJobIntoAnalysis(
   };
 }
 
-export function llmReviewStatusMessage(job: Partial<LlmReviewJobResponse>): string {
+export function llmReviewStatusMessage(
+  job: Partial<LlmReviewJobResponse>,
+): string {
   const status = normalizeLlmStatus(job.llm_status ?? job.status);
   if (status === "completed") return "AI review complete.";
-  if (status === "completed_empty") return "AI reviewed the text and found no additional high-confidence issues.";
-  if (status === "completed_rejected") return "AI reviewed the text, but its suggestions did not pass validation. Local suggestions are still shown.";
-  if (status === "queued" || status === "running") return "AI review is checking…";
-  if (isProviderFailureStatus(status)) return "AI review is temporarily unavailable. Local suggestions are still shown.";
+  if (status === "completed_empty")
+    return "AI reviewed the text and found no additional high-confidence issues.";
+  if (status === "completed_rejected")
+    return "AI reviewed the text, but its suggestions did not pass validation. Local suggestions are still shown.";
+  if (status === "queued" || status === "running")
+    return "AI review is checking…";
+  if (isProviderFailureStatus(status))
+    return "AI review is temporarily unavailable. Local suggestions are still shown.";
   return "AI review complete.";
 }

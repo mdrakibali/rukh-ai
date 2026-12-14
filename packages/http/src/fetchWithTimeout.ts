@@ -19,12 +19,17 @@ export async function fetchWithTimeout(
   options: RequestInit = {},
   timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
 ): Promise<Response> {
-  return consumeResponseWithTimeout(url, options, timeoutMs, async response => {
-    // Buffered callers need the deadline to cover the whole body and still
-    // expect the original response to be available for their own decoding.
-    await response.clone().arrayBuffer();
-    return response;
-  });
+  return consumeResponseWithTimeout(
+    url,
+    options,
+    timeoutMs,
+    async (response) => {
+      // Buffered callers need the deadline to cover the whole body and still
+      // expect the original response to be available for their own decoding.
+      await response.clone().arrayBuffer();
+      return response;
+    },
+  );
 }
 
 /** Keeps the deadline active while a caller consumes the response. */

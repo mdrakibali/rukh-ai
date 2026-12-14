@@ -7,12 +7,20 @@ test("later poll wins even if an older HTTP response arrives last", async () => 
   const applied: string[] = [];
   let resolveOld!: (value: string) => void;
   let resolveNew!: (value: string) => void;
-  const old = new Promise<string>(resolve => { resolveOld = resolve; });
-  const newer = new Promise<string>(resolve => { resolveNew = resolve; });
+  const old = new Promise<string>((resolve) => {
+    resolveOld = resolve;
+  });
+  const newer = new Promise<string>((resolve) => {
+    resolveNew = resolve;
+  });
   const oldRevision = gate.start();
-  const oldRead = old.then(value => { if (gate.isCurrent(oldRevision)) applied.push(value); });
+  const oldRead = old.then((value) => {
+    if (gate.isCurrent(oldRevision)) applied.push(value);
+  });
   const newRevision = gate.start();
-  const newRead = newer.then(value => { if (gate.isCurrent(newRevision)) applied.push(value); });
+  const newRead = newer.then((value) => {
+    if (gate.isCurrent(newRevision)) applied.push(value);
+  });
   resolveNew("completed");
   await newRead;
   resolveOld("running");

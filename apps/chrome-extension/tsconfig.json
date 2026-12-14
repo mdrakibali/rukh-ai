@@ -9,6 +9,7 @@
     "rootDir": "../..",
     "baseUrl": "../..",
     "paths": {
+      "@/*": ["apps/chrome-extension/src/*"],
       "@shared/*": ["shared/*"]
     },
     "types": ["chrome"]

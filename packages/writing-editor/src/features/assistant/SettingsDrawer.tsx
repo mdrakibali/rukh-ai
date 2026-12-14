@@ -2,13 +2,22 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { ShuddhoPreferences } from "../../lib/preferences";
 import { upsertUnique } from "./useEditorPreferences";
 
-const FIELD_LABEL_CLASSES = "grid gap-[7px] text-muted-foreground text-[12px] font-semibold";
+const FIELD_LABEL_CLASSES =
+  "grid gap-[7px] text-muted-foreground text-[12px] font-semibold";
 const FIELD_CONTROL_CLASSES =
   "w-full border border-border rounded-[var(--rukh-radius-sm)] px-3 py-[11px] bg-card dark:bg-surface-raised text-foreground text-[13px] font-normal";
 
 export function SettingsDrawer({
-  open, close, preferences, setPreferences, autoAiReview, setAutoAiReview,
-  dictionaryDraft, setDictionaryDraft, savePreferences, diagnostics,
+  open,
+  close,
+  preferences,
+  setPreferences,
+  autoAiReview,
+  setAutoAiReview,
+  dictionaryDraft,
+  setDictionaryDraft,
+  savePreferences,
+  diagnostics,
 }: {
   open: boolean;
   close: () => void;
@@ -24,12 +33,12 @@ export function SettingsDrawer({
   if (!open) return null;
   return (
     <div
-      className="drawer-backdrop fixed inset-0 z-[80] flex justify-end bg-scrim"
+      className="drawer-backdrop inset-0 fixed z-[80] flex justify-end bg-scrim"
       role="presentation"
       onClick={() => close()}
     >
       <aside
-        className="settings-drawer w-[min(440px,100%)] h-full overflow-auto bg-card text-foreground border-l border-border p-[22px] grid content-start gap-4 shadow-md"
+        className="settings-drawer gap-4 grid h-full w-[min(440px,100%)] content-start overflow-auto border-l border-border bg-card p-[22px] text-foreground shadow-md"
         role="dialog"
         aria-modal="true"
         aria-label="Settings"
@@ -38,11 +47,13 @@ export function SettingsDrawer({
           if (event.key === "Escape") close();
         }}
       >
-        <div className="review-panel__header flex items-center justify-between gap-2 pb-3 border-b border-border">
-          <h2 className="m-0 text-foreground text-[16px] font-bold">Settings</h2>
+        <div className="review-panel__header gap-2 pb-3 flex items-center justify-between border-b border-border">
+          <h2 className="m-0 font-bold text-[16px] text-foreground">
+            Settings
+          </h2>
           <button
             type="button"
-            className="review-close inline-grid place-items-center w-9 h-9 border border-border rounded-full bg-muted text-foreground text-[18px] cursor-pointer hover:bg-border"
+            className="review-close w-9 h-9 inline-grid cursor-pointer place-items-center rounded-full border border-border bg-muted text-[18px] text-foreground hover:bg-border"
             aria-label="Close settings"
             onClick={() => close()}
           >
@@ -90,19 +101,19 @@ export function SettingsDrawer({
             <option value="confident">Confident</option>
           </select>
         </label>
-        <label className="checkbox-row flex items-center gap-2.5 text-foreground text-[13px] font-semibold cursor-pointer">
+        <label className="checkbox-row gap-2.5 font-semibold flex cursor-pointer items-center text-[13px] text-foreground">
           <input
             type="checkbox"
-            className="w-auto m-0 accent-[var(--rukh-accent)]"
+            className="m-0 w-auto accent-[var(--rukh-accent)]"
             checked={autoAiReview}
             onChange={(event) => setAutoAiReview(event.target.checked)}
           />
           <span>Auto AI review</span>
         </label>
-        <label className="checkbox-row flex items-center gap-2.5 text-foreground text-[13px] font-semibold cursor-pointer">
+        <label className="checkbox-row gap-2.5 font-semibold flex cursor-pointer items-center text-[13px] text-foreground">
           <input
             type="checkbox"
-            className="w-auto m-0 accent-[var(--rukh-accent)]"
+            className="m-0 w-auto accent-[var(--rukh-accent)]"
             checked={preferences.enable_rewrites}
             onChange={(event) =>
               setPreferences((current) => ({
@@ -124,7 +135,7 @@ export function SettingsDrawer({
         </label>
         <button
           type="button"
-          className="button-secondary inline-flex items-center justify-center min-h-[40px] px-4 border border-border rounded-full bg-card text-foreground text-[13px] font-bold cursor-pointer hover:border-border-strong hover:bg-muted"
+          className="button-secondary px-4 font-bold inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-full border border-border bg-card text-[13px] text-foreground hover:border-border-strong hover:bg-muted"
           onClick={() => {
             setPreferences((current) => ({
               ...current,
@@ -140,7 +151,7 @@ export function SettingsDrawer({
         </button>
         <button
           type="button"
-          className="button-primary inline-flex items-center justify-center min-h-[40px] px-4 border-0 rounded-full bg-primary text-primary-foreground text-[13px] font-bold cursor-pointer hover:bg-primary-hover"
+          className="button-primary px-4 font-bold inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-full border-0 bg-primary text-[13px] text-primary-foreground hover:bg-primary-hover"
           onClick={() => void savePreferences()}
         >
           Save settings

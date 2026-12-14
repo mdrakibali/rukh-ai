@@ -1,6 +1,11 @@
 import type { HealthDeepResponse } from "@shared/schemas/contracts";
 
-import { getExtensionSettings, getHostnameFromUrl, setSiteDisabled, updateExtensionSettings } from "./config";
+import {
+  getExtensionSettings,
+  getHostnameFromUrl,
+  setSiteDisabled,
+  updateExtensionSettings,
+} from "./config";
 import type { ExtensionSettings } from "./types";
 
 const DETECTOR_UNAVAILABLE_COPY = "detector unavailable";
@@ -9,16 +14,36 @@ const BACKEND_UNREACHABLE_COPY = "smart analysis paused";
 
 const statusElement = document.getElementById("status");
 const siteHostnameElement = document.getElementById("site-hostname");
-const toggleSiteButton = document.getElementById("toggle-site") as HTMLButtonElement | null;
-const backendUrlInput = document.getElementById("backend-url") as HTMLInputElement | null;
-const userIdInput = document.getElementById("user-id") as HTMLInputElement | null;
-const writingGoalSelect = document.getElementById("writing-goal") as HTMLSelectElement | null;
-const toneGoalSelect = document.getElementById("tone-goal") as HTMLSelectElement | null;
-const suggestionDensitySelect = document.getElementById("suggestion-density") as HTMLSelectElement | null;
-const rewritesEnabledInput = document.getElementById("rewrites-enabled") as HTMLInputElement | null;
-const autoShowToneInput = document.getElementById("auto-show-tone") as HTMLInputElement | null;
-const dictionaryTextarea = document.getElementById("dictionary") as HTMLTextAreaElement | null;
-const saveButton = document.getElementById("save-settings") as HTMLButtonElement | null;
+const toggleSiteButton = document.getElementById(
+  "toggle-site",
+) as HTMLButtonElement | null;
+const backendUrlInput = document.getElementById(
+  "backend-url",
+) as HTMLInputElement | null;
+const userIdInput = document.getElementById(
+  "user-id",
+) as HTMLInputElement | null;
+const writingGoalSelect = document.getElementById(
+  "writing-goal",
+) as HTMLSelectElement | null;
+const toneGoalSelect = document.getElementById(
+  "tone-goal",
+) as HTMLSelectElement | null;
+const suggestionDensitySelect = document.getElementById(
+  "suggestion-density",
+) as HTMLSelectElement | null;
+const rewritesEnabledInput = document.getElementById(
+  "rewrites-enabled",
+) as HTMLInputElement | null;
+const autoShowToneInput = document.getElementById(
+  "auto-show-tone",
+) as HTMLInputElement | null;
+const dictionaryTextarea = document.getElementById(
+  "dictionary",
+) as HTMLTextAreaElement | null;
+const saveButton = document.getElementById(
+  "save-settings",
+) as HTMLButtonElement | null;
 
 let settings: ExtensionSettings | null = null;
 let currentHostname: string | null = null;
@@ -50,7 +75,9 @@ async function refreshBackendStatus(): Promise<void> {
     if (!health.corrector.loaded) {
       issues.push(CORRECTOR_UNAVAILABLE_COPY);
     }
-    statusElement.textContent = health.backend_warning || (issues.length ? `Backend live (${issues.join(", ")})` : "Backend live");
+    statusElement.textContent =
+      health.backend_warning ||
+      (issues.length ? `Backend live (${issues.join(", ")})` : "Backend live");
   } catch {
     statusElement.textContent = `${BACKEND_UNREACHABLE_COPY} at ${settings.backendBaseUrl}`;
   }
@@ -83,19 +110,31 @@ function renderSettings(): void {
     autoShowToneInput.checked = settings.autoShowTone;
   }
   if (dictionaryTextarea) {
-    dictionaryTextarea.value = settings.localPersonalDictionaryMirror.join("\n");
+    dictionaryTextarea.value =
+      settings.localPersonalDictionaryMirror.join("\n");
   }
   if (siteHostnameElement) {
     siteHostnameElement.textContent = currentHostname ?? "Unavailable";
   }
   if (toggleSiteButton) {
-    const disabled = Boolean(currentHostname && settings.disabledSites.includes(currentHostname));
+    const disabled = Boolean(
+      currentHostname && settings.disabledSites.includes(currentHostname),
+    );
     toggleSiteButton.textContent = disabled ? "Enable site" : "Disable site";
   }
 }
 
 saveButton?.addEventListener("click", async () => {
-  if (!backendUrlInput || !userIdInput || !writingGoalSelect || !toneGoalSelect || !suggestionDensitySelect || !rewritesEnabledInput || !autoShowToneInput || !dictionaryTextarea) {
+  if (
+    !backendUrlInput ||
+    !userIdInput ||
+    !writingGoalSelect ||
+    !toneGoalSelect ||
+    !suggestionDensitySelect ||
+    !rewritesEnabledInput ||
+    !autoShowToneInput ||
+    !dictionaryTextarea
+  ) {
     return;
   }
 
@@ -104,10 +143,13 @@ saveButton?.addEventListener("click", async () => {
     currentUserId: userIdInput.value.trim(),
     writingGoal: writingGoalSelect.value as ExtensionSettings["writingGoal"],
     toneGoal: toneGoalSelect.value as ExtensionSettings["toneGoal"],
-    suggestionDensity: suggestionDensitySelect.value as ExtensionSettings["suggestionDensity"],
+    suggestionDensity:
+      suggestionDensitySelect.value as ExtensionSettings["suggestionDensity"],
     rewritesEnabled: rewritesEnabledInput.checked,
     autoShowTone: autoShowToneInput.checked,
-    localPersonalDictionaryMirror: normalizeDictionary(dictionaryTextarea.value),
+    localPersonalDictionaryMirror: normalizeDictionary(
+      dictionaryTextarea.value,
+    ),
   });
   renderSettings();
   await refreshBackendStatus();

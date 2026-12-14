@@ -1,5 +1,15 @@
-import { getEditableSelection, selectEditableRange, supportsDirectApply, supportsInlineMirror } from "./editable";
-import type { OverlayState, RewriteIntent, RewriteResponse, SuggestionRange } from "./types";
+import {
+  getEditableSelection,
+  selectEditableRange,
+  supportsDirectApply,
+  supportsInlineMirror,
+} from "./editable";
+import type {
+  OverlayState,
+  RewriteIntent,
+  RewriteResponse,
+  SuggestionRange,
+} from "./types";
 
 const MAX_RENDERED_RANGES = 48;
 const MAX_PANEL_ITEMS = 10;
@@ -10,7 +20,10 @@ interface OverlayActions {
   onDismiss?: (range: SuggestionRange) => boolean;
   onIgnoreForever?: (range: SuggestionRange) => boolean;
   onAddToDictionary?: (range: SuggestionRange) => boolean;
-  onRewrite?: (range: SuggestionRange, intent: RewriteIntent) => Promise<RewriteResponse | null>;
+  onRewrite?: (
+    range: SuggestionRange,
+    intent: RewriteIntent,
+  ) => Promise<RewriteResponse | null>;
   onApplyRewrite?: (response: RewriteResponse, replacement: string) => boolean;
 }
 
@@ -358,19 +371,45 @@ export class IssueOverlay {
     this.badge = this.shadowRoot.querySelector(".badge") as HTMLButtonElement;
     this.rail = this.shadowRoot.querySelector(".rail-inner") as HTMLDivElement;
     this.panel = this.shadowRoot.querySelector(".panel") as HTMLDivElement;
-    this.panelStatus = this.shadowRoot.querySelector(".panel-status") as HTMLDivElement;
-    this.prevButton = this.shadowRoot.querySelector(".nav-button--prev") as HTMLButtonElement;
-    this.nextButton = this.shadowRoot.querySelector(".nav-button--next") as HTMLButtonElement;
-    this.activeOriginal = this.shadowRoot.querySelector(".active-original") as HTMLDivElement;
-    this.activeReplacement = this.shadowRoot.querySelector(".active-replacement") as HTMLDivElement;
-    this.activeExplanation = this.shadowRoot.querySelector(".active-explanation") as HTMLDivElement;
-    this.activeActions = this.shadowRoot.querySelector(".panel-actions") as HTMLDivElement;
-    this.toneSummary = this.shadowRoot.querySelector(".tone-summary") as HTMLDivElement;
-    this.rewriteSection = this.shadowRoot.querySelector(".rewrite-section") as HTMLDivElement;
-    this.panelHint = this.shadowRoot.querySelector(".panel-hint") as HTMLDivElement;
-    this.panelList = this.shadowRoot.querySelector(".panel-list") as HTMLDivElement;
-    this.inlineRoot = this.shadowRoot.querySelector(".inline-root") as HTMLDivElement;
-    this.inlineContent = this.shadowRoot.querySelector(".inline-content") as HTMLDivElement;
+    this.panelStatus = this.shadowRoot.querySelector(
+      ".panel-status",
+    ) as HTMLDivElement;
+    this.prevButton = this.shadowRoot.querySelector(
+      ".nav-button--prev",
+    ) as HTMLButtonElement;
+    this.nextButton = this.shadowRoot.querySelector(
+      ".nav-button--next",
+    ) as HTMLButtonElement;
+    this.activeOriginal = this.shadowRoot.querySelector(
+      ".active-original",
+    ) as HTMLDivElement;
+    this.activeReplacement = this.shadowRoot.querySelector(
+      ".active-replacement",
+    ) as HTMLDivElement;
+    this.activeExplanation = this.shadowRoot.querySelector(
+      ".active-explanation",
+    ) as HTMLDivElement;
+    this.activeActions = this.shadowRoot.querySelector(
+      ".panel-actions",
+    ) as HTMLDivElement;
+    this.toneSummary = this.shadowRoot.querySelector(
+      ".tone-summary",
+    ) as HTMLDivElement;
+    this.rewriteSection = this.shadowRoot.querySelector(
+      ".rewrite-section",
+    ) as HTMLDivElement;
+    this.panelHint = this.shadowRoot.querySelector(
+      ".panel-hint",
+    ) as HTMLDivElement;
+    this.panelList = this.shadowRoot.querySelector(
+      ".panel-list",
+    ) as HTMLDivElement;
+    this.inlineRoot = this.shadowRoot.querySelector(
+      ".inline-root",
+    ) as HTMLDivElement;
+    this.inlineContent = this.shadowRoot.querySelector(
+      ".inline-content",
+    ) as HTMLDivElement;
 
     this.badge.addEventListener("click", () => {
       this.setPanelOpen(!this.panelOpen);
@@ -383,7 +422,11 @@ export class IssueOverlay {
     });
   }
 
-  render(target: HTMLElement, state: OverlayState, actions?: OverlayActions): void {
+  render(
+    target: HTMLElement,
+    state: OverlayState,
+    actions?: OverlayActions,
+  ): void {
     const targetChanged = this.target !== target;
     this.target = target;
     this.visible = true;
@@ -396,7 +439,11 @@ export class IssueOverlay {
 
     if (this.state.ranges.length === 0) {
       this.activeRangeIndex = -1;
-    } else if (targetChanged || this.activeRangeIndex < 0 || this.activeRangeIndex >= this.state.ranges.length) {
+    } else if (
+      targetChanged ||
+      this.activeRangeIndex < 0 ||
+      this.activeRangeIndex >= this.state.ranges.length
+    ) {
       this.activeRangeIndex = this.resolveRangeIndexFromSelection();
     }
 
@@ -407,7 +454,10 @@ export class IssueOverlay {
     this.renderRail();
     this.renderPanel();
     if (this.inlineVisible) {
-      this.renderInlineMirror(target as HTMLTextAreaElement | HTMLInputElement, this.state);
+      this.renderInlineMirror(
+        target as HTMLTextAreaElement | HTMLInputElement,
+        this.state,
+      );
     } else {
       this.inlineRoot.style.display = "none";
     }
@@ -452,18 +502,27 @@ export class IssueOverlay {
     }
 
     const rect = this.target.getBoundingClientRect();
-    const preferredWidth = this.panelOpen ? 320 : Math.max(Math.min(rect.width, 320), 180);
-    const rootWidth = Math.min(preferredWidth, Math.max(window.innerWidth - 16, 160));
+    const preferredWidth = this.panelOpen
+      ? 320
+      : Math.max(Math.min(rect.width, 320), 180);
+    const rootWidth = Math.min(
+      preferredWidth,
+      Math.max(window.innerWidth - 16, 160),
+    );
     this.root.style.display = "block";
     this.root.style.width = `${rootWidth}px`;
 
-    const rootHeight = this.root.getBoundingClientRect().height || (this.panelOpen ? 320 : 44);
+    const rootHeight =
+      this.root.getBoundingClientRect().height || (this.panelOpen ? 320 : 44);
     const maxLeft = Math.max(8, window.innerWidth - rootWidth - 8);
     const desiredLeft = rect.right - rootWidth;
     const preferredTop = rect.top - 20;
     const fallbackTop = rect.bottom + 8;
     const maxTop = Math.max(8, window.innerHeight - rootHeight - 8);
-    const resolvedTop = preferredTop >= 8 ? clamp(preferredTop, 8, maxTop) : clamp(fallbackTop, 8, maxTop);
+    const resolvedTop =
+      preferredTop >= 8
+        ? clamp(preferredTop, 8, maxTop)
+        : clamp(fallbackTop, 8, maxTop);
 
     this.root.style.left = `${clamp(desiredLeft, 8, maxLeft)}px`;
     this.root.style.top = `${resolvedTop}px`;
@@ -507,7 +566,9 @@ export class IssueOverlay {
     }
 
     const currentIndex = this.activeRangeIndex >= 0 ? this.activeRangeIndex : 0;
-    const nextIndex = (currentIndex + direction + this.state.ranges.length) % this.state.ranges.length;
+    const nextIndex =
+      (currentIndex + direction + this.state.ranges.length) %
+      this.state.ranges.length;
     this.focusIssue(nextIndex, true);
   }
 
@@ -544,7 +605,10 @@ export class IssueOverlay {
       tick.dataset.severity = range.suggestion.severity;
       tick.title = range.suggestion.original_text;
       const left = (range.start / totalLength) * 100;
-      const width = Math.max(4, ((range.end - range.start) / totalLength) * 100);
+      const width = Math.max(
+        4,
+        ((range.end - range.start) / totalLength) * 100,
+      );
       tick.style.left = `${Math.min(left, 97)}%`;
       tick.style.width = `${Math.min(width, 28)}%`;
       tick.addEventListener("click", () => {
@@ -567,7 +631,8 @@ export class IssueOverlay {
       this.toneSummary.textContent = "";
       this.rewriteSection.style.display = "none";
       this.rewriteSection.replaceChildren();
-      this.panelHint.textContent = "The Chrome extension stays backend-first. Suggestions resume when the API is reachable again.";
+      this.panelHint.textContent =
+        "The Chrome extension stays backend-first. Suggestions resume when the API is reachable again.";
       this.panelList.replaceChildren();
       return;
     }
@@ -582,7 +647,8 @@ export class IssueOverlay {
     if (!activeRange) {
       this.activeOriginal.textContent = "No issues in this field.";
       this.activeReplacement.textContent = "";
-      this.activeExplanation.textContent = "Type more Bangla text to analyze this input.";
+      this.activeExplanation.textContent =
+        "Type more Bangla text to analyze this input.";
       this.activeActions.replaceChildren();
       this.toneSummary.style.display = "none";
       this.toneSummary.textContent = "";
@@ -596,7 +662,9 @@ export class IssueOverlay {
     this.activeOriginal.textContent = activeRange.suggestion.original_text;
     this.activeReplacement.textContent =
       `${activeRange.suggestion.short_title ?? activeRange.suggestion.replacement_options[0] ?? "No direct replacement"} ${
-        activeRange.suggestion.replacement_options[0] ? `→ ${activeRange.suggestion.replacement_options[0]}` : ""
+        activeRange.suggestion.replacement_options[0]
+          ? `→ ${activeRange.suggestion.replacement_options[0]}`
+          : ""
       }`.trim();
     this.activeExplanation.textContent =
       activeRange.suggestion.suggestion_reason_short_bn ||
@@ -611,15 +679,22 @@ export class IssueOverlay {
         ? "Preview only in this editor. Direct apply is not available for this field yet."
         : "No direct replacement is available for this issue yet.";
 
-    const windowStart = Math.max(0, this.activeRangeIndex - Math.floor(MAX_PANEL_ITEMS / 2));
-    const visibleRanges = this.state.ranges.slice(windowStart, windowStart + MAX_PANEL_ITEMS);
+    const windowStart = Math.max(
+      0,
+      this.activeRangeIndex - Math.floor(MAX_PANEL_ITEMS / 2),
+    );
+    const visibleRanges = this.state.ranges.slice(
+      windowStart,
+      windowStart + MAX_PANEL_ITEMS,
+    );
     this.panelList.replaceChildren();
     visibleRanges.forEach((range) => {
       const actualIndex = this.state.ranges.indexOf(range);
       const item = document.createElement("button");
       item.type = "button";
       item.className = "item";
-      item.dataset.active = actualIndex === this.activeRangeIndex ? "true" : "false";
+      item.dataset.active =
+        actualIndex === this.activeRangeIndex ? "true" : "false";
       item.innerHTML = `
         <strong>${escapeHtml(range.suggestion.original_text)}</strong>
         ${range.suggestion.replacement_options[0] ? `<span>${escapeHtml(range.suggestion.replacement_options[0])}</span>` : ""}
@@ -632,16 +707,24 @@ export class IssueOverlay {
     });
   }
 
-  private renderInlineMirror(target: HTMLTextAreaElement | HTMLInputElement, state: OverlayState): void {
+  private renderInlineMirror(
+    target: HTMLTextAreaElement | HTMLInputElement,
+    state: OverlayState,
+  ): void {
     this.inlineContent.replaceChildren();
-    this.inlineContent.classList.toggle("inline-content--single-line", target instanceof HTMLInputElement);
+    this.inlineContent.classList.toggle(
+      "inline-content--single-line",
+      target instanceof HTMLInputElement,
+    );
 
     let cursor = 0;
     state.ranges.forEach((range, index) => {
       const start = clamp(range.start, 0, state.text.length);
       const end = clamp(range.end, start, state.text.length);
       if (start > cursor) {
-        this.inlineContent.appendChild(this.createInlineFragment(state.text.slice(cursor, start)));
+        this.inlineContent.appendChild(
+          this.createInlineFragment(state.text.slice(cursor, start)),
+        );
       }
       if (end > start) {
         this.inlineContent.appendChild(
@@ -650,14 +733,16 @@ export class IssueOverlay {
             range,
             index === this.activeRangeIndex,
             index,
-          )
+          ),
         );
       }
       cursor = Math.max(cursor, end);
     });
 
     if (cursor < state.text.length) {
-      this.inlineContent.appendChild(this.createInlineFragment(state.text.slice(cursor)));
+      this.inlineContent.appendChild(
+        this.createInlineFragment(state.text.slice(cursor)),
+      );
     }
 
     if (!state.text.length) {
@@ -676,7 +761,10 @@ export class IssueOverlay {
     const fragment = document.createElement("span");
     const classNames = ["inline-fragment"];
     if (range) {
-      classNames.push("inline-fragment--issue", `inline-fragment--${range.suggestion.severity}`);
+      classNames.push(
+        "inline-fragment--issue",
+        `inline-fragment--${range.suggestion.severity}`,
+      );
     }
     if (active) {
       classNames.push("inline-fragment--active");
@@ -689,7 +777,9 @@ export class IssueOverlay {
     return fragment;
   }
 
-  private applyInlineTargetStyles(target: HTMLTextAreaElement | HTMLInputElement): void {
+  private applyInlineTargetStyles(
+    target: HTMLTextAreaElement | HTMLInputElement,
+  ): void {
     const styles = window.getComputedStyle(target);
     this.inlineRoot.style.borderRadius = styles.borderRadius;
     this.inlineContent.style.font = styles.font;
@@ -734,7 +824,11 @@ export class IssueOverlay {
 
     const selection = getEditableSelection(this.target);
     if (!selection) {
-      return clamp(this.activeRangeIndex >= 0 ? this.activeRangeIndex : 0, 0, this.state.ranges.length - 1);
+      return clamp(
+        this.activeRangeIndex >= 0 ? this.activeRangeIndex : 0,
+        0,
+        this.state.ranges.length - 1,
+      );
     }
 
     const overlappingIndex = this.state.ranges.findIndex((range) => {
@@ -747,18 +841,22 @@ export class IssueOverlay {
       return overlappingIndex;
     }
 
-    return this.state.ranges.reduce(
-      (bestIndex, range, index) => {
-        const distance = selection.start < range.start
+    return this.state.ranges.reduce((bestIndex, range, index) => {
+      const distance =
+        selection.start < range.start
           ? range.start - selection.start
           : Math.max(selection.start - range.end, 0);
-        return distance < this.distanceToSelection(selection.start, this.state.ranges[bestIndex]) ? index : bestIndex;
-      },
-      0,
-    );
+      return distance <
+        this.distanceToSelection(selection.start, this.state.ranges[bestIndex])
+        ? index
+        : bestIndex;
+    }, 0);
   }
 
-  private distanceToSelection(position: number, range: SuggestionRange): number {
+  private distanceToSelection(
+    position: number,
+    range: SuggestionRange,
+  ): number {
     if (position < range.start) {
       return range.start - position;
     }
@@ -769,7 +867,10 @@ export class IssueOverlay {
   }
 
   private getActiveRange(): SuggestionRange | null {
-    if (this.activeRangeIndex < 0 || this.activeRangeIndex >= this.state.ranges.length) {
+    if (
+      this.activeRangeIndex < 0 ||
+      this.activeRangeIndex >= this.state.ranges.length
+    ) {
       return null;
     }
     return this.state.ranges[this.activeRangeIndex] ?? null;
@@ -797,50 +898,66 @@ export class IssueOverlay {
           if (handled !== false) {
             this.setPanelOpen(false);
           }
-        }
+        },
       );
       button.disabled = !this.actions.canApplySuggestion;
       this.activeActions.appendChild(button);
     }
 
-    const dismissButton = this.createActionButton("Dismiss", "secondary", () => {
-      const handled = this.actions.onDismiss?.(activeRange);
-      if (handled !== false) {
-        this.dismissRange(this.activeRangeIndex);
-      }
-    });
-    this.activeActions.appendChild(dismissButton);
-
-    if (this.actions.onIgnoreForever) {
-      const ignoreButton = this.createActionButton("Ignore forever", "secondary", () => {
-        const handled = this.actions.onIgnoreForever?.(activeRange);
+    const dismissButton = this.createActionButton(
+      "Dismiss",
+      "secondary",
+      () => {
+        const handled = this.actions.onDismiss?.(activeRange);
         if (handled !== false) {
           this.dismissRange(this.activeRangeIndex);
         }
-      });
+      },
+    );
+    this.activeActions.appendChild(dismissButton);
+
+    if (this.actions.onIgnoreForever) {
+      const ignoreButton = this.createActionButton(
+        "Ignore forever",
+        "secondary",
+        () => {
+          const handled = this.actions.onIgnoreForever?.(activeRange);
+          if (handled !== false) {
+            this.dismissRange(this.activeRangeIndex);
+          }
+        },
+      );
       this.activeActions.appendChild(ignoreButton);
     }
 
     if (this.actions.onAddToDictionary) {
-      const addToDictionaryButton = this.createActionButton("Add to dictionary", "secondary", () => {
-        const handled = this.actions.onAddToDictionary?.(activeRange);
-        if (handled !== false) {
-          this.dismissRange(this.activeRangeIndex);
-        }
-      });
+      const addToDictionaryButton = this.createActionButton(
+        "Add to dictionary",
+        "secondary",
+        () => {
+          const handled = this.actions.onAddToDictionary?.(activeRange);
+          if (handled !== false) {
+            this.dismissRange(this.activeRangeIndex);
+          }
+        },
+      );
       this.activeActions.appendChild(addToDictionaryButton);
     }
 
     for (const intent of activeRange.suggestion.rewrite_intents ?? []) {
-      const button = this.createActionButton(rewriteIntentLabel(intent), "secondary", async () => {
-        const response = await this.actions.onRewrite?.(activeRange, intent);
-        if (!response) {
-          return;
-        }
-        this.rewriteResponse = response;
-        this.renderRewriteSection();
-        this.syncPosition();
-      });
+      const button = this.createActionButton(
+        rewriteIntentLabel(intent),
+        "secondary",
+        async () => {
+          const response = await this.actions.onRewrite?.(activeRange, intent);
+          if (!response) {
+            return;
+          }
+          this.rewriteResponse = response;
+          this.renderRewriteSection();
+          this.syncPosition();
+        },
+      );
       this.activeActions.appendChild(button);
     }
   }
@@ -853,8 +970,11 @@ export class IssueOverlay {
       return;
     }
     this.toneSummary.style.display = "block";
-    const toneSuggestions = (this.state.tone?.suggestions ?? []).slice(0, 2).join(" ");
-    this.toneSummary.textContent = `Tone: ${primaryTone}. ${toneSuggestions}`.trim();
+    const toneSuggestions = (this.state.tone?.suggestions ?? [])
+      .slice(0, 2)
+      .join(" ");
+    this.toneSummary.textContent =
+      `Tone: ${primaryTone}. ${toneSuggestions}`.trim();
   }
 
   private renderRewriteSection(): void {
@@ -871,7 +991,10 @@ export class IssueOverlay {
 
     for (const option of this.rewriteResponse.options) {
       const button = this.createActionButton(option.label, "primary", () => {
-        const handled = this.actions.onApplyRewrite?.(this.rewriteResponse as RewriteResponse, option.rewritten_text);
+        const handled = this.actions.onApplyRewrite?.(
+          this.rewriteResponse as RewriteResponse,
+          option.rewritten_text,
+        );
         if (handled !== false) {
           this.rewriteResponse = null;
           this.setPanelOpen(false);
@@ -908,7 +1031,9 @@ export class IssueOverlay {
       return;
     }
 
-    const nextRanges = this.state.ranges.filter((_, rangeIndex) => rangeIndex !== index);
+    const nextRanges = this.state.ranges.filter(
+      (_, rangeIndex) => rangeIndex !== index,
+    );
     if (nextRanges.length === 0) {
       this.hide();
       return;
@@ -957,7 +1082,7 @@ function escapeHtml(value: string): string {
         return "&lt;";
       case ">":
         return "&gt;";
-      case "\"":
+      case '"':
         return "&quot;";
       default:
         return character;

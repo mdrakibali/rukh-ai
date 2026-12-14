@@ -18,7 +18,10 @@ test("shared theme toggle exposes a labelled, keyboard-operable theme state", ()
 
 test("Coworker exposes mobile controls for conversation history and Context", () => {
   const html = renderToString(
-    <ConversationWorkspace client={{} as CoworkerClient} openAgent={() => undefined} />,
+    <ConversationWorkspace
+      client={{} as CoworkerClient}
+      openAgent={() => undefined}
+    />,
   );
   assert.match(html, /aria-label="Open navigation"/);
   assert.match(html, /aria-controls="rukh-conversation-list"/);
@@ -31,7 +34,9 @@ test("Coworker exposes mobile controls for conversation history and Context", ()
 });
 
 test("Coworker and Fly use distinct canonical routes in primary navigation", () => {
-  const flyHtml = renderToString(<WorkspaceNavigation active="sandbox" onNavigate={() => undefined} />);
+  const flyHtml = renderToString(
+    <WorkspaceNavigation active="sandbox" onNavigate={() => undefined} />,
+  );
   assert.match(flyHtml, /href="\/coworker"/);
   assert.match(flyHtml, /href="\/fly"/);
   assert.match(flyHtml, /href="\/writing"/);
@@ -48,12 +53,28 @@ test("signed-out Fly and Coworker entry screens expose working, correctly highli
     onSubmit: () => undefined,
     onOpenSignIn: () => undefined,
   };
-  const flyHtml = renderToString(<CoworkerEntry {...props} workspaceIntent="fly" />);
-  assert.match(flyHtml, /href="\/coworker" class="[^"]*\brukh-design-nav-link\b(?![^"]*\bis-active\b)[^"]*"/);
-  assert.match(flyHtml, /href="\/fly" class="[^"]*\brukh-design-nav-link\b[^"]*\bis-active\b[^"]*" aria-current="page"/);
-  const coworkerHtml = renderToString(<CoworkerEntry {...props} workspaceIntent="coworker" />);
-  assert.match(coworkerHtml, /href="\/coworker" class="[^"]*\brukh-design-nav-link\b[^"]*\bis-active\b[^"]*" aria-current="page"/);
-  assert.match(coworkerHtml, /href="\/fly" class="[^"]*\brukh-design-nav-link\b(?![^"]*\bis-active\b)[^"]*"/);
+  const flyHtml = renderToString(
+    <CoworkerEntry {...props} workspaceIntent="fly" />,
+  );
+  assert.match(
+    flyHtml,
+    /href="\/coworker" class="[^"]*\brukh-design-nav-link\b(?![^"]*\bis-active\b)[^"]*"/,
+  );
+  assert.match(
+    flyHtml,
+    /href="\/fly" class="[^"]*\brukh-design-nav-link\b[^"]*\bis-active\b[^"]*" aria-current="page"/,
+  );
+  const coworkerHtml = renderToString(
+    <CoworkerEntry {...props} workspaceIntent="coworker" />,
+  );
+  assert.match(
+    coworkerHtml,
+    /href="\/coworker" class="[^"]*\brukh-design-nav-link\b[^"]*\bis-active\b[^"]*" aria-current="page"/,
+  );
+  assert.match(
+    coworkerHtml,
+    /href="\/fly" class="[^"]*\brukh-design-nav-link\b(?![^"]*\bis-active\b)[^"]*"/,
+  );
 });
 
 test("Writing Assistant exposes a mobile Recent files drawer control", () => {
@@ -66,7 +87,10 @@ test("Writing Assistant exposes a mobile Recent files drawer control", () => {
 
 test("theme preference is restored and persisted without requiring a backend", () => {
   const previousWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
-  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const previousDocument = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "document",
+  );
   const values = new Map<string, string>([["rukh-ai-theme:v1", "dark"]]);
   const meta = { content: "" };
   const fakeWindow = {
@@ -77,12 +101,21 @@ test("theme preference is restored and persisted without requiring a backend", (
     matchMedia: () => ({ matches: false }),
   };
   const fakeDocument = {
-    documentElement: { dataset: {} as Record<string, string>, style: {} as { colorScheme?: string } },
+    documentElement: {
+      dataset: {} as Record<string, string>,
+      style: {} as { colorScheme?: string },
+    },
     querySelector: () => meta,
   };
 
-  Object.defineProperty(globalThis, "window", { configurable: true, value: fakeWindow });
-  Object.defineProperty(globalThis, "document", { configurable: true, value: fakeDocument });
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: fakeWindow,
+  });
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: fakeDocument,
+  });
   try {
     assert.equal(initializeRukhTheme(), "dark");
     assert.equal(fakeDocument.documentElement.dataset.rukhTheme, "dark");
@@ -92,9 +125,11 @@ test("theme preference is restored and persisted without requiring a backend", (
     assert.equal(fakeDocument.documentElement.dataset.rukhTheme, "light");
     assert.equal(meta.content, "#F7F7F5");
   } finally {
-    if (previousWindow) Object.defineProperty(globalThis, "window", previousWindow);
+    if (previousWindow)
+      Object.defineProperty(globalThis, "window", previousWindow);
     else Reflect.deleteProperty(globalThis, "window");
-    if (previousDocument) Object.defineProperty(globalThis, "document", previousDocument);
+    if (previousDocument)
+      Object.defineProperty(globalThis, "document", previousDocument);
     else Reflect.deleteProperty(globalThis, "document");
   }
 });

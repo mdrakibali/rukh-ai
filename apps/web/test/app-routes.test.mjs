@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getStandaloneAppRoute, getWorkspaceAppRoute } from "../src/appRoutes.mjs";
+import {
+  getStandaloneAppRoute,
+  getWorkspaceAppRoute,
+} from "../src/appRoutes.mjs";
 
 test("same-origin routes identify the independent Rukh applications and workspace directory", () => {
   assert.equal(getStandaloneAppRoute("/coworker"), "coworker");
@@ -25,13 +28,19 @@ test("Rukh opens Coworker by default and keeps the workspace directory available
   assert.equal(getWorkspaceAppRoute("/", false), "home");
   assert.equal(getWorkspaceAppRoute(undefined, false), "home");
   assert.equal(getWorkspaceAppRoute("/coworker", false), "coworker");
-  assert.equal(getWorkspaceAppRoute("/coworker?conversation=abc", false), "coworker");
+  assert.equal(
+    getWorkspaceAppRoute("/coworker?conversation=abc", false),
+    "coworker",
+  );
   assert.equal(getWorkspaceAppRoute("/coworker", true), "coworker");
   assert.equal(getWorkspaceAppRoute("/fly", true), "coworker");
   assert.equal(getWorkspaceAppRoute("/fly", false), "coworker");
   assert.equal(getWorkspaceAppRoute("/writing", true), "writing");
   assert.equal(getWorkspaceAppRoute("/writing", false), "writing");
-  assert.equal(getWorkspaceAppRoute("/coworker/conversations/abc", true), "coworker");
+  assert.equal(
+    getWorkspaceAppRoute("/coworker/conversations/abc", true),
+    "coworker",
+  );
   assert.equal(getWorkspaceAppRoute("/workspaces", true), "home");
   assert.equal(getWorkspaceAppRoute("/workspaces", false), "home");
   assert.equal(getWorkspaceAppRoute("/workspaces/?from=editor", true), "home");
@@ -39,7 +48,6 @@ test("Rukh opens Coworker by default and keeps the workspace directory available
   assert.equal(getWorkspaceAppRoute("/editor", false), "home");
   assert.equal(getWorkspaceAppRoute("/editor", true), "home");
 });
-
 
 test("provider OAuth callbacks reach the authenticated Coworker handler regardless of landing preference", () => {
   const callbacks = [
@@ -50,7 +58,13 @@ test("provider OAuth callbacks reach the authenticated Coworker handler regardle
   for (const path of callbacks) {
     assert.equal(getStandaloneAppRoute(path), "coworker");
     assert.equal(getWorkspaceAppRoute(path, true), "coworker");
-    assert.equal(getWorkspaceAppRoute(path + "?code=callback-code&state=callback-state", true), "coworker");
+    assert.equal(
+      getWorkspaceAppRoute(
+        path + "?code=callback-code&state=callback-state",
+        true,
+      ),
+      "coworker",
+    );
     assert.equal(getWorkspaceAppRoute(path, false), "coworker");
   }
 });

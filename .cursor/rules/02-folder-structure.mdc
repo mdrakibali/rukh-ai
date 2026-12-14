@@ -1,0 +1,13 @@
+---
+description: Where new Rukh AI modules belong
+globs: apps/**/*,packages/**/*,services/**/*,shared/**/*,ml/**/*
+alwaysApply: false
+---
+
+# Folder structure
+
+Read `.agents/rules/02-folder-structure.md` before adding or moving files.
+
+- Put feature code in the owning app or package. Create `components`, `hooks`, `types`, `utils`, `api`, `constants`, `data`, `schemas`, or `stores` only when that folder has a real responsibility.
+- Keep route entries thin. Shared UI belongs in `packages/design-system`.
+- Do not start a second shared UI package.

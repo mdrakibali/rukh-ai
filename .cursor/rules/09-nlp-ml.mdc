@@ -1,0 +1,13 @@
+---
+description: Bangla normalization, spans, and optional ML
+globs: services/normalizer/**/*.py,services/spell/**/*.py,services/rules/**/*.py,services/analysis/**/*.py,ml/**/*.py,shared/**/*.py
+alwaysApply: false
+---
+
+# NLP and ML
+
+Read `.agents/rules/09-nlp-ml.md` before editing language pipelines.
+
+- Preserve `BanglaNormalizer` `index_map`, grapheme bounds, and empty-string deletions.
+- Missing checkpoints warn. They must not fake correction quality.
+- Do not retrain models or rewrite frozen evaluation records during tooling work.

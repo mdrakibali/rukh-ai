@@ -1,13 +1,34 @@
-import { useState, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from "react";
-import type { AnalyzeResponse, Suggestion, SuggestionAlternative } from "@shared/schemas/contracts";
+import {
+  useState,
+  type Dispatch,
+  type MutableRefObject,
+  type RefObject,
+  type SetStateAction,
+} from "react";
+import type {
+  AnalyzeResponse,
+  Suggestion,
+  SuggestionAlternative,
+} from "@shared/schemas/contracts";
 import type { ShuddhoPreferences } from "../../lib/preferences";
 import { getReplacementOptions } from "../../lib/suggestionAdapter";
-import { applySuggestionBatchTransaction, applySuggestionTransaction } from "../../lib/suggestionTransaction";
+import {
+  applySuggestionBatchTransaction,
+  applySuggestionTransaction,
+} from "../../lib/suggestionTransaction";
 import { upsertUnique } from "./useEditorPreferences";
 import { sendFeedbackIfOnline } from "./writingFeedback";
 
 export function useSuggestionActions({
-  text, latestText, suggestions, userId, textareaRef, setText, setAnalysis, setPreferences, setStatus,
+  text,
+  latestText,
+  suggestions,
+  userId,
+  textareaRef,
+  setText,
+  setAnalysis,
+  setPreferences,
+  setStatus,
 }: {
   text: string;
   latestText: MutableRefObject<string>;
@@ -19,8 +40,12 @@ export function useSuggestionActions({
   setPreferences: Dispatch<SetStateAction<ShuddhoPreferences>>;
   setStatus: (message: string) => void;
 }) {
-  const [selectedSuggestionId, setSelectedSuggestionId] = useState<string | null>(null);
-  const [activeInlineSuggestionId, setActiveInlineSuggestionId] = useState<string | null>(null);
+  const [selectedSuggestionId, setSelectedSuggestionId] = useState<
+    string | null
+  >(null);
+  const [activeInlineSuggestionId, setActiveInlineSuggestionId] = useState<
+    string | null
+  >(null);
   const [bulkApplyResult, setBulkApplyResult] = useState<string | null>(null);
 
   function highlight(suggestionId: string) {
@@ -39,7 +64,12 @@ export function useSuggestionActions({
     replacement: string,
     suggestion: Suggestion,
   ) {
-    const transaction = applySuggestionTransaction(latestText.current, suggestion, replacement, suggestions);
+    const transaction = applySuggestionTransaction(
+      latestText.current,
+      suggestion,
+      replacement,
+      suggestions,
+    );
     if (!transaction.ok) {
       setStatus(transaction.message);
       setAnalysis((current) => ({ ...current, suggestions: [] }));
@@ -49,7 +79,10 @@ export function useSuggestionActions({
       return;
     }
     setText(transaction.text);
-    setAnalysis((current) => ({ ...current, suggestions: transaction.suggestions }));
+    setAnalysis((current) => ({
+      ...current,
+      suggestions: transaction.suggestions,
+    }));
     setSelectedSuggestionId(null);
     setActiveInlineSuggestionId(null);
     requestAnimationFrame(() => {
@@ -145,7 +178,10 @@ export function useSuggestionActions({
   }
 
   function handleApplySafeSuggestions() {
-    const result = applySuggestionBatchTransaction(latestText.current, suggestions);
+    const result = applySuggestionBatchTransaction(
+      latestText.current,
+      suggestions,
+    );
     if (result.applied === 0 && result.skipped === 0) {
       setStatus("No safe suggestions available to apply");
       setBulkApplyResult("No safe suggestions available.");
@@ -187,12 +223,19 @@ export function useSuggestionActions({
     );
   }
 
-
   return {
-    selectedSuggestionId, activeInlineSuggestionId, bulkApplyResult, resetReview, highlight,
+    selectedSuggestionId,
+    activeInlineSuggestionId,
+    bulkApplyResult,
+    resetReview,
+    highlight,
     closeInline: () => setActiveInlineSuggestionId(null),
     highlightFromReview: setActiveInlineSuggestionId,
-    handleApplySuggestion, handleDismissSuggestion, handleIgnoreForever, handleAddToDictionary,
-    handleApplySafeSuggestions, handleDismissAll,
+    handleApplySuggestion,
+    handleDismissSuggestion,
+    handleIgnoreForever,
+    handleAddToDictionary,
+    handleApplySafeSuggestions,
+    handleDismissAll,
   };
 }

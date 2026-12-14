@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+.venv
+package-lock.json
+uv.lock
+*.tsbuildinfo
+services/coworker/migrations
+data
+ml/checkpoints
+ml/models
+**/*.min.js
+docs
+*.md
+*.pem

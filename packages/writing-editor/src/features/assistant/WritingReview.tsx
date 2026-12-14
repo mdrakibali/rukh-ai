@@ -1,18 +1,44 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import type { RewriteIntent, Suggestion, SuggestionAlternative } from "@shared/schemas/contracts";
+import type {
+  RewriteIntent,
+  Suggestion,
+  SuggestionAlternative,
+} from "@shared/schemas/contracts";
 import { SuggestionCard } from "../../components/SuggestionCard";
 import { canAddSuggestionToDictionary } from "../../lib/runtimeStatus";
 import type { AnalysisRequestState } from "./analysisRequest";
 import { getReviewStatusCopy } from "./reviewStatus";
 import { displaySuggestionType } from "./suggestionDisplay";
 
-type ReviewFilter = "all" | "spelling" | "grammar" | "punctuation" | "spacing" | "clarity";
+type ReviewFilter =
+  "all" | "spelling" | "grammar" | "punctuation" | "spacing" | "clarity";
 
 export function WritingReview({
-  suggestions, activeSuggestionId, open, toggleRef, onClose, onHighlight, onApply,
-  onDismiss, onIgnoreForever, onAddToDictionary, onRewrite, onApplySafe, onDismissAll,
-  bulkApplyResult, status, analysisState, competitionDemoActive, reviewUnavailable,
-  aiUnavailable, llmStatus, onRetry, text, correctedText, debugMode, filterReset,
+  suggestions,
+  activeSuggestionId,
+  open,
+  toggleRef,
+  onClose,
+  onHighlight,
+  onApply,
+  onDismiss,
+  onIgnoreForever,
+  onAddToDictionary,
+  onRewrite,
+  onApplySafe,
+  onDismissAll,
+  bulkApplyResult,
+  status,
+  analysisState,
+  competitionDemoActive,
+  reviewUnavailable,
+  aiUnavailable,
+  llmStatus,
+  onRetry,
+  text,
+  correctedText,
+  debugMode,
+  filterReset,
 }: {
   suggestions: Suggestion[];
   activeSuggestionId: string | null;
@@ -20,7 +46,11 @@ export function WritingReview({
   toggleRef: RefObject<HTMLButtonElement>;
   onClose: () => void;
   onHighlight: (id: string) => void;
-  onApply: (candidate: Suggestion | SuggestionAlternative, replacement: string, suggestion: Suggestion) => void;
+  onApply: (
+    candidate: Suggestion | SuggestionAlternative,
+    replacement: string,
+    suggestion: Suggestion,
+  ) => void;
   onDismiss: (suggestion: Suggestion) => void;
   onIgnoreForever: (suggestion: Suggestion) => void;
   onAddToDictionary: (suggestion: Suggestion) => void;
@@ -40,28 +70,52 @@ export function WritingReview({
   debugMode: boolean;
   filterReset: number;
 }) {
-  const [filter, setFilter] = useState({ value: "all" as ReviewFilter, reset: filterReset });
+  const [filter, setFilter] = useState({
+    value: "all" as ReviewFilter,
+    reset: filterReset,
+  });
   const reviewFilter = filter.reset === filterReset ? filter.value : "all";
   const reviewCloseRef = useRef<HTMLButtonElement>(null);
-  const suggestionCounts = { spelling: 0, grammar: 0, punctuation: 0, spacing: 0, clarity: 0 };
+  const suggestionCounts = {
+    spelling: 0,
+    grammar: 0,
+    punctuation: 0,
+    spacing: 0,
+    clarity: 0,
+  };
   for (const suggestion of suggestions) {
-    const category = displaySuggestionType(suggestion).toLowerCase() as Exclude<ReviewFilter, "all">;
+    const category = displaySuggestionType(suggestion).toLowerCase() as Exclude<
+      ReviewFilter,
+      "all"
+    >;
     suggestionCounts[category] += 1;
   }
-  const filteredSuggestions = reviewFilter === "all" ? suggestions : suggestions.filter(
-    (suggestion) => displaySuggestionType(suggestion).toLowerCase() === reviewFilter,
-  );
+  const filteredSuggestions =
+    reviewFilter === "all"
+      ? suggestions
+      : suggestions.filter(
+          (suggestion) =>
+            displaySuggestionType(suggestion).toLowerCase() === reviewFilter,
+        );
 
   const reviewPanelRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (!open || typeof window === "undefined" || typeof document === "undefined") return;
+    if (
+      !open ||
+      typeof window === "undefined" ||
+      typeof document === "undefined"
+    )
+      return;
     const panel = reviewPanelRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const focusable = () => panel?.querySelectorAll<HTMLElement>(
-      "a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),summary,[contenteditable='true'],[tabindex]:not([tabindex='-1'])"
-    ) ?? [];
-    const frame = window.requestAnimationFrame(() => (reviewCloseRef.current ?? focusable()[0])?.focus());
+    const focusable = () =>
+      panel?.querySelectorAll<HTMLElement>(
+        "a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),summary,[contenteditable='true'],[tabindex]:not([tabindex='-1'])",
+      ) ?? [];
+    const frame = window.requestAnimationFrame(() =>
+      (reviewCloseRef.current ?? focusable()[0])?.focus(),
+    );
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -70,7 +124,10 @@ export function WritingReview({
       }
       if (event.key !== "Tab") return;
       const items = Array.from(focusable());
-      if (!items.length) { event.preventDefault(); return; }
+      if (!items.length) {
+        event.preventDefault();
+        return;
+      }
       const first = items[0];
       const last = items[items.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -94,7 +151,7 @@ export function WritingReview({
       {open && (
         <button
           type="button"
-          className="review-panel-backdrop border-0 p-0 cursor-pointer"
+          className="review-panel-backdrop p-0 cursor-pointer border-0"
           aria-label="Dismiss writing review panel"
           onClick={onClose}
         />
@@ -105,19 +162,24 @@ export function WritingReview({
         role={open ? "dialog" : undefined}
         aria-modal={open ? true : undefined}
         aria-labelledby="writing-review-heading"
-        className={`review-panel rukh-writing-review ${open ? "review-panel--open" : ""} min-[901px]:sticky min-[901px]:top-0 min-[901px]:self-stretch min-[901px]:max-h-full min-[901px]:p-[18px] min-[901px]:rounded-[15px] min-w-0 min-h-0 flex flex-col gap-[13px] overflow-auto border border-border bg-card [scrollbar-width:thin] [scrollbar-color:var(--rukh-border-strong)_transparent]`}
+        className={`review-panel rukh-writing-review ${open ? "review-panel--open" : ""} min-[901px]:top-0 min-w-0 min-h-0 flex [scrollbar-width:thin] [scrollbar-color:var(--rukh-border-strong)_transparent] flex-col gap-[13px] overflow-auto border border-border bg-card min-[901px]:sticky min-[901px]:max-h-full min-[901px]:self-stretch min-[901px]:rounded-[15px] min-[901px]:p-[18px]`}
         aria-label="Writing review and suggestions"
       >
-        <div className="review-panel__header flex items-start justify-between gap-3 pb-[13px] border-b border-border max-[560px]:items-center">
+        <div className="review-panel__header gap-3 flex items-start justify-between border-b border-border pb-[13px] max-[560px]:items-center">
           <div>
-            <h2 id="writing-review-heading" className="m-0 text-foreground text-[16px] font-bold tracking-[-0.025em]">
+            <h2
+              id="writing-review-heading"
+              className="m-0 font-bold text-[16px] tracking-[-0.025em] text-foreground"
+            >
               Suggestions
             </h2>
-            <p className="review-count m-0 mt-1 text-muted-foreground text-[10px]">{suggestions.length} suggestions</p>
+            <p className="review-count m-0 mt-1 text-[10px] text-muted-foreground">
+              {suggestions.length} suggestions
+            </p>
           </div>
           <button
             type="button"
-            className="review-close hidden max-[900px]:inline-flex items-center justify-center w-9 h-9 border border-border rounded-[9px] bg-card text-muted-foreground text-[20px] cursor-pointer hover:bg-muted hover:text-foreground"
+            className="review-close w-9 h-9 hidden cursor-pointer items-center justify-center rounded-[9px] border border-border bg-card text-[20px] text-muted-foreground hover:bg-muted hover:text-foreground max-[900px]:inline-flex"
             ref={reviewCloseRef}
             aria-label="Close writing review"
             onClick={onClose}
@@ -125,11 +187,15 @@ export function WritingReview({
             ×
           </button>
         </div>
-        <p className="review-panel__status m-0 px-[11px] py-[10px] border border-border rounded-[10px] bg-muted text-muted-foreground text-[10px] leading-[1.55]" role="status" aria-live="polite">
+        <p
+          className="review-panel__status m-0 rounded-[10px] border border-border bg-muted px-[11px] py-[10px] text-[10px] leading-[1.55] text-muted-foreground"
+          role="status"
+          aria-live="polite"
+        >
           {analysisState === "checking" || analysisState === "queued"
             ? analysisState === "queued"
               ? "Latest edit queued for review…"
-                : "Checking your full text with AI…"
+              : "Checking your full text with AI…"
             : getReviewStatusCopy({
                 suggestions: suggestions.length,
                 competitionDemoActive,
@@ -142,14 +208,14 @@ export function WritingReview({
         {reviewUnavailable ? (
           <button
             type="button"
-            className="button-secondary inline-flex items-center justify-center min-h-[36px] px-[11px] border border-border rounded-[8px] bg-card text-foreground text-[10px] font-bold cursor-pointer hover:border-border-strong hover:bg-muted"
+            className="button-secondary font-bold inline-flex min-h-[36px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-card px-[11px] text-[10px] text-foreground hover:border-border-strong hover:bg-muted"
             onClick={() => void onRetry()}
           >
             Retry backend
           </button>
         ) : null}
         <div
-          className="review-tabs flex flex-nowrap gap-1 max-w-full p-1 overflow-x-auto border border-border rounded-[10px] bg-muted [scrollbar-width:thin]"
+          className="review-tabs gap-1 p-1 flex max-w-full [scrollbar-width:thin] flex-nowrap overflow-x-auto rounded-[10px] border border-border bg-muted"
           role="group"
           aria-label="Review issue categories"
         >
@@ -169,33 +235,37 @@ export function WritingReview({
               aria-pressed={reviewFilter === filter}
               className={
                 reviewFilter === filter
-                  ? "review-tab review-tab--active flex-none min-h-[32px] px-[10px] border border-border rounded-[7px] bg-card text-primary text-[10px] font-semibold whitespace-nowrap shadow-[0_1px_2px_rgba(32,41,31,0.05)] cursor-pointer"
-                  : "review-tab flex-none min-h-[32px] px-[10px] border border-transparent rounded-[7px] bg-transparent text-muted-foreground text-[10px] font-semibold whitespace-nowrap cursor-pointer hover:text-foreground"
+                  ? "review-tab review-tab--active font-semibold min-h-[32px] flex-none cursor-pointer rounded-[7px] border border-border bg-card px-[10px] text-[10px] whitespace-nowrap text-primary shadow-[0_1px_2px_rgba(32,41,31,0.05)]"
+                  : "review-tab font-semibold min-h-[32px] flex-none cursor-pointer rounded-[7px] border border-transparent bg-transparent px-[10px] text-[10px] whitespace-nowrap text-muted-foreground hover:text-foreground"
               }
               onClick={() => setFilter({ value: filter, reset: filterReset })}
             >
-              {label} <strong className="ml-[3px] text-[9px] font-bold">{count}</strong>
+              {label}{" "}
+              <strong className="font-bold ml-[3px] text-[9px]">{count}</strong>
             </button>
           ))}
         </div>
-        <div className="review-actions flex items-center flex-wrap gap-2 max-[560px]:items-stretch">
+        <div className="review-actions gap-2 flex flex-wrap items-center max-[560px]:items-stretch">
           <button
             type="button"
-            className="button-secondary inline-flex items-center justify-center min-h-[36px] px-[11px] border border-border rounded-[8px] bg-card text-foreground text-[10px] font-bold cursor-pointer hover:border-border-strong hover:bg-muted max-[560px]:flex-1 max-[640px]:min-h-[44px]"
+            className="button-secondary font-bold inline-flex min-h-[36px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-card px-[11px] text-[10px] text-foreground hover:border-border-strong hover:bg-muted max-[640px]:min-h-[44px] max-[560px]:flex-1"
             onClick={onApplySafe}
           >
             Apply safe suggestions
           </button>
           <button
             type="button"
-            className="text-button inline-flex items-center justify-center min-h-[34px] px-[7px] border-0 rounded-full bg-transparent text-primary text-[10px] font-bold cursor-pointer hover:underline max-[640px]:min-h-[44px]"
+            className="text-button font-bold inline-flex min-h-[34px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent px-[7px] text-[10px] text-primary hover:underline max-[640px]:min-h-[44px]"
             onClick={onDismissAll}
           >
             Dismiss all
           </button>
         </div>
         {bulkApplyResult ? (
-          <p className="quiet-note m-0 text-muted-foreground text-[12px]" role="status">
+          <p
+            className="quiet-note m-0 text-[12px] text-muted-foreground"
+            role="status"
+          >
             {bulkApplyResult}
           </p>
         ) : null}
@@ -206,12 +276,10 @@ export function WritingReview({
                 key={suggestion.id}
                 className={
                   activeSuggestionId === suggestion.id
-                    ? "review-suggestion review-suggestion--active border border-primary rounded-[11px] bg-muted shadow-[0_0_0_2px_var(--rukh-accent-soft)] transition-[border-color,background-color] duration-150"
-                    : "review-suggestion border border-border rounded-[11px] transition-[border-color,background-color] duration-150"
+                    ? "review-suggestion review-suggestion--active rounded-[11px] border border-primary bg-muted shadow-[0_0_0_2px_var(--rukh-accent-soft)] transition-[border-color,background-color] duration-150"
+                    : "review-suggestion rounded-[11px] border border-border transition-[border-color,background-color] duration-150"
                 }
-                onMouseEnter={() =>
-                  onHighlight(suggestion.id)
-                }
+                onMouseEnter={() => onHighlight(suggestion.id)}
                 onFocus={() => onHighlight(suggestion.id)}
               >
                 <SuggestionCard
@@ -227,15 +295,13 @@ export function WritingReview({
                       ? () => onAddToDictionary(suggestion)
                       : undefined
                   }
-                  onRewrite={(intent) =>
-                    void onRewrite(intent, suggestion)
-                  }
+                  onRewrite={(intent) => void onRewrite(intent, suggestion)}
                 />
               </div>
             ))}
           </div>
         ) : (
-          <div className="empty-state px-[14px] py-[22px] border border-dashed border-border-strong rounded-[11px] bg-muted text-muted-foreground text-[11px] leading-[1.7] text-center">
+          <div className="empty-state rounded-[11px] border border-dashed border-border-strong bg-muted px-[14px] py-[22px] text-center text-[11px] leading-[1.7] text-muted-foreground">
             {analysisState === "checking" || analysisState === "queued"
               ? "Review is running. You can keep typing."
               : analysisState === "empty"
@@ -247,15 +313,17 @@ export function WritingReview({
                     : "Suggestions will appear here as you write."}
           </div>
         )}
-        {correctedText &&
-        correctedText !== text ? (
-          <details className="corrected-preview p-3 border border-border rounded-[10px] bg-muted">
-            <summary className="text-primary text-[10px] font-bold cursor-pointer">Corrected text preview</summary>
-            <p className="m-0 mt-2.5 text-foreground font-writing text-[11px] leading-[1.7] whitespace-pre-wrap">{correctedText}</p>
+        {correctedText && correctedText !== text ? (
+          <details className="corrected-preview p-3 rounded-[10px] border border-border bg-muted">
+            <summary className="font-bold cursor-pointer text-[10px] text-primary">
+              Corrected text preview
+            </summary>
+            <p className="m-0 mt-2.5 font-writing text-[11px] leading-[1.7] whitespace-pre-wrap text-foreground">
+              {correctedText}
+            </p>
           </details>
         ) : null}
       </aside>
-
     </>
   );
 }

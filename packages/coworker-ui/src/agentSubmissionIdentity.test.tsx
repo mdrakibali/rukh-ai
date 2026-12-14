@@ -19,21 +19,38 @@ function fixture(loseFirstResponse = false) {
     memoryProposals: async () => ({ proposals: [] }),
     connectorReadGrants: async () => ({ grants: [] }),
     agentContext: async () => ({ enabled: false, items: [], invalidated: [] }),
-    reviewableCodeProposals: async () => ({ proposals: [], generation_enabled: false }),
+    reviewableCodeProposals: async () => ({
+      proposals: [],
+      generation_enabled: false,
+    }),
     createAgentRun: async (input: { goal: string }, key: string) => {
       requests.push({ key, goal: input.goal });
       const existing = accepted.get(key);
-      if (existing && existing.goal !== input.goal) throw new Error("idempotency_conflict");
-      const saved = existing ?? { id: `run-${accepted.size + 1}`, goal: input.goal };
+      if (existing && existing.goal !== input.goal)
+        throw new Error("idempotency_conflict");
+      const saved = existing ?? {
+        id: `run-${accepted.size + 1}`,
+        goal: input.goal,
+      };
       accepted.set(key, saved);
       if (lose) {
         lose = false;
         throw new Error("accepted run response was lost");
       }
       return {
-        ...saved, state: "completed", final_state: "completed", message: "Done",
-        runtime_version: 3, planner_calls: 0, planner_tokens: 0, planner_actual_tokens: 0,
-        planner_cost_microusd: 0, decisions: [], steps: [], action_proposals: [], created_at: createdAt,
+        ...saved,
+        state: "completed",
+        final_state: "completed",
+        message: "Done",
+        runtime_version: 3,
+        planner_calls: 0,
+        planner_tokens: 0,
+        planner_actual_tokens: 0,
+        planner_cost_microusd: 0,
+        decisions: [],
+        steps: [],
+        action_proposals: [],
+        created_at: createdAt,
       };
     },
   };
@@ -41,30 +58,47 @@ function fixture(loseFirstResponse = false) {
 }
 
 async function mounted(
-  scenario: (tree: ReactTestRenderer, data: ReturnType<typeof fixture>) => Promise<void>,
+  scenario: (
+    tree: ReactTestRenderer,
+    data: ReturnType<typeof fixture>,
+  ) => Promise<void>,
   loseFirstResponse = false,
 ) {
   const data = fixture(loseFirstResponse);
   let tree!: ReactTestRenderer;
   try {
     await act(async () => {
-      tree = create(<AgentWorkspace client={data.client as unknown as CoworkerClient}
-        documents={[]} reviewAction={() => undefined} openActions={() => undefined} />);
+      tree = create(
+        <AgentWorkspace
+          client={data.client as unknown as CoworkerClient}
+          documents={[]}
+          reviewAction={() => undefined}
+          openActions={() => undefined}
+        />,
+      );
     });
     await scenario(tree, data);
   } finally {
-    if (tree) await act(async () => { tree.unmount(); });
+    if (tree)
+      await act(async () => {
+        tree.unmount();
+      });
   }
 }
 
 async function send(tree: ReactTestRenderer, goal: string) {
   await act(async () => {
-    tree.root.findAllByType("textarea").find(item => item.props.rows === 7)!.props.onChange({
-      target: { value: goal },
-    });
+    tree.root
+      .findAllByType("textarea")
+      .find((item) => item.props.rows === 7)!
+      .props.onChange({
+        target: { value: goal },
+      });
   });
   await act(async () => {
-    await tree.root.findAllByType("form")[0].props.onSubmit({ preventDefault() {} });
+    await tree.root
+      .findAllByType("form")[0]
+      .props.onSubmit({ preventDefault() {} });
   });
 }
 
@@ -75,8 +109,13 @@ test("successful repeated Agent goal requests create distinct runs and request k
     assert.equal(data.requests.length, 2);
     assert.notEqual(data.requests[0].key, data.requests[1].key);
     assert.equal(data.accepted.size, 2);
-    assert.equal(tree.root.findByProps({ "aria-label": "Agent run details" })
-      .findByType("h2").children.join(""), "Research the same topic again");
+    assert.equal(
+      tree.root
+        .findByProps({ "aria-label": "Agent run details" })
+        .findByType("h2")
+        .children.join(""),
+      "Research the same topic again",
+    );
   });
 });
 
@@ -84,8 +123,13 @@ test("lost Agent creation response retries the same exact request key and run", 
   await mounted(async (tree, data) => {
     await send(tree, "Draft the weekly update");
     assert.equal(data.accepted.size, 1);
-    assert.ok(tree.root.findAllByProps({ role: "alert" })
-      .some(item => item.children.includes("accepted run response was lost")));
+    assert.ok(
+      tree.root
+        .findAllByProps({ role: "alert" })
+        .some((item) =>
+          item.children.includes("accepted run response was lost"),
+        ),
+    );
     await send(tree, "Draft the weekly update");
     assert.equal(data.requests[0].key, data.requests[1].key);
     assert.equal(data.accepted.size, 1);

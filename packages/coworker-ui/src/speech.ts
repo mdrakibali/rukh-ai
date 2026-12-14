@@ -1,7 +1,13 @@
 /** Browser-native voice helpers. Rukh does not upload or persist raw audio; browser speech services may process it under their own policy. */
 export type SpeechLanguageChoice = "device" | "bn-BD" | "en-US";
-export type SpeechRecognitionResult = { isFinal: boolean; 0?: { transcript?: string } };
-export type SpeechRecognitionResultEvent = { resultIndex: number; results: ArrayLike<SpeechRecognitionResult> };
+export type SpeechRecognitionResult = {
+  isFinal: boolean;
+  0?: { transcript?: string };
+};
+export type SpeechRecognitionResultEvent = {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResult>;
+};
 
 export interface BrowserSpeechRecognition {
   lang: string;
@@ -32,7 +38,9 @@ export type SpeechSynthesisHost = {
   SpeechSynthesisUtterance?: new (text?: string) => SpeechSynthesisUtterance;
 };
 
-export function hasBrowserSpeechRecognition(host?: SpeechRecognitionHost): boolean {
+export function hasBrowserSpeechRecognition(
+  host?: SpeechRecognitionHost,
+): boolean {
   return Boolean(host?.SpeechRecognition ?? host?.webkitSpeechRecognition);
 }
 
@@ -53,8 +61,11 @@ export function createBrowserSpeechRecognition(
   // A result list contains earlier final segments as well as the changed
   // segment. Track final indexes so browser re-emissions cannot duplicate text.
   const delivered = new Map<number, string>();
-  recognition.onresult = event => {
-    const start = Math.max(0, Math.min(event.resultIndex, event.results.length));
+  recognition.onresult = (event) => {
+    const start = Math.max(
+      0,
+      Math.min(event.resultIndex, event.results.length),
+    );
     for (let index = start; index < event.results.length; index += 1) {
       const result = event.results[index];
       if (!result?.isFinal) continue;
@@ -64,7 +75,8 @@ export function createBrowserSpeechRecognition(
       handlers.onTranscript(transcript);
     }
   };
-  recognition.onerror = event => handlers.onError(speechRecognitionErrorMessage(event.error));
+  recognition.onerror = (event) =>
+    handlers.onError(speechRecognitionErrorMessage(event.error));
   recognition.onend = handlers.onEnd;
   return recognition;
 }
@@ -104,7 +116,8 @@ export function createSpeechUtterance(
   text: string,
   language: string,
 ): SpeechSynthesisUtterance | null {
-  if (!host?.speechSynthesis || !host.SpeechSynthesisUtterance || !text.trim()) return null;
+  if (!host?.speechSynthesis || !host.SpeechSynthesisUtterance || !text.trim())
+    return null;
   host.speechSynthesis.cancel();
   const utterance = new host.SpeechSynthesisUtterance(text);
   utterance.lang = language;
@@ -113,6 +126,9 @@ export function createSpeechUtterance(
 }
 
 export function cancelSpeechSynthesis(host?: SpeechSynthesisHost): void {
-  try { host?.speechSynthesis?.cancel(); }
-  catch { /* A browser may already have torn down its speech service. */ }
+  try {
+    host?.speechSynthesis?.cancel();
+  } catch {
+    /* A browser may already have torn down its speech service. */
+  }
 }

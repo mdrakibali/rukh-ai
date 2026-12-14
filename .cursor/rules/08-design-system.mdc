@@ -1,0 +1,14 @@
+---
+description: Tailwind v4 semantic theme and shared UI
+globs: **/*.css,packages/design-system/**/*,packages/coworker-ui/**/*.tsx,packages/writing-editor/**/*.tsx,apps/web/**/*.tsx,apps/coworker/**/*.tsx,apps/writing/**/*.tsx
+alwaysApply: false
+---
+
+# Design system
+
+Read `.agents/rules/08-design-system.md` before styling.
+
+- Use Tailwind CSS v4 semantic utilities (`bg-background`, `text-foreground`, `border-border`) and `--rukh-*` tokens.
+- Prefer `packages/design-system` primitives. Future shadcn-compatible primitives live there, and this step does not install them.
+- Avoid hardcoded ordinary colors and new unlayered CSS.
+- Keep visible focus and keyboard access.

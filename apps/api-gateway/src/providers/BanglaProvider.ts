@@ -1,4 +1,4 @@
-import type { CheckRequest, CheckResponse } from '@rukh/shared';
+import type { CheckRequest, CheckResponse } from "@rukh/shared";
 export interface BanglaSuggestionProvider {
   readonly name: string;
   check(request: CheckRequest, requestId: string): Promise<CheckResponse>;
@@ -7,4 +7,3 @@ export interface BanglaSuggestionProvider {
   ready?(): Promise<boolean>;
   healthDeep?(): Promise<unknown>;
 }
-

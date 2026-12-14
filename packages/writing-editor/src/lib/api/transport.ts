@@ -1,4 +1,8 @@
-import { DEFAULT_REQUEST_TIMEOUT_MS, FetchTimeoutError, fetchWithTimeout } from "@rukh/http";
+import {
+  DEFAULT_REQUEST_TIMEOUT_MS,
+  FetchTimeoutError,
+  fetchWithTimeout,
+} from "@rukh/http";
 import { getApiBaseUrl, getApiConfiguration } from "./configuration";
 
 export async function request<TResponse>(
@@ -19,8 +23,15 @@ export async function request<TResponse>(
   headers.set("Accept", "application/json");
   const method = (init.method ?? "GET").toUpperCase();
   const hasBody = init.body !== undefined && init.body !== null;
-  const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
-  if (hasBody && !isFormData && method !== "GET" && method !== "HEAD" && !headers.has("Content-Type")) {
+  const isFormData =
+    typeof FormData !== "undefined" && init.body instanceof FormData;
+  if (
+    hasBody &&
+    !isFormData &&
+    method !== "GET" &&
+    method !== "HEAD" &&
+    !headers.has("Content-Type")
+  ) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -60,7 +71,9 @@ export async function request<TResponse>(
 
   const json = await safeJson(response);
   if (json === null) {
-    throw new Error(`Backend JSON invalid for ${url}: response was not valid JSON.`);
+    throw new Error(
+      `Backend JSON invalid for ${url}: response was not valid JSON.`,
+    );
   }
   return json as TResponse;
 }
@@ -80,7 +93,9 @@ export function describeRequestFailure(error: unknown, url: string): string {
     return `Request aborted for ${url}.`;
   }
   const message =
-    error instanceof Error ? error.message : String(error ?? "Unknown network error");
+    error instanceof Error
+      ? error.message
+      : String(error ?? "Unknown network error");
   const lower = message.toLowerCase();
   if (
     error instanceof TypeError ||

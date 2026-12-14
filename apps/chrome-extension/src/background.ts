@@ -1,4 +1,7 @@
-import { createDefaultSettings, EXTENSION_SETTINGS_STORAGE_KEY } from "./config";
+import {
+  createDefaultSettings,
+  EXTENSION_SETTINGS_STORAGE_KEY,
+} from "./config";
 import type { ExtensionSettings } from "./types";
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -9,12 +12,17 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   void handleMessage(message)
     .then((response) => sendResponse(response))
     .catch((error: unknown) => {
-      sendResponse({ error: error instanceof Error ? error.message : "Unknown extension error" });
+      sendResponse({
+        error:
+          error instanceof Error ? error.message : "Unknown extension error",
+      });
     });
   return true;
 });
 
-async function handleMessage(message: unknown): Promise<ExtensionSettings | unknown> {
+async function handleMessage(
+  message: unknown,
+): Promise<ExtensionSettings | unknown> {
   if (!message || typeof message !== "object" || !("type" in message)) {
     throw new Error("Unsupported background message");
   }
@@ -40,13 +48,21 @@ async function handleMessage(message: unknown): Promise<ExtensionSettings | unkn
       }
       return toggleSite(typedMessage.hostname, Boolean(typedMessage.disabled));
     case "api:request":
-      return sendApiRequest(typedMessage.endpoint, typedMessage.method, typedMessage.body) as unknown as ExtensionSettings;
+      return sendApiRequest(
+        typedMessage.endpoint,
+        typedMessage.method,
+        typedMessage.body,
+      ) as unknown as ExtensionSettings;
     default:
       throw new Error(`Unsupported background message: ${typedMessage.type}`);
   }
 }
 
-async function sendApiRequest(endpoint: string | undefined, method = "POST", body?: unknown): Promise<unknown> {
+async function sendApiRequest(
+  endpoint: string | undefined,
+  method = "POST",
+  body?: unknown,
+): Promise<unknown> {
   if (!endpoint) {
     throw new Error("Missing endpoint");
   }
@@ -69,12 +85,19 @@ async function sendApiRequest(endpoint: string | undefined, method = "POST", bod
 
 async function ensureSettings(): Promise<ExtensionSettings> {
   const stored = await chrome.storage.local.get(EXTENSION_SETTINGS_STORAGE_KEY);
-  const resolved = normalizeSettings(stored[EXTENSION_SETTINGS_STORAGE_KEY] as Partial<ExtensionSettings> | undefined);
-  await chrome.storage.local.set({ [EXTENSION_SETTINGS_STORAGE_KEY]: resolved });
+  const resolved = normalizeSettings(
+    stored[EXTENSION_SETTINGS_STORAGE_KEY] as
+      Partial<ExtensionSettings> | undefined,
+  );
+  await chrome.storage.local.set({
+    [EXTENSION_SETTINGS_STORAGE_KEY]: resolved,
+  });
   return resolved;
 }
 
-async function saveSettings(patch: Partial<ExtensionSettings>): Promise<ExtensionSettings> {
+async function saveSettings(
+  patch: Partial<ExtensionSettings>,
+): Promise<ExtensionSettings> {
   const current = await ensureSettings();
   const next = normalizeSettings({
     ...current,
@@ -84,7 +107,10 @@ async function saveSettings(patch: Partial<ExtensionSettings>): Promise<Extensio
   return next;
 }
 
-async function toggleSite(hostname: string, disabled: boolean): Promise<ExtensionSettings> {
+async function toggleSite(
+  hostname: string,
+  disabled: boolean,
+): Promise<ExtensionSettings> {
   const current = await ensureSettings();
   const normalizedHostname = hostname.trim().toLowerCase();
   const nextDisabledSites = disabled
@@ -93,9 +119,12 @@ async function toggleSite(hostname: string, disabled: boolean): Promise<Extensio
   return saveSettings({ disabledSites: nextDisabledSites });
 }
 
-function normalizeSettings(value: Partial<ExtensionSettings> | undefined): ExtensionSettings {
+function normalizeSettings(
+  value: Partial<ExtensionSettings> | undefined,
+): ExtensionSettings {
   const defaults = createDefaultSettings();
-  const backendBaseUrl = value?.backendBaseUrl?.trim() || defaults.backendBaseUrl;
+  const backendBaseUrl =
+    value?.backendBaseUrl?.trim() || defaults.backendBaseUrl;
   return {
     backendBaseUrl: backendBaseUrl.replace(/\/+$/, ""),
     writingGoal: value?.writingGoal ?? defaults.writingGoal,
@@ -103,10 +132,17 @@ function normalizeSettings(value: Partial<ExtensionSettings> | undefined): Exten
     suggestionDensity: value?.suggestionDensity ?? defaults.suggestionDensity,
     rewritesEnabled: value?.rewritesEnabled ?? defaults.rewritesEnabled,
     autoShowTone: value?.autoShowTone ?? defaults.autoShowTone,
-    disabledSites: normalizeList(value?.disabledSites ?? defaults.disabledSites),
+    disabledSites: normalizeList(
+      value?.disabledSites ?? defaults.disabledSites,
+    ),
     currentUserId: value?.currentUserId?.trim() || defaults.currentUserId,
-    localPersonalDictionaryMirror: normalizeList(value?.localPersonalDictionaryMirror ?? defaults.localPersonalDictionaryMirror),
-    suppressedRuleKeys: normalizeList(value?.suppressedRuleKeys ?? defaults.suppressedRuleKeys),
+    localPersonalDictionaryMirror: normalizeList(
+      value?.localPersonalDictionaryMirror ??
+        defaults.localPersonalDictionaryMirror,
+    ),
+    suppressedRuleKeys: normalizeList(
+      value?.suppressedRuleKeys ?? defaults.suppressedRuleKeys,
+    ),
   };
 }
 

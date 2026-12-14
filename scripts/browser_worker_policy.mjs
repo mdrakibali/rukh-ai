@@ -6,7 +6,11 @@ export function parseConnectAuthority(authority) {
   }
   const lastColon = authority.lastIndexOf(":");
   if (lastColon <= 0) throw new Error("invalid_connect_authority");
-  const host = authority.slice(0, lastColon).trim().replace(/^\[|\]$/g, "").toLowerCase();
+  const host = authority
+    .slice(0, lastColon)
+    .trim()
+    .replace(/^\[|\]$/g, "")
+    .toLowerCase();
   const portText = authority.slice(lastColon + 1);
   const port = Number(portText);
   if (!host || !Number.isInteger(port) || port !== 443 || isIP(host)) {
@@ -24,13 +28,15 @@ export function safeWorkerId(value) {
 
 export function normalizedBaseUrl(value) {
   const url = new URL(value);
-  const loopbackHttp = url.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
+  const loopbackHttp =
+    url.protocol === "http:" &&
+    ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
   if (
-    (url.protocol !== "https:" && !loopbackHttp)
-    || url.username
-    || url.password
-    || url.search
-    || url.hash
+    (url.protocol !== "https:" && !loopbackHttp) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
   ) {
     throw new Error("invalid_worker_api_base_url");
   }
@@ -49,14 +55,14 @@ export function browserChromiumLaunchOptions(proxyUrl) {
     throw new Error("invalid_browser_proxy_url");
   }
   if (
-    proxy.protocol !== "http:"
-    || proxy.hostname !== "127.0.0.1"
-    || !proxy.port
-    || proxy.username
-    || proxy.password
-    || proxy.pathname !== "/"
-    || proxy.search
-    || proxy.hash
+    proxy.protocol !== "http:" ||
+    proxy.hostname !== "127.0.0.1" ||
+    !proxy.port ||
+    proxy.username ||
+    proxy.password ||
+    proxy.pathname !== "/" ||
+    proxy.search ||
+    proxy.hash
   ) {
     throw new Error("invalid_browser_proxy_url");
   }
@@ -106,16 +112,17 @@ export const BROWSER_READ_ONLY_NETWORK_INIT_SCRIPT = `(() => {
 
 export async function installAgentReadOnlyBrowserGuards(context, state) {
   if (
-    !context
-    || typeof context.addInitScript !== "function"
-    || typeof context.routeWebSocket !== "function"
-    || !state
+    !context ||
+    typeof context.addInitScript !== "function" ||
+    typeof context.routeWebSocket !== "function" ||
+    !state
   ) {
     throw new Error("browser_read_only_guard_unavailable");
   }
   await context.addInitScript(BROWSER_READ_ONLY_NETWORK_INIT_SCRIPT);
   await context.routeWebSocket("**/*", async (webSocket) => {
-    state.surfaceViolation = state.surfaceViolation || browserSurfaceViolation("websocket");
+    state.surfaceViolation =
+      state.surfaceViolation || browserSurfaceViolation("websocket");
     await webSocket.close({ code: 1008, reason: "Read-only browser policy" });
   });
 }
@@ -133,52 +140,75 @@ export function browserRequestTargetAllowed(rawUrl, allowedOrigin) {
     return false;
   }
   if (
-    url.protocol !== "https:"
-    || !url.hostname
-    || url.username
-    || url.password
-    || (url.port && url.port !== "443")
-    || admitted.protocol !== "https:"
-    || url.origin !== admitted.origin
+    url.protocol !== "https:" ||
+    !url.hostname ||
+    url.username ||
+    url.password ||
+    (url.port && url.port !== "443") ||
+    admitted.protocol !== "https:" ||
+    url.origin !== admitted.origin
   ) {
     return false;
   }
   const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
-  const ipHost = hostname.startsWith("[") && hostname.endsWith("]")
-    ? hostname.slice(1, -1)
-    : hostname;
+  const ipHost =
+    hostname.startsWith("[") && hostname.endsWith("]")
+      ? hostname.slice(1, -1)
+      : hostname;
   if (isIP(ipHost) !== 0 || !hostname.includes(".")) return false;
-  if (["localhost", "metadata", "metadata.google.internal"].includes(hostname)) return false;
+  if (["localhost", "metadata", "metadata.google.internal"].includes(hostname))
+    return false;
   return ![".localhost", ".local", ".internal", ".home", ".lan"].some(
     (suffix) => hostname.endsWith(suffix),
   );
 }
 
-
 export function takeoverFieldPolicy(metadata) {
-  const blockedTypes = new Set(["file", "hidden", "submit", "button", "image", "checkbox", "radio"]);
+  const blockedTypes = new Set([
+    "file",
+    "hidden",
+    "submit",
+    "button",
+    "image",
+    "checkbox",
+    "radio",
+  ]);
   if (
-    !metadata
-    || metadata.disabled
-    || metadata.readOnly
-    || !["input", "textarea"].includes(metadata.tag)
-    || blockedTypes.has(metadata.type)
+    !metadata ||
+    metadata.disabled ||
+    metadata.readOnly ||
+    !["input", "textarea"].includes(metadata.tag) ||
+    blockedTypes.has(metadata.type)
   ) {
     return "not_editable";
   }
   return "fillable";
 }
 
-
 export function formFieldPolicy(metadata) {
-  const blockedTypes = new Set(["password", "file", "hidden", "submit", "button", "image", "checkbox", "radio"]);
-  const sensitiveAutocomplete = new Set(["current-password", "new-password", "one-time-code", "cc-number", "cc-csc"]);
+  const blockedTypes = new Set([
+    "password",
+    "file",
+    "hidden",
+    "submit",
+    "button",
+    "image",
+    "checkbox",
+    "radio",
+  ]);
+  const sensitiveAutocomplete = new Set([
+    "current-password",
+    "new-password",
+    "one-time-code",
+    "cc-number",
+    "cc-csc",
+  ]);
   if (
-    !metadata
-    || metadata.disabled
-    || metadata.readOnly
-    || !["input", "textarea"].includes(metadata.tag)
-    || blockedTypes.has(metadata.type)
+    !metadata ||
+    metadata.disabled ||
+    metadata.readOnly ||
+    !["input", "textarea"].includes(metadata.tag) ||
+    blockedTypes.has(metadata.type)
   ) {
     return "not_editable";
   }
@@ -195,25 +225,47 @@ export function browserSurfaceViolation(eventType) {
   return null;
 }
 
-
-export function browserRequestAllowed({ kind, method, preparingForm, humanInteractionArmed = false, navigationRequest, mainFrame, agentReadOnly = false }) {
+export function browserRequestAllowed({
+  kind,
+  method,
+  preparingForm,
+  humanInteractionArmed = false,
+  navigationRequest,
+  mainFrame,
+  agentReadOnly = false,
+}) {
   const verb = String(method || "").toUpperCase();
   if (kind === "idle") return false;
   if (agentReadOnly && !["GET", "HEAD"].includes(verb)) return false;
   if (kind === "prepare_form" && !["GET", "HEAD"].includes(verb)) return false;
-  if (kind === "prepare_form" && preparingForm && navigationRequest && mainFrame) return false;
-  if (kind === "takeover_frame" && !["GET", "HEAD"].includes(verb)) return false;
-  if (kind === "takeover_interaction" && !humanInteractionArmed && !["GET", "HEAD"].includes(verb)) return false;
+  if (
+    kind === "prepare_form" &&
+    preparingForm &&
+    navigationRequest &&
+    mainFrame
+  )
+    return false;
+  if (kind === "takeover_frame" && !["GET", "HEAD"].includes(verb))
+    return false;
+  if (
+    kind === "takeover_interaction" &&
+    !humanInteractionArmed &&
+    !["GET", "HEAD"].includes(verb)
+  )
+    return false;
   return true;
 }
-
 
 // An autonomous read never imports cookies or persists an authenticated browsing context.
 // Human-supervised commands retain their existing encrypted continuity contract.
 // Hashes are computed over exactly the UTF-8 text returned to the broker,
 // including when a visible page must be truncated at a codepoint boundary.
 export function boundVisiblePageText(value, wasTruncated = false) {
-  if (typeof value !== "string" || typeof wasTruncated !== "boolean" || value.includes("\0")) {
+  if (
+    typeof value !== "string" ||
+    typeof wasTruncated !== "boolean" ||
+    value.includes("\0")
+  ) {
     throw new Error("browser_page_text_invalid");
   }
   const encoded = Buffer.from(value, "utf8");
@@ -229,24 +281,24 @@ export function boundVisiblePageText(value, wasTruncated = false) {
 // claim epoch and evidence identity must also still be current.
 export function browserProxyClaimValid(state, claim) {
   return (
-    typeof claim?.commandId === "string"
-    && claim.commandId.length > 0
-    && Number.isSafeInteger(claim.epoch)
-    && claim.evidence !== null
-    && claim.evidence !== undefined
-    && state?.commandId === claim.commandId
-    && state?.proxyClaimEpoch === claim.epoch
-    && state?.evidence === claim.evidence
+    typeof claim?.commandId === "string" &&
+    claim.commandId.length > 0 &&
+    Number.isSafeInteger(claim.epoch) &&
+    claim.evidence !== null &&
+    claim.evidence !== undefined &&
+    state?.commandId === claim.commandId &&
+    state?.proxyClaimEpoch === claim.epoch &&
+    state?.evidence === claim.evidence
   );
 }
 
 export async function installBrowserRequestFence(context, page, state) {
   if (
-    !context
-    || typeof context.route !== "function"
-    || !page
-    || typeof page.mainFrame !== "function"
-    || !state
+    !context ||
+    typeof context.route !== "function" ||
+    !page ||
+    typeof page.mainFrame !== "function" ||
+    !state
   ) {
     throw new Error("browser_request_fence_unavailable");
   }
@@ -271,11 +323,14 @@ export async function installBrowserRequestFence(context, page, state) {
       navigationRequest,
       mainFrame,
     });
-    const targetAllowed = browserRequestTargetAllowed(request.url(), state.allowedOrigin);
+    const targetAllowed = browserRequestTargetAllowed(
+      request.url(),
+      state.allowedOrigin,
+    );
     if (!methodAllowed || !targetAllowed) {
-      state.formMutationBlocked = state.formMutationBlocked || (
-        state.kind === "prepare_form" && !methodAllowed
-      );
+      state.formMutationBlocked =
+        state.formMutationBlocked ||
+        (state.kind === "prepare_form" && !methodAllowed);
       await route.abort("blockedbyclient");
       return;
     }

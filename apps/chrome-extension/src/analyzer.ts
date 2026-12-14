@@ -1,4 +1,12 @@
-import type { AnalyzeResponse, ExtensionSettings, FeedbackRequest, RewriteIntent, RewriteResponse, SuggestionRange, ToneAnalysisResponse } from "./types";
+import type {
+  AnalyzeResponse,
+  ExtensionSettings,
+  FeedbackRequest,
+  RewriteIntent,
+  RewriteResponse,
+  SuggestionRange,
+  ToneAnalysisResponse,
+} from "./types";
 
 export class DebouncedAnalyzer {
   private readonly delayMs: number;
@@ -12,7 +20,10 @@ export class DebouncedAnalyzer {
   schedule(
     text: string,
     settings: ExtensionSettings,
-    onSuccess: (response: AnalyzeResponse, tone: ToneAnalysisResponse | null) => void,
+    onSuccess: (
+      response: AnalyzeResponse,
+      tone: ToneAnalysisResponse | null,
+    ) => void,
     onError: (error: unknown) => void,
   ): void {
     if (this.timerId) {
@@ -45,13 +56,19 @@ export class DebouncedAnalyzer {
   }
 
   async sendFeedback(payload: FeedbackRequest): Promise<void> {
-    await sendBackgroundApiRequest({ endpoint: "/api/feedback", body: payload });
+    await sendBackgroundApiRequest({
+      endpoint: "/api/feedback",
+      body: payload,
+    });
   }
 
   private async execute(
     text: string,
     settings: ExtensionSettings,
-    onSuccess: (response: AnalyzeResponse, tone: ToneAnalysisResponse | null) => void,
+    onSuccess: (
+      response: AnalyzeResponse,
+      tone: ToneAnalysisResponse | null,
+    ) => void,
     onError: (error: unknown) => void,
   ): Promise<void> {
     this.activeController?.abort();
@@ -74,17 +91,21 @@ export class DebouncedAnalyzer {
         },
       });
 
-      const toneResponsePromise = settings.autoShowTone && text.trim().length >= 30
-        ? sendBackgroundApiRequest<ToneAnalysisResponse>({
-            endpoint: "/api/tone",
-            body: {
-              text,
-              user_id: settings.currentUserId,
-            },
-          })
-        : Promise.resolve(null);
+      const toneResponsePromise =
+        settings.autoShowTone && text.trim().length >= 30
+          ? sendBackgroundApiRequest<ToneAnalysisResponse>({
+              endpoint: "/api/tone",
+              body: {
+                text,
+                user_id: settings.currentUserId,
+              },
+            })
+          : Promise.resolve(null);
 
-      const [analyzeResponse, toneResponse] = await Promise.all([analyzeResponsePromise, toneResponsePromise]);
+      const [analyzeResponse, toneResponse] = await Promise.all([
+        analyzeResponsePromise,
+        toneResponsePromise,
+      ]);
       const tone = toneResponse ?? null;
       const gatewayBody = analyzeResponse as any;
       const adaptedAnalyzeResponse = {
@@ -104,10 +125,18 @@ export class DebouncedAnalyzer {
           rule_id: suggestion.ruleId,
           category: suggestion.type,
           subtype: suggestion.ruleId,
-          span_start: suggestion.span?.codePointStartIndex ?? suggestion.span?.startIndex ?? 0,
-          span_end: suggestion.span?.codePointEndIndex ?? suggestion.span?.endIndex ?? 0,
+          span_start:
+            suggestion.span?.codePointStartIndex ??
+            suggestion.span?.startIndex ??
+            0,
+          span_end:
+            suggestion.span?.codePointEndIndex ??
+            suggestion.span?.endIndex ??
+            0,
           original_text: suggestion.originalText,
-          replacement_options: suggestion.replacementOptions ?? [suggestion.suggestedText],
+          replacement_options: suggestion.replacementOptions ?? [
+            suggestion.suggestedText,
+          ],
           confidence: suggestion.confidence,
           explanation_bn: suggestion.explanationBn,
           explanation_en: suggestion.explanationEn ?? "",
@@ -134,23 +163,33 @@ interface ApiRequestMessage {
   body?: unknown;
 }
 
-function sendBackgroundApiRequest<TResponse>(message: Omit<ApiRequestMessage, "type">): Promise<TResponse> {
+function sendBackgroundApiRequest<TResponse>(
+  message: Omit<ApiRequestMessage, "type">,
+): Promise<TResponse> {
   return new Promise((resolve, reject) => {
     if (!chrome.runtime?.id) {
       reject(new Error("Extension runtime is unavailable"));
       return;
     }
-    chrome.runtime.sendMessage({ type: "api:request", ...message }, (response: TResponse | { error?: string }) => {
-      const runtimeError = chrome.runtime.lastError;
-      if (runtimeError) {
-        reject(new Error(runtimeError.message));
-        return;
-      }
-      if (response && typeof response === "object" && "error" in response && response.error) {
-        reject(new Error(response.error));
-        return;
-      }
-      resolve(response as TResponse);
-    });
+    chrome.runtime.sendMessage(
+      { type: "api:request", ...message },
+      (response: TResponse | { error?: string }) => {
+        const runtimeError = chrome.runtime.lastError;
+        if (runtimeError) {
+          reject(new Error(runtimeError.message));
+          return;
+        }
+        if (
+          response &&
+          typeof response === "object" &&
+          "error" in response &&
+          response.error
+        ) {
+          reject(new Error(response.error));
+          return;
+        }
+        resolve(response as TResponse);
+      },
+    );
   });
 }

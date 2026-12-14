@@ -1,0 +1,136 @@
+{
+  "description": "Per-file rule counts allowed until removed. An increase or a new file/rule fails lint:baseline. npm run lint remains the strict command.",
+  "total": 76,
+  "files": {
+    "apps/api-gateway/src/node-shims.d.ts": {
+      "@typescript-eslint/no-explicit-any": 2
+    },
+    "apps/api-gateway/src/providers/PythonBanglaProvider.ts": {
+      "@typescript-eslint/no-explicit-any": 1
+    },
+    "apps/api-gateway/src/ws/document-sync.ts": {
+      "@typescript-eslint/no-explicit-any": 4
+    },
+    "apps/chrome-extension/src/analyzer.ts": {
+      "@typescript-eslint/no-explicit-any": 2
+    },
+    "apps/coworker/test/chat-browser-fixture.tsx": {
+      "jsx-a11y/anchor-is-valid": 1
+    },
+    "apps/web/src/RukhHome.tsx": {
+      "react/no-unescaped-entities": 2
+    },
+    "packages/coworker-client/src/client.ts": {
+      "@typescript-eslint/no-empty-object-type": 1,
+      "@typescript-eslint/no-unsafe-declaration-merging": 2
+    },
+    "packages/coworker-client/src/validation.ts": {
+      "no-control-regex": 2
+    },
+    "packages/coworker-ui/src/ActionWorkspace.tsx": {
+      "react-hooks/exhaustive-deps": 3,
+      "react/no-unescaped-entities": 1
+    },
+    "packages/coworker-ui/src/AgentWorkspace.tsx": {
+      "react-hooks/exhaustive-deps": 2
+    },
+    "packages/coworker-ui/src/AutomationWorkspace.tsx": {
+      "react-hooks/exhaustive-deps": 1
+    },
+    "packages/coworker-ui/src/BrowserWorkspace.tsx": {
+      "react-hooks/exhaustive-deps": 3
+    },
+    "packages/coworker-ui/src/conversationExport.ts": {
+      "no-control-regex": 1
+    },
+    "packages/coworker-ui/src/ConversationRunStatus.tsx": {
+      "react-hooks/exhaustive-deps": 2
+    },
+    "packages/coworker-ui/src/ConversationWorkspace.tsx": {
+      "jsx-a11y/no-autofocus": 1,
+      "react-hooks/exhaustive-deps": 2
+    },
+    "packages/coworker-ui/src/CoworkerEntry.tsx": {
+      "react-hooks/exhaustive-deps": 1
+    },
+    "packages/coworker-ui/src/CoworkerGate.tsx": {
+      "jsx-a11y/no-autofocus": 1,
+      "react-hooks/exhaustive-deps": 2
+    },
+    "packages/coworker-ui/src/CoworkerWorkspace.tsx": {
+      "react-hooks/exhaustive-deps": 2
+    },
+    "packages/coworker-ui/src/DraftPreview.tsx": {
+      "jsx-a11y/no-noninteractive-tabindex": 2
+    },
+    "packages/coworker-ui/src/features/conversations/useConversationHistory.ts": {
+      "react-hooks/exhaustive-deps": 2
+    },
+    "packages/coworker-ui/src/features/fly/flyDraft.ts": {
+      "no-control-regex": 1
+    },
+    "packages/coworker-ui/src/features/fly/flyTestEvidence.ts": {
+      "no-control-regex": 1
+    },
+    "packages/coworker-ui/src/features/fly/useFlySandbox.ts": {
+      "react-hooks/exhaustive-deps": 1
+    },
+    "packages/coworker-ui/src/features/projects/ProjectDetailPanel.tsx": {
+      "jsx-a11y/no-noninteractive-element-to-interactive-role": 1
+    },
+    "packages/coworker-ui/src/FlyCodePanel.tsx": {
+      "react/no-unescaped-entities": 1
+    },
+    "packages/coworker-ui/src/FlyRepositoryPanel.tsx": {
+      "react/no-unescaped-entities": 1
+    },
+    "packages/coworker-ui/src/FlyWorkspace.tsx": {
+      "react-hooks/exhaustive-deps": 1
+    },
+    "packages/coworker-ui/src/MarkdownMessage.tsx": {
+      "jsx-a11y/no-noninteractive-tabindex": 1,
+      "no-control-regex": 1
+    },
+    "packages/coworker-ui/src/NegotiationWorkspace.tsx": {
+      "react-hooks/exhaustive-deps": 1
+    },
+    "packages/coworker-ui/src/ProjectWorkspace.tsx": {
+      "jsx-a11y/no-autofocus": 3,
+      "jsx-a11y/no-noninteractive-element-interactions": 2,
+      "jsx-a11y/no-static-element-interactions": 2
+    },
+    "packages/coworker-ui/src/ReadAloudButton.tsx": {
+      "react-hooks/exhaustive-deps": 1
+    },
+    "packages/coworker-ui/src/TransactionWorkspace.tsx": {
+      "react-hooks/exhaustive-deps": 2
+    },
+    "packages/coworker-ui/src/VoiceDictation.test.tsx": {
+      "@typescript-eslint/no-this-alias": 1
+    },
+    "packages/shared/src/adapters/legacyAnalyzeToCheckResponse.ts": {
+      "@typescript-eslint/no-explicit-any": 2
+    },
+    "packages/shared/src/index.ts": {
+      "@typescript-eslint/no-explicit-any": 1
+    },
+    "packages/writing-editor/src/EditorWorkspace.tsx": {
+      "react-hooks/exhaustive-deps": 3
+    },
+    "packages/writing-editor/src/features/assistant/SettingsDrawer.tsx": {
+      "jsx-a11y/no-noninteractive-element-interactions": 1
+    },
+    "packages/writing-editor/src/features/assistant/WritingCanvas.tsx": {
+      "jsx-a11y/no-noninteractive-element-interactions": 1
+    },
+    "packages/writing-editor/src/features/assistant/WritingReview.tsx": {
+      "react-hooks/exhaustive-deps": 1
+    },
+    "packages/writing-editor/src/features/workspace/useMobileLibrary.ts": {
+      "react-hooks/exhaustive-deps": 1
+    },
+    "scripts/browser_worker.mjs": {
+      "no-empty": 2
+    }
+  }
+}

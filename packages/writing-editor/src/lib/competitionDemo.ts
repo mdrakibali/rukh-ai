@@ -9,7 +9,8 @@ export const COMPETITION_DEMO_DISCLOSURE =
   "This prepared competition example is reviewed locally for a reliable offline demonstration.";
 
 type CompetitionRole = "student" | "journalist" | "government_officer";
-type CompetitionCategory = "spelling" | "grammar" | "punctuation" | "spacing" | "clarity" | "style";
+type CompetitionCategory =
+  "spelling" | "grammar" | "punctuation" | "spacing" | "clarity" | "style";
 
 export type CompetitionDemoAnnotation = {
   id: string;
@@ -38,11 +39,21 @@ export type CompetitionDemoFixture = {
 export const competitionDemoFixtures = fixtures as CompetitionDemoFixture[];
 
 export function isCompetitionDemoModeEnabled(): boolean {
-  return ((import.meta as ImportMeta & { env?: Record<string, string | boolean | undefined> }).env?.VITE_COMPETITION_DEMO_MODE ?? "false") === "true";
+  return (
+    ((
+      import.meta as ImportMeta & {
+        env?: Record<string, string | boolean | undefined>;
+      }
+    ).env?.VITE_COMPETITION_DEMO_MODE ?? "false") === "true"
+  );
 }
 
-export function getCompetitionDemoFixture(fixtureId: string): CompetitionDemoFixture | null {
-  return competitionDemoFixtures.find((fixture) => fixture.id === fixtureId) ?? null;
+export function getCompetitionDemoFixture(
+  fixtureId: string,
+): CompetitionDemoFixture | null {
+  return (
+    competitionDemoFixtures.find((fixture) => fixture.id === fixtureId) ?? null
+  );
 }
 
 export function compileCompetitionDemoAnnotations(
@@ -50,8 +61,15 @@ export function compileCompetitionDemoAnnotations(
   currentText: string,
 ): Suggestion[] {
   const suggestions: Suggestion[] = [];
-  if (!currentText.trim() || currentText.length < Math.floor(fixture.incorrectText.length * 0.8)) return [];
-  const annotations = [...fixture.annotations, ...buildFixturePunctuationAnnotations(fixture)];
+  if (
+    !currentText.trim() ||
+    currentText.length < Math.floor(fixture.incorrectText.length * 0.8)
+  )
+    return [];
+  const annotations = [
+    ...fixture.annotations,
+    ...buildFixturePunctuationAnnotations(fixture),
+  ];
 
   for (const annotation of annotations) {
     const spans = findAllOccurrences(currentText, annotation.originalText);
@@ -61,7 +79,11 @@ export function compileCompetitionDemoAnnotations(
     const span = spans[occurrenceIndex];
     if (!span) continue;
     const [start, end] = span;
-    if (currentText.slice(start, end) !== annotation.originalText || !annotation.replacementText) continue;
+    if (
+      currentText.slice(start, end) !== annotation.originalText ||
+      !annotation.replacementText
+    )
+      continue;
     suggestions.push({
       id: `competition-${annotation.id}-${start}-${end}`,
       rule_id: annotation.ruleId,
@@ -79,7 +101,11 @@ export function compileCompetitionDemoAnnotations(
       feedback_key: `competition:${annotation.id}`,
       suppression_key: `competition:${annotation.ruleId}`,
       provider: null,
-      source_trace: [annotation.source === "demo_fixture" ? "prepared_competition_fixture" : "frontend_local_fallback"],
+      source_trace: [
+        annotation.source === "demo_fixture"
+          ? "prepared_competition_fixture"
+          : "frontend_local_fallback",
+      ],
       metadata: { competition_demo: true },
     });
   }
@@ -87,14 +113,30 @@ export function compileCompetitionDemoAnnotations(
   return suggestions;
 }
 
-export function runCompetitionDemoReview(fixtureId: string, currentText: string): AnalyzeResponse {
+export function runCompetitionDemoReview(
+  fixtureId: string,
+  currentText: string,
+): AnalyzeResponse {
   if (!isCompetitionDemoModeEnabled()) {
-    return normalizeAnalyzeResponse(analyzeTextLocally({ text: currentText, mode: "standard" }), currentText, "standard");
+    return normalizeAnalyzeResponse(
+      analyzeTextLocally({ text: currentText, mode: "standard" }),
+      currentText,
+      "standard",
+    );
   }
   const fixture = getCompetitionDemoFixture(fixtureId);
-  const local = normalizeAnalyzeResponse(analyzeTextLocally({ text: currentText, mode: "standard" }), currentText, "standard");
-  const prepared = fixture ? compileCompetitionDemoAnnotations(fixture, currentText) : [];
-  const suggestions = resolveSuggestionOverlaps(dedupeSuggestions([...local.suggestions, ...prepared]), currentText);
+  const local = normalizeAnalyzeResponse(
+    analyzeTextLocally({ text: currentText, mode: "standard" }),
+    currentText,
+    "standard",
+  );
+  const prepared = fixture
+    ? compileCompetitionDemoAnnotations(fixture, currentText)
+    : [];
+  const suggestions = resolveSuggestionOverlaps(
+    dedupeSuggestions([...local.suggestions, ...prepared]),
+    currentText,
+  );
   const corrected_text = applyCompetitionSuggestions(currentText, suggestions);
   return {
     ...local,
@@ -102,7 +144,11 @@ export function runCompetitionDemoReview(fixtureId: string, currentText: string)
     suggestions,
     analysis_profile: "frontend_local_fallback",
     runtime_source: "frontend_local_fallback",
-    runtime_warnings: ["competition_demo_mode", "local_demo_review", ...(prepared.length ? ["prepared_fixture_annotations_used"] : [])],
+    runtime_warnings: [
+      "competition_demo_mode",
+      "local_demo_review",
+      ...(prepared.length ? ["prepared_fixture_annotations_used"] : []),
+    ],
     backend_warning: null,
     llm_requested: false,
     llm_attempted: false,
@@ -111,25 +157,49 @@ export function runCompetitionDemoReview(fixtureId: string, currentText: string)
     llm_provider: null,
     llm_model: null,
     llm_response_mode: "none",
-    local_suggestion_count: suggestions.filter((s) => s.source === "rule" || s.source === "spell").length,
+    local_suggestion_count: suggestions.filter(
+      (s) => s.source === "rule" || s.source === "spell",
+    ).length,
     ai_suggestion_count: 0,
-    diagnostics: { competition_demo_mode: true, local_demo_review: true, prepared_fixture_annotations_used: prepared.length },
+    diagnostics: {
+      competition_demo_mode: true,
+      local_demo_review: true,
+      prepared_fixture_annotations_used: prepared.length,
+    },
   };
 }
 
-export function applyCompetitionSuggestions(text: string, suggestions: Suggestion[]): string {
+export function applyCompetitionSuggestions(
+  text: string,
+  suggestions: Suggestion[],
+): string {
   let draft = text;
-  const selected = resolveSuggestionOverlaps(dedupeSuggestions(suggestions), text);
-  for (const suggestion of [...selected].sort((a, b) => b.span_start - a.span_start)) {
+  const selected = resolveSuggestionOverlaps(
+    dedupeSuggestions(suggestions),
+    text,
+  );
+  for (const suggestion of [...selected].sort(
+    (a, b) => b.span_start - a.span_start,
+  )) {
     const replacement = getPrimaryReplacement(suggestion);
     if (!replacement) continue;
-    if (draft.slice(suggestion.span_start, suggestion.span_end) !== suggestion.original_text) continue;
-    draft = draft.slice(0, suggestion.span_start) + replacement + draft.slice(suggestion.span_end);
+    if (
+      draft.slice(suggestion.span_start, suggestion.span_end) !==
+      suggestion.original_text
+    )
+      continue;
+    draft =
+      draft.slice(0, suggestion.span_start) +
+      replacement +
+      draft.slice(suggestion.span_end);
   }
   return draft;
 }
 
-function findAllOccurrences(text: string, needle: string): Array<[number, number]> {
+function findAllOccurrences(
+  text: string,
+  needle: string,
+): Array<[number, number]> {
   const spans: Array<[number, number]> = [];
   let from = 0;
   while (from <= text.length) {
@@ -141,22 +211,28 @@ function findAllOccurrences(text: string, needle: string): Array<[number, number
   return spans;
 }
 
-function buildFixturePunctuationAnnotations(fixture: CompetitionDemoFixture): CompetitionDemoAnnotation[] {
+function buildFixturePunctuationAnnotations(
+  fixture: CompetitionDemoFixture,
+): CompetitionDemoAnnotation[] {
   const annotations: CompetitionDemoAnnotation[] = [];
   const exclamations = findAllOccurrences(fixture.incorrectText, " !!");
-  exclamations.forEach((_, occurrenceIndex) => annotations.push({
-    id: `demo.${fixture.id}.formal_exclamation_${occurrenceIndex}`,
-    ruleId: "bn.punctuation.repeated_exclamation.formal_demo",
-    category: "punctuation",
-    originalText: " !!",
-    replacementText: "।",
-    occurrenceIndex,
-    explanationBn: "আনুষ্ঠানিক ডেমো লেখায় বিস্ময়চিহ্নের বদলে পূর্ণচ্ছেদ ব্যবহার করা হয়েছে।",
-    explanationEn: "Uses a Bangla full stop instead of emphatic exclamation marks in this formal demo sample.",
-    confidence: 0.98,
-    severity: "low",
-    source: "demo_fixture",
-  }));
+  exclamations.forEach((_, occurrenceIndex) =>
+    annotations.push({
+      id: `demo.${fixture.id}.formal_exclamation_${occurrenceIndex}`,
+      ruleId: "bn.punctuation.repeated_exclamation.formal_demo",
+      category: "punctuation",
+      originalText: " !!",
+      replacementText: "।",
+      occurrenceIndex,
+      explanationBn:
+        "আনুষ্ঠানিক ডেমো লেখায় বিস্ময়চিহ্নের বদলে পূর্ণচ্ছেদ ব্যবহার করা হয়েছে।",
+      explanationEn:
+        "Uses a Bangla full stop instead of emphatic exclamation marks in this formal demo sample.",
+      confidence: 0.98,
+      severity: "low",
+      source: "demo_fixture",
+    }),
+  );
   return annotations;
 }
 
@@ -167,23 +243,58 @@ function dedupeSuggestions(suggestions: Suggestion[]): Suggestion[] {
     if (!replacement || suggestion.provider === "gemma") continue;
     const key = `${suggestion.span_start}:${suggestion.span_end}:${suggestion.original_text}:${replacement}`;
     const existing = byKey.get(key);
-    if (!existing || sourcePriority(suggestion) > sourcePriority(existing)) byKey.set(key, suggestion);
+    if (!existing || sourcePriority(suggestion) > sourcePriority(existing))
+      byKey.set(key, suggestion);
   }
-  return [...byKey.values()].sort((a, b) => a.span_start - b.span_start || a.span_end - b.span_end);
+  return [...byKey.values()].sort(
+    (a, b) => a.span_start - b.span_start || a.span_end - b.span_end,
+  );
 }
 
-function resolveSuggestionOverlaps(suggestions: Suggestion[], text: string): Suggestion[] {
+function resolveSuggestionOverlaps(
+  suggestions: Suggestion[],
+  text: string,
+): Suggestion[] {
   const selected: Suggestion[] = [];
-  for (const suggestion of suggestions.sort((a, b) => a.span_start - b.span_start || sourcePriority(b) - sourcePriority(a) || b.confidence - a.confidence || a.id.localeCompare(b.id))) {
-    if (text.slice(suggestion.span_start, suggestion.span_end) !== suggestion.original_text) continue;
-    const overlapping = selected.find((s) => suggestion.span_start < s.span_end && suggestion.span_end > s.span_start);
-    if (overlapping && (sourcePriority(overlapping) >= sourcePriority(suggestion) || overlapping.source === "demo_fixture" || suggestion.source === "demo_fixture")) continue;
+  for (const suggestion of suggestions.sort(
+    (a, b) =>
+      a.span_start - b.span_start ||
+      sourcePriority(b) - sourcePriority(a) ||
+      b.confidence - a.confidence ||
+      a.id.localeCompare(b.id),
+  )) {
+    if (
+      text.slice(suggestion.span_start, suggestion.span_end) !==
+      suggestion.original_text
+    )
+      continue;
+    const overlapping = selected.find(
+      (s) =>
+        suggestion.span_start < s.span_end &&
+        suggestion.span_end > s.span_start,
+    );
+    if (
+      overlapping &&
+      (sourcePriority(overlapping) >= sourcePriority(suggestion) ||
+        overlapping.source === "demo_fixture" ||
+        suggestion.source === "demo_fixture")
+    )
+      continue;
     if (overlapping) selected.splice(selected.indexOf(overlapping), 1);
     selected.push(suggestion);
   }
-  return selected.sort((a, b) => a.span_start - b.span_start || a.span_end - b.span_end || a.id.localeCompare(b.id));
+  return selected.sort(
+    (a, b) =>
+      a.span_start - b.span_start ||
+      a.span_end - b.span_end ||
+      a.id.localeCompare(b.id),
+  );
 }
 
 function sourcePriority(suggestion: Suggestion): number {
-  return suggestion.source === "demo_fixture" ? 3 : suggestion.source === "rule" ? 2 : 1;
+  return suggestion.source === "demo_fixture"
+    ? 3
+    : suggestion.source === "rule"
+      ? 2
+      : 1;
 }

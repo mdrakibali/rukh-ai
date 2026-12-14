@@ -1,6 +1,12 @@
-import type { AnalyzeResponse, AnalysisProfile, HealthDeepResponse, Suggestion } from "@shared/schemas/contracts";
+import type {
+  AnalyzeResponse,
+  AnalysisProfile,
+  HealthDeepResponse,
+  Suggestion,
+} from "@shared/schemas/contracts";
 
-export type BackendTransportState = "checking" | "online" | "offline" | "misconfigured";
+export type BackendTransportState =
+  "checking" | "online" | "offline" | "misconfigured";
 
 export interface RuntimeDiagnostics {
   backendReachable: boolean;
@@ -40,10 +46,19 @@ function runtimeDiagnostics(
 ): RuntimeDiagnostics {
   const llm = health?.llm;
   return {
-    backendReachable: Boolean(health?.backend_reachable ?? (transport === "online" && health?.ok === true)),
-    backendStatus: String(health?.status ?? (health?.ok === true ? "ok" : transport)),
-    detectorLoaded: Boolean(health?.detector_loaded ?? health?.detector?.loaded ?? false),
-    correctorLoaded: Boolean(health?.corrector_loaded ?? health?.corrector?.loaded ?? false),
+    backendReachable: Boolean(
+      health?.backend_reachable ??
+      (transport === "online" && health?.ok === true),
+    ),
+    backendStatus: String(
+      health?.status ?? (health?.ok === true ? "ok" : transport),
+    ),
+    detectorLoaded: Boolean(
+      health?.detector_loaded ?? health?.detector?.loaded ?? false,
+    ),
+    correctorLoaded: Boolean(
+      health?.corrector_loaded ?? health?.corrector?.loaded ?? false,
+    ),
     correctorReason: health?.corrector?.reason ?? null,
     llmEnabled: Boolean(llm?.enabled ?? false),
     llmConfigured: Boolean(llm?.configured ?? false),
@@ -78,12 +93,18 @@ export function describeRuntimeState(args: {
   hardWarning?: string | null;
 }): RuntimeDescriptor {
   const { analysis, transport, health, hardWarning } = args;
-  const runtimeWarnings = Array.isArray(analysis.runtime_warnings) ? analysis.runtime_warnings : [];
-  const localFallbackEnabled = runtimeWarnings.includes("frontend_local_fallback_enabled");
+  const runtimeWarnings = Array.isArray(analysis.runtime_warnings)
+    ? analysis.runtime_warnings
+    : [];
+  const localFallbackEnabled = runtimeWarnings.includes(
+    "frontend_local_fallback_enabled",
+  );
 
   if (transport === "misconfigured") {
     return {
-      label: localFallbackEnabled ? "Dev-only browser fallback" : "Backend misconfigured - contextual correction disabled",
+      label: localFallbackEnabled
+        ? "Dev-only browser fallback"
+        : "Backend misconfigured - contextual correction disabled",
       localOnly: localFallbackEnabled,
       degraded: true,
       warnings: compactWarnings([
@@ -93,13 +114,18 @@ export function describeRuntimeState(args: {
         analysis.backend_warning,
         ...runtimeWarnings,
       ]),
-      diagnostics: { ...DEFAULT_RUNTIME_DIAGNOSTICS, backendStatus: "misconfigured" },
+      diagnostics: {
+        ...DEFAULT_RUNTIME_DIAGNOSTICS,
+        backendStatus: "misconfigured",
+      },
     };
   }
 
   if (transport === "offline") {
     return {
-      label: localFallbackEnabled ? "Dev-only browser fallback" : "Backend offline, suggestions disabled",
+      label: localFallbackEnabled
+        ? "Dev-only browser fallback"
+        : "Backend offline, suggestions disabled",
       localOnly: localFallbackEnabled,
       degraded: true,
       warnings: compactWarnings([analysis.backend_warning, ...runtimeWarnings]),
@@ -113,17 +139,26 @@ export function describeRuntimeState(args: {
       localOnly: false,
       degraded: false,
       warnings: compactWarnings(runtimeWarnings),
-      diagnostics: { ...DEFAULT_RUNTIME_DIAGNOSTICS, backendStatus: "checking" },
+      diagnostics: {
+        ...DEFAULT_RUNTIME_DIAGNOSTICS,
+        backendStatus: "checking",
+      },
     };
   }
 
-  const profile = analysis.runtime_source || health?.analysis_profile || "backend_rules_and_spell_only";
+  const profile =
+    analysis.runtime_source ||
+    health?.analysis_profile ||
+    "backend_rules_and_spell_only";
   const diagnostics = runtimeDiagnostics(health, transport);
-  const correctorDegraded = diagnostics.backendReachable && !diagnostics.correctorLoaded;
+  const correctorDegraded =
+    diagnostics.backendReachable && !diagnostics.correctorLoaded;
   return {
     label: correctorDegraded
       ? "Backend connected, but sentence-level corrector is degraded."
-      : health?.backend_warning || analysis.backend_warning || getRuntimeLabel(profile),
+      : health?.backend_warning ||
+        analysis.backend_warning ||
+        getRuntimeLabel(profile),
     localOnly: profile === "frontend_local_fallback" && localFallbackEnabled,
     degraded: profile !== "full_local" || correctorDegraded,
     warnings: compactWarnings([
@@ -136,9 +171,17 @@ export function describeRuntimeState(args: {
   };
 }
 
-export function describeSuggestionSource(suggestion: Suggestion, analysis: AnalyzeResponse): string {
-  const runtimeWarnings = Array.isArray(analysis.runtime_warnings) ? analysis.runtime_warnings : [];
-  if (analysis.runtime_source === "frontend_local_fallback" && runtimeWarnings.includes("frontend_local_fallback_enabled")) {
+export function describeSuggestionSource(
+  suggestion: Suggestion,
+  analysis: AnalyzeResponse,
+): string {
+  const runtimeWarnings = Array.isArray(analysis.runtime_warnings)
+    ? analysis.runtime_warnings
+    : [];
+  if (
+    analysis.runtime_source === "frontend_local_fallback" &&
+    runtimeWarnings.includes("frontend_local_fallback_enabled")
+  ) {
     return "limited browser fallback";
   }
   return suggestion.source;

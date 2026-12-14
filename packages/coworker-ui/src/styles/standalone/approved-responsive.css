@@ -17,7 +17,9 @@
       overflow-y: auto;
       transform: translateX(-105%);
       visibility: hidden;
-      transition: transform .2s ease, visibility .2s ease;
+      transition:
+        transform 0.2s ease,
+        visibility 0.2s ease;
       border-right: 1px solid var(--rukh-border);
       background: var(--rukh-surface);
       box-shadow: var(--rukh-shadow-md);
@@ -39,7 +41,9 @@
       overflow-y: auto;
       transform: translateX(105%);
       visibility: hidden;
-      transition: transform .2s ease, visibility .2s ease;
+      transition:
+        transform 0.2s ease,
+        visibility 0.2s ease;
       border-left: 1px solid var(--rukh-border);
       background: var(--rukh-surface);
       box-shadow: var(--rukh-shadow-md);
@@ -59,7 +63,7 @@
       position: fixed;
       z-index: 75;
       inset: 0;
-      background: var(--rukh-scrim, rgba(20, 30, 22, .4));
+      background: var(--rukh-scrim, rgba(20, 30, 22, 0.4));
     }
 
     .rukh-mobile-panel-close {

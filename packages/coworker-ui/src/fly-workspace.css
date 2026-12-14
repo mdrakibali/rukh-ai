@@ -6,15 +6,20 @@
     flex: 1;
     grid-template-columns: 45px minmax(0, 1fr);
     overflow: hidden;
-    background: var(--rukh-code-bg, #151B17);
+    background: var(--rukh-code-bg, #151b17);
   }
   .rukh-fly-line-numbers {
     overflow: hidden;
     margin: 0;
     padding: 15px 10px 15px 0;
-    border-right: 1px solid rgba(255, 255, 255, .08);
-    color: #77877A;
-    font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    color: #77877a;
+    font:
+      12px/1.7 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace;
     text-align: right;
     user-select: none;
   }
@@ -34,14 +39,19 @@
     margin: 0;
     padding: 15px 16px;
     border: 0;
-    font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font:
+      12px/1.7 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace;
     tab-size: 4;
     white-space: pre;
     overflow: auto;
   }
   .rukh-fly-code-highlight {
     pointer-events: none;
-    color: var(--rukh-code-text, #E6EEE7);
+    color: var(--rukh-code-text, #e6eee7);
     background: transparent;
   }
   .rukh-fly-code-layer textarea {
@@ -50,21 +60,33 @@
     background: transparent;
     color: transparent;
     -webkit-text-fill-color: transparent;
-    caret-color: #A8D7AD;
+    caret-color: #a8d7ad;
   }
   .rukh-fly-code-layer textarea::selection {
-    background: rgba(168, 215, 173, .28);
+    background: rgba(168, 215, 173, 0.28);
     color: transparent;
   }
   .rukh-fly-code-layer textarea:focus-visible {
     box-shadow: inset 0 0 0 2px #6b9a76;
   }
-  .fly-token-comment { color: #87978A; }
-  .fly-token-string { color: #B6D7A8; }
-  .fly-token-number { color: #E5C58B; }
-  .fly-token-keyword { color: #C3A8E8; }
-  .fly-token-function { color: #8CC8D7; }
-  .fly-token-tag { color: #E8B48A; }
+  .fly-token-comment {
+    color: #87978a;
+  }
+  .fly-token-string {
+    color: #b6d7a8;
+  }
+  .fly-token-number {
+    color: #e5c58b;
+  }
+  .fly-token-keyword {
+    color: #c3a8e8;
+  }
+  .fly-token-function {
+    color: #8cc8d7;
+  }
+  .fly-token-tag {
+    color: #e8b48a;
+  }
 
   .rukh-fly-v2-code-shell {
     display: grid;
@@ -75,9 +97,14 @@
   }
   .rukh-fly-v2-code-shell .rukh-fly-line-numbers {
     padding: 13px 7px 13px 0;
-    border-right: 1px solid rgba(255, 255, 255, .08);
-    color: #77877A;
-    font: 10px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    color: #77877a;
+    font:
+      10px/1.75 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace;
   }
   .rukh-fly-v2-code-shell .rukh-fly-code-layer {
     min-height: 0;
@@ -86,7 +113,12 @@
   .rukh-fly-v2-code-shell .rukh-fly-code-layer textarea {
     min-height: 0;
     padding: 13px 11px;
-    font: 10px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font:
+      10px/1.75 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace;
   }
   .rukh-fly-v2-code-shell .rukh-fly-code-layer textarea {
     resize: none;

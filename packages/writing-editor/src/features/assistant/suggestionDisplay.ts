@@ -121,9 +121,7 @@ export function applySafeSuggestionBatch(
   suggestions: Suggestion[],
 ): SafeApplyResult {
   const candidates = suggestions
-    .filter(
-      (suggestion) => getReplacementOptions(suggestion).length > 0,
-    )
+    .filter((suggestion) => getReplacementOptions(suggestion).length > 0)
     .sort((a, b) => a.span_start - b.span_start || a.span_end - b.span_end);
   const selected: Suggestion[] = [];
   let skipped = 0;
@@ -158,7 +156,12 @@ export function applySafeSuggestionBatch(
   )) {
     const replacement = getReplacementOptions(suggestion)[0];
     if (replacement === undefined) continue;
-    const transaction = applySuggestionTransaction(draft, suggestion, replacement, []);
+    const transaction = applySuggestionTransaction(
+      draft,
+      suggestion,
+      replacement,
+      [],
+    );
     if (!transaction.ok) {
       skipped += 1;
       continue;

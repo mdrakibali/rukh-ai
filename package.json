@@ -31,10 +31,30 @@
     "build:editor": "npm run build:writing",
     "build:coworker": "npm run build --workspace @rukh/coworker",
     "build:extension": "npm run build --workspace @rukh/chrome-extension",
-    "test": "node --test scripts/test-production-api.test.mjs scripts/vite-dev-server-security.test.mjs scripts/workspace_boundaries.test.mjs && npm run build --workspace @rukh/shared && npm run test --workspaces --if-present"
+    "test": "node --test scripts/test-production-api.test.mjs scripts/vite-dev-server-security.test.mjs scripts/workspace_boundaries.test.mjs scripts/alias-resolution.test.mjs && npm run build --workspace @rukh/shared && npm run test --workspaces --if-present",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "lint:baseline": "node scripts/lint-baseline.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "format:baseline": "node scripts/format-baseline.mjs",
+    "typecheck": "npm run build --workspace @rukh/config && npm run build --workspace @rukh/observability && npm run build --workspace @rukh/shared && npm run build --workspace @rukh/nlp && npm run typecheck --workspace @rukh/api-gateway && npm run typecheck --workspace @rukh/web && npm run typecheck --workspace @rukh/coworker && npm run typecheck --workspace @rukh/writing && npm run typecheck --workspace @rukh/chrome-extension",
+    "check:file-size": "node scripts/check-file-size.mjs",
+    "check:architecture": "node --test scripts/workspace_boundaries.test.mjs scripts/alias-resolution.test.mjs && uv run --frozen --group ci-runtime-imports pytest tests/test_architecture_boundaries.py -q -rs",
+    "check": "npm run lint:baseline && npm run format:baseline && npm run typecheck && npm run check:file-size && npm run check:architecture"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.6.14",
     "typescript": "^5.6.3",
+    "typescript-eslint": "^8.75.0",
     "vite": "^6.4.6"
   },
   "dependencies": {

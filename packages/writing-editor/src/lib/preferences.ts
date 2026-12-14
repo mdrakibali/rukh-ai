@@ -40,11 +40,15 @@ export const DEFAULT_PREFERENCES: ShuddhoPreferences = {
   productImprovementConsent: false,
 };
 
-export function createDefaultPreferences(userId = DEFAULT_PREFERENCES.user_id): ShuddhoPreferences {
+export function createDefaultPreferences(
+  userId = DEFAULT_PREFERENCES.user_id,
+): ShuddhoPreferences {
   return normalizePreferences({ user_id: userId });
 }
 
-export function normalizePreferences(input: Partial<ShuddhoPreferences> | null | undefined): ShuddhoPreferences {
+export function normalizePreferences(
+  input: Partial<ShuddhoPreferences> | null | undefined,
+): ShuddhoPreferences {
   const base = {
     ...DEFAULT_PREFERENCES,
     ...(input || {}),
@@ -53,23 +57,59 @@ export function normalizePreferences(input: Partial<ShuddhoPreferences> | null |
   return {
     ...base,
     language: "bn",
-    dialect: isDialect(base.dialect) ? base.dialect : DEFAULT_PREFERENCES.dialect,
-    personal_dictionary: safeStringArray(input?.personal_dictionary, DEFAULT_PREFERENCES.personal_dictionary),
-    suppressed_rule_keys: safeStringArray(input?.suppressed_rule_keys, DEFAULT_PREFERENCES.suppressed_rule_keys),
-    disabled_sites: safeStringArray(input?.disabled_sites, DEFAULT_PREFERENCES.disabled_sites),
-    enabledSuggestionTypes: safeStringArray(input?.enabledSuggestionTypes, DEFAULT_PREFERENCES.enabledSuggestionTypes),
-    disabledSuggestionTypes: safeStringArray(input?.disabledSuggestionTypes, DEFAULT_PREFERENCES.disabledSuggestionTypes),
-    ignoredRuleIds: safeStringArray(input?.ignoredRuleIds, DEFAULT_PREFERENCES.ignoredRuleIds),
-    ignoredSuggestionIds: safeStringArray(input?.ignoredSuggestionIds, DEFAULT_PREFERENCES.ignoredSuggestionIds),
-    ignoredSuppressionKeys: safeStringArray(input?.ignoredSuppressionKeys, DEFAULT_PREFERENCES.ignoredSuppressionKeys),
-    productImprovementConsent: Boolean(input?.productImprovementConsent ?? DEFAULT_PREFERENCES.productImprovementConsent),
+    dialect: isDialect(base.dialect)
+      ? base.dialect
+      : DEFAULT_PREFERENCES.dialect,
+    personal_dictionary: safeStringArray(
+      input?.personal_dictionary,
+      DEFAULT_PREFERENCES.personal_dictionary,
+    ),
+    suppressed_rule_keys: safeStringArray(
+      input?.suppressed_rule_keys,
+      DEFAULT_PREFERENCES.suppressed_rule_keys,
+    ),
+    disabled_sites: safeStringArray(
+      input?.disabled_sites,
+      DEFAULT_PREFERENCES.disabled_sites,
+    ),
+    enabledSuggestionTypes: safeStringArray(
+      input?.enabledSuggestionTypes,
+      DEFAULT_PREFERENCES.enabledSuggestionTypes,
+    ),
+    disabledSuggestionTypes: safeStringArray(
+      input?.disabledSuggestionTypes,
+      DEFAULT_PREFERENCES.disabledSuggestionTypes,
+    ),
+    ignoredRuleIds: safeStringArray(
+      input?.ignoredRuleIds,
+      DEFAULT_PREFERENCES.ignoredRuleIds,
+    ),
+    ignoredSuggestionIds: safeStringArray(
+      input?.ignoredSuggestionIds,
+      DEFAULT_PREFERENCES.ignoredSuggestionIds,
+    ),
+    ignoredSuppressionKeys: safeStringArray(
+      input?.ignoredSuppressionKeys,
+      DEFAULT_PREFERENCES.ignoredSuppressionKeys,
+    ),
+    productImprovementConsent: Boolean(
+      input?.productImprovementConsent ??
+      DEFAULT_PREFERENCES.productImprovementConsent,
+    ),
   };
 }
 
 function safeStringArray(value: unknown, fallback: string[]): string[] {
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [...fallback];
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [...fallback];
 }
 
 function isDialect(value: unknown): value is ShuddhoPreferences["dialect"] {
-  return value === "standard" || value === "bangladesh" || value === "west_bengal" || value === "mixed";
+  return (
+    value === "standard" ||
+    value === "bangladesh" ||
+    value === "west_bengal" ||
+    value === "mixed"
+  );
 }

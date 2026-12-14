@@ -7,7 +7,7 @@
 - **Canonical repository**: `https://github.com/mdrakibali/rukh-ai` (`mdrakibali/rukh-ai`).
 - **Active primary frontend**: `apps/web` (`@rukh/web`, React 18, Vite 6, TypeScript, Tiptap), deployed to Vercel with `/backend/*` proxy rewrites (`vercel.json`).
 - **Split standalone frontends**: `apps/coworker` (`@rukh/coworker`) and `apps/writing` (`@rukh/writing`), composing `@rukh/coworker-ui` and `@rukh/writing-editor` with shared design, auth, and Coworker API packages.
-- **Legacy/secondary JS surfaces**: `apps/api-gateway` (`@rukh/api-gateway`, Node TS gateway) and `apps/chrome-extension`. (`apps/web` was retired in Phase 03.)
+- **Legacy/secondary JS surfaces**: `apps/api-gateway` (`@rukh/api-gateway`, Node TS gateway) and `apps/chrome-extension`. The current `apps/web` package is the primary app. Phase 03 retired an older duplicate web tree, not this package.
 - **Active backend API**: FastAPI in [services/api/rukh_api/app.py](services/api/rukh_api/app.py), orchestrating deterministic Bangla pipelines (`normalizer`, `rules`, `spell`, `analysis`, `suggestion_manager`, `feedback`) and conditionally mounting the authenticated Coworker router ([services/coworker/api.py](services/coworker/api.py) under `/api/v1`) when `SHUDDHO_COWORKER_ENABLED=true`.
 - **Coworker runtime**: PostgreSQL (`shuddho_coworker` schema, `cw_*` tables, Alembic migrations `0001`–`0073`), Supabase JWKS auth, private S3 object storage, Temporal workflows/workers (`services/coworker/workflow.py`, `worker.py`), and isolated browser/sandbox workers (`scripts/browser_worker.mjs`, `scripts/sandbox_worker.py`).
 - **Optional ML**: `ml/` (PyTorch/SentencePiece detector & corrector) is offline/opt-in; production runs lightweight without `.[ml]`.
@@ -58,6 +58,10 @@ Antigravity automatically enforces rules via YAML `trigger` modes (`always_on`, 
 | [14-testing.md](.agents/rules/14-testing.md) | `model_decision` | `uv`/`npm` test commands, zero-skip `mandatory_test_gate`, evidence honesty |
 | [15-refactoring-cleanup.md](.agents/rules/15-refactoring-cleanup.md) | `model_decision` | Bounded refactor slices, replay preservation, 9-surface dead-code proof |
 | [16-git-workflow.md](.agents/rules/16-git-workflow.md) | `model_decision` | Archive/no-`.git` guard, authorization gates, `PR CI scope` awareness |
+| [17-naming-conventions.md](.agents/rules/17-naming-conventions.md) | `glob` (`*.ts`, `*.tsx`, `*.py`) | Component, type, function, and constant names |
+| [18-state-and-routing.md](.agents/rules/18-state-and-routing.md) | `model_decision` | Future React Router and client-state ownership; libraries are not installed yet |
+
+Cursor loads concise adapters in `.cursor/rules/*.mdc`. Those adapters point here. They are not a second full copy of the rules. Antigravity YAML frontmatter is not Cursor frontmatter.
 
 ---
 
@@ -80,6 +84,12 @@ Antigravity automatically enforces rules via YAML `trigger` modes (`always_on`, 
 | Test planning, zero-skip verification, CI gate checks | [testing-verification](.agents/skills/testing-verification/SKILL.md) |
 | Baseline-measured latency, query, or bundle optimization | [performance-optimization](.agents/skills/performance-optimization/SKILL.md) |
 | Commit message drafting or authorized Git commits | [git-commit](.agents/skills/git-commit/SKILL.md) |
+| Tailwind v4 semantic UI and accessibility | [frontend-design](.agents/skills/frontend-design/SKILL.md) |
+| Future shadcn-compatible primitives in `@rukh/design-system` | [shadcn](.agents/skills/shadcn/SKILL.md) |
+| React 18 Vite rendering and request-waterfall review | [vercel-react-best-practices](.agents/skills/vercel-react-best-practices/SKILL.md) |
+| Frontend bundle and interaction measurement | [web-perf](.agents/skills/web-perf/SKILL.md) |
+
+Cursor discovers `.agents/skills/` in this project. Do not keep a divergent copy under `.cursor/skills/`. A Figma implementation skill is intentionally absent until a Rukh Figma file is the design source of truth.
 
 ---
 
@@ -97,6 +107,9 @@ Antigravity automatically enforces rules via YAML `trigger` modes (`always_on`, 
 | [nlp-ml-engineer.md](.agents/agents/nlp-ml-engineer.md) | Scoped write | Assigned Bangla normalizer, spell/rules, `services/analysis`, `ml/` slices |
 | [agent-engineer.md](.agents/agents/agent-engineer.md) | Scoped write | Assigned `services/coworker` workflows, Runtime v3, workers, transactions |
 | [debugger.md](.agents/agents/debugger.md) | Scoped write | Red -> green root-cause isolation and minimal bug fixes |
+| [ui-ux-engineer.md](.cursor/agents/ui-ux-engineer.md) | Scoped write | Shared semantic UI in `packages/design-system` and assigned feature presentation |
+
+Cursor role files in `.cursor/agents/` use `name`, `description`, `model`, and `readonly`. Review roles set `readonly: true`. The verifier leaves `readonly` false because Cursor's readonly mode also blocks the shell commands it must run; its prompt forbids edits. That prompt is not a mechanical path sandbox. `.agents/agents/` remains the Antigravity role text. Reusable workflows live in `.cursor/commands/` (`audit-codebase`, `implement-feature`, `refactor-feature`, `review-code`, `verify-project`, `prepare-commit`). `/prepare-commit` must not commit or push.
 
 > **Portability & delegation note:** `.agents/agents/*.md` files use Antigravity-native YAML frontmatter (`tools`, `subagent`, `mainAgent`, `commandExecutionPolicy`) that is not automatically compatible with Codex, Claude Code, or Cursor; their Markdown bodies remain portable role guides. Run independent read-only or disjoint tasks in parallel when supported, serialize overlapping edits, and **never claim a subagent executed unless native delegation actually occurred**.
 
@@ -141,7 +154,14 @@ npm run test --workspace @rukh/coworker
 npm run test --workspace @rukh/writing
 npm test
 npm run build
+npm run lint
+npm run format:check
+npm run typecheck
+npm run check:file-size
+npm run check
 ```
+
+`npm run lint` and `npm run format:check` are strict and fail while recorded debt remains. `npm run check` uses `lint:baseline` and `format:baseline`, which fail only when violations grow.
 
 ---
 

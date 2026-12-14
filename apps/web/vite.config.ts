@@ -6,9 +6,16 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: {
-      "@shared": fileURLToPath(new URL("../../shared", import.meta.url))
-    }
+    alias: [
+      {
+        find: "@shared",
+        replacement: fileURLToPath(new URL("../../shared", import.meta.url)),
+      },
+      {
+        find: /^@\//,
+        replacement: fileURLToPath(new URL("./src/", import.meta.url)),
+      },
+    ],
   },
   server: {
     port: 5173,
@@ -16,8 +23,8 @@ export default defineConfig({
       "/backend": {
         target: "http://127.0.0.1:8000",
         changeOrigin: true,
-        rewrite: path => path.replace(/^\/backend/, ""),
+        rewrite: (path) => path.replace(/^\/backend/, ""),
       },
     },
-  }
+  },
 });

@@ -1,25 +1,25 @@
 @layer components {
   /* Writing Assistant semantic category tokens & :has() workspace grid-area layout. */
   .rukh-editor-app {
-    --writing-spelling: #A23636;
-    --writing-spelling-soft: #FBEDEC;
-    --writing-grammar: #8D501E;
-    --writing-grammar-soft: #FFF1DF;
-    --writing-clarity: #345E85;
-    --writing-clarity-soft: #EEF3F8;
-    --writing-success: #245A43;
-    --writing-success-soft: #E6EDE3;
+    --writing-spelling: #a23636;
+    --writing-spelling-soft: #fbedec;
+    --writing-grammar: #8d501e;
+    --writing-grammar-soft: #fff1df;
+    --writing-clarity: #345e85;
+    --writing-clarity-soft: #eef3f8;
+    --writing-success: #245a43;
+    --writing-success-soft: #e6ede3;
   }
 
   [data-rukh-theme="dark"] .rukh-editor-app {
-    --writing-spelling: #F29B95;
+    --writing-spelling: #f29b95;
     --writing-spelling-soft: #422725;
-    --writing-grammar: #E7B16D;
-    --writing-grammar-soft: #3B3022;
-    --writing-clarity: #9BC3E6;
+    --writing-grammar: #e7b16d;
+    --writing-grammar-soft: #3b3022;
+    --writing-clarity: #9bc3e6;
     --writing-clarity-soft: #263747;
-    --writing-success: #9AC5A8;
-    --writing-success-soft: #24382C;
+    --writing-success: #9ac5a8;
+    --writing-success-soft: #24382c;
   }
 
   .rukh-editor-app:has(.rukh-editor-library) {

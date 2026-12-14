@@ -1,0 +1,13 @@
+---
+description: App-local @/ aliases versus package imports
+globs: **/*.{ts,tsx,mts,mjs},**/tsconfig*.json,**/vite.config.ts
+alwaysApply: false
+---
+
+# Import aliases
+
+Read the alias section of `.agents/rules/06-typescript.md`.
+
+- `@/` is app-local. `@rukh/*` crosses workspaces. `@shared/*` is the existing contract alias.
+- Shared packages keep package exports. They do not use `@/`, because several Vite apps compile them.
+- Add a resolution smoke test when an alias changes. `scripts/alias-resolution.test.mjs` is the current check.

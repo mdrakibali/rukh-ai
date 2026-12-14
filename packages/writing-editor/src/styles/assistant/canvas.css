@@ -33,7 +33,7 @@
 
   .editor-textarea::placeholder {
     color: var(--rukh-muted);
-    opacity: .72;
+    opacity: 0.72;
   }
 
   .editor-textarea::selection {

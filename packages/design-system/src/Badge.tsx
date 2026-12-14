@@ -21,7 +21,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`rukh-badge rukh-badge--${tone} inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold leading-snug ${TONE_CLASSES[tone]}${className ? ` ${className}` : ""}`}
+      className={`rukh-badge rukh-badge--${tone} gap-1.5 px-2.5 py-0.5 font-semibold leading-snug inline-flex items-center rounded-full border text-[11px] ${TONE_CLASSES[tone]}${className ? ` ${className}` : ""}`}
     >
       {children}
     </span>

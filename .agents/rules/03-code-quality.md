@@ -12,6 +12,9 @@ Write maintainable, typed, cohesive, review-ready code for all future engineerin
 - Target a maximum of **250 physical lines** per handwritten source file.
 - Allow justified exceptions for cohesive domain implementations, generated files, database migrations (`services/coworker/migrations/versions/`), fixtures (`shared/fixtures/`), and focused test suites (`tests/`, `*.test.*`) when splitting would harm clarity.
 - Do not mechanically split files solely to satisfy line counts; decompose along clear responsibility boundaries.
+- Enforce the target with `npm run check:file-size`. JavaScript and CSS counts use Prettier output. Python counts use physical lines.
+- `config/file-size-baseline.json` inventories existing files over the limit. It is not a permanent exemption. New oversized files fail, and growth of an inventoried file fails.
+- Record a true exception only in `config/file-size-exceptions.json` with a reason. Generated output, dependency trees, lockfiles, Alembic history, and raw datasets are excluded from the scan rather than listed as exceptions.
 
 ## Module & Interface Design
 

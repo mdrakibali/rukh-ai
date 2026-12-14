@@ -2,20 +2,20 @@
 @layer base {
   :root:not([data-rukh-theme="dark"]) .rukh-coworker-app,
   :root:not([data-rukh-theme="dark"]) .rukh-cw-workspace {
-    --rukh-bg: #FAFAF7;
-    --rukh-surface: #FFFFFF;
-    --rukh-surface-soft: #F1F2ED;
-    --rukh-surface-raised: #FFFFFF;
-    --rukh-border: #DFE3DA;
-    --rukh-border-strong: #CCD4C9;
-    --rukh-text: #20291F;
+    --rukh-bg: #fafaf7;
+    --rukh-surface: #ffffff;
+    --rukh-surface-soft: #f1f2ed;
+    --rukh-surface-raised: #ffffff;
+    --rukh-border: #dfe3da;
+    --rukh-border-strong: #ccd4c9;
+    --rukh-text: #20291f;
     --rukh-muted: #687064;
-    --rukh-accent: #245A43;
-    --rukh-accent-hover: #1D4C38;
-    --rukh-accent-soft: #E6EDE3;
-    --rukh-focus-ring: 0 0 0 3px rgba(36, 90, 67, .22);
-    --cw-accent: #245A43;
-    --cw-accent-soft: #E6EDE3;
+    --rukh-accent: #245a43;
+    --rukh-accent-hover: #1d4c38;
+    --rukh-accent-soft: #e6ede3;
+    --rukh-focus-ring: 0 0 0 3px rgba(36, 90, 67, 0.22);
+    --cw-accent: #245a43;
+    --cw-accent-soft: #e6ede3;
   }
 }
 

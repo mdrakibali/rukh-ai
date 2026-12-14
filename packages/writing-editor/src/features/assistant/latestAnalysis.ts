@@ -1,6 +1,6 @@
-export function createLatestAnalysisCoordinator<TSnapshot extends { requestId: number }>(
-  worker: (snapshot: TSnapshot, signal: AbortSignal) => Promise<void>,
-) {
+export function createLatestAnalysisCoordinator<
+  TSnapshot extends { requestId: number },
+>(worker: (snapshot: TSnapshot, signal: AbortSignal) => Promise<void>) {
   let active: AbortController | null = null;
   let queued: TSnapshot | null = null;
 

@@ -43,7 +43,10 @@ export function normalizeAnalyzeResponse(
 ): AnalyzeResponse {
   const base = createEmptyAnalysis(fallbackText, fallbackMode);
 
-  const suggestions = normalizeGatewaySuggestions(input?.suggestions, input?.text ?? fallbackText);
+  const suggestions = normalizeGatewaySuggestions(
+    input?.suggestions,
+    input?.text ?? fallbackText,
+  );
 
   return {
     ...base,

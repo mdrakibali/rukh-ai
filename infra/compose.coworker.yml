@@ -17,7 +17,15 @@ services:
       retries: 20
   temporal:
     image: temporalio/temporal:latest
-    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/var/lib/temporal/development.db"]
+    command:
+      [
+        "server",
+        "start-dev",
+        "--ip",
+        "0.0.0.0",
+        "--db-filename",
+        "/var/lib/temporal/development.db",
+      ]
     ports: ["127.0.0.1:7233:7233", "127.0.0.1:8233:8233"]
     volumes: ["coworker-temporal:/var/lib/temporal"]
   migrate:

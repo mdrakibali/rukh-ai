@@ -8,7 +8,8 @@
       display: none;
       position: fixed;
       z-index: 92;
-      inset: max(12px, env(safe-area-inset-top)) auto max(12px, env(safe-area-inset-bottom)) 12px;
+      inset: max(12px, env(safe-area-inset-top)) auto
+        max(12px, env(safe-area-inset-bottom)) 12px;
       width: min(360px, calc(100vw - 24px));
       max-width: calc(100vw - 24px);
       overflow: auto;

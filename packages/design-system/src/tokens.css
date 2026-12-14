@@ -26,13 +26,13 @@
   --rukh-info: #356b9a;
   --rukh-info-soft: #edf5fc;
   --rukh-info-border: #c8dff2;
-  --rukh-scrim: rgba(17, 24, 20, .38);
-  --rukh-brand-surface: #245A43;
-  --rukh-brand-surface-elevated: #346B51;
-  --rukh-brand-surface-muted: #D6E4D5;
-  --rukh-brand-surface-foreground: #FFFFFF;
-  --rukh-code-bg: #151B17;
-  --rukh-code-panel: #171F1A;
+  --rukh-scrim: rgba(17, 24, 20, 0.38);
+  --rukh-brand-surface: #245a43;
+  --rukh-brand-surface-elevated: #346b51;
+  --rukh-brand-surface-muted: #d6e4d5;
+  --rukh-brand-surface-foreground: #ffffff;
+  --rukh-code-bg: #151b17;
+  --rukh-code-panel: #171f1a;
   --rukh-code-surface: #111713;
   --rukh-code-border: #2a352d;
   --rukh-code-text: #e7eee8;
@@ -43,10 +43,12 @@
   --rukh-radius-md: 13px;
   --rukh-radius-lg: 18px;
   --rukh-radius-xl: 24px;
-  --rukh-shadow-sm: 0 1px 2px rgba(25, 30, 24, .04);
-  --rukh-shadow-md: 0 12px 36px rgba(25, 30, 24, .08);
-  --rukh-focus: 0 0 0 3px rgba(23, 107, 91, .22);
-  --rukh-font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Noto Serif Bengali", sans-serif;
+  --rukh-shadow-sm: 0 1px 2px rgba(25, 30, 24, 0.04);
+  --rukh-shadow-md: 0 12px 36px rgba(25, 30, 24, 0.08);
+  --rukh-focus: 0 0 0 3px rgba(23, 107, 91, 0.22);
+  --rukh-font-ui:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    "Noto Serif Bengali", sans-serif;
   --rukh-font-display: "Manrope", var(--rukh-font-ui, system-ui, sans-serif);
   --rukh-font-writing: "Noto Serif Bengali", Georgia, serif;
   --rukh-space-1: 4px;
@@ -89,15 +91,27 @@
   --rukh-info: #91bde7;
   --rukh-info-soft: #253447;
   --rukh-info-border: #354b66;
-  --rukh-scrim: rgba(0, 0, 0, .55);
-  --rukh-shadow-sm: 0 1px 2px rgba(0, 0, 0, .18);
-  --rukh-shadow-md: 0 12px 36px rgba(0, 0, 0, .28);
-  --rukh-focus: 0 0 0 3px rgba(120, 205, 187, .24);
+  --rukh-scrim: rgba(0, 0, 0, 0.55);
+  --rukh-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --rukh-shadow-md: 0 12px 36px rgba(0, 0, 0, 0.28);
+  --rukh-focus: 0 0 0 3px rgba(120, 205, 187, 0.24);
 }
 
 @layer base {
-  * { box-sizing: border-box; }
-  button, input, textarea, select { font: inherit; }
-  button { -webkit-tap-highlight-color: transparent; }
-  :focus-visible { outline: none; box-shadow: var(--rukh-focus); }
+  * {
+    box-sizing: border-box;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--rukh-focus);
+  }
 }

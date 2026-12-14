@@ -1,0 +1,4 @@
+{
+  "policy": "Reviewed exemptions only. config/file-size-baseline.json is an inventory of existing debt, not a permanent exemption. New files over 250 formatted lines and growth of inventoried files fail.",
+  "files": []
+}

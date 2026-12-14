@@ -3,7 +3,10 @@ import test from "node:test";
 
 import type { Suggestion } from "@shared/schemas/contracts";
 
-import { matchSuggestionByContext, resolveSuggestionMatch } from "./textSurface";
+import {
+  matchSuggestionByContext,
+  resolveSuggestionMatch,
+} from "./textSurface";
 
 function buildSuggestion(overrides: Partial<Suggestion> = {}): Suggestion {
   return {
@@ -50,8 +53,20 @@ test("resolveSuggestionMatch marks stale suggestions when anchors disappear", ()
 test("matchSuggestionByContext keeps popup anchoring strict instead of fuzzy", () => {
   const previous = buildSuggestion({ id: "old" });
   const matching = buildSuggestion({ id: "new" });
-  const wrongOccurrence = buildSuggestion({ id: "wrong", occurrence_index: 0, span_start: 0, span_end: 4, anchor_before: null });
+  const wrongOccurrence = buildSuggestion({
+    id: "wrong",
+    occurrence_index: 0,
+    span_start: 0,
+    span_end: 4,
+    anchor_before: null,
+  });
 
-  assert.equal(matchSuggestionByContext(previous, [wrongOccurrence, matching])?.id, "new");
-  assert.equal(matchSuggestionByContext(previous, [wrongOccurrence])?.id ?? null, null);
+  assert.equal(
+    matchSuggestionByContext(previous, [wrongOccurrence, matching])?.id,
+    "new",
+  );
+  assert.equal(
+    matchSuggestionByContext(previous, [wrongOccurrence])?.id ?? null,
+    null,
+  );
 });

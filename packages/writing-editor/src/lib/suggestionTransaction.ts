@@ -16,7 +16,8 @@ export type SuggestionTransactionFailure = {
   message: string;
 };
 
-export type SuggestionTransactionResult = SuggestionTransactionSuccess | SuggestionTransactionFailure;
+export type SuggestionTransactionResult =
+  SuggestionTransactionSuccess | SuggestionTransactionFailure;
 
 export function applySuggestionTransaction(
   currentText: string,
@@ -24,17 +25,22 @@ export function applySuggestionTransaction(
   chosenReplacement: string,
   currentSuggestions: Suggestion[],
 ): SuggestionTransactionResult {
-  if (!Number.isInteger(selectedSuggestion.span_start) ||
+  if (
+    !Number.isInteger(selectedSuggestion.span_start) ||
     !Number.isInteger(selectedSuggestion.span_end) ||
     selectedSuggestion.span_start < 0 ||
     selectedSuggestion.span_end <= selectedSuggestion.span_start
   ) {
     return staleResult();
   }
-  if (chosenReplacement === "" &&
+  if (
+    chosenReplacement === "" &&
     !getReplacementOptions(selectedSuggestion).includes("") &&
-    !selectedSuggestion.alternatives?.some(alternative => getReplacementOptions(alternative).includes(""))
-  ) return staleResult();
+    !selectedSuggestion.alternatives?.some((alternative) =>
+      getReplacementOptions(alternative).includes(""),
+    )
+  )
+    return staleResult();
   const match = resolveSuggestionMatch(currentText, selectedSuggestion);
   if (match.status !== "current") {
     return staleResult();
@@ -45,9 +51,12 @@ export function applySuggestionTransaction(
     return staleResult();
   }
   if (chosenReplacement === "") {
-    const rebasedWithoutAnchor = start !== selectedSuggestion.span_start &&
-      !selectedSuggestion.anchor_before && !selectedSuggestion.anchor_after;
-    if (rebasedWithoutAnchor || !isWholeGraphemeRange(currentText, start, end)) return staleResult();
+    const rebasedWithoutAnchor =
+      start !== selectedSuggestion.span_start &&
+      !selectedSuggestion.anchor_before &&
+      !selectedSuggestion.anchor_after;
+    if (rebasedWithoutAnchor || !isWholeGraphemeRange(currentText, start, end))
+      return staleResult();
   }
   const text = `${currentText.slice(0, start)}${chosenReplacement}${currentText.slice(end)}`;
   const delta = chosenReplacement.length - (end - start);
@@ -56,7 +65,8 @@ export function applySuggestionTransaction(
     if (suggestion.id === selectedSuggestion.id) continue;
     const suggestionMatch = resolveSuggestionMatch(currentText, suggestion);
     if (suggestionMatch.status !== "current") continue;
-    const overlaps = suggestionMatch.spanStart < end && suggestionMatch.spanEnd > start;
+    const overlaps =
+      suggestionMatch.spanStart < end && suggestionMatch.spanEnd > start;
     if (overlaps) continue;
     const rebased = { ...suggestion };
     if (suggestionMatch.spanStart >= end) {
@@ -68,24 +78,48 @@ export function applySuggestionTransaction(
     }
     const revalidated = resolveSuggestionMatch(text, rebased);
     if (revalidated.status !== "current") continue;
-    if (text.slice(revalidated.spanStart, revalidated.spanEnd) !== rebased.original_text) continue;
-    suggestions.push({ ...rebased, span_start: revalidated.spanStart, span_end: revalidated.spanEnd });
+    if (
+      text.slice(revalidated.spanStart, revalidated.spanEnd) !==
+      rebased.original_text
+    )
+      continue;
+    suggestions.push({
+      ...rebased,
+      span_start: revalidated.spanStart,
+      span_end: revalidated.spanEnd,
+    });
   }
-  return { ok: true, text, suggestions, appliedId: selectedSuggestion.id, caret: start + chosenReplacement.length };
+  return {
+    ok: true,
+    text,
+    suggestions,
+    appliedId: selectedSuggestion.id,
+    caret: start + chosenReplacement.length,
+  };
 }
 
-export function applySuggestionBatchTransaction(currentText: string, currentSuggestions: Suggestion[]) {
+export function applySuggestionBatchTransaction(
+  currentText: string,
+  currentSuggestions: Suggestion[],
+) {
   let text = currentText;
   let suggestions = [...currentSuggestions];
   const appliedIds: string[] = [];
   let skipped = 0;
-  for (const suggestion of [...suggestions].sort((a, b) => b.span_start - a.span_start)) {
+  for (const suggestion of [...suggestions].sort(
+    (a, b) => b.span_start - a.span_start,
+  )) {
     const replacement = getReplacementOptions(suggestion)[0];
     if (replacement === undefined) {
       skipped += 1;
       continue;
     }
-    const result = applySuggestionTransaction(text, suggestion, replacement, suggestions);
+    const result = applySuggestionTransaction(
+      text,
+      suggestion,
+      replacement,
+      suggestions,
+    );
     if (!result.ok) {
       skipped += 1;
       continue;
@@ -98,14 +132,26 @@ export function applySuggestionBatchTransaction(currentText: string, currentSugg
 }
 
 function staleResult(): SuggestionTransactionFailure {
-  return { ok: false, reason: "stale", message: "This suggestion is outdated; the review has been refreshed." };
+  return {
+    ok: false,
+    reason: "stale",
+    message: "This suggestion is outdated; the review has been refreshed.",
+  };
 }
 
-function isWholeGraphemeRange(text: string, start: number, end: number): boolean {
+function isWholeGraphemeRange(
+  text: string,
+  start: number,
+  end: number,
+): boolean {
   if (typeof Intl.Segmenter === "function") {
-    const segments = new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(text);
-    return segments.containing(start)?.index === start &&
-      (end === text.length || segments.containing(end)?.index === end);
+    const segments = new Intl.Segmenter("bn", {
+      granularity: "grapheme",
+    }).segment(text);
+    return (
+      segments.containing(start)?.index === start &&
+      (end === text.length || segments.containing(end)?.index === end)
+    );
   }
   // Preserve complete UTF-16 code points on browsers without Segmenter.
   const splitsSurrogate = (index: number) => {

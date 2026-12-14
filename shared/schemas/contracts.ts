@@ -8,7 +8,8 @@ export type SuggestionCategory =
   | "style"
   | "rewrite_only";
 
-export type SuggestionSource = "rule" | "spell" | "model" | "hybrid" | "demo_fixture";
+export type SuggestionSource =
+  "rule" | "spell" | "model" | "hybrid" | "demo_fixture";
 export type SuggestionSeverity = "low" | "medium" | "high";
 export type AnalyzeMode = "standard" | "strict" | "formal";
 export type AnalysisProfile =
@@ -27,32 +28,15 @@ export type SuggestionKind =
   | "named_entity_or_user_word"
   | "no_suggestion";
 export type SuggestionUiGroup =
-  | "correctness"
-  | "spacing"
-  | "punctuation"
-  | "register"
-  | "clarity";
+  "correctness" | "spacing" | "punctuation" | "register" | "clarity";
 export type PreferredLanguageVariant = "bangla";
 export type WritingGoal =
-  | "general"
-  | "formal"
-  | "academic"
-  | "business"
-  | "casual"
-  | "social";
+  "general" | "formal" | "academic" | "business" | "casual" | "social";
 export type ToneGoal =
-  | "neutral"
-  | "friendly"
-  | "professional"
-  | "concise"
-  | "confident";
+  "neutral" | "friendly" | "professional" | "concise" | "confident";
 export type SuggestionDensity = "low" | "balanced" | "high";
 export type RewriteIntent =
-  | "clarity"
-  | "formal"
-  | "concise"
-  | "friendly"
-  | "professional";
+  "clarity" | "formal" | "concise" | "friendly" | "professional";
 export type ToneLabel =
   | "neutral"
   | "friendly"
@@ -348,14 +332,7 @@ export type CanonicalSuggestionType =
   | "word_choice";
 export type CanonicalSuggestionSeverity = "low" | "medium" | "high";
 export type CanonicalSuggestionSource =
-  | "rule"
-  | "spell"
-  | "grammar"
-  | "tone"
-  | "rewrite"
-  | "ml"
-  | "model"
-  | "hybrid";
+  "rule" | "spell" | "grammar" | "tone" | "rewrite" | "ml" | "model" | "hybrid";
 export interface TextSpan {
   startIndex: number;
   endIndex: number;

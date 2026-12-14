@@ -16,7 +16,15 @@ test("completed statuses are not AI unavailable", () => {
 });
 
 test("explicit provider failure statuses are AI unavailable", () => {
-  for (const status of ["missing_key", "timeout", "rate_limited", "network_error", "invalid_json", "failed", "expired"]) {
+  for (const status of [
+    "missing_key",
+    "timeout",
+    "rate_limited",
+    "network_error",
+    "invalid_json",
+    "failed",
+    "expired",
+  ]) {
     assert.equal(isAiUnavailableStatus(status, true), true, status);
   }
 });
@@ -44,7 +52,21 @@ test("terminal job replaces stale queued llm fields", () => {
 
 test("local suggestions survive AI provider failure with empty job suggestions", () => {
   const current = createEmptyAnalysis("আমি বাংলা লিখি", "standard");
-  current.suggestions = [{ id: "local-1", rule_id: "r", category: "grammar", subtype: "x", span_start: 0, span_end: 1, original: "আমি", replacement_options: ["আমি"], explanation: "x", confidence: 0.8, source: "rule" }];
+  current.suggestions = [
+    {
+      id: "local-1",
+      rule_id: "r",
+      category: "grammar",
+      subtype: "x",
+      span_start: 0,
+      span_end: 1,
+      original: "আমি",
+      replacement_options: ["আমি"],
+      explanation: "x",
+      confidence: 0.8,
+      source: "rule",
+    },
+  ];
   const merged = mergeLlmJobIntoAnalysis(current, {
     job_id: "llm_2",
     status: "timeout",
@@ -59,7 +81,12 @@ test("local suggestions survive AI provider failure with empty job suggestions",
 
 test("completed Gemma review does not claim a provider fallback", () => {
   assert.equal(
-    llmReviewStatusMessage({ llm_status: "completed", llm_provider: "gemma", warnings: ["fallback_provider_used:gemma"], provider_attempts: [{ provider: "gemma" }, { provider: "gemma" }] }),
+    llmReviewStatusMessage({
+      llm_status: "completed",
+      llm_provider: "gemma",
+      warnings: ["fallback_provider_used:gemma"],
+      provider_attempts: [{ provider: "gemma" }, { provider: "gemma" }],
+    }),
     "AI review complete.",
   );
 });

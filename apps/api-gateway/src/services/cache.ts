@@ -15,6 +15,9 @@ export class MemoryCache implements CacheClient {
     return item.value;
   }
   async set(key: string, value: string, ttlSeconds?: number): Promise<void> {
-    this.values.set(key, { value, expiresAt: ttlSeconds ? Date.now() + ttlSeconds * 1000 : undefined });
+    this.values.set(key, {
+      value,
+      expiresAt: ttlSeconds ? Date.now() + ttlSeconds * 1000 : undefined,
+    });
   }
 }

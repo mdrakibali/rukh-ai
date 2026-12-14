@@ -33,7 +33,11 @@ test("renders common Markdown blocks, inline formatting, code and tables", () =>
 });
 
 test("raw HTML is escaped and never becomes executable markup", () => {
-  const html = renderToStaticMarkup(<MarkdownMessage content={'<img src=x onerror="alert(1)">\n<script>alert(1)</script>'} />);
+  const html = renderToStaticMarkup(
+    <MarkdownMessage
+      content={'<img src=x onerror="alert(1)">\n<script>alert(1)</script>'}
+    />,
+  );
   assert.doesNotMatch(html, /<img/);
   assert.doesNotMatch(html, /<script/);
   assert.match(html, /&lt;img/);
@@ -41,15 +45,23 @@ test("raw HTML is escaped and never becomes executable markup", () => {
 });
 
 test("an unfinished Markdown fence preserves escaped code text and Unicode", () => {
-  const content = String.fromCharCode(96).repeat(3) + "html\n<demo-element>বাংলা & text";
+  const content =
+    String.fromCharCode(96).repeat(3) + "html\n<demo-element>বাংলা & text";
   const html = renderToStaticMarkup(<MarkdownMessage content={content} />);
-  assert.match(html, /<pre><code[^>]*>&lt;demo-element&gt;বাংলা &amp; text<\/code><\/pre>/);
+  assert.match(
+    html,
+    /<pre><code[^>]*>&lt;demo-element&gt;বাংলা &amp; text<\/code><\/pre>/,
+  );
   assert.doesNotMatch(html, /<demo-element>/);
 });
 
 test("data, file and credential-bearing links are rejected while mail links remain safe", () => {
   const html = renderToStaticMarkup(
-    <MarkdownMessage content={"[data](data:text/html,hello) [file](file:///etc/passwd) [credentials](https://user:pass@example.com) [mail](mailto:help@example.com)"} />,
+    <MarkdownMessage
+      content={
+        "[data](data:text/html,hello) [file](file:///etc/passwd) [credentials](https://user:pass@example.com) [mail](mailto:help@example.com)"
+      }
+    />,
   );
   assert.doesNotMatch(html, /href="data:/);
   assert.doesNotMatch(html, /href="file:/);
@@ -58,7 +70,13 @@ test("data, file and credential-bearing links are rejected while mail links rema
 });
 
 test("unsafe link schemes are rendered as plain text instead of anchors", () => {
-  const html = renderToStaticMarkup(<MarkdownMessage content={"[unsafe](javascript:alert(1)) and [safe](https://example.com/path)"} />);
+  const html = renderToStaticMarkup(
+    <MarkdownMessage
+      content={
+        "[unsafe](javascript:alert(1)) and [safe](https://example.com/path)"
+      }
+    />,
+  );
   assert.doesNotMatch(html, /href="javascript:/i);
   assert.match(html, /href="https:\/\/example\.com\/path"/);
 });

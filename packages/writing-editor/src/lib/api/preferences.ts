@@ -1,21 +1,30 @@
 import { fetchWithTimeout } from "@rukh/http";
-import { DEFAULT_PREFERENCES, normalizePreferences, type ShuddhoPreferences } from "../preferences";
+import {
+  DEFAULT_PREFERENCES,
+  normalizePreferences,
+  type ShuddhoPreferences,
+} from "../preferences";
 import { getApiBaseUrl, getApiConfiguration } from "./configuration";
 import { safeJson } from "./transport";
 
-export async function fetchPreferences(userId = DEFAULT_PREFERENCES.user_id): Promise<ShuddhoPreferences> {
+export async function fetchPreferences(
+  userId = DEFAULT_PREFERENCES.user_id,
+): Promise<ShuddhoPreferences> {
   const defaults = normalizePreferences({ user_id: userId });
   try {
     if (!getApiConfiguration().backendAllowed) {
       return defaults;
     }
 
-    const response = await fetchWithTimeout(`${getApiBaseUrl()}/api/preferences?user_id=${encodeURIComponent(userId)}`, {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
+    const response = await fetchWithTimeout(
+      `${getApiBaseUrl()}/api/preferences?user_id=${encodeURIComponent(userId)}`,
+      {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+        },
       },
-    });
+    );
 
     if (!response.ok) {
       console.warn(
@@ -45,21 +54,25 @@ export async function savePreferences(
       return normalized;
     }
 
-    const response = await fetchWithTimeout(`${getApiBaseUrl()}/api/preferences?user_id=${encodeURIComponent(normalized.user_id)}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
+    const response = await fetchWithTimeout(
+      `${getApiBaseUrl()}/api/preferences?user_id=${encodeURIComponent(normalized.user_id)}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(normalized),
       },
-      body: JSON.stringify(normalized),
-    });
+    );
 
     if (!response.ok) {
       throw new Error(`Save preferences failed with HTTP ${response.status}.`);
     }
 
     const data = await safeJson(response);
-    if (data === null) throw new Error("Save preferences returned invalid JSON.");
+    if (data === null)
+      throw new Error("Save preferences returned invalid JSON.");
     return normalizePreferences(
       data as Partial<ShuddhoPreferences> | null | undefined,
     );

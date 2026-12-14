@@ -1,9 +1,10 @@
-import { CoworkerClient, WorkspaceError } from "@rukh/coworker-client";
+import type { CoworkerClient } from "@rukh/coworker-client";
+import { WorkspaceError } from "@rukh/coworker-client";
 
 const storageKey = "shuddho:linkedin-connect";
 const isLinkedInCallbackRoute =
-  typeof window !== "undefined"
-  && window.location.pathname === "/oauth/linkedin/callback";
+  typeof window !== "undefined" &&
+  window.location.pathname === "/oauth/linkedin/callback";
 
 const callback = isLinkedInCallbackRoute
   ? new URLSearchParams(window.location.search)
@@ -30,18 +31,18 @@ export function linkedInAuthorizationURL(
   const url = new URL(value);
   const redirect = new URL(url.searchParams.get("redirect_uri") ?? "");
   if (
-    url.protocol !== "https:"
-    || url.hostname !== "www.linkedin.com"
-    || url.pathname !== "/oauth/v2/authorization"
-    || url.username
-    || url.password
-    || url.hash
-    || url.searchParams.get("state") !== state
-    || !/^[A-Za-z0-9_-]{43}$/.test(state)
-    || redirect.origin !== origin
-    || redirect.pathname !== "/oauth/linkedin/callback"
-    || redirect.search
-    || redirect.hash
+    url.protocol !== "https:" ||
+    url.hostname !== "www.linkedin.com" ||
+    url.pathname !== "/oauth/v2/authorization" ||
+    url.username ||
+    url.password ||
+    url.hash ||
+    url.searchParams.get("state") !== state ||
+    !/^[A-Za-z0-9_-]{43}$/.test(state) ||
+    redirect.origin !== origin ||
+    redirect.pathname !== "/oauth/linkedin/callback" ||
+    redirect.search ||
+    redirect.hash
   ) {
     throw new WorkspaceError(
       "The LinkedIn connection redirect is not configured for this site.",
@@ -94,13 +95,13 @@ export function finishLinkedInCallback(
       );
     }
     if (
-      !saved
-      || saved.account !== account
-      || saved.state !== callback.get("state")
+      !saved ||
+      saved.account !== account ||
+      saved.state !== callback.get("state")
     ) {
       throw new WorkspaceError(
-        "This LinkedIn connection belongs to another session. "
-        + "Start again from your workspace.",
+        "This LinkedIn connection belongs to another session. " +
+          "Start again from your workspace.",
       );
     }
     if (callback.has("error") || !callback.get("code")) {
@@ -108,10 +109,7 @@ export function finishLinkedInCallback(
         "LinkedIn connection was cancelled. You can connect again when ready.",
       );
     }
-    await client.finishLinkedIn(
-      callback.get("code")!,
-      saved.state,
-    );
+    await client.finishLinkedIn(callback.get("code")!, saved.state);
     callback.delete("code");
     return "Your LinkedIn member account is connected for approved publishing.";
   })();

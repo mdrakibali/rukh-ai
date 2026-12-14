@@ -1,9 +1,13 @@
 @layer components {
   /* Responsive Coworker mobile panels: drawer hooks & 44px touch-target guard. */
-  .rukh-mobile-backdrop { display: none; }
+  .rukh-mobile-backdrop {
+    display: none;
+  }
 
   @media (max-width: 1220px) {
-    .rukh-mobile-workspace-tools button { min-height: 44px; }
+    .rukh-mobile-workspace-tools button {
+      min-height: 44px;
+    }
     .rukh-mobile-backdrop {
       display: block;
       position: fixed;
@@ -11,7 +15,7 @@
       inset: 0;
       border: 0;
       padding: 0;
-      background: var(--rukh-scrim, rgba(17, 24, 20, .42));
+      background: var(--rukh-scrim, rgba(17, 24, 20, 0.42));
       backdrop-filter: blur(3px);
       cursor: pointer;
     }
@@ -33,8 +37,17 @@
       box-shadow: var(--rukh-shadow-md);
       align-content: start;
     }
-    .rukh-conversation-list.rukh-mobile-panel-open { left: 12px; right: auto; }
-    .rukh-context-panel.rukh-mobile-panel-open { left: auto; right: 12px; }
-    .rukh-mobile-panel-close { min-width: 44px; min-height: 44px; }
+    .rukh-conversation-list.rukh-mobile-panel-open {
+      left: 12px;
+      right: auto;
+    }
+    .rukh-context-panel.rukh-mobile-panel-open {
+      left: auto;
+      right: 12px;
+    }
+    .rukh-mobile-panel-close {
+      min-width: 44px;
+      min-height: 44px;
+    }
   }
 }

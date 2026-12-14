@@ -1,0 +1,13 @@
+---
+description: Temporal replay, isolation, and external actions
+globs: services/coworker/**/*.py,scripts/browser_worker.mjs,scripts/sandbox_worker.py
+alwaysApply: false
+---
+
+# Agent and Temporal
+
+Read `.agents/rules/11-agent-temporal.md` and `.agents/rules/12-database-auth.md` before Coworker runtime edits.
+
+- Keep workflow replay compatible. Migrations stay additive.
+- Reserve budgets across parent and child calls.
+- Reconcile `outcome_unknown`. Do not blindly resend an external action.

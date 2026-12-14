@@ -8,7 +8,7 @@ description: Develop, debug, or refactor Rukh AI React 18 TypeScript frontends (
 ## When to use / When not to use
 
 - **Use** when working in `apps/web/`, `apps/coworker/`, `apps/writing/`, `packages/design-system/`, `packages/auth/`, `packages/coworker-client/`, or frontend CSS/TS tests.
-- **Do not use** for backend Python changes (`python-fastapi`) or introducing Next.js/shadcn/Zod/React 19 patterns into the Vite React 18 apps.
+- **Do not use** for backend Python changes (`python-fastapi`) or introducing Next.js or React 19 patterns into the Vite React 18 apps. Use `shadcn` only when a task explicitly adds a primitive to `@rukh/design-system`.
 
 ## Required context and rules
 

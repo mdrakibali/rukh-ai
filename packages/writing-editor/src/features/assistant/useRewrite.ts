@@ -1,5 +1,16 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import type { RewriteIntent, RewriteResponse, Suggestion } from "@shared/schemas/contracts";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
+import type {
+  RewriteIntent,
+  RewriteResponse,
+  Suggestion,
+} from "@shared/schemas/contracts";
 import { rewriteText } from "../../lib/api";
 import type { ShuddhoPreferences } from "../../lib/preferences";
 import { BACKEND_UNAVAILABLE_MESSAGE } from "./useBackendHealth";
@@ -18,10 +29,18 @@ interface RewriteResult {
   response: RewriteResponse;
 }
 
-const useDocumentEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const useDocumentEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export function useRewrite({
-  latestText, documentTitle, userId, selection, preferences, backendConnected, apiBaseUrl, setStatus,
+  latestText,
+  documentTitle,
+  userId,
+  selection,
+  preferences,
+  backendConnected,
+  apiBaseUrl,
+  setStatus,
 }: {
   latestText: RefObject<string>;
   documentTitle?: string;
@@ -48,12 +67,23 @@ export function useRewrite({
   useDocumentEffect(() => {
     cancelRewrite();
     return invalidate;
-  }, [apiBaseUrl, cancelRewrite, documentTitle, invalidate, preferences.enable_rewrites,
-    preferences.tone_goal, preferences.writing_goal, userId]);
+  }, [
+    apiBaseUrl,
+    cancelRewrite,
+    documentTitle,
+    invalidate,
+    preferences.enable_rewrites,
+    preferences.tone_goal,
+    preferences.writing_goal,
+    userId,
+  ]);
 
   function isSameDocument(snapshot: RewriteSnapshot) {
-    return snapshot.text === latestText.current &&
-      snapshot.documentTitle === documentTitle && snapshot.userId === userId;
+    return (
+      snapshot.text === latestText.current &&
+      snapshot.documentTitle === documentTitle &&
+      snapshot.userId === userId
+    );
   }
 
   async function handleRewrite(intent: RewriteIntent, suggestion?: Suggestion) {
@@ -78,35 +108,53 @@ export function useRewrite({
     }
 
     // The textarea uses UTF-16 offsets. The rewrite endpoint indexes Python code points.
-    const selectionStart = end > start ? [...text.slice(0, start)].length : null;
+    const selectionStart =
+      end > start ? [...text.slice(0, start)].length : null;
     const selectionEnd = end > start ? [...text.slice(0, end)].length : null;
-    const snapshot = { text, documentTitle, userId, selectionStart, selectionEnd };
+    const snapshot = {
+      text,
+      documentTitle,
+      userId,
+      selectionStart,
+      selectionEnd,
+    };
     cancelRewrite();
     const controller = new AbortController();
     request.current = controller;
-    const isCurrent = () => request.current === controller && !controller.signal.aborted && isSameDocument(snapshot);
+    const isCurrent = () =>
+      request.current === controller &&
+      !controller.signal.aborted &&
+      isSameDocument(snapshot);
     try {
-      const response = await rewriteText({
-        text,
-        selection_start: selectionStart,
-        selection_end: selectionEnd,
-        intent,
-        user_id: userId,
-        writing_goal: preferences.writing_goal,
-        tone_goal: preferences.tone_goal,
-      }, { signal: controller.signal });
+      const response = await rewriteText(
+        {
+          text,
+          selection_start: selectionStart,
+          selection_end: selectionEnd,
+          intent,
+          user_id: userId,
+          writing_goal: preferences.writing_goal,
+          tone_goal: preferences.tone_goal,
+        },
+        { signal: controller.signal },
+      );
       if (!isCurrent()) return;
-      if ((response.selection_start ?? null) !== snapshot.selectionStart ||
-          (response.selection_end ?? null) !== snapshot.selectionEnd) {
+      if (
+        (response.selection_start ?? null) !== snapshot.selectionStart ||
+        (response.selection_end ?? null) !== snapshot.selectionEnd
+      ) {
         setStatus("This rewrite is outdated; request new rewrite options.");
         return;
       }
       const options = Array.isArray(response.options) ? response.options : [];
-      const warnings = Array.isArray(response.warnings) ? response.warnings : [];
+      const warnings = Array.isArray(response.warnings)
+        ? response.warnings
+        : [];
       setResult({ snapshot, response: { ...response, options, warnings } });
       setStatus(options.length ? "Rewrite options ready" : warnings.join(" "));
     } catch (error) {
-      if (isCurrent()) setStatus(error instanceof Error ? error.message : "Rewrite failed");
+      if (isCurrent())
+        setStatus(error instanceof Error ? error.message : "Rewrite failed");
     } finally {
       if (request.current === controller) request.current = null;
     }
@@ -119,8 +167,15 @@ export function useRewrite({
     const { selection_start: start, selection_end: end } = response;
     const points = [...text];
     const wholeDocument = start == null && end == null;
-    const validRange = start != null && end != null && Number.isInteger(start) && Number.isInteger(end) &&
-      start >= 0 && end > start && end <= points.length && points.slice(start, end).join("") === response.original_text;
+    const validRange =
+      start != null &&
+      end != null &&
+      Number.isInteger(start) &&
+      Number.isInteger(end) &&
+      start >= 0 &&
+      end > start &&
+      end <= points.length &&
+      points.slice(start, end).join("") === response.original_text;
     if (wholeDocument ? response.original_text !== text : !validRange) {
       cancelRewrite();
       setStatus("This rewrite is outdated; request new rewrite options.");
@@ -156,7 +211,11 @@ export function useRewrite({
   }
 
   return {
-    rewriteResult: result && isSameDocument(result.snapshot) ? result.response : null,
-    handleRewrite, applyRewriteOption, dismissRewrite, cancelRewrite,
+    rewriteResult:
+      result && isSameDocument(result.snapshot) ? result.response : null,
+    handleRewrite,
+    applyRewriteOption,
+    dismissRewrite,
+    cancelRewrite,
   };
 }

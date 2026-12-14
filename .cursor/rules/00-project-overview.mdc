@@ -1,0 +1,13 @@
+---
+description: Rukh AI identity, active surfaces, and source-truth discipline
+alwaysApply: true
+---
+
+# Project overview
+
+Before changing the repository, read `AGENTS.md` and `.agents/rules/00-project-overview.md`. This adapter does not replace those files.
+
+- Rukh AI stays React 18, Vite, TypeScript, Tailwind CSS v4, FastAPI, PostgreSQL, and Temporal.
+- Do not migrate to Next.js, ViNext, React Server Components, or Server Actions.
+- Preserve Bangla writing, Tiptap, auth, DeepSeek/Gemma, and optional ML.
+- Inspect current source. Do not treat historical reports as newer than the code.

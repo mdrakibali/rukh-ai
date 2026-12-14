@@ -2,28 +2,58 @@ import { createHash } from "node:crypto";
 import dns from "node:dns/promises";
 import os from "node:os";
 import { chromium } from "playwright";
-import { boundVisiblePageText, browserChromiumLaunchOptions, browserContextOptions, browserWorkerMayReuseStorageState, browserSurfaceViolation, formFieldPolicy, installAgentReadOnlyBrowserGuards, installBrowserRequestFence, normalizedBaseUrl, safeWorkerId, takeoverFieldPolicy } from "./browser_worker_policy.mjs";
+import {
+  boundVisiblePageText,
+  browserChromiumLaunchOptions,
+  browserContextOptions,
+  browserWorkerMayReuseStorageState,
+  browserSurfaceViolation,
+  formFieldPolicy,
+  installAgentReadOnlyBrowserGuards,
+  installBrowserRequestFence,
+  normalizedBaseUrl,
+  safeWorkerId,
+  takeoverFieldPolicy,
+} from "./browser_worker_policy.mjs";
 import { createPinnedProxy } from "./browser_pinned_proxy.mjs";
 
-const API_BASE = normalizedBaseUrl(process.env.SHUDDHO_BROWSER_API_BASE_URL || "http://127.0.0.1:8000");
+const API_BASE = normalizedBaseUrl(
+  process.env.SHUDDHO_BROWSER_API_BASE_URL || "http://127.0.0.1:8000",
+);
 const WORKER_TOKEN = process.env.SHUDDHO_BROWSER_WORKER_TOKEN || "";
 const WORKER_ID = safeWorkerId(
-  process.env.SHUDDHO_BROWSER_WORKER_ID || `browser-${os.hostname().replace(/[^A-Za-z0-9_.:-]/g, "-").slice(0, 48)}`
+  process.env.SHUDDHO_BROWSER_WORKER_ID ||
+    `browser-${os
+      .hostname()
+      .replace(/[^A-Za-z0-9_.:-]/g, "-")
+      .slice(0, 48)}`,
 );
-const POLL_MS = Math.max(250, Math.min(Number(process.env.SHUDDHO_BROWSER_POLL_MS || "1000"), 5000));
+const POLL_MS = Math.max(
+  250,
+  Math.min(Number(process.env.SHUDDHO_BROWSER_POLL_MS || "1000"), 5000),
+);
 const NAVIGATION_TIMEOUT_MS = Math.max(
   3000,
-  Math.min(Number(process.env.SHUDDHO_BROWSER_NAVIGATION_TIMEOUT_MS || "15000"), 25000),
+  Math.min(
+    Number(process.env.SHUDDHO_BROWSER_NAVIGATION_TIMEOUT_MS || "15000"),
+    25000,
+  ),
 );
 
 if (WORKER_TOKEN.length < 32) {
-  throw new Error("SHUDDHO_BROWSER_WORKER_TOKEN must contain at least 32 characters");
+  throw new Error(
+    "SHUDDHO_BROWSER_WORKER_TOKEN must contain at least 32 characters",
+  );
 }
 
 let stopping = false;
 const liveTakeovers = new Map();
-process.on("SIGTERM", () => { stopping = true; });
-process.on("SIGINT", () => { stopping = true; });
+process.on("SIGTERM", () => {
+  stopping = true;
+});
+process.on("SIGINT", () => {
+  stopping = true;
+});
 
 async function api(path, body) {
   const response = await fetch(API_BASE + path, {
@@ -37,7 +67,9 @@ async function api(path, body) {
   });
   const text = await response.text();
   let value = {};
-  try { value = text ? JSON.parse(text) : {}; } catch {}
+  try {
+    value = text ? JSON.parse(text) : {};
+  } catch {}
   if (!response.ok) {
     const code = value?.error?.code || `http_${response.status}`;
     throw Object.assign(new Error(code), { code, status: response.status });
@@ -48,11 +80,14 @@ async function api(path, body) {
 async function validateHost(commandId, host) {
   const answers = await dns.lookup(host, { all: true, verbatim: true });
   const addresses = [...new Set(answers.map((item) => item.address))];
-  return api(`/api/v1/internal/browser-worker/commands/${commandId}/network-check`, {
-    worker_id: WORKER_ID,
-    url: `https://${host}/`,
-    resolved_ips: addresses,
-  });
+  return api(
+    `/api/v1/internal/browser-worker/commands/${commandId}/network-check`,
+    {
+      worker_id: WORKER_ID,
+      url: `https://${host}/`,
+      resolved_ips: addresses,
+    },
+  );
 }
 
 async function monitorControl(commandId, onStop) {
@@ -62,9 +97,12 @@ async function monitorControl(commandId, onStop) {
       await new Promise((resolve) => setTimeout(resolve, 500));
       if (finished || stopping) break;
       try {
-        const control = await api(`/api/v1/internal/browser-worker/commands/${commandId}/control`, {
-          worker_id: WORKER_ID,
-        });
+        const control = await api(
+          `/api/v1/internal/browser-worker/commands/${commandId}/control`,
+          {
+            worker_id: WORKER_ID,
+          },
+        );
         if (control.action === "stop" || control.action === "pause") {
           await onStop(control);
           break;
@@ -90,20 +128,26 @@ async function resolveFormField(page, spec) {
   if (spec.by === "label") {
     const locator = page.getByLabel(spec.field, { exact: true });
     const count = await locator.count();
-    for (let index = 0; index < count; index += 1) candidates.push(locator.nth(index));
+    for (let index = 0; index < count; index += 1)
+      candidates.push(locator.nth(index));
   } else if (spec.by === "name") {
     const locator = page.locator("input, textarea");
     const count = await locator.count();
     for (let index = 0; index < count; index += 1) {
       const item = locator.nth(index);
-      if ((await item.getAttribute("name")) === spec.field) candidates.push(item);
+      if ((await item.getAttribute("name")) === spec.field)
+        candidates.push(item);
     }
   }
   if (candidates.length === 0) {
-    throw Object.assign(new Error("form_field_not_found"), { code: "form_field_not_found" });
+    throw Object.assign(new Error("form_field_not_found"), {
+      code: "form_field_not_found",
+    });
   }
   if (candidates.length !== 1) {
-    throw Object.assign(new Error("form_field_ambiguous"), { code: "form_field_ambiguous" });
+    throw Object.assign(new Error("form_field_ambiguous"), {
+      code: "form_field_ambiguous",
+    });
   }
   return candidates[0];
 }
@@ -118,7 +162,9 @@ async function fillTakeoverField(page, spec) {
     readOnly: Boolean(element.readOnly),
   }));
   if (takeoverFieldPolicy(metadata) !== "fillable") {
-    throw Object.assign(new Error("form_field_not_editable"), { code: "form_field_not_editable" });
+    throw Object.assign(new Error("form_field_not_editable"), {
+      code: "form_field_not_editable",
+    });
   }
   await locator.fill(spec.value);
   if (spec.submit) {
@@ -135,7 +181,9 @@ async function captureTakeoverFrame(page) {
     caret: "hide",
   });
   if (!frame?.length || frame.length > 350000) {
-    throw Object.assign(new Error("takeover_frame_too_large"), { code: "takeover_frame_too_large" });
+    throw Object.assign(new Error("takeover_frame_too_large"), {
+      code: "takeover_frame_too_large",
+    });
   }
   return frame;
 }
@@ -145,45 +193,75 @@ function frameSha256(frame) {
 }
 
 async function performTakeoverInteraction(page, policy, armInteraction) {
-  if (policy?.human_only !== true || !policy?.interaction || typeof policy?.expected_frame_sha256 !== "string") {
-    throw Object.assign(new Error("takeover_context_missing"), { code: "takeover_context_missing" });
+  if (
+    policy?.human_only !== true ||
+    !policy?.interaction ||
+    typeof policy?.expected_frame_sha256 !== "string"
+  ) {
+    throw Object.assign(new Error("takeover_context_missing"), {
+      code: "takeover_context_missing",
+    });
   }
   const before = await captureTakeoverFrame(page);
   if (frameSha256(before) !== policy.expected_frame_sha256) {
-    throw Object.assign(new Error("takeover_frame_stale"), { code: "takeover_frame_stale" });
+    throw Object.assign(new Error("takeover_frame_stale"), {
+      code: "takeover_frame_stale",
+    });
   }
   const interaction = policy.interaction;
   armInteraction();
   if (interaction.kind === "click") {
     const viewport = page.viewportSize();
     if (
-      !viewport
-      || !Number.isFinite(interaction.x)
-      || !Number.isFinite(interaction.y)
-      || interaction.x < 0 || interaction.x > 1
-      || interaction.y < 0 || interaction.y > 1
+      !viewport ||
+      !Number.isFinite(interaction.x) ||
+      !Number.isFinite(interaction.y) ||
+      interaction.x < 0 ||
+      interaction.x > 1 ||
+      interaction.y < 0 ||
+      interaction.y > 1
     ) {
-      throw Object.assign(new Error("takeover_interaction_failed"), { code: "takeover_interaction_failed" });
+      throw Object.assign(new Error("takeover_interaction_failed"), {
+        code: "takeover_interaction_failed",
+      });
     }
     await page.mouse.click(
       Math.max(0, Math.min(viewport.width - 1, interaction.x * viewport.width)),
-      Math.max(0, Math.min(viewport.height - 1, interaction.y * viewport.height)),
+      Math.max(
+        0,
+        Math.min(viewport.height - 1, interaction.y * viewport.height),
+      ),
     );
   } else if (interaction.kind === "key") {
-    const allowedKeys = new Set(["Tab", "Escape", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+    const allowedKeys = new Set([
+      "Tab",
+      "Escape",
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+    ]);
     if (!allowedKeys.has(interaction.key)) {
-      throw Object.assign(new Error("takeover_interaction_failed"), { code: "takeover_interaction_failed" });
+      throw Object.assign(new Error("takeover_interaction_failed"), {
+        code: "takeover_interaction_failed",
+      });
     }
     await page.keyboard.press(interaction.key);
   } else {
-    throw Object.assign(new Error("takeover_interaction_failed"), { code: "takeover_interaction_failed" });
+    throw Object.assign(new Error("takeover_interaction_failed"), {
+      code: "takeover_interaction_failed",
+    });
   }
   await page.waitForTimeout(250);
-  await page.waitForLoadState("domcontentloaded", { timeout: 1500 }).catch(() => {});
+  await page
+    .waitForLoadState("domcontentloaded", { timeout: 1500 })
+    .catch(() => {});
   try {
     return await captureTakeoverFrame(page);
   } catch {
-    throw Object.assign(new Error("takeover_interaction_uncertain"), { code: "takeover_interaction_uncertain" });
+    throw Object.assign(new Error("takeover_interaction_uncertain"), {
+      code: "takeover_interaction_uncertain",
+    });
   }
 }
 
@@ -198,10 +276,14 @@ async function fillPreparedField(page, spec) {
   }));
   const policy = formFieldPolicy(metadata);
   if (policy === "not_editable") {
-    throw Object.assign(new Error("form_field_not_editable"), { code: "form_field_not_editable" });
+    throw Object.assign(new Error("form_field_not_editable"), {
+      code: "form_field_not_editable",
+    });
   }
   if (policy === "sensitive") {
-    throw Object.assign(new Error("sensitive_field_requires_takeover"), { code: "sensitive_field_requires_takeover" });
+    throw Object.assign(new Error("sensitive_field_requires_takeover"), {
+      code: "sensitive_field_requires_takeover",
+    });
   }
   await locator.fill(spec.value);
 }
@@ -220,44 +302,63 @@ async function createRuntime(command, evidence) {
     surfaceViolation: null,
     navigationUrls: [],
   };
-  const proxy = await createPinnedProxy(state, { validateHost, navigationTimeoutMs: NAVIGATION_TIMEOUT_MS });
+  const proxy = await createPinnedProxy(state, {
+    validateHost,
+    navigationTimeoutMs: NAVIGATION_TIMEOUT_MS,
+  });
   let browser;
   try {
     browser = await chromium.launch(browserChromiumLaunchOptions(proxy.url));
-    const context = await browser.newContext(browserContextOptions(
-      browserWorkerMayReuseStorageState(command) ? command.storage_state : null,
-    ));
+    const context = await browser.newContext(
+      browserContextOptions(
+        browserWorkerMayReuseStorageState(command)
+          ? command.storage_state
+          : null,
+      ),
+    );
     if (state.agentReadOnly) {
       await installAgentReadOnlyBrowserGuards(context, state);
     }
     const page = await context.newPage();
-  page.setDefaultNavigationTimeout(NAVIGATION_TIMEOUT_MS);
-  page.setDefaultTimeout(NAVIGATION_TIMEOUT_MS);
+    page.setDefaultNavigationTimeout(NAVIGATION_TIMEOUT_MS);
+    page.setDefaultTimeout(NAVIGATION_TIMEOUT_MS);
 
-  await installBrowserRequestFence(context, page, state);
-  page.on("request", (request) => {
-    if (!request.isNavigationRequest()) return;
-    try {
-      if (request.frame() === page.mainFrame()) state.navigationUrls.push(request.url());
-    } catch {
-      // A request without a frame cannot be a trusted top-level navigation.
-    }
-  });
-  context.on("page", (candidate) => {
-    if (candidate === page) return;
-    state.surfaceViolation = state.surfaceViolation || browserSurfaceViolation("popup");
-    void candidate.close().catch(() => {});
-  });
-  page.on("download", (download) => {
-    state.surfaceViolation = state.surfaceViolation || browserSurfaceViolation("download");
-    void download.cancel().catch(() => {});
-  });
+    await installBrowserRequestFence(context, page, state);
+    page.on("request", (request) => {
+      if (!request.isNavigationRequest()) return;
+      try {
+        if (request.frame() === page.mainFrame())
+          state.navigationUrls.push(request.url());
+      } catch {
+        // A request without a frame cannot be a trusted top-level navigation.
+      }
+    });
+    context.on("page", (candidate) => {
+      if (candidate === page) return;
+      state.surfaceViolation =
+        state.surfaceViolation || browserSurfaceViolation("popup");
+      void candidate.close().catch(() => {});
+    });
+    page.on("download", (download) => {
+      state.surfaceViolation =
+        state.surfaceViolation || browserSurfaceViolation("download");
+      void download.cancel().catch(() => {});
+    });
 
-    return { state, proxy, browser, context, page, sessionId: command.session_id };
+    return {
+      state,
+      proxy,
+      browser,
+      context,
+      page,
+      sessionId: command.session_id,
+    };
   } catch (error) {
     proxy.destroy();
     if (browser) await browser.close().catch(() => {});
-    await new Promise((resolve) => proxy.server.close(() => resolve())).catch(() => {});
+    await new Promise((resolve) => proxy.server.close(() => resolve())).catch(
+      () => {},
+    );
     throw error;
   }
 }
@@ -287,7 +388,9 @@ async function closeRuntime(runtime) {
   if (!runtime) return;
   runtime.proxy.destroy();
   await runtime.browser.close().catch(() => {});
-  await new Promise((resolve) => runtime.proxy.server.close(() => resolve())).catch(() => {});
+  await new Promise((resolve) =>
+    runtime.proxy.server.close(() => resolve()),
+  ).catch(() => {});
 }
 
 async function releaseLiveTakeover(sessionId) {
@@ -300,10 +403,13 @@ async function releaseLiveTakeover(sessionId) {
 async function heartbeatLiveTakeovers() {
   const sessionIds = [...liveTakeovers.keys()];
   if (!sessionIds.length) return;
-  const response = await api("/api/v1/internal/browser-worker/takeover-heartbeat", {
-    worker_id: WORKER_ID,
-    session_ids: sessionIds,
-  });
+  const response = await api(
+    "/api/v1/internal/browser-worker/takeover-heartbeat",
+    {
+      worker_id: WORKER_ID,
+      session_ids: sessionIds,
+    },
+  );
   for (const sessionId of response.release_session_ids || []) {
     await releaseLiveTakeover(sessionId);
   }
@@ -314,10 +420,14 @@ async function revalidateCurrentPage(command, runtime, evidence) {
   try {
     parsed = new URL(runtime.page.url());
   } catch {
-    throw Object.assign(new Error("takeover_context_missing"), { code: "takeover_context_missing" });
+    throw Object.assign(new Error("takeover_context_missing"), {
+      code: "takeover_context_missing",
+    });
   }
   if (parsed.protocol !== "https:" || !parsed.hostname) {
-    throw Object.assign(new Error("takeover_context_missing"), { code: "takeover_context_missing" });
+    throw Object.assign(new Error("takeover_context_missing"), {
+      code: "takeover_context_missing",
+    });
   }
   const checked = await validateHost(command.id, parsed.hostname);
   evidence[checked.hostname] = checked.resolved_ips;
@@ -325,7 +435,9 @@ async function revalidateCurrentPage(command, runtime, evidence) {
 
 function assertNoSurfaceViolation(state) {
   if (state?.surfaceViolation) {
-    throw Object.assign(new Error(state.surfaceViolation), { code: state.surfaceViolation });
+    throw Object.assign(new Error(state.surfaceViolation), {
+      code: state.surfaceViolation,
+    });
   }
 }
 
@@ -347,10 +459,25 @@ function workerFailureCode(error) {
     "browser_websocket_blocked",
     "unsupported_site",
   ]);
-  if (["browser_origin_not_allowed", "browser_network_blocked", "browser_dns_unresolved", "browser_dns_invalid"].includes(error?.code)) {
+  if (
+    [
+      "browser_origin_not_allowed",
+      "browser_network_blocked",
+      "browser_dns_unresolved",
+      "browser_dns_invalid",
+    ].includes(error?.code)
+  ) {
     return "network_blocked";
   }
-  if (["browser_worker_claim_invalid", "session_cancelled", "takeover_requested", "session_expired", "claim_lost"].includes(error?.code)) {
+  if (
+    [
+      "browser_worker_claim_invalid",
+      "session_cancelled",
+      "takeover_requested",
+      "session_expired",
+      "claim_lost",
+    ].includes(error?.code)
+  ) {
     return "worker_interrupted";
   }
   return passThrough.has(error?.code) ? error.code : "navigation_failed";
@@ -358,7 +485,9 @@ function workerFailureCode(error) {
 
 async function execute(command) {
   const evidence = {};
-  const affinityKind = command.kind === "takeover_frame" || command.kind === "takeover_interaction";
+  const affinityKind =
+    command.kind === "takeover_frame" ||
+    command.kind === "takeover_interaction";
   let runtime = affinityKind ? liveTakeovers.get(command.session_id) : null;
   let createdRuntime = false;
   let control;
@@ -368,10 +497,18 @@ async function execute(command) {
 
   try {
     if (command.kind === "takeover_interaction" && !runtime) {
-      throw Object.assign(new Error("takeover_context_missing"), { code: "takeover_context_missing" });
+      throw Object.assign(new Error("takeover_context_missing"), {
+        code: "takeover_context_missing",
+      });
     }
-    if (command.kind === "takeover_frame" && command.policy?.require_live_context === true && !runtime) {
-      throw Object.assign(new Error("takeover_context_missing"), { code: "takeover_context_missing" });
+    if (
+      command.kind === "takeover_frame" &&
+      command.policy?.require_live_context === true &&
+      !runtime
+    ) {
+      throw Object.assign(new Error("takeover_context_missing"), {
+        code: "takeover_context_missing",
+      });
     }
 
     if (!runtime) {
@@ -391,7 +528,9 @@ async function execute(command) {
     });
 
     if (createdRuntime) {
-      await runtime.page.goto(command.target_url, { waitUntil: "domcontentloaded" });
+      await runtime.page.goto(command.target_url, {
+        waitUntil: "domcontentloaded",
+      });
     } else {
       await revalidateCurrentPage(command, runtime, evidence);
     }
@@ -400,21 +539,33 @@ async function execute(command) {
     const preparedFields = [];
     let takeoverFrameB64 = null;
     if (command.kind === "prepare_form") {
-      if (command.policy?.allow_form_submission !== false || !Array.isArray(command.policy?.fields)) {
-        throw Object.assign(new Error("form_mutation_blocked"), { code: "form_mutation_blocked" });
+      if (
+        command.policy?.allow_form_submission !== false ||
+        !Array.isArray(command.policy?.fields)
+      ) {
+        throw Object.assign(new Error("form_mutation_blocked"), {
+          code: "form_mutation_blocked",
+        });
       }
       runtime.state.preparingForm = true;
       for (const field of command.policy.fields) {
         await fillPreparedField(runtime.page, field);
         preparedFields.push(field.field);
         if (runtime.state.formMutationBlocked) {
-          throw Object.assign(new Error("form_mutation_blocked"), { code: "form_mutation_blocked" });
+          throw Object.assign(new Error("form_mutation_blocked"), {
+            code: "form_mutation_blocked",
+          });
         }
       }
       runtime.state.preparingForm = false;
     } else if (command.kind === "takeover_input") {
-      if (!command.takeover_input || typeof command.takeover_input.value !== "string") {
-        throw Object.assign(new Error("sensitive_field_requires_takeover"), { code: "sensitive_field_requires_takeover" });
+      if (
+        !command.takeover_input ||
+        typeof command.takeover_input.value !== "string"
+      ) {
+        throw Object.assign(new Error("sensitive_field_requires_takeover"), {
+          code: "sensitive_field_requires_takeover",
+        });
       }
       await fillTakeoverField(runtime.page, command.takeover_input);
       preparedFields.push(command.takeover_input.field);
@@ -423,34 +574,52 @@ async function execute(command) {
       }
     } else if (command.kind === "takeover_frame") {
       try {
-        takeoverFrameB64 = (await captureTakeoverFrame(runtime.page)).toString("base64");
+        takeoverFrameB64 = (await captureTakeoverFrame(runtime.page)).toString(
+          "base64",
+        );
       } catch (error) {
         if (error?.code === "takeover_frame_too_large") throw error;
-        throw Object.assign(new Error("takeover_frame_capture_failed"), { code: "takeover_frame_capture_failed" });
+        throw Object.assign(new Error("takeover_frame_capture_failed"), {
+          code: "takeover_frame_capture_failed",
+        });
       }
     } else if (command.kind === "takeover_interaction") {
       try {
-        takeoverFrameB64 = (await performTakeoverInteraction(
-          runtime.page,
-          command.policy,
-          () => { runtime.state.humanInteractionArmed = true; },
-        )).toString("base64");
+        takeoverFrameB64 = (
+          await performTakeoverInteraction(runtime.page, command.policy, () => {
+            runtime.state.humanInteractionArmed = true;
+          })
+        ).toString("base64");
       } catch (error) {
-        if (["takeover_frame_too_large", "takeover_frame_stale", "takeover_context_missing", "takeover_interaction_failed"].includes(error?.code)) {
+        if (
+          [
+            "takeover_frame_too_large",
+            "takeover_frame_stale",
+            "takeover_context_missing",
+            "takeover_interaction_failed",
+          ].includes(error?.code)
+        ) {
           throw error;
         }
-        throw Object.assign(new Error("takeover_interaction_uncertain"), { code: "takeover_interaction_uncertain" });
+        throw Object.assign(new Error("takeover_interaction_uncertain"), {
+          code: "takeover_interaction_uncertain",
+        });
       }
     } else if (command.kind !== "navigate") {
-      throw Object.assign(new Error("unsupported_site"), { code: "unsupported_site" });
+      throw Object.assign(new Error("unsupported_site"), {
+        code: "unsupported_site",
+      });
     }
 
     assertNoSurfaceViolation(runtime.state);
 
     if (interrupted) {
-      throw Object.assign(new Error(interrupted.reason || "worker_interrupted"), {
-        code: interrupted.reason || "worker_interrupted",
-      });
+      throw Object.assign(
+        new Error(interrupted.reason || "worker_interrupted"),
+        {
+          code: interrupted.reason || "worker_interrupted",
+        },
+      );
     }
 
     const finalUrl = runtime.page.url();
@@ -461,13 +630,19 @@ async function execute(command) {
       // Bound by characters in the browser process and bytes in the worker.
       const extracted = await runtime.page.evaluate(() => {
         const visible = document.body?.innerText || "";
-        return { text: visible.slice(0, 8192), truncated: visible.length > 8192 };
+        return {
+          text: visible.slice(0, 8192),
+          truncated: visible.length > 8192,
+        };
       });
       pageCapture = boundVisiblePageText(extracted.text, extracted.truncated);
     }
     assertNoSurfaceViolation(runtime.state);
     const redirectChain = runtime.state.navigationUrls
-      .filter((url, index, values) => url !== finalUrl && values.indexOf(url) === index)
+      .filter(
+        (url, index, values) =>
+          url !== finalUrl && values.indexOf(url) === index,
+      )
       .slice(0, 10);
     const storageState = browserWorkerMayReuseStorageState(command)
       ? await runtime.context.storageState()
@@ -478,21 +653,27 @@ async function execute(command) {
       control = null;
     }
 
-    await api(`/api/v1/internal/browser-worker/commands/${command.id}/complete`, {
-      worker_id: WORKER_ID,
-      final_url: finalUrl,
-      title,
-      page_text: pageCapture?.text ?? null,
-      page_text_truncated: pageCapture?.truncated ?? false,
-      redirect_chain: redirectChain,
-      resolved_ips: evidence,
-      prepared_fields: preparedFields,
-      submission_performed: command.kind === "takeover_input" ? Boolean(command.takeover_input?.submit) : false,
-      storage_state: storageState,
-      takeover_frame_b64: takeoverFrameB64,
-      takeover_frame_content_type: takeoverFrameB64 ? "image/jpeg" : null,
-      interaction_performed: command.kind === "takeover_interaction",
-    });
+    await api(
+      `/api/v1/internal/browser-worker/commands/${command.id}/complete`,
+      {
+        worker_id: WORKER_ID,
+        final_url: finalUrl,
+        title,
+        page_text: pageCapture?.text ?? null,
+        page_text_truncated: pageCapture?.truncated ?? false,
+        redirect_chain: redirectChain,
+        resolved_ips: evidence,
+        prepared_fields: preparedFields,
+        submission_performed:
+          command.kind === "takeover_input"
+            ? Boolean(command.takeover_input?.submit)
+            : false,
+        storage_state: storageState,
+        takeover_frame_b64: takeoverFrameB64,
+        takeover_frame_content_type: takeoverFrameB64 ? "image/jpeg" : null,
+        interaction_performed: command.kind === "takeover_interaction",
+      },
+    );
     completed = true;
 
     if (affinityKind) {
@@ -500,7 +681,12 @@ async function execute(command) {
       pauseRuntime(runtime);
     }
   } catch (error) {
-    retainAfterFailure = affinityKind && runtime && ["takeover_frame_stale", "takeover_interaction_failed"].includes(error?.code);
+    retainAfterFailure =
+      affinityKind &&
+      runtime &&
+      ["takeover_frame_stale", "takeover_interaction_failed"].includes(
+        error?.code,
+      );
     const code = workerFailureCode(error);
     try {
       await api(`/api/v1/internal/browser-worker/commands/${command.id}/fail`, {
@@ -511,14 +697,23 @@ async function execute(command) {
     if (retainAfterFailure && runtime) {
       liveTakeovers.set(command.session_id, runtime);
       pauseRuntime(runtime);
-    } else if (affinityKind && liveTakeovers.get(command.session_id) === runtime) {
+    } else if (
+      affinityKind &&
+      liveTakeovers.get(command.session_id) === runtime
+    ) {
       await releaseLiveTakeover(command.session_id);
     }
   } finally {
     if (control) await control.finish().catch(() => {});
     if (!affinityKind && runtime) {
       await closeRuntime(runtime);
-    } else if (affinityKind && runtime && !completed && !retainAfterFailure && liveTakeovers.get(command.session_id) !== runtime) {
+    } else if (
+      affinityKind &&
+      runtime &&
+      !completed &&
+      !retainAfterFailure &&
+      liveTakeovers.get(command.session_id) !== runtime
+    ) {
       await closeRuntime(runtime);
     }
   }
@@ -539,7 +734,9 @@ while (!stopping) {
     await pollOnce();
   } catch (error) {
     if (error?.status === 403) {
-      process.stderr.write("Browser worker authentication or policy check failed; refusing to continue.\n");
+      process.stderr.write(
+        "Browser worker authentication or policy check failed; refusing to continue.\n",
+      );
       process.exitCode = 1;
       break;
     }

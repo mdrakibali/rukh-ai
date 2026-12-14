@@ -8,7 +8,10 @@
   {
     "id": "spacing-punctuation",
     "text": "সে আজ আসবে ।তুমি থাকবে?",
-    "expected_subtypes": ["space_before_punctuation", "space_after_punctuation"],
+    "expected_subtypes": [
+      "space_before_punctuation",
+      "space_after_punctuation"
+    ],
     "expected_replacements": ["।", "। ত"]
   },
   {

@@ -1,0 +1,13 @@
+---
+description: Python 3.11 and FastAPI route boundaries
+globs: **/*.py,**/pyproject.toml
+alwaysApply: false
+---
+
+# Python and FastAPI
+
+Read `.agents/rules/04-python.md` and `.agents/rules/05-fastapi.md` before editing Python services.
+
+- Keep routes thin. Preserve `/api/check` diagnostics and fail-closed LLM errors.
+- Lazy-import optional ML and Coworker so the lightweight profile still starts.
+- Do not change database schema or Temporal workflows in a tooling step.

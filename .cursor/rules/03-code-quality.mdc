@@ -1,0 +1,13 @@
+---
+description: 250-line source target and cohesion rules
+alwaysApply: true
+---
+
+# Code quality
+
+Read `.agents/rules/03-code-quality.md` before adding source files.
+
+- Handwritten source targets 250 physical lines after Prettier formatting.
+- `npm run check:file-size` fails new oversized files and growth of inventoried files.
+- The baseline inventory is debt, not a permanent exemption.
+- Do not split an existing module only to satisfy the count.

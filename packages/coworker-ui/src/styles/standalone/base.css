@@ -1,5 +1,10 @@
 @layer base {
-  html, body, #root { min-width: 320px; min-height: 100%; }
+  html,
+  body,
+  #root {
+    min-width: 320px;
+    min-height: 100%;
+  }
   body {
     margin: 0;
     background: var(--rukh-bg);
@@ -43,26 +48,42 @@
     width: 34px;
     height: 34px;
     border-radius: 11px;
-    background: var(--rukh-accent, #245A43);
+    background: var(--rukh-accent, #245a43);
     color: #fff;
     font-size: 22px;
     font-weight: 800;
-    letter-spacing: -.08em;
+    letter-spacing: -0.08em;
   }
   .rukh-product-brand strong,
-  .rukh-product-brand small { display: block; }
-  .rukh-product-brand strong { font-size: 15px; letter-spacing: -.04em; }
-  .rukh-product-brand small { margin-top: 1px; color: var(--rukh-muted); font-size: 10px; }
+  .rukh-product-brand small {
+    display: block;
+  }
+  .rukh-product-brand strong {
+    font-size: 15px;
+    letter-spacing: -0.04em;
+  }
+  .rukh-product-brand small {
+    margin-top: 1px;
+    color: var(--rukh-muted);
+    font-size: 10px;
+  }
   .rukh-product-switch {
     color: var(--rukh-muted);
     text-decoration: none;
     font-size: 12px;
     font-weight: 600;
   }
-  .rukh-product-switch:hover { color: var(--rukh-accent); }
+  .rukh-product-switch:hover {
+    color: var(--rukh-accent);
+  }
 
   @media (max-width: 680px) {
-    .cw-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .cw-layout > * { min-width: 0; }
+    .cw-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    .cw-layout > * {
+      min-width: 0;
+    }
   }
 }

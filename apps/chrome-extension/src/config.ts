@@ -6,9 +6,10 @@ const DEFAULT_API_BASE_URL = "http://127.0.0.1:4000";
 export const EXTENSION_SETTINGS_STORAGE_KEY = "shuddho-extension-settings";
 
 export function getDefaultApiBaseUrl(): string {
-  const configuredBaseUrl = typeof __SHUDDHO_EXTENSION_API_BASE_URL__ === "string"
-    ? __SHUDDHO_EXTENSION_API_BASE_URL__
-    : DEFAULT_API_BASE_URL;
+  const configuredBaseUrl =
+    typeof __SHUDDHO_EXTENSION_API_BASE_URL__ === "string"
+      ? __SHUDDHO_EXTENSION_API_BASE_URL__
+      : DEFAULT_API_BASE_URL;
   return configuredBaseUrl.replace(/\/+$/, "");
 }
 
@@ -27,7 +28,9 @@ export function createDefaultSettings(): ExtensionSettings {
   };
 }
 
-export function modeFromWritingGoal(goal: ExtensionSettings["writingGoal"]): AnalyzeMode {
+export function modeFromWritingGoal(
+  goal: ExtensionSettings["writingGoal"],
+): AnalyzeMode {
   if (goal === "formal" || goal === "academic" || goal === "business") {
     return "formal";
   }
@@ -49,11 +52,19 @@ export async function getExtensionSettings(): Promise<ExtensionSettings> {
   return sendRuntimeMessage<ExtensionSettings>({ type: "settings:get" });
 }
 
-export async function updateExtensionSettings(patch: Partial<ExtensionSettings>): Promise<ExtensionSettings> {
-  return sendRuntimeMessage<ExtensionSettings>({ type: "settings:update", patch });
+export async function updateExtensionSettings(
+  patch: Partial<ExtensionSettings>,
+): Promise<ExtensionSettings> {
+  return sendRuntimeMessage<ExtensionSettings>({
+    type: "settings:update",
+    patch,
+  });
 }
 
-export async function setSiteDisabled(hostname: string, disabled: boolean): Promise<ExtensionSettings> {
+export async function setSiteDisabled(
+  hostname: string,
+  disabled: boolean,
+): Promise<ExtensionSettings> {
   return sendRuntimeMessage<ExtensionSettings>({
     type: "site:set_disabled",
     hostname,
@@ -67,17 +78,25 @@ function createLocalUserId(): string {
 
 function sendRuntimeMessage<TResponse>(message: unknown): Promise<TResponse> {
   return new Promise((resolve, reject) => {
-    chrome.runtime.sendMessage(message, (response: TResponse | { error?: string } | undefined) => {
-      const runtimeError = chrome.runtime.lastError;
-      if (runtimeError) {
-        reject(new Error(runtimeError.message));
-        return;
-      }
-      if (response && typeof response === "object" && "error" in response && response.error) {
-        reject(new Error(response.error));
-        return;
-      }
-      resolve(response as TResponse);
-    });
+    chrome.runtime.sendMessage(
+      message,
+      (response: TResponse | { error?: string } | undefined) => {
+        const runtimeError = chrome.runtime.lastError;
+        if (runtimeError) {
+          reject(new Error(runtimeError.message));
+          return;
+        }
+        if (
+          response &&
+          typeof response === "object" &&
+          "error" in response &&
+          response.error
+        ) {
+          reject(new Error(response.error));
+          return;
+        }
+        resolve(response as TResponse);
+      },
+    );
   });
 }

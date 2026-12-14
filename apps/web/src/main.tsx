@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import "./globals.css";
 import "@rukh/writing-editor/writing.css";
 import "@rukh/writing-editor/workspace.css";
-import WorkspaceShell from "./WorkspaceShell";
+import WorkspaceShell from "@/WorkspaceShell";
 import { ErrorBoundary } from "@rukh/design-system";
 import { initializeRukhTheme } from "@rukh/design-system";
 
@@ -14,5 +14,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <WorkspaceShell />
     </ErrorBoundary>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

@@ -4,6 +4,7 @@
     "baseUrl": "../../",
     "jsx": "react-jsx",
     "paths": {
+      "@/*": ["apps/web/src/*"],
       "@shared/*": ["shared/*"]
     },
     "types": ["vite/client"]

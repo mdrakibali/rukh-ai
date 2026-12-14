@@ -8,18 +8,32 @@ import { WritingPreferencesBar } from "./features/assistant/WritingPreferencesBa
 import { WritingReview } from "./features/assistant/WritingReview";
 import { WritingToolbar } from "./features/assistant/WritingToolbar";
 import { COMPETITION_DEMO_MODE } from "./features/assistant/useCompetitionDemo";
-import { useWritingStudio, type WritingAssistantProps } from "./features/assistant/useWritingStudio";
+import {
+  useWritingStudio,
+  type WritingAssistantProps,
+} from "./features/assistant/useWritingStudio";
 
 export { describeAnalyzeTextError } from "./features/assistant/analysisRequest";
 export { createLatestAnalysisCoordinator } from "./features/assistant/latestAnalysis";
 export { applySafeSuggestionBatch } from "./features/assistant/suggestionDisplay";
 export {
-  deriveBackendModeAfterSuccessfulCheck, deriveBackendModeFromHealth, normalizeShallowHealthAfterSuccessfulCheck,
+  deriveBackendModeAfterSuccessfulCheck,
+  deriveBackendModeFromHealth,
+  normalizeShallowHealthAfterSuccessfulCheck,
 } from "./features/assistant/useBackendHealth";
 
 export default function WritingAssistant(props: WritingAssistantProps = {}) {
   const studio = useWritingStudio(props);
-  const { text, suggestions, backend, preferences, demo, queue, rewrite, actions } = studio;
+  const {
+    text,
+    suggestions,
+    backend,
+    preferences,
+    demo,
+    queue,
+    rewrite,
+    actions,
+  } = studio;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobileReviewOpen, setMobileReviewOpen] = useState(false);
   const closeReview = useCallback(() => setMobileReviewOpen(false), []);
@@ -33,7 +47,7 @@ export default function WritingAssistant(props: WritingAssistantProps = {}) {
   }
 
   return (
-    <main className="app-shell rukh-writing-studio flex flex-col w-full h-full min-h-0 overflow-hidden bg-background text-foreground max-[900px]:h-auto max-[900px]:min-h-[calc(100dvh-64px)] max-[900px]:overflow-visible">
+    <main className="app-shell rukh-writing-studio min-h-0 flex h-full w-full flex-col overflow-hidden bg-background text-foreground max-[900px]:h-auto max-[900px]:min-h-[calc(100dvh-64px)] max-[900px]:overflow-visible">
       <WritingToolbar
         documentTitle={props.documentTitle}
         friendlyStatus={studio.friendlyStatus}
@@ -45,18 +59,22 @@ export default function WritingAssistant(props: WritingAssistantProps = {}) {
         isChecking={queue.isChecking}
         hasText={Boolean(text.trim())}
       />
-      <div className="sr-only" aria-live="polite">{studio.status}</div>
+      <div className="sr-only" aria-live="polite">
+        {studio.status}
+      </div>
       {notice ? (
         <div
-          className="runtime-banner flex items-center gap-3 px-[clamp(16px,3vw,40px)] py-2.5 border-b border-warning-border bg-warning-soft text-warning text-[12px] max-[640px]:flex-col max-[640px]:items-start"
+          className="runtime-banner gap-3 py-2.5 flex items-center border-b border-warning-border bg-warning-soft px-[clamp(16px,3vw,40px)] text-[12px] text-warning max-[640px]:flex-col max-[640px]:items-start"
           role="status"
         >
-          <strong>{studio.reviewUnavailable ? "Limited mode" : "Notice"}</strong>
+          <strong>
+            {studio.reviewUnavailable ? "Limited mode" : "Notice"}
+          </strong>
           <span>{notice}</span>
           {studio.reviewUnavailable ? (
             <button
               type="button"
-              className="text-button inline-flex items-center justify-center min-h-[34px] px-2 border-0 rounded-full bg-transparent text-primary text-[11px] font-bold cursor-pointer hover:underline max-[640px]:min-h-[44px]"
+              className="text-button px-2 font-bold inline-flex min-h-[34px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[11px] text-primary hover:underline max-[640px]:min-h-[44px]"
               onClick={() => void backend.retestBackendDiagnostics()}
             >
               Retry
@@ -65,11 +83,11 @@ export default function WritingAssistant(props: WritingAssistantProps = {}) {
         </div>
       ) : null}
       <section
-        className="workspace rukh-writing-workspace items-stretch flex-1 min-h-0 w-full m-0 gap-[18px] px-[22px] pt-[18px] pb-[22px] overflow-hidden bg-background max-[1200px]:gap-[13px] max-[1200px]:px-[14px] max-[900px]:gap-3 max-[900px]:p-3 max-[900px]:overflow-visible max-[560px]:p-[9px]"
+        className="workspace rukh-writing-workspace min-h-0 m-0 max-[900px]:gap-3 max-[900px]:p-3 w-full flex-1 items-stretch gap-[18px] overflow-hidden bg-background px-[22px] pt-[18px] pb-[22px] max-[1200px]:gap-[13px] max-[1200px]:px-[14px] max-[900px]:overflow-visible max-[560px]:p-[9px]"
         aria-label="Bangla writing assistant workspace"
       >
         <section
-          className="editor-column rukh-writing-editor-column min-w-0 min-h-0 flex flex-col gap-[13px] overflow-auto pr-[2px] pb-[2px] [scrollbar-width:thin] [scrollbar-color:var(--rukh-border-strong)_transparent] max-[900px]:overflow-visible"
+          className="editor-column rukh-writing-editor-column min-w-0 min-h-0 flex [scrollbar-width:thin] [scrollbar-color:var(--rukh-border-strong)_transparent] flex-col gap-[13px] overflow-auto pr-[2px] pb-[2px] max-[900px]:overflow-visible"
           aria-label="Writing workspace"
         >
           {COMPETITION_DEMO_MODE ? (
@@ -105,7 +123,9 @@ export default function WritingAssistant(props: WritingAssistantProps = {}) {
             onHighlight={actions.highlight}
             onClose={actions.closeInline}
             onSelectionChange={studio.updateSelection}
-            onApply={(suggestion, replacement) => actions.handleApplySuggestion(suggestion, replacement, suggestion)}
+            onApply={(suggestion, replacement) =>
+              actions.handleApplySuggestion(suggestion, replacement, suggestion)
+            }
             onDismiss={actions.handleDismissSuggestion}
             onRewrite={rewrite.handleRewrite}
           />

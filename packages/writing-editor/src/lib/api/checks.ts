@@ -1,9 +1,23 @@
-import type { AnalyzeRequest, AnalyzeResponse } from "@shared/schemas/contracts";
-import { AI_REVIEW_TIMEOUT_MS, DEFAULT_REQUEST_TIMEOUT_MS, fetchWithTimeout, GRAMMAR_CHECK_TIMEOUT_MS } from "@rukh/http";
+import type {
+  AnalyzeRequest,
+  AnalyzeResponse,
+} from "@shared/schemas/contracts";
+import {
+  AI_REVIEW_TIMEOUT_MS,
+  DEFAULT_REQUEST_TIMEOUT_MS,
+  fetchWithTimeout,
+  GRAMMAR_CHECK_TIMEOUT_MS,
+} from "@rukh/http";
 import { normalizeAnalyzeResponse } from "../analysis";
 import { getApiBaseUrl, readViteBoolean } from "./configuration";
 import { gatewayCheckToAnalyzeResponse } from "./check-response";
-import type { AiCheckApiResponse, AnalyzeGatewayOptions, AnalyzeOptions, GatewayCheckResponse, LlmReviewJobResponse } from "./check-types";
+import type {
+  AiCheckApiResponse,
+  AnalyzeGatewayOptions,
+  AnalyzeOptions,
+  GatewayCheckResponse,
+  LlmReviewJobResponse,
+} from "./check-types";
 import { describeRequestFailure, request, safeJson } from "./transport";
 
 export async function analyzeText(
@@ -49,7 +63,10 @@ export async function analyzeText(
       {
         method: "POST",
         signal: options.signal,
-        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(body),
       },
       options.includeLLM ? AI_REVIEW_TIMEOUT_MS : GRAMMAR_CHECK_TIMEOUT_MS,
@@ -66,7 +83,9 @@ export async function analyzeText(
     );
   }
   if (json === null) {
-    throw new Error(`Backend JSON invalid for ${url}: response was not valid JSON.`);
+    throw new Error(
+      `Backend JSON invalid for ${url}: response was not valid JSON.`,
+    );
   }
 
   const validation = validateGatewayCheckResponse(json);
@@ -98,11 +117,13 @@ export function buildCheckRequestBody(
   return {
     text: String(text ?? ""),
     language: "bn",
-    ...(context ? {
-      userId: context.user_id,
-      personalDictionary: context.personal_dictionary ?? [],
-      writingMode: context.mode ?? "standard",
-    } : {}),
+    ...(context
+      ? {
+          userId: context.user_id,
+          personalDictionary: context.personal_dictionary ?? [],
+          writingMode: context.mode ?? "standard",
+        }
+      : {}),
     options: {
       includeLLM,
       asyncLLM,
@@ -112,7 +133,10 @@ export function buildCheckRequestBody(
   };
 }
 
-export function getLlmReviewJob(jobId: string, options: { signal?: AbortSignal } = {}): Promise<LlmReviewJobResponse> {
+export function getLlmReviewJob(
+  jobId: string,
+  options: { signal?: AbortSignal } = {},
+): Promise<LlmReviewJobResponse> {
   return request<LlmReviewJobResponse>(
     `/api/llm/review/${encodeURIComponent(jobId)}`,
     { method: "GET", signal: options.signal },
@@ -135,7 +159,9 @@ export async function runAiCheck(
   );
 }
 
-function validateGatewayCheckResponse(input: unknown): { ok: true } | { ok: false; reason: string } {
+function validateGatewayCheckResponse(
+  input: unknown,
+): { ok: true } | { ok: false; reason: string } {
   if (!input || typeof input !== "object") {
     return { ok: false, reason: "response_body_not_object" };
   }
@@ -151,6 +177,9 @@ function validateGatewayCheckResponse(input: unknown): { ok: true } | { ok: fals
 
 function sanitizeApiErrorDetail(detail: unknown): string {
   return String(typeof detail === "string" ? detail : JSON.stringify(detail))
-    .replace(/(authorization|api[_-]?key|token)["'=:\s]+[^,"'\s}]+/gi, "$1=[redacted]")
+    .replace(
+      /(authorization|api[_-]?key|token)["'=:\s]+[^,"'\s}]+/gi,
+      "$1=[redacted]",
+    )
     .slice(0, 500);
 }

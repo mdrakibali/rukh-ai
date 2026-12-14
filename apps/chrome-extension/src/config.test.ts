@@ -11,7 +11,10 @@ test("modeFromWritingGoal prefers formal mode for formal goals", () => {
 });
 
 test("getHostnameFromUrl extracts hostnames safely", () => {
-  assert.equal(getHostnameFromUrl("https://mail.example.com/compose"), "mail.example.com");
+  assert.equal(
+    getHostnameFromUrl("https://mail.example.com/compose"),
+    "mail.example.com",
+  );
   assert.equal(getHostnameFromUrl("not-a-url"), null);
   assert.equal(getHostnameFromUrl(undefined), null);
 });

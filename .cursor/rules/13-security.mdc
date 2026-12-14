@@ -1,0 +1,13 @@
+---
+description: Secrets, privacy, tenant isolation, and external-action approval
+alwaysApply: true
+---
+
+# Security
+
+Read `.agents/rules/13-security.md` before touching auth, egress, storage, or prompts.
+
+- Never print or commit API keys, database URLs, OAuth secrets, or worker tokens.
+- Keep `SHUDDHO_LOG_RAW_TEXT=false` behavior. Do not log raw user text.
+- Preserve owner and tenant checks. Do not weaken sandbox or browser isolation.
+- Do not auto-promote generated skills or code into production authority.

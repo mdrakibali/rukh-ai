@@ -25,18 +25,30 @@ class FakeRecognition implements BrowserSpeechRecognition {
   started = false;
   stopped = false;
   aborted = false;
-  start() { this.started = true; }
-  stop() { this.stopped = true; }
-  abort() { this.aborted = true; }
+  start() {
+    this.started = true;
+  }
+  stop() {
+    this.stopped = true;
+  }
+  abort() {
+    this.aborted = true;
+  }
 }
 
 test("speech recognition prefers the standard API and emits only final transcript segments once", () => {
   const instances: FakeRecognition[] = [];
   class StandardRecognition extends FakeRecognition {
-    constructor() { super(); instances.push(this); }
+    constructor() {
+      super();
+      instances.push(this);
+    }
   }
   class WebkitRecognition extends FakeRecognition {
-    constructor() { super(); instances.push(this); }
+    constructor() {
+      super();
+      instances.push(this);
+    }
   }
   const host: SpeechRecognitionHost = {
     SpeechRecognition: StandardRecognition,
@@ -44,7 +56,7 @@ test("speech recognition prefers the standard API and emits only final transcrip
   };
   const transcripts: string[] = [];
   const recognition = createBrowserSpeechRecognition(host, "bn-BD", {
-    onTranscript: value => transcripts.push(value),
+    onTranscript: (value) => transcripts.push(value),
     onError: () => assert.fail("unexpected recognition error"),
     onEnd: () => undefined,
   });
@@ -80,18 +92,28 @@ test("speech recognition falls back to the prefixed browser API and reports unsu
   const instances: FakeRecognition[] = [];
   const host: SpeechRecognitionHost = {
     webkitSpeechRecognition: class extends FakeRecognition {
-      constructor() { super(); instances.push(this); }
+      constructor() {
+        super();
+        instances.push(this);
+      }
     },
   };
   assert.equal(hasBrowserSpeechRecognition(host), true);
   const recognition = createBrowserSpeechRecognition(host, "en-US", {
-    onTranscript: () => undefined, onError: () => undefined, onEnd: () => undefined,
+    onTranscript: () => undefined,
+    onError: () => undefined,
+    onEnd: () => undefined,
   });
   assert.equal(recognition, instances[0]);
   assert.equal(hasBrowserSpeechRecognition({}), false);
-  assert.equal(createBrowserSpeechRecognition(undefined, "en-US", {
-    onTranscript: () => undefined, onError: () => undefined, onEnd: () => undefined,
-  }), null);
+  assert.equal(
+    createBrowserSpeechRecognition(undefined, "en-US", {
+      onTranscript: () => undefined,
+      onError: () => undefined,
+      onEnd: () => undefined,
+    }),
+    null,
+  );
 });
 
 test("speech recognition errors explain microphone and connectivity recovery", () => {
@@ -117,18 +139,28 @@ test("browser read-aloud starts a single utterance, replaces previous speech and
     text: string;
     onend: (() => void) | null = null;
     onerror: (() => void) | null = null;
-    constructor(text = "") { this.text = text; }
+    constructor(text = "") {
+      this.text = text;
+    }
   }
   const host = {
     SpeechSynthesisUtterance: FakeUtterance,
     speechSynthesis: {
-      cancel() { cancelled += 1; },
-      speak(utterance: FakeUtterance) { spoken.push(utterance); },
+      cancel() {
+        cancelled += 1;
+      },
+      speak(utterance: FakeUtterance) {
+        spoken.push(utterance);
+      },
     },
   } as unknown as SpeechSynthesisHost;
 
   assert.equal(hasBrowserSpeechSynthesis(host), true);
-  const utterance = createSpeechUtterance(host, "বাংলায় উত্তর", "bn-BD") as unknown as FakeUtterance;
+  const utterance = createSpeechUtterance(
+    host,
+    "বাংলায় উত্তর",
+    "bn-BD",
+  ) as unknown as FakeUtterance;
   assert.ok(utterance);
   assert.equal(utterance.text, "বাংলায় উত্তর");
   assert.equal(utterance.lang, "bn-BD");
@@ -144,7 +176,12 @@ test("browser read-aloud starts a single utterance, replaces previous speech and
 
 test("speech cancellation tolerates a browser speech-service teardown race", () => {
   const host = {
-    speechSynthesis: { cancel() { throw new Error("speech service already stopped"); }, speak() {} },
+    speechSynthesis: {
+      cancel() {
+        throw new Error("speech service already stopped");
+      },
+      speak() {},
+    },
   } as unknown as SpeechSynthesisHost;
   assert.doesNotThrow(() => cancelSpeechSynthesis(host));
 });

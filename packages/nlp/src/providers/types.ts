@@ -1,4 +1,4 @@
-import type { CheckRequest, CheckResponse } from '@rukh/shared';
+import type { CheckRequest, CheckResponse } from "@rukh/shared";
 
 export interface BanglaSuggestionProvider {
   readonly name: string;
@@ -7,4 +7,7 @@ export interface BanglaSuggestionProvider {
   tone?(text: string, options?: unknown): Promise<unknown>;
 }
 export type SuggestionProvider = BanglaSuggestionProvider;
-export interface RewriteProvider { readonly name: string; rewrite(text: string, instruction?: string): Promise<unknown>; }
+export interface RewriteProvider {
+  readonly name: string;
+  rewrite(text: string, instruction?: string): Promise<unknown>;
+}

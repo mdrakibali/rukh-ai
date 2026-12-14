@@ -8,7 +8,8 @@
     "dev": "npm run build && node --watch dist/server.js",
     "build": "npm run build --workspace @rukh/config && npm run build --workspace @rukh/observability && npm run build --workspace @rukh/shared && npm run build --workspace @rukh/nlp && tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "test": "npm run build && node test/check-api.test.mjs"
+    "test": "npm run build && node test/check-api.test.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@rukh/config": "0.1.0",

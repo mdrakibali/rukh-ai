@@ -4,13 +4,27 @@ import { getRukhAuthClient } from "@rukh/auth";
 import { CoworkerClient } from "@rukh/coworker-client";
 
 type EditorOwner = { userId: string | null; controller: AbortController };
-const restoreError = "Your sign-in session could not be restored. Open Coworker and sign in again.";
+const restoreError =
+  "Your sign-in session could not be restored. Open Coworker and sign in again.";
 
-export function useEditorAccount(enabled: boolean, onOwnerChange: (previous: EditorOwner) => void) {
-  const auth = useMemo(() => enabled
-    ? getRukhAuthClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)
-    : null, [enabled]);
-  const [owner, setOwner] = useState<EditorOwner>(() => ({ userId: null, controller: new AbortController() }));
+export function useEditorAccount(
+  enabled: boolean,
+  onOwnerChange: (previous: EditorOwner) => void,
+) {
+  const auth = useMemo(
+    () =>
+      enabled
+        ? getRukhAuthClient(
+            import.meta.env.VITE_SUPABASE_URL,
+            import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          )
+        : null,
+    [enabled],
+  );
+  const [owner, setOwner] = useState<EditorOwner>(() => ({
+    userId: null,
+    controller: new AbortController(),
+  }));
   const activeOwner = useRef(owner);
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(Boolean(auth));
@@ -34,11 +48,15 @@ export function useEditorAccount(enabled: boolean, onOwnerChange: (previous: Edi
       setAuthLoading(false);
       setAuthError(error);
     };
-    auth.auth.getSession().then(({ data, error }) => {
-      if (alive && !observedAuthEvent) update(data.session, error ? restoreError : "");
-    }).catch(() => {
-      if (alive && !observedAuthEvent) update(null, restoreError);
-    });
+    auth.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (alive && !observedAuthEvent)
+          update(data.session, error ? restoreError : "");
+      })
+      .catch(() => {
+        if (alive && !observedAuthEvent) update(null, restoreError);
+      });
     const { data } = auth.auth.onAuthStateChange((_event, next) => {
       if (!alive) return;
       observedAuthEvent = true;
@@ -53,14 +71,32 @@ export function useEditorAccount(enabled: boolean, onOwnerChange: (previous: Edi
     };
   }, [auth, onOwnerChange]);
 
-  const client = useMemo(() => auth && owner.userId ? new CoworkerClient(
-    import.meta.env.VITE_COWORKER_API_BASE_URL ?? (import.meta.env.DEV ? "http://127.0.0.1:8000" : "/backend"),
-    async () => {
-      if (activeOwner.current !== owner) return null;
-      const current = (await auth.auth.getSession()).data.session;
-      return activeOwner.current === owner && current?.user.id === owner.userId ? current.access_token : null;
-    },
-  ) : null, [auth, owner]);
+  const client = useMemo(
+    () =>
+      auth && owner.userId
+        ? new CoworkerClient(
+            import.meta.env.VITE_COWORKER_API_BASE_URL ??
+              (import.meta.env.DEV ? "http://127.0.0.1:8000" : "/backend"),
+            async () => {
+              if (activeOwner.current !== owner) return null;
+              const current = (await auth.auth.getSession()).data.session;
+              return activeOwner.current === owner &&
+                current?.user.id === owner.userId
+                ? current.access_token
+                : null;
+            },
+          )
+        : null,
+    [auth, owner],
+  );
 
-  return { authConfigured: Boolean(auth), session, owner, activeOwner, authLoading, authError, client };
+  return {
+    authConfigured: Boolean(auth),
+    session,
+    owner,
+    activeOwner,
+    authLoading,
+    authError,
+    client,
+  };
 }

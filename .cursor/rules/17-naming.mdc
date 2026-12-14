@@ -1,0 +1,14 @@
+---
+description: File, component, and symbol naming
+globs: **/*.{ts,tsx,py}
+alwaysApply: false
+---
+
+# Naming
+
+Read `.agents/rules/17-naming-conventions.md` before adding modules.
+
+- PascalCase for exported components and types.
+- camelCase for functions and values.
+- `UPPER_SNAKE_CASE` for fixed constants.
+- One substantial component owns one file. Do not declare a component inside another component's render function.

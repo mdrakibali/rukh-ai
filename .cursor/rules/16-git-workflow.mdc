@@ -1,0 +1,13 @@
+---
+description: Commit, push, and CI authorization limits
+alwaysApply: true
+---
+
+# Git workflow
+
+Read `.agents/rules/16-git-workflow.md` before any Git action.
+
+- Do not commit, push, rebase, or deploy unless the user explicitly asks.
+- `/prepare-commit` prepares a message and a file list. It does not create the commit.
+- Preserve unrelated working-tree changes.
+- Root tooling, workflow, and package changes are full CI scope.

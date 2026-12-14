@@ -5,7 +5,10 @@ import { renderToString } from "react-dom/server.browser";
 import React from "react";
 import App from "../WritingAssistant";
 import { analyzeTextLocally } from "./localAnalysis";
-import { normalizeGatewaySuggestions, getPrimaryReplacement } from "./suggestionAdapter";
+import {
+  normalizeGatewaySuggestions,
+  getPrimaryReplacement,
+} from "./suggestionAdapter";
 import {
   applyCompetitionSuggestions,
   compileCompetitionDemoAnnotations,
@@ -17,16 +20,28 @@ import {
 for (const fixture of competitionDemoFixtures) {
   test(`competition fixture ${fixture.id} is valid and deterministic`, () => {
     assert.equal(fixture.incorrectText.split("\n").filter(Boolean).length, 8);
-    assert.equal(fixture.expectedCorrectedText.split("\n").filter(Boolean).length, 8);
+    assert.equal(
+      fixture.expectedCorrectedText.split("\n").filter(Boolean).length,
+      8,
+    );
     assert.notEqual(fixture.incorrectText, fixture.expectedCorrectedText);
     for (const annotation of fixture.annotations) {
-      assert.ok(fixture.incorrectText.includes(annotation.originalText), annotation.id);
+      assert.ok(
+        fixture.incorrectText.includes(annotation.originalText),
+        annotation.id,
+      );
       assert.equal(annotation.source, "demo_fixture");
     }
 
-    const compiled = compileCompetitionDemoAnnotations(fixture, fixture.incorrectText);
+    const compiled = compileCompetitionDemoAnnotations(
+      fixture,
+      fixture.incorrectText,
+    );
     for (const suggestion of compiled) {
-      assert.equal(fixture.incorrectText.slice(suggestion.span_start, suggestion.span_end), suggestion.original_text);
+      assert.equal(
+        fixture.incorrectText.slice(suggestion.span_start, suggestion.span_end),
+        suggestion.original_text,
+      );
       assert.ok(getPrimaryReplacement(suggestion));
       assert.equal(suggestion.source, "demo_fixture");
       assert.equal(suggestion.provider, null);
@@ -35,7 +50,10 @@ for (const fixture of competitionDemoFixtures) {
     }
 
     const startedAt = performance.now();
-    const response = runCompetitionDemoReview(fixture.id, fixture.incorrectText);
+    const response = runCompetitionDemoReview(
+      fixture.id,
+      fixture.incorrectText,
+    );
     const durationMs = performance.now() - startedAt;
     assert.ok(durationMs < 300, `${fixture.id} took ${durationMs}ms`);
     assert.equal(response.llm_requested, false);
@@ -44,32 +62,72 @@ for (const fixture of competitionDemoFixtures) {
     assert.equal(response.llm_status, "not_requested");
     assert.equal(response.llm_provider, null);
     assert.ok(response.runtime_warnings.includes("competition_demo_mode"));
-    assert.ok(response.suggestions.every((suggestion) => suggestion.source === "rule" || suggestion.source === "spell" || suggestion.source === "demo_fixture"));
-    assert.ok(response.suggestions.every((suggestion) => suggestion.source !== "demo_fixture" || suggestion.provider === null));
-    assert.ok(response.suggestions.filter((suggestion) => suggestion.source === "rule").length > 0);
-    assert.equal(applyCompetitionSuggestions(fixture.incorrectText, response.suggestions), fixture.expectedCorrectedText);
+    assert.ok(
+      response.suggestions.every(
+        (suggestion) =>
+          suggestion.source === "rule" ||
+          suggestion.source === "spell" ||
+          suggestion.source === "demo_fixture",
+      ),
+    );
+    assert.ok(
+      response.suggestions.every(
+        (suggestion) =>
+          suggestion.source !== "demo_fixture" || suggestion.provider === null,
+      ),
+    );
+    assert.ok(
+      response.suggestions.filter((suggestion) => suggestion.source === "rule")
+        .length > 0,
+    );
+    assert.equal(
+      applyCompetitionSuggestions(fixture.incorrectText, response.suggestions),
+      fixture.expectedCorrectedText,
+    );
     assert.equal(response.corrected_text, fixture.expectedCorrectedText);
-    assert.deepEqual(runCompetitionDemoReview(fixture.id, fixture.incorrectText), response);
+    assert.deepEqual(
+      runCompetitionDemoReview(fixture.id, fixture.incorrectText),
+      response,
+    );
   });
 
   test(`editing ${fixture.id} invalidates stale prepared annotations`, () => {
-    const edited = fixture.incorrectText.replace(fixture.annotations[0]?.originalText ?? "!!", "সম্পাদিত অংশ");
+    const edited = fixture.incorrectText.replace(
+      fixture.annotations[0]?.originalText ?? "!!",
+      "সম্পাদিত অংশ",
+    );
     const response = runCompetitionDemoReview(fixture.id, edited);
-    assert.ok(response.suggestions.every((suggestion) => edited.slice(suggestion.span_start, suggestion.span_end) === suggestion.original_text));
+    assert.ok(
+      response.suggestions.every(
+        (suggestion) =>
+          edited.slice(suggestion.span_start, suggestion.span_end) ===
+          suggestion.original_text,
+      ),
+    );
     if (fixture.annotations[0]) {
-      assert.ok(!response.suggestions.some((suggestion) => suggestion.rule_id === fixture.annotations[0].ruleId));
+      assert.ok(
+        !response.suggestions.some(
+          (suggestion) => suggestion.rule_id === fixture.annotations[0].ruleId,
+        ),
+      );
     }
   });
 }
 
 test("arbitrary text receives local rules but no prepared fixture suggestions or backend fetch", () => {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = (() => { throw new Error("fetch should not run"); }) as typeof fetch;
+  globalThis.fetch = (() => {
+    throw new Error("fetch should not run");
+  }) as typeof fetch;
   try {
     const text = "আমি বাংলা লিখি  ।। বাংলা বাংলা ভাষা খুব সুন্দর !!";
     const response = runCompetitionDemoReview("student-essay", text);
     assert.equal(response.llm_attempted, false);
-    assert.ok(response.suggestions.every((s) => text.slice(s.span_start, s.span_end) === s.original_text));
+    assert.ok(
+      response.suggestions.every(
+        (s) => text.slice(s.span_start, s.span_end) === s.original_text,
+      ),
+    );
     assert.ok(response.suggestions.every((s) => s.source !== "demo_fixture"));
   } finally {
     globalThis.fetch = originalFetch;
@@ -77,16 +135,38 @@ test("arbitrary text receives local rules but no prepared fixture suggestions or
 });
 
 test("normal local analysis still works without AI", () => {
-  const response = analyzeTextLocally({ text: "আমি বাংলা বাংলা লিখি।।", mode: "standard" });
-  assert.ok(response.suggestions.some((suggestion) => suggestion.source === "rule"));
+  const response = analyzeTextLocally({
+    text: "আমি বাংলা বাংলা লিখি।।",
+    mode: "standard",
+  });
+  assert.ok(
+    response.suggestions.some((suggestion) => suggestion.source === "rule"),
+  );
   assert.equal(response.llm_attempted, undefined);
 });
 
 test("suggestion normalization tolerates malformed replacement arrays", () => {
-  const [suggestion] = normalizeGatewaySuggestions([
-    { id: "bad", rule_id: "bad", span_start: 0, span_end: 2, original_text: "আমি", replacementOptions: ["আমরা"], source: "demo_fixture" },
-    { id: "empty", span_start: 0, span_end: 2, original_text: "আমি", replacement_options: null },
-  ], "আমি");
+  const [suggestion] = normalizeGatewaySuggestions(
+    [
+      {
+        id: "bad",
+        rule_id: "bad",
+        span_start: 0,
+        span_end: 2,
+        original_text: "আমি",
+        replacementOptions: ["আমরা"],
+        source: "demo_fixture",
+      },
+      {
+        id: "empty",
+        span_start: 0,
+        span_end: 2,
+        original_text: "আমি",
+        replacement_options: null,
+      },
+    ],
+    "আমি",
+  );
   assert.equal(getPrimaryReplacement(suggestion), "আমরা");
 });
 
@@ -100,6 +180,9 @@ test("competition mode renders controls when enabled", () => {
 });
 
 test("competition mode disabled is controlled by VITE_COMPETITION_DEMO_MODE", () => {
-  const source = readFileSync(`${process.cwd()}/../../packages/writing-editor/src/lib/competitionDemo.ts`, "utf8");
+  const source = readFileSync(
+    `${process.cwd()}/../../packages/writing-editor/src/lib/competitionDemo.ts`,
+    "utf8",
+  );
   assert.match(source, /VITE_COMPETITION_DEMO_MODE/);
 });

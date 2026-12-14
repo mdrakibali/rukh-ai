@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  cancelSpeechSynthesis, createSpeechUtterance, hasBrowserSpeechSynthesis,
-  resolveSpeechLanguage, type SpeechSynthesisHost,
+  cancelSpeechSynthesis,
+  createSpeechUtterance,
+  hasBrowserSpeechSynthesis,
+  resolveSpeechLanguage,
+  type SpeechSynthesisHost,
 } from "./speech";
 
 function browserSpeechHost(): SpeechSynthesisHost | undefined {
@@ -10,15 +13,42 @@ function browserSpeechHost(): SpeechSynthesisHost | undefined {
 }
 
 function SpeakerIcon({ speaking }: { speaking: boolean }) {
-  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-    <path d="M4 9v6h4l5 4V5L8 9H4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    {speaking
-      ? <path d="m16 9 5 6m0-6-5 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      : <><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></>}
-  </svg>;
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+      <path
+        d="M4 9v6h4l5 4V5L8 9H4Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      {speaking ? (
+        <path
+          d="m16 9 5 6m0-6-5 6"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      ) : (
+        <>
+          <path
+            d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+    </svg>
+  );
 }
 
-export default function ReadAloudButton({ text, disabled }: { text: string; disabled: boolean }) {
+export default function ReadAloudButton({
+  text,
+  disabled,
+}: {
+  text: string;
+  disabled: boolean;
+}) {
   const [speaking, setSpeaking] = useState(false);
   const [status, setStatus] = useState("");
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -44,17 +74,24 @@ export default function ReadAloudButton({ text, disabled }: { text: string; disa
       setStatus("Reading stopped.");
       return;
     }
-    const deviceLocale = typeof navigator !== "undefined" ? navigator.language : "en-US";
-    const containsBangla = Array.from(text).some(character => {
+    const deviceLocale =
+      typeof navigator !== "undefined" ? navigator.language : "en-US";
+    const containsBangla = Array.from(text).some((character) => {
       const codePoint = character.codePointAt(0) ?? 0;
       return codePoint >= 0x0980 && codePoint <= 0x09ff;
     });
     const locale = containsBangla ? "bn-BD" : deviceLocale;
     let utterance: SpeechSynthesisUtterance | null;
     try {
-      utterance = createSpeechUtterance(host, text, resolveSpeechLanguage("device", locale));
+      utterance = createSpeechUtterance(
+        host,
+        text,
+        resolveSpeechLanguage("device", locale),
+      );
     } catch {
-      setStatus("Could not start read aloud. Check your device speech settings and try again.");
+      setStatus(
+        "Could not start read aloud. Check your device speech settings and try again.",
+      );
       return;
     }
     if (!utterance) {
@@ -78,15 +115,43 @@ export default function ReadAloudButton({ text, disabled }: { text: string; disa
     setStatus("Reading answer aloud.");
   }
 
-  return <span className="flex min-w-0 flex-wrap items-center gap-2">
-    <button type="button" className="cw-text-button inline-flex min-h-[44px] items-center gap-[7px] rounded-full border border-border bg-card px-3 py-2 text-[12px] font-medium text-primary cursor-pointer hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0"
-      aria-label={speaking ? "Stop reading aloud" : "Read AI reply aloud"}
-      aria-pressed={speaking} disabled={disabled || !supported}
-      title={supported ? (speaking ? "Stop reading aloud" : "Read this answer aloud") : "Read aloud is not supported in this browser"}
-      onClick={toggle}>
-      <SpeakerIcon speaking={speaking} /><span>{speaking ? "Stop reading" : "Read aloud"}</span>
-    </button>
-    {status && <span className="min-w-0 flex-[1_0_100%] break-words text-[11px] leading-[1.45] text-muted-foreground" role="status" aria-live="polite">{status}</span>}
-    {!supported && <span className="min-w-0 flex-[1_0_100%] break-words text-[11px] leading-[1.45] text-muted-foreground" role="status">Read aloud is not supported in this browser.</span>}
-  </span>;
+  return (
+    <span className="min-w-0 gap-2 flex flex-wrap items-center">
+      <button
+        type="button"
+        className="cw-text-button px-3 py-2 font-medium [&_svg]:size-4 inline-flex min-h-[44px] cursor-pointer items-center gap-[7px] rounded-full border border-border bg-card text-[12px] text-primary hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:shrink-0"
+        aria-label={speaking ? "Stop reading aloud" : "Read AI reply aloud"}
+        aria-pressed={speaking}
+        disabled={disabled || !supported}
+        title={
+          supported
+            ? speaking
+              ? "Stop reading aloud"
+              : "Read this answer aloud"
+            : "Read aloud is not supported in this browser"
+        }
+        onClick={toggle}
+      >
+        <SpeakerIcon speaking={speaking} />
+        <span>{speaking ? "Stop reading" : "Read aloud"}</span>
+      </button>
+      {status && (
+        <span
+          className="min-w-0 flex-[1_0_100%] text-[11px] leading-[1.45] break-words text-muted-foreground"
+          role="status"
+          aria-live="polite"
+        >
+          {status}
+        </span>
+      )}
+      {!supported && (
+        <span
+          className="min-w-0 flex-[1_0_100%] text-[11px] leading-[1.45] break-words text-muted-foreground"
+          role="status"
+        >
+          Read aloud is not supported in this browser.
+        </span>
+      )}
+    </span>
+  );
 }

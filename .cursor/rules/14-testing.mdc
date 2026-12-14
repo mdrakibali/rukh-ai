@@ -1,0 +1,13 @@
+---
+description: Verification commands and honest evidence
+globs: tests/**/*.py,**/*.{test,spec}.{ts,tsx,js,mjs},scripts/**/*.test.mjs,.github/workflows/ci.yml
+alwaysApply: false
+---
+
+# Testing
+
+Read `.agents/rules/14-testing.md` before claiming a check passed.
+
+- `npm run check` is the transitional gate: lint baseline, format baseline, typecheck, file size, and architecture.
+- `npm run lint` and `npm run format:check` stay strict and may fail on recorded debt.
+- Report exact commands, exit codes, counts, and skipped checks.

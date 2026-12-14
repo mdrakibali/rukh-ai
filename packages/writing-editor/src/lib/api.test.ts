@@ -119,7 +119,10 @@ test("deriveApiConfiguration rejects localhost for deployed browser origins", ()
   });
 
   assert.equal(deployedConfig.backendAllowed, false);
-  assert.equal(deployedConfig.hardWarning, "This deployed editor is still pointing to localhost. Use a public HTTPS backend URL.");
+  assert.equal(
+    deployedConfig.hardWarning,
+    "This deployed editor is still pointing to localhost. Use a public HTTPS backend URL.",
+  );
   assert.equal(deployedConfig.localFallbackEnabled, false);
 });
 
@@ -195,8 +198,18 @@ test("analyzeText sends Deep AI Review candidate options", async () => {
 
   try {
     await analyzeText(
-      { text: "আমি ভাত খাই।", mode: "standard", personal_dictionary: [], user_id: "u1" },
-      { includeLLM: true, asyncLLM: false, llmMode: "review_candidates", mode: "smart" },
+      {
+        text: "আমি ভাত খাই।",
+        mode: "standard",
+        personal_dictionary: [],
+        user_id: "u1",
+      },
+      {
+        includeLLM: true,
+        asyncLLM: false,
+        llmMode: "review_candidates",
+        mode: "smart",
+      },
     );
   } finally {
     globalThis.fetch = originalFetch;
@@ -212,14 +225,17 @@ test("analyzeText sends Deep AI Review candidate options", async () => {
   });
 });
 
-
 test("fetchWithTimeout rejects with friendly timeout error", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (_url, init) =>
     new Promise<Response>((_resolve, reject) => {
-      init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")), {
-        once: true,
-      });
+      init?.signal?.addEventListener(
+        "abort",
+        () => reject(new DOMException("aborted", "AbortError")),
+        {
+          once: true,
+        },
+      );
     })) as typeof fetch;
 
   try {
@@ -231,7 +247,6 @@ test("fetchWithTimeout rejects with friendly timeout error", async () => {
     globalThis.fetch = originalFetch;
   }
 });
-
 
 test("request diagnostics classify timeout and CORS/network failures", () => {
   assert.match(
@@ -254,26 +269,47 @@ test("request diagnostics classify timeout and CORS/network failures", () => {
 });
 
 test("frontend source does not reference private LLM API key variable names", () => {
-  const app = existsSync(join(process.cwd(), "vite.config.ts")) ? process.cwd() : join(process.cwd(), "apps/web");
+  const app = existsSync(join(process.cwd(), "vite.config.ts"))
+    ? process.cwd()
+    : join(process.cwd(), "apps/web");
   const writing = join(app, "../../packages/writing-editor/src");
-  const files = ["src/main.tsx", "vite.config.ts"].map(file => join(app, file));
-  files.push(...readdirSync(writing, { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile() && /\.tsx?$/.test(entry.name) && !/\.test\./.test(entry.name))
-    .map(entry => join(entry.parentPath, entry.name)));
+  const files = ["src/main.tsx", "vite.config.ts"].map((file) =>
+    join(app, file),
+  );
+  files.push(
+    ...readdirSync(writing, { recursive: true, withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isFile() &&
+          /\.tsx?$/.test(entry.name) &&
+          !/\.test\./.test(entry.name),
+      )
+      .map((entry) => join(entry.parentPath, entry.name)),
+  );
   for (const path of files) {
     const contents = readFileSync(path, "utf8");
-    const privateKeyPattern = new RegExp(`${"OPENAI"}_API_KEY|${"OPENROUTER"}_API_KEY`);
+    const privateKeyPattern = new RegExp(
+      `${"OPENAI"}_API_KEY|${"OPENROUTER"}_API_KEY`,
+    );
     assert.doesNotMatch(contents, privateKeyPattern);
   }
 });
 
 const writingToolCases = [
-  { path: "/api/rewrite", run: (signal?: AbortSignal) => rewriteText({ text: "আমি লিখি।", intent: "formal" }, { signal }) },
-  { path: "/api/tone", run: (signal?: AbortSignal) => analyzeTone({ text: "আমি লিখি।" }, { signal }) },
+  {
+    path: "/api/rewrite",
+    run: (signal?: AbortSignal) =>
+      rewriteText({ text: "আমি লিখি।", intent: "formal" }, { signal }),
+  },
+  {
+    path: "/api/tone",
+    run: (signal?: AbortSignal) =>
+      analyzeTone({ text: "আমি লিখি।" }, { signal }),
+  },
 ];
 
 for (const { path, run } of writingToolCases) {
-  test(`${path} preserves request shape and forwards cancellation through a pending response`, async context => {
+  test(`${path} preserves request shape and forwards cancellation through a pending response`, async (context) => {
     const controller = new AbortController();
     let requestSignal: AbortSignal | undefined;
     let requestBody: object | undefined;
@@ -289,7 +325,11 @@ for (const { path, run } of writingToolCases) {
       requestBody = JSON.parse(String(init?.body));
       requestSignal = init?.signal ?? undefined;
       return new Promise<Response>((_resolve, reject) => {
-        requestSignal?.addEventListener("abort", () => reject(requestSignal?.reason), { once: true });
+        requestSignal?.addEventListener(
+          "abort",
+          () => reject(requestSignal?.reason),
+          { once: true },
+        );
       });
     };
 
@@ -297,10 +337,13 @@ for (const { path, run } of writingToolCases) {
     controller.abort();
     await assert.rejects(pending, { name: "AbortError" });
     assert.equal(requestSignal?.aborted, true);
-    assert.deepEqual(requestBody, { text: "আমি লিখি।", ...(path === "/api/rewrite" ? { intent: "formal" } : {}) });
+    assert.deepEqual(requestBody, {
+      text: "আমি লিখি।",
+      ...(path === "/api/rewrite" ? { intent: "formal" } : {}),
+    });
   });
 
-  test(`${path} discards a late result even if fetch ignores cancellation`, async context => {
+  test(`${path} discards a late result even if fetch ignores cancellation`, async (context) => {
     const controller = new AbortController();
     const originalFetch = globalThis.fetch;
     setApiBaseUrlOverride("https://writing.example.test");
@@ -373,7 +416,6 @@ test("analyzeText surfaces backend 422/500 detail payloads", async () => {
     setApiBaseUrlOverride("");
   }
 });
-
 
 test("analyzeText surfaces invalid backend JSON diagnostics", async () => {
   const originalFetch = globalThis.fetch;
@@ -549,9 +591,15 @@ test("buildCheckRequestBody includeLLM flags preserve deep review mode", () => {
 });
 
 test("check requests keep writing preferences separate from execution mode", () => {
-  const body = buildCheckRequestBody("Shuddho", { includeLLM: false }, {
-    user_id: "profile-a", personal_dictionary: ["Shuddho"], mode: "formal",
-  });
+  const body = buildCheckRequestBody(
+    "Shuddho",
+    { includeLLM: false },
+    {
+      user_id: "profile-a",
+      personal_dictionary: ["Shuddho"],
+      mode: "formal",
+    },
+  );
   assert.equal(body.userId, "profile-a");
   assert.deepEqual(body.personalDictionary, ["Shuddho"]);
   assert.equal(body.writingMode, "formal");
@@ -566,7 +614,8 @@ test("preference requests use the active profile for reads and writes", async ()
     const body = JSON.parse(String(init?.body ?? "{}"));
     calls.push({ url: String(url), body });
     return new Response(JSON.stringify(body), {
-      status: 200, headers: { "content-type": "application/json" },
+      status: 200,
+      headers: { "content-type": "application/json" },
     });
   }) as typeof fetch;
   try {
@@ -574,8 +623,14 @@ test("preference requests use the active profile for reads and writes", async ()
     const saved = await saveUserPreferences("profile-b", DEFAULT_PREFERENCES);
     assert.equal(read.user_id, "profile a");
     assert.equal(saved.user_id, "profile-b");
-    assert.equal(calls[0]?.url, "https://api.example.test/api/preferences?user_id=profile%20a");
-    assert.equal(calls[1]?.url, "https://api.example.test/api/preferences?user_id=profile-b");
+    assert.equal(
+      calls[0]?.url,
+      "https://api.example.test/api/preferences?user_id=profile%20a",
+    );
+    assert.equal(
+      calls[1]?.url,
+      "https://api.example.test/api/preferences?user_id=profile-b",
+    );
     assert.equal(calls[1]?.body.user_id, "profile-b");
   } finally {
     globalThis.fetch = originalFetch;
@@ -587,10 +642,18 @@ test("failed preference saves are reported instead of appearing successful", asy
   const originalFetch = globalThis.fetch;
   setApiBaseUrlOverride("https://api.example.test");
   try {
-    globalThis.fetch = (async () => new Response("unavailable", { status: 503 })) as typeof fetch;
-    await assert.rejects(() => saveUserPreferences("profile-a", DEFAULT_PREFERENCES), /HTTP 503/);
-    globalThis.fetch = (async () => new Response("not-json", { status: 200 })) as typeof fetch;
-    await assert.rejects(() => saveUserPreferences("profile-a", DEFAULT_PREFERENCES), /invalid JSON/);
+    globalThis.fetch = (async () =>
+      new Response("unavailable", { status: 503 })) as typeof fetch;
+    await assert.rejects(
+      () => saveUserPreferences("profile-a", DEFAULT_PREFERENCES),
+      /HTTP 503/,
+    );
+    globalThis.fetch = (async () =>
+      new Response("not-json", { status: 200 })) as typeof fetch;
+    await assert.rejects(
+      () => saveUserPreferences("profile-a", DEFAULT_PREFERENCES),
+      /invalid JSON/,
+    );
   } finally {
     globalThis.fetch = originalFetch;
     setApiBaseUrlOverride("");
@@ -599,7 +662,10 @@ test("failed preference saves are reported instead of appearing successful", asy
 
 test("DeepSeek errors identify the active provider and keep local editing available", () => {
   for (const status of ["invalid_json", "invalid_schema", "network_error"]) {
-    const message = friendlyLlmWarning({ llm_provider: "deepseek", llm_status: status });
+    const message = friendlyLlmWarning({
+      llm_provider: "deepseek",
+      llm_status: status,
+    });
     assert.match(message ?? "", /DeepSeek/);
     assert.doesNotMatch(message ?? "", /Gemma/);
     assert.match(message ?? "", /local suggestions/);
@@ -624,25 +690,79 @@ test("gatewayCheckToAnalyzeResponse preserves llm diagnostics", () => {
       llm: { status: "timeout", error: "gemma_timeout" },
       diagnostics: { local: { suggestion_count: 1 } },
     },
-    { text: "আমি ভাত খাই।", mode: "standard", personal_dictionary: [], user_id: "u1" },
+    {
+      text: "আমি ভাত খাই।",
+      mode: "standard",
+      personal_dictionary: [],
+      user_id: "u1",
+    },
   );
   assert.equal(response.llm_status, "timeout");
   assert.equal(response.llm_provider, "gemma");
   assert.equal(response.rejected_ai_suggestion_count, 2);
-  assert.deepEqual(response.diagnostics?.llm, { status: "timeout", error: "gemma_timeout" });
+  assert.deepEqual(response.diagnostics?.llm, {
+    status: "timeout",
+    error: "gemma_timeout",
+  });
 });
 
 test("friendlyLlmWarning maps precise provider-aware LLM statuses", () => {
-  assert.equal(friendlyLlmWarning({ llm_status: "missing_key", llm_provider: "gemma" }), "AI review is not configured yet. You can keep using local suggestions.");
-  assert.equal(friendlyLlmWarning({ llm_status: "missing_key", llm_provider: "deepseek" }), "AI review is not configured yet. You can keep using local suggestions.");
-  assert.equal(friendlyLlmWarning({ llm_status: "timeout", llm_provider: "gemma" }), "AI review timed out; showing local suggestions.");
-  assert.equal(friendlyLlmWarning({ llm_status: "unsupported_provider", llm_provider: "gemma", llm_model: "gemma-4-26b-a4b-it", warnings: ["gemma_model_id_suspicious_use_gemma_provider"] }), "AI review configuration needs attention. You can keep using local suggestions.");
-  assert.equal(friendlyLlmWarning({ llm_status: "rate_limited", llm_provider: "gemma" }), "AI provider rate limit/quota hit; showing local suggestions.");
-  assert.equal(friendlyLlmWarning({ llm_status: "completed_empty", llm_provider: "gemma" }), "AI reviewed the text but found no extra high-confidence suggestions.");
-  assert.equal(friendlyLlmWarning({ llm_status: "completed_rejected", llm_provider: "gemma", rejected_ai_suggestion_count: 1 }), "AI reviewed the text, but its suggestions were rejected by validation. Showing local suggestions.");
-  assert.equal(friendlyLlmWarning({ llm_status: "completed_empty", llm_provider: "gemma", rejected_ai_suggestion_count: 1 }), "AI reviewed the text, but its suggestions were rejected by validation. Showing local suggestions.");
-  assert.equal(friendlyLlmWarning({ llm_status: "invalid_json", llm_provider: "gemma" }), "Gemma returned malformed JSON, so Shuddho safely ignored it and kept local suggestions.");
-  assert.equal(friendlyLlmWarning({ llm_status: "invalid_schema", llm_provider: "gemma" }), "Gemma returned a response in the wrong format, so Shuddho safely kept local suggestions.");
+  assert.equal(
+    friendlyLlmWarning({ llm_status: "missing_key", llm_provider: "gemma" }),
+    "AI review is not configured yet. You can keep using local suggestions.",
+  );
+  assert.equal(
+    friendlyLlmWarning({ llm_status: "missing_key", llm_provider: "deepseek" }),
+    "AI review is not configured yet. You can keep using local suggestions.",
+  );
+  assert.equal(
+    friendlyLlmWarning({ llm_status: "timeout", llm_provider: "gemma" }),
+    "AI review timed out; showing local suggestions.",
+  );
+  assert.equal(
+    friendlyLlmWarning({
+      llm_status: "unsupported_provider",
+      llm_provider: "gemma",
+      llm_model: "gemma-4-26b-a4b-it",
+      warnings: ["gemma_model_id_suspicious_use_gemma_provider"],
+    }),
+    "AI review configuration needs attention. You can keep using local suggestions.",
+  );
+  assert.equal(
+    friendlyLlmWarning({ llm_status: "rate_limited", llm_provider: "gemma" }),
+    "AI provider rate limit/quota hit; showing local suggestions.",
+  );
+  assert.equal(
+    friendlyLlmWarning({
+      llm_status: "completed_empty",
+      llm_provider: "gemma",
+    }),
+    "AI reviewed the text but found no extra high-confidence suggestions.",
+  );
+  assert.equal(
+    friendlyLlmWarning({
+      llm_status: "completed_rejected",
+      llm_provider: "gemma",
+      rejected_ai_suggestion_count: 1,
+    }),
+    "AI reviewed the text, but its suggestions were rejected by validation. Showing local suggestions.",
+  );
+  assert.equal(
+    friendlyLlmWarning({
+      llm_status: "completed_empty",
+      llm_provider: "gemma",
+      rejected_ai_suggestion_count: 1,
+    }),
+    "AI reviewed the text, but its suggestions were rejected by validation. Showing local suggestions.",
+  );
+  assert.equal(
+    friendlyLlmWarning({ llm_status: "invalid_json", llm_provider: "gemma" }),
+    "Gemma returned malformed JSON, so Shuddho safely ignored it and kept local suggestions.",
+  );
+  assert.equal(
+    friendlyLlmWarning({ llm_status: "invalid_schema", llm_provider: "gemma" }),
+    "Gemma returned a response in the wrong format, so Shuddho safely kept local suggestions.",
+  );
 });
 
 test("friendlyLlmWarning explains local-only skipped LLM without treating it as provider failure", () => {
@@ -664,7 +784,6 @@ test("friendlyLlmWarning explains local-only skipped LLM without treating it as 
     "AI review was not requested. Showing local suggestions.",
   );
 });
-
 
 test("checkBackendHealth treats HTTP 200 plus ok true as connected", async () => {
   const originalFetch = globalThis.fetch;
@@ -710,7 +829,10 @@ test("GET /health request does not send Content-Type", async () => {
   setApiBaseUrlOverride("https://api.example.test");
   globalThis.fetch = (async (_url, init) => {
     seenHeaders.push(new Headers(init?.headers));
-    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
   }) as typeof fetch;
   try {
     await getHealth();
@@ -728,10 +850,18 @@ test("POST /api/check sends JSON Content-Type", async () => {
   setApiBaseUrlOverride("https://api.example.test");
   globalThis.fetch = (async (_url, init) => {
     seenHeaders.push(new Headers(init?.headers));
-    return new Response(JSON.stringify({ suggestions: [], local_suggestion_count: 0 }), { status: 200, headers: { "content-type": "application/json" } });
+    return new Response(
+      JSON.stringify({ suggestions: [], local_suggestion_count: 0 }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
   }) as typeof fetch;
   try {
-    await analyzeText({ text: "আমি ভাত খাই।", mode: "standard", personal_dictionary: [], user_id: "u1" });
+    await analyzeText({
+      text: "আমি ভাত খাই।",
+      mode: "standard",
+      personal_dictionary: [],
+      user_id: "u1",
+    });
   } finally {
     globalThis.fetch = originalFetch;
     setApiBaseUrlOverride("");
@@ -757,11 +887,66 @@ test("analyzeText renders five local suggestions from HTTP 200 /api/check respon
         llm_attempted: false,
         llm_status: "skipped",
         suggestions: [
-          { id: "s1", rule_id: "spacing-before-dari", category: "punctuation", span_start: 13, span_end: 16, original_text: "  ।", replacement_options: ["।"], explanation_bn: "Remove the extra space before `।`", source: "rule", severity: "low" },
-          { id: "s2", rule_id: "double-dari", category: "punctuation", span_start: 15, span_end: 17, original_text: "।।", replacement_options: ["।"], explanation_bn: "Replace `।।` with `।`", source: "rule", severity: "low" },
-          { id: "s3", rule_id: "repeated-word", category: "grammar", span_start: 18, span_end: 29, original_text: "বাংলা বাংলা", replacement_options: ["বাংলা"], explanation_bn: "Replace repeated `বাংলা বাংলা` with `বাংলা`", source: "rule", severity: "medium" },
-          { id: "s4", rule_id: "space-before-bang", category: "punctuation", span_start: 47, span_end: 49, original_text: " !", replacement_options: ["!"], explanation_bn: "Remove the space before `!`", source: "rule", severity: "low" },
-          { id: "s5", rule_id: "double-bang", category: "punctuation", span_start: 48, span_end: 50, original_text: "!!", replacement_options: ["!"], explanation_bn: "Replace `!!` with `!`", source: "rule", severity: "low" },
+          {
+            id: "s1",
+            rule_id: "spacing-before-dari",
+            category: "punctuation",
+            span_start: 13,
+            span_end: 16,
+            original_text: "  ।",
+            replacement_options: ["।"],
+            explanation_bn: "Remove the extra space before `।`",
+            source: "rule",
+            severity: "low",
+          },
+          {
+            id: "s2",
+            rule_id: "double-dari",
+            category: "punctuation",
+            span_start: 15,
+            span_end: 17,
+            original_text: "।।",
+            replacement_options: ["।"],
+            explanation_bn: "Replace `।।` with `।`",
+            source: "rule",
+            severity: "low",
+          },
+          {
+            id: "s3",
+            rule_id: "repeated-word",
+            category: "grammar",
+            span_start: 18,
+            span_end: 29,
+            original_text: "বাংলা বাংলা",
+            replacement_options: ["বাংলা"],
+            explanation_bn: "Replace repeated `বাংলা বাংলা` with `বাংলা`",
+            source: "rule",
+            severity: "medium",
+          },
+          {
+            id: "s4",
+            rule_id: "space-before-bang",
+            category: "punctuation",
+            span_start: 47,
+            span_end: 49,
+            original_text: " !",
+            replacement_options: ["!"],
+            explanation_bn: "Remove the space before `!`",
+            source: "rule",
+            severity: "low",
+          },
+          {
+            id: "s5",
+            rule_id: "double-bang",
+            category: "punctuation",
+            span_start: 48,
+            span_end: 50,
+            original_text: "!!",
+            replacement_options: ["!"],
+            explanation_bn: "Replace `!!` with `!`",
+            source: "rule",
+            severity: "low",
+          },
         ],
         warnings: [],
         diagnostics: { http_status: 200 },
@@ -770,9 +955,20 @@ test("analyzeText renders five local suggestions from HTTP 200 /api/check respon
     )) as typeof fetch;
 
   try {
-    const result = await analyzeText({ text: sample, mode: "standard", personal_dictionary: [], user_id: "u1" }, { includeLLM: false, asyncLLM: false, llmMode: "none", mode: "fast" });
+    const result = await analyzeText(
+      {
+        text: sample,
+        mode: "standard",
+        personal_dictionary: [],
+        user_id: "u1",
+      },
+      { includeLLM: false, asyncLLM: false, llmMode: "none", mode: "fast" },
+    );
     assert.equal(result.suggestions.length, 5);
-    assert.match(result.suggestions.map((s) => s.explanation_bn).join("\n"), /বাংলা বাংলা/);
+    assert.match(
+      result.suggestions.map((s) => s.explanation_bn).join("\n"),
+      /বাংলা বাংলা/,
+    );
   } finally {
     globalThis.fetch = originalFetch;
     setApiBaseUrlOverride("");

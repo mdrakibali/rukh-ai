@@ -31,8 +31,7 @@ export const cwFieldLabelClass =
 export const cwInputClass =
   "w-full min-w-0 min-h-[42px] rounded-[9px] border border-border-strong bg-surface-raised px-3 py-2 text-[13px] font-normal leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary max-[900px]:text-[16px]";
 
-export const cwTextareaClass =
-  `${cwInputClass} min-h-[80px] resize-y`;
+export const cwTextareaClass = `${cwInputClass} min-h-[80px] resize-y`;
 
 export const cwCardClass =
   "cw-card rounded-2xl border border-border bg-card p-6 text-foreground shadow-sm max-[900px]:p-5";
@@ -71,15 +70,16 @@ export const cwHistoryItemBtnClass =
   "flex w-full items-center justify-between gap-5 border-0 bg-surface-raised p-4 text-left cursor-pointer hover:bg-muted aria-[pressed=true]:bg-primary-soft";
 
 export function cwStatusClass(state?: string): string {
-  const tone = state === "completed" || state === "succeeded"
-    ? "bg-success-soft text-success"
-    : state === "needs_input" || state === "awaiting_approval"
-      ? "bg-warning-soft text-warning"
-      : state === "failed" || state === "blocked"
-        ? "bg-destructive-soft text-destructive"
-        : state === "cancelled"
-          ? "bg-muted text-muted-foreground"
-          : "bg-primary-soft text-primary";
+  const tone =
+    state === "completed" || state === "succeeded"
+      ? "bg-success-soft text-success"
+      : state === "needs_input" || state === "awaiting_approval"
+        ? "bg-warning-soft text-warning"
+        : state === "failed" || state === "blocked"
+          ? "bg-destructive-soft text-destructive"
+          : state === "cancelled"
+            ? "bg-muted text-muted-foreground"
+            : "bg-primary-soft text-primary";
   return `cw-status inline-flex items-center whitespace-nowrap rounded-[5px] px-2 py-1 text-[10px] font-semibold ${tone}${state ? ` cw-status-${state}` : ""}`;
 }
 
@@ -88,4 +88,3 @@ export const flyCodeBtnClass =
 
 export const flyTopBtnClass =
   "inline-flex min-h-[32px] shrink-0 items-center justify-center rounded-lg border border-border bg-card px-2.5 text-[10px] font-semibold text-foreground cursor-pointer transition-colors hover:bg-muted disabled:opacity-45 disabled:cursor-not-allowed";
-

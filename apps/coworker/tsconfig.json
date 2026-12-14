@@ -4,20 +4,15 @@
     "baseUrl": "../../",
     "jsx": "react-jsx",
     "paths": {
-      "@shared/*": [
-        "shared/*"
-      ]
+      "@/*": ["apps/coworker/src/*"],
+      "@shared/*": ["shared/*"]
     },
-    "types": [
-      "vite/client"
-    ]
+    "types": ["vite/client"]
   },
   "include": [
     "src",
     "../../shared/schemas/contracts.ts",
     "../../shared/fixtures/bangla_samples.json"
   ],
-  "exclude": [
-    "test"
-  ]
+  "exclude": ["test"]
 }

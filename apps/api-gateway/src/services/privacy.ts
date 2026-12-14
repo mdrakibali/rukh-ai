@@ -4,12 +4,18 @@ export interface PrivacyContext {
   allowProductImprovement: boolean;
 }
 
-export function applyDlpPlaceholder(text: string): { safeText: string; findings: string[] } {
+export function applyDlpPlaceholder(text: string): {
+  safeText: string;
+  findings: string[];
+} {
   const findings: string[] = [];
-  const safeText = text.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, () => {
-    findings.push('email');
-    return '[email]';
-  });
+  const safeText = text.replace(
+    /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,
+    () => {
+      findings.push("email");
+      return "[email]";
+    },
+  );
   return { safeText, findings };
 }
 

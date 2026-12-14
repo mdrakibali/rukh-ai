@@ -1,0 +1,14 @@
+---
+description: Future routing and client state ownership
+globs: apps/**/*.{ts,tsx},packages/coworker-ui/**/*.{ts,tsx},packages/writing-editor/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# State and routing
+
+Read `.agents/rules/18-state-and-routing.md` before adding client state.
+
+- Local interaction state stays in React state.
+- Navigable selection belongs in the URL once React Router is introduced.
+- Zustand and TanStack Query are not installed in this foundation step.
+- Do not change SSE, editor state, auth, or request ownership here.

@@ -40,7 +40,10 @@ export function getEditorTextSurface(editor: Editor): EditorTextSurface {
   };
 }
 
-export function resolveSuggestionMatch(text: string, suggestion: Suggestion): ResolvedSuggestionMatch {
+export function resolveSuggestionMatch(
+  text: string,
+  suggestion: Suggestion,
+): ResolvedSuggestionMatch {
   const exactMatch = resolveExactSuggestionMatch(text, suggestion);
   if (exactMatch) {
     return exactMatch;
@@ -51,7 +54,9 @@ export function resolveSuggestionMatch(text: string, suggestion: Suggestion): Re
     return staleSuggestion(suggestion);
   }
 
-  const anchoredCandidates = candidates.filter(({ start, end }) => anchorsMatch(text, suggestion, start, end));
+  const anchoredCandidates = candidates.filter(({ start, end }) =>
+    anchorsMatch(text, suggestion, start, end),
+  );
   if (anchoredCandidates.length === 1) {
     return {
       status: "current",
@@ -60,9 +65,20 @@ export function resolveSuggestionMatch(text: string, suggestion: Suggestion): Re
     };
   }
 
-  if (suggestion.occurrence_index !== undefined && suggestion.occurrence_index !== null) {
+  if (
+    suggestion.occurrence_index !== undefined &&
+    suggestion.occurrence_index !== null
+  ) {
     const occurrenceCandidate = candidates[suggestion.occurrence_index];
-    if (occurrenceCandidate && anchorsPartiallyMatch(text, suggestion, occurrenceCandidate.start, occurrenceCandidate.end)) {
+    if (
+      occurrenceCandidate &&
+      anchorsPartiallyMatch(
+        text,
+        suggestion,
+        occurrenceCandidate.start,
+        occurrenceCandidate.end,
+      )
+    ) {
       return {
         status: "current",
         spanStart: occurrenceCandidate.start,
@@ -74,7 +90,10 @@ export function resolveSuggestionMatch(text: string, suggestion: Suggestion): Re
   return staleSuggestion(suggestion);
 }
 
-export function matchSuggestionByContext(previous: Suggestion | null, nextSuggestions: Suggestion[]): Suggestion | null {
+export function matchSuggestionByContext(
+  previous: Suggestion | null,
+  nextSuggestions: Suggestion[],
+): Suggestion | null {
   if (!previous) {
     return null;
   }
@@ -89,7 +108,10 @@ export function matchSuggestionByContext(previous: Suggestion | null, nextSugges
     if (suggestion.rule_id !== previous.rule_id) {
       return false;
     }
-    if (suggestion.category !== previous.category || suggestion.subtype !== previous.subtype) {
+    if (
+      suggestion.category !== previous.category ||
+      suggestion.subtype !== previous.subtype
+    ) {
       return false;
     }
     if (suggestion.source !== previous.source) {
@@ -150,8 +172,18 @@ function collectNodeText(
     }
 
     const beforeChild = currentOffset;
-    currentOffset = collectNodeText(child, childPos, currentOffset, parts, segments);
-    if (child.isBlock && index < node.childCount - 1 && currentOffset > beforeChild) {
+    currentOffset = collectNodeText(
+      child,
+      childPos,
+      currentOffset,
+      parts,
+      segments,
+    );
+    if (
+      child.isBlock &&
+      index < node.childCount - 1 &&
+      currentOffset > beforeChild
+    ) {
       parts.push("\n");
       currentOffset += 1;
     }
@@ -160,13 +192,22 @@ function collectNodeText(
   return currentOffset;
 }
 
-function resolveExactSuggestionMatch(text: string, suggestion: Suggestion): ResolvedSuggestionMatch | null {
+function resolveExactSuggestionMatch(
+  text: string,
+  suggestion: Suggestion,
+): ResolvedSuggestionMatch | null {
   if (
     suggestion.span_start >= 0 &&
     suggestion.span_end <= text.length &&
     suggestion.span_start < suggestion.span_end &&
-    text.slice(suggestion.span_start, suggestion.span_end) === suggestion.original_text &&
-    anchorsPartiallyMatch(text, suggestion, suggestion.span_start, suggestion.span_end)
+    text.slice(suggestion.span_start, suggestion.span_end) ===
+      suggestion.original_text &&
+    anchorsPartiallyMatch(
+      text,
+      suggestion,
+      suggestion.span_start,
+      suggestion.span_end,
+    )
   ) {
     return {
       status: "current",
@@ -178,7 +219,10 @@ function resolveExactSuggestionMatch(text: string, suggestion: Suggestion): Reso
   return null;
 }
 
-function findSuggestionCandidates(text: string, originalText: string): Array<{ start: number; end: number }> {
+function findSuggestionCandidates(
+  text: string,
+  originalText: string,
+): Array<{ start: number; end: number }> {
   if (!originalText) {
     return [];
   }
@@ -199,25 +243,43 @@ function findSuggestionCandidates(text: string, originalText: string): Array<{ s
   return candidates;
 }
 
-function anchorsMatch(text: string, suggestion: Suggestion, start: number, end: number): boolean {
+function anchorsMatch(
+  text: string,
+  suggestion: Suggestion,
+  start: number,
+  end: number,
+): boolean {
   const beforeMatches = suggestion.anchor_before
-    ? text.slice(Math.max(0, start - suggestion.anchor_before.length), start) === suggestion.anchor_before
+    ? text.slice(
+        Math.max(0, start - suggestion.anchor_before.length),
+        start,
+      ) === suggestion.anchor_before
     : true;
   const afterMatches = suggestion.anchor_after
-    ? text.slice(end, end + suggestion.anchor_after.length) === suggestion.anchor_after
+    ? text.slice(end, end + suggestion.anchor_after.length) ===
+      suggestion.anchor_after
     : true;
   return beforeMatches && afterMatches;
 }
 
-function anchorsPartiallyMatch(text: string, suggestion: Suggestion, start: number, end: number): boolean {
+function anchorsPartiallyMatch(
+  text: string,
+  suggestion: Suggestion,
+  start: number,
+  end: number,
+): boolean {
   if (!suggestion.anchor_before && !suggestion.anchor_after) {
     return true;
   }
   const beforeMatches = suggestion.anchor_before
-    ? text.slice(Math.max(0, start - suggestion.anchor_before.length), start) === suggestion.anchor_before
+    ? text.slice(
+        Math.max(0, start - suggestion.anchor_before.length),
+        start,
+      ) === suggestion.anchor_before
     : true;
   const afterMatches = suggestion.anchor_after
-    ? text.slice(end, end + suggestion.anchor_after.length) === suggestion.anchor_after
+    ? text.slice(end, end + suggestion.anchor_after.length) ===
+      suggestion.anchor_after
     : true;
   return beforeMatches || afterMatches;
 }

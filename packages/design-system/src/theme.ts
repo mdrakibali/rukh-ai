@@ -13,8 +13,12 @@ function storedTheme(): RukhTheme | null {
 }
 
 function systemTheme(): RukhTheme {
-  if (typeof window !== "undefined" && typeof window.matchMedia === "function"
-      && window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
+  if (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+  )
+    return "dark";
   return "light";
 }
 
@@ -23,7 +27,9 @@ export function applyRukhTheme(theme: RukhTheme): void {
   const root = document.documentElement;
   root.dataset.rukhTheme = theme;
   root.style.colorScheme = theme;
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"]',
+  );
   if (meta) meta.content = theme === "dark" ? "#171916" : "#F7F7F5";
 }
 

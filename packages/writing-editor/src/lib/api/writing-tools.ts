@@ -1,4 +1,10 @@
-import type { FeedbackRequest, RewriteRequest, RewriteResponse, ToneAnalysisRequest, ToneAnalysisResponse } from "@shared/schemas/contracts";
+import type {
+  FeedbackRequest,
+  RewriteRequest,
+  RewriteResponse,
+  ToneAnalysisRequest,
+  ToneAnalysisResponse,
+} from "@shared/schemas/contracts";
 import { AI_REVIEW_TIMEOUT_MS } from "@rukh/http";
 import { request } from "./transport";
 
@@ -8,7 +14,6 @@ export function sendFeedback(payload: FeedbackRequest): Promise<void> {
     body: JSON.stringify(payload),
   });
 }
-
 
 async function requestWritingResult<T extends object>(
   path: string,
@@ -24,13 +29,21 @@ async function requestWritingResult<T extends object>(
     throw error;
   });
   signal?.throwIfAborted();
-  return ("result" in response && response.result ? response.result : response) as T;
+  return (
+    "result" in response && response.result ? response.result : response
+  ) as T;
 }
 
-export function rewriteText(payload: RewriteRequest, { signal }: { signal?: AbortSignal } = {}): Promise<RewriteResponse> {
+export function rewriteText(
+  payload: RewriteRequest,
+  { signal }: { signal?: AbortSignal } = {},
+): Promise<RewriteResponse> {
   return requestWritingResult("/api/rewrite", payload, signal);
 }
 
-export function analyzeTone(payload: ToneAnalysisRequest, { signal }: { signal?: AbortSignal } = {}): Promise<ToneAnalysisResponse> {
+export function analyzeTone(
+  payload: ToneAnalysisRequest,
+  { signal }: { signal?: AbortSignal } = {},
+): Promise<ToneAnalysisResponse> {
   return requestWritingResult("/api/tone", payload, signal);
 }

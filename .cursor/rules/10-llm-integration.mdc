@@ -1,0 +1,13 @@
+---
+description: DeepSeek default and Gemma rollback
+globs: services/api/rukh_api/llm*.py,shared/llm/**/*.py,packages/nlp/**/*.ts
+alwaysApply: false
+---
+
+# LLM integration
+
+Read `.agents/rules/10-llm-integration.md` before changing providers.
+
+- Default provider is DeepSeek. Gemma remains an explicit rollback adapter.
+- Do not silently switch providers.
+- Validate spans and surface provider errors in the `/api/check` payload.

@@ -1,13 +1,24 @@
 import type { AnalyzeMode, AnalyzeResponse } from "@shared/schemas/contracts";
-import { analyzeText, friendlyLlmWarning, type ApiConfigurationState } from "../../lib/api";
-import { createEmptyAnalysis, normalizeAnalyzeResponse } from "../../lib/analysis";
+import {
+  analyzeText,
+  friendlyLlmWarning,
+  type ApiConfigurationState,
+} from "../../lib/api";
+import {
+  createEmptyAnalysis,
+  normalizeAnalyzeResponse,
+} from "../../lib/analysis";
 import { analyzeTextLocally } from "../../lib/localAnalysis";
-import { BACKEND_UNAVAILABLE_MESSAGE, DEV_LOCAL_FALLBACK_DESCRIPTION } from "./useBackendHealth";
+import {
+  BACKEND_UNAVAILABLE_MESSAGE,
+  DEV_LOCAL_FALLBACK_DESCRIPTION,
+} from "./useBackendHealth";
 
 const REQUEST_TIMEOUT_MESSAGE =
   "Request timed out. Please try again or check backend deployment.";
 
-export type AnalysisRequestState = "idle" | "queued" | "checking" | "success" | "empty" | "error" | "cancelled";
+export type AnalysisRequestState =
+  "idle" | "queued" | "checking" | "success" | "empty" | "error" | "cancelled";
 
 export interface AnalysisSnapshot {
   requestId: number;
@@ -55,9 +66,14 @@ export interface AnalysisUpdates {
   markMisconfigured: () => void;
 }
 
-export async function runAnalysis(snapshot: AnalysisSnapshot, signal: AbortSignal, updates: AnalysisUpdates) {
+export async function runAnalysis(
+  snapshot: AnalysisSnapshot,
+  signal: AbortSignal,
+  updates: AnalysisUpdates,
+) {
   const { configuration, includeLLM } = snapshot;
-  const { isCurrent, setAnalysis, setStatus, setAnalysisState, setDiagnostic } = updates;
+  const { isCurrent, setAnalysis, setStatus, setAnalysisState, setDiagnostic } =
+    updates;
   if (!snapshot.text.trim()) {
     setAnalysis(createEmptyAnalysis(snapshot.text, snapshot.mode));
     setAnalysisState("empty");
@@ -65,38 +81,54 @@ export async function runAnalysis(snapshot: AnalysisSnapshot, signal: AbortSigna
     return;
   }
   if (!configuration.backendAllowed) {
-    setAnalysis(fallbackAnalysis(snapshot, "backend_misconfigured_contextual_disabled"));
+    setAnalysis(
+      fallbackAnalysis(snapshot, "backend_misconfigured_contextual_disabled"),
+    );
     updates.markMisconfigured();
-    setStatus(configuration.localFallbackEnabled
-      ? DEV_LOCAL_FALLBACK_DESCRIPTION
-      : (configuration.hardWarning ?? BACKEND_UNAVAILABLE_MESSAGE),
+    setStatus(
+      configuration.localFallbackEnabled
+        ? DEV_LOCAL_FALLBACK_DESCRIPTION
+        : (configuration.hardWarning ?? BACKEND_UNAVAILABLE_MESSAGE),
     );
     setAnalysisState("error");
     return;
   }
 
   try {
-    const response = await analyzeText({
-      text: snapshot.text,
-      mode: snapshot.mode,
-      personal_dictionary: snapshot.personalDictionary,
-      user_id: snapshot.userId,
-    }, {
-      includeLLM,
-      asyncLLM: snapshot.asyncLLM,
-      llmMode: includeLLM ? "review_candidates" : "none",
-      mode: includeLLM ? "smart" : "fast",
-      signal,
-    });
+    const response = await analyzeText(
+      {
+        text: snapshot.text,
+        mode: snapshot.mode,
+        personal_dictionary: snapshot.personalDictionary,
+        user_id: snapshot.userId,
+      },
+      {
+        includeLLM,
+        asyncLLM: snapshot.asyncLLM,
+        llmMode: includeLLM ? "review_candidates" : "none",
+        mode: includeLLM ? "smart" : "fast",
+        signal,
+      },
+    );
     if (!isCurrent()) {
-      setDiagnostic({ accepted: false, discardReason: "stale_request_or_text" });
+      setDiagnostic({
+        accepted: false,
+        discardReason: "stale_request_or_text",
+      });
       return;
     }
-    const normalizedResponse = normalizeAnalyzeResponse(response, snapshot.text, snapshot.mode);
+    const normalizedResponse = normalizeAnalyzeResponse(
+      response,
+      snapshot.text,
+      snapshot.mode,
+    );
     const count = normalizedResponse.suggestions.length;
     setDiagnostic({
       responseReceived: "yes",
-      httpStatus: readDiagnosticNumber(normalizedResponse.diagnostics, "http_status"),
+      httpStatus: readDiagnosticNumber(
+        normalizedResponse.diagnostics,
+        "http_status",
+      ),
       responseShape: describeResponseShape(response),
       responseSuggestionCount: count,
       accepted: true,
@@ -106,7 +138,9 @@ export async function runAnalysis(snapshot: AnalysisSnapshot, signal: AbortSigna
     updates.recordCheckSuccess();
     const warnings = normalizedResponse.runtime_warnings?.filter(Boolean) ?? [];
     if (!count && warnings.length) {
-      setStatus(`Analysis complete — no issues found. Backend warnings: ${warnings.join(", ")}`);
+      setStatus(
+        `Analysis complete — no issues found. Backend warnings: ${warnings.join(", ")}`,
+      );
     } else if (!count) {
       setStatus("Analysis complete — no issues found by the available checks.");
     } else {
@@ -114,44 +148,71 @@ export async function runAnalysis(snapshot: AnalysisSnapshot, signal: AbortSigna
         llm_status: normalizedResponse.llm_status ?? undefined,
         llm_provider: normalizedResponse.llm_provider ?? undefined,
         llm_requested: normalizedResponse.llm_requested,
-        rejected_ai_suggestion_count: normalizedResponse.rejected_ai_suggestion_count,
+        rejected_ai_suggestion_count:
+          normalizedResponse.rejected_ai_suggestion_count,
         warnings: normalizedResponse.warnings,
         llm: normalizedResponse.llm,
       });
-      setStatus(includeLLM
-        ? (llmWarning ?? "AI review complete.")
-        : `${count} local suggestions ready`,
+      setStatus(
+        includeLLM
+          ? (llmWarning ?? "AI review complete.")
+          : `${count} local suggestions ready`,
       );
     }
     setAnalysisState(count ? "success" : "empty");
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    if (signal.aborted || message.includes("Request aborted") ||
-      (error instanceof DOMException && error.name === "AbortError")) {
+    if (
+      signal.aborted ||
+      message.includes("Request aborted") ||
+      (error instanceof DOMException && error.name === "AbortError")
+    ) {
       if (isCurrent()) {
         setAnalysisState("cancelled");
         setStatus("Analysis cancelled.");
       }
-      setDiagnostic({ accepted: false, discardReason: "cancelled", rejectionReason: "request_aborted" });
+      setDiagnostic({
+        accepted: false,
+        discardReason: "cancelled",
+        rejectionReason: "request_aborted",
+      });
       return;
     }
     const checkError = describeAnalyzeTextError(message, includeLLM);
-    setDiagnostic({ accepted: false, discardReason: "error", rejectionReason: sanitizeDiagnosticError(checkError) });
+    setDiagnostic({
+      accepted: false,
+      discardReason: "error",
+      rejectionReason: sanitizeDiagnosticError(checkError),
+    });
     if (!isCurrent()) return;
     const offline = checkError.startsWith("Browser could not reach backend");
-    if (message.includes("HTTP 422") || message.includes("Backend validation failed:")) {
-      setStatus("Backend validation failed. Request payload does not match /api/check schema.");
+    if (
+      message.includes("HTTP 422") ||
+      message.includes("Backend validation failed:")
+    ) {
+      setStatus(
+        "Backend validation failed. Request payload does not match /api/check schema.",
+      );
       setAnalysisState("error");
       return;
     }
-    setAnalysis(fallbackAnalysis(snapshot, "backend_offline_contextual_disabled"));
+    setAnalysis(
+      fallbackAnalysis(snapshot, "backend_offline_contextual_disabled"),
+    );
     updates.recordCheckFailure(offline);
-    setStatus(configuration.localFallbackEnabled && offline ? DEV_LOCAL_FALLBACK_DESCRIPTION : checkError);
+    setStatus(
+      configuration.localFallbackEnabled && offline
+        ? DEV_LOCAL_FALLBACK_DESCRIPTION
+        : checkError,
+    );
     setAnalysisState("error");
   }
 }
 
-function fallbackAnalysis(snapshot: AnalysisSnapshot, warning: string): AnalyzeResponse {
+function fallbackAnalysis(
+  snapshot: AnalysisSnapshot,
+  warning: string,
+): AnalyzeResponse {
   if (!snapshot.configuration.localFallbackEnabled) {
     return createUnavailableAnalysis(snapshot, warning);
   }
@@ -162,15 +223,28 @@ function fallbackAnalysis(snapshot: AnalysisSnapshot, warning: string): AnalyzeR
   });
   return {
     ...fallback,
-    runtime_warnings: [...new Set([...(fallback.runtime_warnings ?? []), "frontend_local_fallback_enabled"])],
+    runtime_warnings: [
+      ...new Set([
+        ...(fallback.runtime_warnings ?? []),
+        "frontend_local_fallback_enabled",
+      ]),
+    ],
   };
 }
 
-function createUnavailableAnalysis(snapshot: AnalysisSnapshot, warning: string): AnalyzeResponse {
+function createUnavailableAnalysis(
+  snapshot: AnalysisSnapshot,
+  warning: string,
+): AnalyzeResponse {
   return {
-    ...createEmptyAnalysis(snapshot.text, snapshot.mode, "frontend_local_fallback"),
+    ...createEmptyAnalysis(
+      snapshot.text,
+      snapshot.mode,
+      "frontend_local_fallback",
+    ),
     runtime_warnings: [warning],
-    backend_warning: "Suggestions are disabled because the backend is unavailable and browser fallback is off.",
+    backend_warning:
+      "Suggestions are disabled because the backend is unavailable and browser fallback is off.",
   };
 }
 
@@ -180,7 +254,9 @@ function describeResponseShape(response: unknown): string {
   }
   const record = response as Record<string, unknown>;
   return Object.keys(record)
-    .filter((key) => !["text", "normalized_text", "corrected_text"].includes(key))
+    .filter(
+      (key) => !["text", "normalized_text", "corrected_text"].includes(key),
+    )
     .sort()
     .join(",");
 }
@@ -194,7 +270,10 @@ function readDiagnosticNumber(
 }
 
 function sanitizeDiagnosticError(message: string): string {
-  return message.replace(/(authorization|api[_-]?key|token)=([^\s&]+)/gi, "$1=[redacted]");
+  return message.replace(
+    /(authorization|api[_-]?key|token)=([^\s&]+)/gi,
+    "$1=[redacted]",
+  );
 }
 
 export function describeAnalyzeTextError(
@@ -222,11 +301,12 @@ export function describeAnalyzeTextError(
   ) {
     return "Backend returned invalid JSON. Check /api/check response and Render logs.";
   }
-  if (lower.includes("gemma") || lower.includes("deepseek") || lower.includes("provider_error")) {
-    return `AI provider error while reviewing. ${message}`.slice(
-      0,
-      240,
-    );
+  if (
+    lower.includes("gemma") ||
+    lower.includes("deepseek") ||
+    lower.includes("provider_error")
+  ) {
+    return `AI provider error while reviewing. ${message}`.slice(0, 240);
   }
   if (
     lower.includes("network request failed") ||

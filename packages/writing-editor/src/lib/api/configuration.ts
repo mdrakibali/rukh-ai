@@ -8,7 +8,8 @@ const API_BASE_URL_STORAGE_KEY = "shuddho-api-base-url";
 export interface ApiConfigurationState {
   apiBaseUrl: string;
   source: "default_local" | "same_origin_proxy" | "environment" | "override";
-  apiBaseUrlSource: "default_local" | "same_origin_proxy" | "environment" | "override";
+  apiBaseUrlSource:
+    "default_local" | "same_origin_proxy" | "environment" | "override";
   envApiBaseUrlPresent: boolean;
   localStorageOverridePresent: boolean;
   localStorageOverrideIgnored: boolean;
@@ -59,7 +60,8 @@ export function deriveApiConfiguration(args: {
   );
   const rawBaseUrl = storedValueCanOverride
     ? storedValue!
-    : (configuredValue ?? (isProd ? DEFAULT_PRODUCTION_API_BASE_URL : DEFAULT_LOCAL_API_BASE_URL));
+    : (configuredValue ??
+      (isProd ? DEFAULT_PRODUCTION_API_BASE_URL : DEFAULT_LOCAL_API_BASE_URL));
   const source = storedValueCanOverride
     ? "override"
     : configuredValue
@@ -183,13 +185,20 @@ function readApiOverrideDebugFlag(): boolean {
 
 export function readViteBoolean(key: string, fallback: boolean): boolean {
   const importMetaEnv =
-    (import.meta as ImportMeta & { env?: Record<string, string | boolean | undefined> })
-      .env ?? {};
+    (
+      import.meta as ImportMeta & {
+        env?: Record<string, string | boolean | undefined>;
+      }
+    ).env ?? {};
   const rawValue = importMetaEnv[key];
   if (typeof rawValue === "boolean") {
     return rawValue;
   }
-  if (rawValue === undefined || rawValue === null || String(rawValue).trim() === "") {
+  if (
+    rawValue === undefined ||
+    rawValue === null ||
+    String(rawValue).trim() === ""
+  ) {
     return fallback;
   }
   const normalized = String(rawValue).trim().toLowerCase();

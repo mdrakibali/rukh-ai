@@ -22,7 +22,10 @@ export function Button({
   disabled,
   className = "",
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; loading?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant;
+  loading?: boolean;
+}) {
   const isDisabled = Boolean(disabled || loading);
   return (
     <button

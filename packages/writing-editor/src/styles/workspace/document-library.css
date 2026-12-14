@@ -1,32 +1,32 @@
 @layer components {
   /* Rukh AI Writing Assistant document library — theme variable scope & grid-area placement. */
   .rukh-editor-app--documents {
-    --rukh-bg: #FAFAF7;
-    --rukh-surface: #FFFFFF;
-    --rukh-surface-soft: #F1F2ED;
-    --rukh-border: #DFE3DA;
-    --rukh-border-strong: #C9D1C5;
-    --rukh-text: #20291F;
+    --rukh-bg: #fafaf7;
+    --rukh-surface: #ffffff;
+    --rukh-surface-soft: #f1f2ed;
+    --rukh-border: #dfe3da;
+    --rukh-border-strong: #c9d1c5;
+    --rukh-text: #20291f;
     --rukh-muted: #687064;
-    --rukh-accent: #245A43;
-    --rukh-accent-hover: #1D4B38;
-    --rukh-accent-soft: #E6EDE3;
-    --rukh-doc-pale: #F4F6F1;
+    --rukh-accent: #245a43;
+    --rukh-accent-hover: #1d4b38;
+    --rukh-accent-soft: #e6ede3;
+    --rukh-doc-pale: #f4f6f1;
     --rukh-surface-pale: var(--rukh-doc-pale);
   }
 
   [data-rukh-theme="dark"] .rukh-editor-app--documents {
-    --rukh-bg: #171B17;
-    --rukh-surface: #20251F;
-    --rukh-surface-soft: #272D26;
-    --rukh-border: #3A4339;
+    --rukh-bg: #171b17;
+    --rukh-surface: #20251f;
+    --rukh-surface-soft: #272d26;
+    --rukh-border: #3a4339;
     --rukh-border-strong: #566153;
-    --rukh-text: #F0F2EC;
-    --rukh-muted: #B0B9AC;
-    --rukh-accent: #9AC5A8;
-    --rukh-accent-hover: #B0D6BC;
-    --rukh-accent-soft: #263A2D;
-    --rukh-doc-pale: #202A22;
+    --rukh-text: #f0f2ec;
+    --rukh-muted: #b0b9ac;
+    --rukh-accent: #9ac5a8;
+    --rukh-accent-hover: #b0d6bc;
+    --rukh-accent-soft: #263a2d;
+    --rukh-doc-pale: #202a22;
     --rukh-surface-pale: var(--rukh-doc-pale);
   }
 
@@ -40,7 +40,10 @@
   }
 
   .rukh-document-card {
-    transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+    transition:
+      border-color 0.16s ease,
+      box-shadow 0.16s ease,
+      transform 0.16s ease;
   }
 
   @media (max-width: 900px) {

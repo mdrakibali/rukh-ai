@@ -1,0 +1,13 @@
+---
+description: Monorepo ownership and non-negotiable architecture invariants
+alwaysApply: true
+---
+
+# Architecture
+
+Read `.agents/rules/01-architecture.md` before structural edits.
+
+- Apps consume packages through public `@rukh/*` exports. Packages do not import `apps/*`.
+- One PostgreSQL `cw_*` model, one Temporal workflow history, and one `ExternalAction` ledger.
+- Human approval stays bound to immutable preview, terms, and source hashes.
+- Provider credentials stay on the backend. Invalid LLM providers fail closed.

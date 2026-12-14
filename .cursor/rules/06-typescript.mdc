@@ -1,0 +1,20 @@
+---
+description: Strict TypeScript, aliases, and workspace imports
+globs: **/*.{ts,tsx,mts,mjs},**/tsconfig*.json,**/vite.config.ts
+alwaysApply: false
+---
+
+# TypeScript
+
+Read `.agents/rules/06-typescript.md` before editing TypeScript or Vite config.
+
+```ts
+import { ConversationHeader } from "@/components/ConversationHeader";
+import type { Conversation } from "@/types/conversation.types";
+import { Button } from "@rukh/design-system";
+import type { Suggestion } from "@shared/schemas/contracts";
+```
+
+- `@/` resolves only inside `apps/web`, `apps/coworker`, `apps/writing`, and `apps/chrome-extension`.
+- Do not point every package at `apps/web/src`.
+- `apps/api-gateway` stays on NodeNext without a `@/` alias.

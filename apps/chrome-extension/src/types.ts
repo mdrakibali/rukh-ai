@@ -8,7 +8,15 @@ import type {
   ToneAnalysisResponse,
 } from "@shared/schemas/contracts";
 
-export type { AnalyzeMode, AnalyzeResponse, FeedbackRequest, RewriteIntent, RewriteResponse, Suggestion, ToneAnalysisResponse };
+export type {
+  AnalyzeMode,
+  AnalyzeResponse,
+  FeedbackRequest,
+  RewriteIntent,
+  RewriteResponse,
+  Suggestion,
+  ToneAnalysisResponse,
+};
 
 export interface SuggestionRange {
   suggestion: Suggestion;
@@ -24,7 +32,8 @@ export interface OverlayState {
 
 export interface ExtensionSettings {
   backendBaseUrl: string;
-  writingGoal: "general" | "formal" | "academic" | "business" | "casual" | "social";
+  writingGoal:
+    "general" | "formal" | "academic" | "business" | "casual" | "social";
   toneGoal: "neutral" | "friendly" | "professional" | "concise" | "confident";
   suggestionDensity: "low" | "balanced" | "high";
   rewritesEnabled: boolean;

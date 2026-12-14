@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  clearApiBaseUrlOverride, getApiBaseUrl, getApiConfiguration, getHealth, getHealthDeep,
-  getLlmDebug, setApiBaseUrlOverride, type BackendHealthResponse, type LlmDebugResponse,
+  clearApiBaseUrlOverride,
+  getApiBaseUrl,
+  getApiConfiguration,
+  getHealth,
+  getHealthDeep,
+  getLlmDebug,
+  setApiBaseUrlOverride,
+  type BackendHealthResponse,
+  type LlmDebugResponse,
 } from "../../lib/api";
 
 export const BACKEND_UNAVAILABLE_MESSAGE =
@@ -10,7 +17,13 @@ const BACKEND_DEEP_HEALTH_DEGRADED_MESSAGE =
   "Backend connected, but deep health check is degraded or still warming up.";
 export const DEV_LOCAL_FALLBACK_DESCRIPTION = "Dev-only browser fallback";
 
-export type BackendMode = "checking" | "connected" | "degraded" | "ready" | "unavailable" | "misconfigured";
+export type BackendMode =
+  | "checking"
+  | "connected"
+  | "degraded"
+  | "ready"
+  | "unavailable"
+  | "misconfigured";
 
 interface BackendHealth {
   backendMode: BackendMode;
@@ -22,8 +35,12 @@ interface BackendHealth {
 }
 
 const INITIAL_HEALTH: BackendHealth = {
-  backendMode: "checking", backendHealth: null, shallowHealth: null,
-  backendHealthDiagnostic: null, llmDebug: null, llmDebugDiagnostic: null,
+  backendMode: "checking",
+  backendHealth: null,
+  shallowHealth: null,
+  backendHealthDiagnostic: null,
+  llmDebug: null,
+  llmDebugDiagnostic: null,
 };
 
 export function useBackendHealth(setStatus: (status: string) => void) {
@@ -36,7 +53,8 @@ export function useBackendHealth(setStatus: (status: string) => void) {
   const refreshBackendHealth = useCallback(async () => {
     const sequence = ++healthSequence.current;
     const current = () => sequence === healthSequence.current;
-    const update = (patch: Partial<BackendHealth>) => setHealth((previous) => ({ ...previous, ...patch }));
+    const update = (patch: Partial<BackendHealth>) =>
+      setHealth((previous) => ({ ...previous, ...patch }));
     if (!apiConfiguration.backendAllowed) {
       update({
         ...INITIAL_HEALTH,
@@ -56,23 +74,33 @@ export function useBackendHealth(setStatus: (status: string) => void) {
     try {
       shallow = await getHealth();
       if (!current()) return;
-      if (shallow?.ok !== true) throw new Error("Backend health response did not report ok:true.");
-      update({ shallowHealth: shallow, backendMode: "connected", backendHealth: shallow, backendHealthDiagnostic: null });
+      if (shallow?.ok !== true)
+        throw new Error("Backend health response did not report ok:true.");
+      update({
+        shallowHealth: shallow,
+        backendMode: "connected",
+        backendHealth: shallow,
+        backendHealthDiagnostic: null,
+      });
       setStatus("Backend connected.");
     } catch (error) {
       if (!current()) return;
-      const message = error instanceof Error ? error.message : String(error ?? "Unknown health check error");
+      const message =
+        error instanceof Error
+          ? error.message
+          : String(error ?? "Unknown health check error");
       update({
         ...INITIAL_HEALTH,
         backendMode: apiCheckReachableRef.current ? "connected" : "unavailable",
         backendHealthDiagnostic: message,
         llmDebugDiagnostic: message,
       });
-      setStatus(apiCheckReachableRef.current
-        ? "Backend connected through /api/check; /health diagnostics are stale or unavailable."
-        : apiConfiguration.localFallbackEnabled
-          ? DEV_LOCAL_FALLBACK_DESCRIPTION
-          : `${BACKEND_UNAVAILABLE_MESSAGE} ${friendlyHealthFailure(message)}`,
+      setStatus(
+        apiCheckReachableRef.current
+          ? "Backend connected through /api/check; /health diagnostics are stale or unavailable."
+          : apiConfiguration.localFallbackEnabled
+            ? DEV_LOCAL_FALLBACK_DESCRIPTION
+            : `${BACKEND_UNAVAILABLE_MESSAGE} ${friendlyHealthFailure(message)}`,
       );
       return;
     }
@@ -83,24 +111,44 @@ export function useBackendHealth(setStatus: (status: string) => void) {
       update({ llmDebug, llmDebugDiagnostic: null });
     } catch (error) {
       if (!current()) return;
-      update({ llmDebug: null, llmDebugDiagnostic: error instanceof Error ? error.message : String(error ?? "Unknown LLM debug error") });
+      update({
+        llmDebug: null,
+        llmDebugDiagnostic:
+          error instanceof Error
+            ? error.message
+            : String(error ?? "Unknown LLM debug error"),
+      });
     }
 
     try {
       const deepHealth = await getHealthDeep();
       if (!current()) return;
       const nextMode = deriveBackendModeFromHealth(shallow, deepHealth);
-      update({ backendMode: nextMode, backendHealth: deepHealth, backendHealthDiagnostic: null });
-      setStatus(nextMode === "degraded"
-        ? BACKEND_DEEP_HEALTH_DEGRADED_MESSAGE
-        : nextMode === "ready" ? "Backend connected and engines loaded." : "Backend connected.",
+      update({
+        backendMode: nextMode,
+        backendHealth: deepHealth,
+        backendHealthDiagnostic: null,
+      });
+      setStatus(
+        nextMode === "degraded"
+          ? BACKEND_DEEP_HEALTH_DEGRADED_MESSAGE
+          : nextMode === "ready"
+            ? "Backend connected and engines loaded."
+            : "Backend connected.",
       );
     } catch (error) {
       if (!current()) return;
       update({
         backendMode: "degraded",
-        backendHealth: { ...shallow, status: "degraded", backend_warning: BACKEND_DEEP_HEALTH_DEGRADED_MESSAGE },
-        backendHealthDiagnostic: error instanceof Error ? error.message : String(error ?? "Unknown deep health check error"),
+        backendHealth: {
+          ...shallow,
+          status: "degraded",
+          backend_warning: BACKEND_DEEP_HEALTH_DEGRADED_MESSAGE,
+        },
+        backendHealthDiagnostic:
+          error instanceof Error
+            ? error.message
+            : String(error ?? "Unknown deep health check error"),
       });
       setStatus(BACKEND_DEEP_HEALTH_DEGRADED_MESSAGE);
     }
@@ -108,7 +156,9 @@ export function useBackendHealth(setStatus: (status: string) => void) {
 
   useEffect(() => {
     void refreshBackendHealth();
-    return () => { healthSequence.current += 1; };
+    return () => {
+      healthSequence.current += 1;
+    };
   }, [refreshBackendHealth]);
 
   async function retestBackendDiagnostics() {
@@ -117,7 +167,10 @@ export function useBackendHealth(setStatus: (status: string) => void) {
     await refreshBackendHealth();
   }
 
-  function commitApiConfiguration(nextBaseUrl: string, action: "set" | "reset") {
+  function commitApiConfiguration(
+    nextBaseUrl: string,
+    action: "set" | "reset",
+  ) {
     healthSequence.current += 1;
     apiCheckReachableRef.current = false;
     setHealth(INITIAL_HEALTH);
@@ -129,12 +182,17 @@ export function useBackendHealth(setStatus: (status: string) => void) {
   const recordCheckSuccess = useCallback(() => {
     apiCheckReachableRef.current = true;
     setHealth((current) => {
-      const checkReachableHealth = normalizeShallowHealthAfterSuccessfulCheck(current.shallowHealth);
+      const checkReachableHealth = normalizeShallowHealthAfterSuccessfulCheck(
+        current.shallowHealth,
+      );
       return {
         ...current,
         shallowHealth: checkReachableHealth,
         backendHealthDiagnostic: null,
-        backendMode: deriveBackendModeAfterSuccessfulCheck(checkReachableHealth, current.backendHealth),
+        backendMode: deriveBackendModeAfterSuccessfulCheck(
+          checkReachableHealth,
+          current.backendHealth,
+        ),
       };
     });
   }, []);
@@ -143,7 +201,12 @@ export function useBackendHealth(setStatus: (status: string) => void) {
     if (offline) apiCheckReachableRef.current = false;
     setHealth((current) => ({
       ...current,
-      backendMode: offline ? "unavailable" : deriveBackendModeFromHealth(current.shallowHealth, current.backendHealth),
+      backendMode: offline
+        ? "unavailable"
+        : deriveBackendModeFromHealth(
+            current.shallowHealth,
+            current.backendHealth,
+          ),
     }));
   }, []);
 
@@ -153,10 +216,17 @@ export function useBackendHealth(setStatus: (status: string) => void) {
 
   return {
     ...health,
-    apiConfiguration, apiBaseUrlDraft, setApiBaseUrlDraft, retestBackendDiagnostics,
-    applyApiBaseUrl: () => commitApiConfiguration(setApiBaseUrlOverride(apiBaseUrlDraft), "set"),
-    resetApiBaseUrl: () => commitApiConfiguration(clearApiBaseUrlOverride(), "reset"),
-    recordCheckSuccess, recordCheckFailure, markMisconfigured,
+    apiConfiguration,
+    apiBaseUrlDraft,
+    setApiBaseUrlDraft,
+    retestBackendDiagnostics,
+    applyApiBaseUrl: () =>
+      commitApiConfiguration(setApiBaseUrlOverride(apiBaseUrlDraft), "set"),
+    resetApiBaseUrl: () =>
+      commitApiConfiguration(clearApiBaseUrlOverride(), "reset"),
+    recordCheckSuccess,
+    recordCheckFailure,
+    markMisconfigured,
   };
 }
 

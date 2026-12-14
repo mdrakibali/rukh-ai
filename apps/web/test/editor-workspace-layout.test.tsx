@@ -21,7 +21,13 @@ test("Writing Assistant keeps Coworker navigation and presents recent files befo
 
   const libraryIndex = html.search(/class="[^"]*\brukh-editor-library\b/);
   const canvasIndex = html.search(/class="[^"]*\brukh-editor-canvas\b/);
-  assert.ok(libraryIndex >= 0, "the recent-files workspace should render when Coworker is enabled");
+  assert.ok(
+    libraryIndex >= 0,
+    "the recent-files workspace should render when Coworker is enabled",
+  );
   assert.ok(canvasIndex >= 0, "the writing canvas should render");
-  assert.ok(libraryIndex < canvasIndex, "recent files should be the left navigation region");
+  assert.ok(
+    libraryIndex < canvasIndex,
+    "recent files should be the left navigation region",
+  );
 });

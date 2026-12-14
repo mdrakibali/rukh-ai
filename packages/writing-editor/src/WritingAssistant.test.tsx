@@ -16,12 +16,23 @@ import type { RewriteResponse, Suggestion } from "@shared/schemas/contracts";
 import { SuggestionCard } from "./components/SuggestionCard";
 import { analyzeText, setApiBaseUrlOverride } from "./lib/api";
 import { applySuggestionBatchTransaction } from "./lib/suggestionTransaction";
-import { InlineSuggestion, WritingCanvas } from "./features/assistant/WritingCanvas";
+import {
+  InlineSuggestion,
+  WritingCanvas,
+} from "./features/assistant/WritingCanvas";
 
 function readAssistantSource(...modules: string[]) {
-  return modules.map((module) =>
-    readFileSync(new URL(`../../../packages/writing-editor/src/features/assistant/${module}`, import.meta.url), "utf8")
-  ).join("\n");
+  return modules
+    .map((module) =>
+      readFileSync(
+        new URL(
+          `../../../packages/writing-editor/src/features/assistant/${module}`,
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    )
+    .join("\n");
 }
 
 function suggestion(
@@ -66,8 +77,15 @@ test("Suggestion cards retain punctuation and spacing categories in the Grammarl
     onIgnoreForever: () => undefined,
     onRewrite: () => undefined,
   };
-  const punctuation = renderToString(<SuggestionCard {...props} suggestion={{ ...base, category: "punctuation" }} />);
-  const spacing = renderToString(<SuggestionCard {...props} suggestion={{ ...base, category: "spacing" }} />);
+  const punctuation = renderToString(
+    <SuggestionCard
+      {...props}
+      suggestion={{ ...base, category: "punctuation" }}
+    />,
+  );
+  const spacing = renderToString(
+    <SuggestionCard {...props} suggestion={{ ...base, category: "spacing" }} />,
+  );
   assert.match(punctuation, /data-category="punctuation"/);
   assert.match(spacing, /data-category="spacing"/);
 });
@@ -81,7 +99,10 @@ test("App keeps advanced settings and diagnostics outside the normal workspace",
 });
 
 test("App source keeps auto AI review off by default and deep review AI-enabled", () => {
-  const source = readAssistantSource("useAnalysisQueue.ts", "analysisRequest.ts");
+  const source = readAssistantSource(
+    "useAnalysisQueue.ts",
+    "analysisRequest.ts",
+  );
   assert.match(
     source,
     /const \[autoAiReview, setAutoAiReview\] = useState\(false\)/,
@@ -94,14 +115,22 @@ test("App source keeps auto AI review off by default and deep review AI-enabled"
 });
 
 test("App source exposes friendly AI status messages and auto AI toggle", () => {
-  const source = readAssistantSource("SettingsDrawer.tsx", "reviewStatus.ts", "analysisRequest.ts");
+  const source = readAssistantSource(
+    "SettingsDrawer.tsx",
+    "reviewStatus.ts",
+    "analysisRequest.ts",
+  );
   assert.match(source, /Auto AI review/);
   assert.match(source, /AI review ready/);
   assert.match(source, /friendlyLlmWarning/);
 });
 
 test("App source gates diagnostics and retests backend without user text", () => {
-  const source = readAssistantSource("useBackendHealth.ts", "WritingReview.tsx", "WritingDiagnostics.tsx");
+  const source = readAssistantSource(
+    "useBackendHealth.ts",
+    "WritingReview.tsx",
+    "WritingDiagnostics.tsx",
+  );
   assert.match(source, /getLlmDebug/);
   assert.match(source, /Retry backend/);
   assert.match(source, /Developer diagnostics/);
@@ -125,13 +154,25 @@ test("safe suggestion application skips stale and overlapping edits", () => {
 
 test("safe application distinguishes explicit deletion from absent, stale and malformed edits", () => {
   const deleteMark = suggestion("delete", 3, 4, "!", "");
-  const absentReplacement = { ...suggestion("none", 0, 2, "🙂", ""), replacement_options: [] };
+  const absentReplacement = {
+    ...suggestion("none", 0, 2, "🙂", ""),
+    replacement_options: [],
+  };
   const stale = suggestion("stale", 2, 3, "z", "");
   const malformed = suggestion("malformed", 2.3, 3, "a", "");
   const partialCluster = suggestion("partial", 4, 5, "ব", "");
-  const suggestions = [absentReplacement, stale, malformed, deleteMark, partialCluster];
+  const suggestions = [
+    absentReplacement,
+    stale,
+    malformed,
+    deleteMark,
+    partialCluster,
+  ];
 
-  for (const apply of [applySafeSuggestionBatch, applySuggestionBatchTransaction]) {
+  for (const apply of [
+    applySafeSuggestionBatch,
+    applySuggestionBatchTransaction,
+  ]) {
     const result = apply("🙂a!বাংলা", suggestions);
     assert.equal(result.text, "🙂aবাংলা");
     assert.deepEqual(result.appliedIds, ["delete"]);
@@ -243,7 +284,10 @@ test("timeout errors map to friendly user-facing messages", () => {
 });
 
 test("App source exposes precise /api/check error messages and reset override button", () => {
-  const source = readAssistantSource("analysisRequest.ts", "WritingDiagnostics.tsx");
+  const source = readAssistantSource(
+    "analysisRequest.ts",
+    "WritingDiagnostics.tsx",
+  );
   assert.match(
     source,
     /Browser could not reach backend\. Check CORS and VITE_API_BASE_URL\./,
@@ -259,7 +303,8 @@ test("App source exposes precise /api/check error messages and reset override bu
 });
 
 test("latest analysis coordinator runs queued final edit after active request", async () => {
-  const { createLatestAnalysisCoordinator } = await import("./WritingAssistant");
+  const { createLatestAnalysisCoordinator } =
+    await import("./WritingAssistant");
   const completed: number[] = [];
   let releaseA!: () => void;
   const coordinator = createLatestAnalysisCoordinator<{ requestId: number }>(
@@ -335,7 +380,10 @@ test("analyzeText accepts HTTP 200 empty suggestions as valid empty analysis", a
 });
 
 test("App source sends manual Deep AI Review as a direct backend request", () => {
-  const source = readAssistantSource("useAnalysisQueue.ts", "analysisRequest.ts");
+  const source = readAssistantSource(
+    "useAnalysisQueue.ts",
+    "analysisRequest.ts",
+  );
   assert.match(source, /asyncLLM: false/);
   assert.match(source, /In-memory async job polling is unsafe on Render/);
   assert.doesNotMatch(source, /pollLlmJob\(/);
@@ -356,19 +404,33 @@ test("inline popup and suggestion card both expose explicit deletion", async () 
   assert.match(html, /<strong>Delete<\/strong>/);
   assert.match(html, /aria-label="Delete !"/);
   const absent = renderToString(
-    <InlineSuggestion {...props} suggestion={{ ...deletion, replacement_options: [] }} />,
+    <InlineSuggestion
+      {...props}
+      suggestion={{ ...deletion, replacement_options: [] }}
+    />,
   );
   assert.doesNotMatch(absent, /Delete|>Apply<\/button>/);
 
   const applied: string[] = [];
   let tree!: ReactTestRenderer;
   await act(async () => {
-    tree = create(<SuggestionCard suggestion={deletion} onApply={(_, value) => applied.push(value)}
-      onDismiss={() => {}} onIgnoreForever={() => {}} onRewrite={() => {}} />);
+    tree = create(
+      <SuggestionCard
+        suggestion={deletion}
+        onApply={(_, value) => applied.push(value)}
+        onDismiss={() => {}}
+        onIgnoreForever={() => {}}
+        onRewrite={() => {}}
+      />,
+    );
   });
-  const apply = tree.root.findAllByType("button").find((button) => button.props.children === "Apply");
+  const apply = tree.root
+    .findAllByType("button")
+    .find((button) => button.props.children === "Apply");
   assert.ok(apply);
-  await act(async () => { apply.props.onClick(); });
+  await act(async () => {
+    apply.props.onClick();
+  });
   assert.deepEqual(applied, [""]);
   await act(async () => tree.unmount());
 });
@@ -397,9 +459,16 @@ test("editor excludes mirrored text from assistive technology and supports keybo
   await act(async () => {
     tree = create(<WritingCanvas {...props} />, {
       createNodeMock: (element) => {
-        if (element.type === "textarea") return { selectionStart: 3, selectionEnd: 3, focus: () => focus.push("editor") };
+        if (element.type === "textarea")
+          return {
+            selectionStart: 3,
+            selectionEnd: 3,
+            focus: () => focus.push("editor"),
+          };
         if (element.props.role === "dialog") {
-          return { querySelector: () => ({ focus: () => focus.push("suggestion") }) };
+          return {
+            querySelector: () => ({ focus: () => focus.push("suggestion") }),
+          };
         }
         return null;
       },
@@ -407,13 +476,19 @@ test("editor excludes mirrored text from assistive technology and supports keybo
   });
   const textarea = tree.root.findByType("textarea");
   const dialog = tree.root.findByProps({ role: "dialog" });
-  const mirroredText = tree.root.findAllByType("span").find((node) => node.props.children === "🙂a");
+  const mirroredText = tree.root
+    .findAllByType("span")
+    .find((node) => node.props.children === "🙂a");
   assert.equal(mirroredText?.props["aria-hidden"], "true");
   assert.equal(dialog.props["aria-hidden"], undefined);
   assert.equal(textarea.props["aria-keyshortcuts"], "F2");
   await act(async () => {
     textarea.props.onKeyDown({ nativeEvent: { isComposing: true }, key: "F2" });
-    textarea.props.onKeyDown({ nativeEvent: { isComposing: false }, key: "F2", preventDefault() {} });
+    textarea.props.onKeyDown({
+      nativeEvent: { isComposing: false },
+      key: "F2",
+      preventDefault() {},
+    });
     dialog.props.onKeyDown({ key: "Escape", stopPropagation() {} });
     textarea.props.onSelect();
     dialog.findByProps({ "aria-label": "Delete !" }).props.onClick();
@@ -430,10 +505,17 @@ const rewriteFixture: RewriteResponse = {
   selection_start: 2,
   selection_end: 8,
   intent: "clarity",
-  options: [{
-    id: "rewrite-option", label: "Fresh rewrite", rewritten_text: "বাংলা।",
-    confidence: 0.9, explanation_bn: "", explanation_en: "Synthetic response", source: "fixture",
-  }],
+  options: [
+    {
+      id: "rewrite-option",
+      label: "Fresh rewrite",
+      rewritten_text: "বাংলা।",
+      confidence: 0.9,
+      explanation_bn: "",
+      explanation_en: "Synthetic response",
+      source: "fixture",
+    },
+  ],
   warnings: [],
 };
 
@@ -444,12 +526,14 @@ interface PendingRequest {
   respond: (value: unknown) => void;
 }
 
-async function withWritingAssistant(assertions: (fixture: {
-  tree: ReactTestRenderer;
-  requests: PendingRequest[];
-  runDebounce: () => void;
-  unmount: () => void;
-}) => Promise<void>) {
+async function withWritingAssistant(
+  assertions: (fixture: {
+    tree: ReactTestRenderer;
+    requests: PendingRequest[];
+    runDebounce: () => void;
+    unmount: () => void;
+  }) => Promise<void>,
+) {
   const descriptors = Object.getOwnPropertyDescriptor(globalThis, "window");
   const originalFetch = globalThis.fetch;
   const storage = new Map<string, string>();
@@ -472,24 +556,32 @@ async function withWritingAssistant(assertions: (fixture: {
     },
   });
   const requests: PendingRequest[] = [];
-  const json = (value: unknown) => new Response(JSON.stringify(value), {
-    status: 200, headers: { "Content-Type": "application/json" },
-  });
+  const json = (value: unknown) =>
+    new Response(JSON.stringify(value), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
   setApiBaseUrlOverride("https://api.example.test");
   globalThis.fetch = (async (url, init) => {
     const path = new URL(String(url)).pathname;
-    if (path === "/health" || path === "/health/deep") return json({ ok: true });
+    if (path === "/health" || path === "/health/deep")
+      return json({ ok: true });
     if (path === "/api/llm/debug") return json({});
     if (path === "/api/preferences") return json({ enable_rewrites: true });
     if (path === "/api/feedback") return json({});
-    assert.ok(path === "/api/check" || path === "/api/rewrite", `Unexpected mock request to ${path}`);
+    assert.ok(
+      path === "/api/check" || path === "/api/rewrite",
+      `Unexpected mock request to ${path}`,
+    );
     // This transport intentionally resolves even after abort.
-    return new Promise<Response>((resolve) => requests.push({
-      path,
-      signal: init?.signal,
-      body: JSON.parse(String(init?.body)),
-      respond: (value) => resolve(json(value)),
-    }));
+    return new Promise<Response>((resolve) =>
+      requests.push({
+        path,
+        signal: init?.signal,
+        body: JSON.parse(String(init?.body)),
+        respond: (value) => resolve(json(value)),
+      }),
+    );
   }) as typeof fetch;
   let tree!: ReactTestRenderer;
   let mounted = false;
@@ -503,7 +595,9 @@ async function withWritingAssistant(assertions: (fixture: {
       mounted = true;
     });
     await assertions({
-      tree, requests, unmount,
+      tree,
+      requests,
+      unmount,
       runDebounce() {
         for (const [id, run] of timers) {
           timers.delete(id);
@@ -525,73 +619,140 @@ async function withWritingAssistant(assertions: (fixture: {
 
 test("production analysis queue debounces edits, aborts superseded work and submits the newest snapshot", async () => {
   await withWritingAssistant(async ({ tree, requests, runDebounce }) => {
-    const edit = (text: string) => tree.root.findByType("textarea").props.onChange({ target: { value: text } });
-    await act(async () => { runDebounce(); });
+    const edit = (text: string) =>
+      tree.root
+        .findByType("textarea")
+        .props.onChange({ target: { value: text } });
+    await act(async () => {
+      runDebounce();
+    });
     const first = requests[0];
     assert.equal(first.path, "/api/check");
     assert.equal(first.body.text, DRAFT);
-    await act(async () => { edit("নতুন একটি খসড়া।"); });
-    await act(async () => { edit("সর্বশেষ খসড়া।"); });
+    await act(async () => {
+      edit("নতুন একটি খসড়া।");
+    });
+    await act(async () => {
+      edit("সর্বশেষ খসড়া।");
+    });
     assert.equal(first.signal?.aborted, true);
     assert.equal(requests.length, 1);
-    await act(async () => { runDebounce(); });
+    await act(async () => {
+      runDebounce();
+    });
     assert.equal(requests.length, 1);
     await act(async () => {
-      first.respond({ suggestions: [suggestion("obsolete", 3, 9, "বাংলা!", "বাংলা।")] });
+      first.respond({
+        suggestions: [suggestion("obsolete", 3, 9, "বাংলা!", "বাংলা।")],
+      });
     });
     assert.equal(requests.length, 2);
     assert.equal(requests[1].body.text, "সর্বশেষ খসড়া।");
     assert.equal(
       tree.root.findAll(
-        (node) => typeof node.props.className === "string" && node.props.className.split(/\s+/).includes("suggestion-card"),
+        (node) =>
+          typeof node.props.className === "string" &&
+          node.props.className.split(/\s+/).includes("suggestion-card"),
       ).length,
       0,
     );
-    await act(async () => { requests[1].respond({ suggestions: [] }); });
-    const review = tree.root.findAllByType("button").find((button) => button.props.children === "Deep AI Review");
+    await act(async () => {
+      requests[1].respond({ suggestions: [] });
+    });
+    const review = tree.root
+      .findAllByType("button")
+      .find((button) => button.props.children === "Deep AI Review");
     assert.ok(review);
-    await act(async () => { review.props.onClick(); });
-    assert.deepEqual(requests[2].body.options, { includeLLM: true, asyncLLM: false, mode: "smart", llmMode: "review_candidates" });
+    await act(async () => {
+      review.props.onClick();
+    });
+    assert.deepEqual(requests[2].body.options, {
+      includeLLM: true,
+      asyncLLM: false,
+      mode: "smart",
+      llmMode: "review_candidates",
+    });
   });
 });
 
 test("rewrite supersession survives late responses and applies Python offsets to the same UTF-16 draft", async () => {
   await withWritingAssistant(async ({ tree, requests }) => {
-    const rewrite = (intent: string) => void tree.root.findByType(WritingCanvas).props.onRewrite(intent, suggestion("rewrite", 3, 9, "বাংলা!", "বাংলা।"));
-    await act(async () => { rewrite("clarity"); });
-    await act(async () => { rewrite("formal"); });
+    const rewrite = (intent: string) =>
+      void tree.root
+        .findByType(WritingCanvas)
+        .props.onRewrite(
+          intent,
+          suggestion("rewrite", 3, 9, "বাংলা!", "বাংলা।"),
+        );
+    await act(async () => {
+      rewrite("clarity");
+    });
+    await act(async () => {
+      rewrite("formal");
+    });
     assert.equal(requests.length, 2);
     assert.equal(requests[0].signal?.aborted, true);
     assert.equal(requests[1].body.intent, "formal");
     assert.equal(requests[1].body.selection_start, 2);
     assert.equal(requests[1].body.selection_end, 8);
-    await act(async () => { requests[1].respond(rewriteFixture); });
-    await act(async () => { requests[0].respond({ ...rewriteFixture, options: [] }); });
-    const apply = tree.root.findAllByType("button").find((button) => button.props.children === "Apply rewrite");
+    await act(async () => {
+      requests[1].respond(rewriteFixture);
+    });
+    await act(async () => {
+      requests[0].respond({ ...rewriteFixture, options: [] });
+    });
+    const apply = tree.root
+      .findAllByType("button")
+      .find((button) => button.props.children === "Apply rewrite");
     assert.ok(apply);
-    await act(async () => { apply.props.onClick(); });
+    await act(async () => {
+      apply.props.onClick();
+    });
     assert.equal(tree.root.findByType("textarea").props.value, "🙂 বাংলা।");
   });
 });
 
 test("rewrite aborts on text A–B–A, same-text document switch and unmount", async () => {
   await withWritingAssistant(async ({ tree, requests, unmount }) => {
-    const rewrite = () => void tree.root.findByType(WritingCanvas).props.onRewrite("clarity");
-    const edit = (text: string) => tree.root.findByType("textarea").props.onChange({ target: { value: text } });
-    const noRewritePanel = () => assert.equal(tree.root.findAllByProps({ "aria-label": "Rewrite options" }).length, 0);
-    await act(async () => { rewrite(); });
-    await act(async () => { edit("পরিবর্তিত খসড়া"); edit(DRAFT); });
+    const rewrite = () =>
+      void tree.root.findByType(WritingCanvas).props.onRewrite("clarity");
+    const edit = (text: string) =>
+      tree.root
+        .findByType("textarea")
+        .props.onChange({ target: { value: text } });
+    const noRewritePanel = () =>
+      assert.equal(
+        tree.root.findAllByProps({ "aria-label": "Rewrite options" }).length,
+        0,
+      );
+    await act(async () => {
+      rewrite();
+    });
+    await act(async () => {
+      edit("পরিবর্তিত খসড়া");
+      edit(DRAFT);
+    });
     assert.equal(requests[0].signal?.aborted, true);
-    await act(async () => { requests[0].respond(rewriteFixture); });
+    await act(async () => {
+      requests[0].respond(rewriteFixture);
+    });
     noRewritePanel();
 
-    await act(async () => { rewrite(); });
-    await act(async () => tree.update(<App initialText={DRAFT} documentTitle="Draft B" />));
+    await act(async () => {
+      rewrite();
+    });
+    await act(async () =>
+      tree.update(<App initialText={DRAFT} documentTitle="Draft B" />),
+    );
     assert.equal(requests[1].signal?.aborted, true);
-    await act(async () => { requests[1].respond(rewriteFixture); });
+    await act(async () => {
+      requests[1].respond(rewriteFixture);
+    });
     noRewritePanel();
 
-    await act(async () => { rewrite(); });
+    await act(async () => {
+      rewrite();
+    });
     await act(async () => unmount());
     assert.equal(requests[2].signal?.aborted, true);
   });
@@ -600,12 +761,30 @@ test("rewrite aborts on text A–B–A, same-text document switch and unmount", 
 test("a rewrite response cannot change a different occurrence with the same text", async () => {
   await withWritingAssistant(async ({ tree, requests }) => {
     const repeated = "🙂 বাংলা! বাংলা!";
-    await act(async () => tree.root.findByType("textarea").props.onChange({ target: { value: repeated } }));
+    await act(async () =>
+      tree.root
+        .findByType("textarea")
+        .props.onChange({ target: { value: repeated } }),
+    );
     await act(async () => {
-      void tree.root.findByType(WritingCanvas).props.onRewrite("clarity", suggestion("first", 3, 9, "বাংলা!", "বাংলা।"));
+      void tree.root
+        .findByType(WritingCanvas)
+        .props.onRewrite(
+          "clarity",
+          suggestion("first", 3, 9, "বাংলা!", "বাংলা।"),
+        );
     });
-    await act(async () => requests[0].respond({ ...rewriteFixture, selection_start: 9, selection_end: 15 }));
-    assert.equal(tree.root.findAllByProps({ "aria-label": "Rewrite options" }).length, 0);
+    await act(async () =>
+      requests[0].respond({
+        ...rewriteFixture,
+        selection_start: 9,
+        selection_end: 15,
+      }),
+    );
+    assert.equal(
+      tree.root.findAllByProps({ "aria-label": "Rewrite options" }).length,
+      0,
+    );
     assert.equal(tree.root.findByType("textarea").props.value, repeated);
   });
 });

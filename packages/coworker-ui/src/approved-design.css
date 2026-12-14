@@ -9,17 +9,17 @@
 @layer base {
   :root:not([data-rukh-theme="dark"]) .rukh-coworker-app,
   :root:not([data-rukh-theme="dark"]) .rukh-editor-app {
-    --rukh-bg: #FAFAF7;
-    --rukh-surface: #FFFFFF;
-    --rukh-surface-soft: #F1F2ED;
-    --rukh-surface-raised: #FFFFFF;
-    --rukh-text: #20291F;
+    --rukh-bg: #fafaf7;
+    --rukh-surface: #ffffff;
+    --rukh-surface-soft: #f1f2ed;
+    --rukh-surface-raised: #ffffff;
+    --rukh-text: #20291f;
     --rukh-muted: #687064;
-    --rukh-border: #DFE3DA;
-    --rukh-border-strong: #CCD4C9;
-    --rukh-accent: #245A43;
-    --rukh-accent-hover: #1D4C38;
-    --rukh-accent-soft: #E6EDE3;
+    --rukh-border: #dfe3da;
+    --rukh-border-strong: #ccd4c9;
+    --rukh-accent: #245a43;
+    --rukh-accent-hover: #1d4c38;
+    --rukh-accent-soft: #e6ede3;
   }
 
   .rukh-coworker-app {
