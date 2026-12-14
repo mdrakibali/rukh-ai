@@ -1,5 +1,6 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
+import { forwardRef } from "react";
 import { cn } from "../../utils/cn";
 
 const buttonVariants = cva(
@@ -43,27 +44,38 @@ type ButtonVariant = NonNullable<
   VariantProps<typeof buttonVariants>["variant"]
 >;
 
-function Button({
-  className,
-  variant = "default",
-  size = "default",
-  type = "button",
-  loading = false,
-  disabled,
-  ...props
-}: ButtonPrimitive.Props &
-  VariantProps<typeof buttonVariants> & { loading?: boolean }) {
+type ButtonProps = ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & { loading?: boolean };
+
+const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
+  {
+    className,
+    variant = "default",
+    size = "default",
+    type = "button",
+    loading = false,
+    disabled,
+    ...props
+  },
+  ref,
+) {
   return (
     <ButtonPrimitive
+      ref={ref}
       data-slot="button"
       type={type}
       disabled={Boolean(disabled || loading)}
       aria-busy={loading || undefined}
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={(state) =>
+        cn(
+          buttonVariants({ variant, size }),
+          typeof className === "function" ? className(state) : className,
+        )
+      }
       {...props}
     />
   );
-}
+});
 
 export { Button, buttonVariants };
 export type { ButtonVariant };

@@ -155,6 +155,12 @@ Dialog focus trapping is implemented by Base UI in the unused overlay primitives
 - Chrome extension does not import `@rukh/design-system`
 - No React Router, Next.js, Zustand, TanStack Query, or backend change
 
-## 11. Step 03
+## 11. Review follow-up
+
+[rukh-code-reviewer](9b9ac1ce-7df9-427a-883f-623fb4bdcedb) found that `Button` and `Input` passed a Base UI function `className` through `cn()`. TypeScript accepts that function because `clsx` treats objects broadly, and `clsx` then drops it. Both components now resolve a string or state callback inside the primitive's own `className` function and forward `ref` for React 18. The same review's hover-merge note does not reproduce on `tailwind-merge` 3.7.3: `hover:bg-primary-soft` already replaces `hover:bg-muted`.
+
+[security-reviewer](607f381f-8770-4539-9742-bd640141fc45) found no secret, approval, auth, or extension defect. [architect](5d34ac8a-eb31-4c46-9814-84f8872a8f71) recommended skipping overlay primitives; the task required them, and `@base-ui/react` 1.9.0 accepts React 18, so they stay. [codebase-auditor](069692e5-f165-4ba1-a9bd-b70f0e8cf573) counted the pre-adoption tree: 314 raw buttons and no external `Button` imports.
+
+## 12. Step 03
 
 Routing migration can start. It should not assume every button is a shared primitive. Finish editor and workspace adoption, then capture light and dark screenshots, before calling the design system complete.
