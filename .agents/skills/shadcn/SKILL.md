@@ -7,7 +7,15 @@ description: Add future shadcn-compatible React primitives only inside @rukh/des
 
 ## Decision
 
-Do not install or generate shadcn components unless the current task explicitly authorizes that migration. Step 01 only records the destination.
+Shared primitives live in `packages/design-system`. The installed kit is shadcn Base Nova on `@base-ui/react` 1.9.0, which declares React 18 support. React Server Components stay off. Do not add `packages/ui` or `apps/*/src/components/ui`.
+
+## When implementation is authorized
+
+1. Read `packages/design-system/src/tailwind-theme.css` and `.agents/rules/08-design-system.md`.
+2. Map colors to existing `--rukh-*` variables. Do not copy another product's palette.
+3. Export frequently used controls from `src/index.ts`. Export overlay primitives from `@rukh/design-system/ui` so the root barrel does not load every dialog.
+4. Keep Prettier `tailwindFunctions` set to `cn`, `cva`, and `clsx`.
+5. Preserve `data-rukh-theme`. The Tailwind `dark` variant already points at that attribute.
 
 ## Destination
 
@@ -17,18 +25,11 @@ Do not install or generate shadcn components unless the current task explicitly 
 - Style with Tailwind CSS v4 and the existing `@theme inline` tokens, including `bg-background`, `text-foreground`, and `border-border`.
 - Keep React 18. Do not upgrade React to satisfy a generator.
 
-## When implementation is authorized
-
-1. Read `packages/design-system/src/tailwind-theme.css` and `.agents/rules/08-design-system.md`.
-2. Map the primitive's colors to existing `--rukh-*` variables.
-3. Export it from the design-system public entry.
-4. Confirm Prettier's `tailwindFunctions` already include `cn`, `cva`, and `clsx`.
-5. Add a workspace test or story only where the package already has a test runner.
-
 ## Do not
 
-- Run an upstream installer that edits unknown files.
-- Copy ZentoNest, Base Nova, or another product's component paths.
-- Treat this file as permission to migrate existing CSS. That migration is a later step.
+- Run an upstream installer that overwrites `tokens.css`, app CSS entrypoints, or package exports.
+- Copy another product's palette or component paths.
+- Mix Base UI primitives with a second Radix implementation.
+- Put Shadcn global styles or Tailwind Preflight into the Chrome extension.
 
 This skill has no executable scripts.

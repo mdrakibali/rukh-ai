@@ -24,7 +24,7 @@
 - `@rukh/shared` (`packages/shared/`): Shared TypeScript contracts, Bangla Unicode helpers, suggestion IDs, and legacy/canonical adapters.
 - `@rukh/nlp` (`packages/nlp/`): TypeScript local fallback rule provider and mock LLM provider.
 - `@rukh/config` (`packages/config/`) & `@rukh/observability` (`packages/observability/`): Config and logging helpers used by `apps/api-gateway`.
-- `@rukh/design-system` (`packages/design-system/`): Shared CSS tokens, theme persistence, ErrorBoundary, marks, Button, Badge and Icon.
+- `@rukh/design-system` (`packages/design-system/`): Shared semantic tokens, `data-rukh-theme`, and shadcn Base Nova primitives (`@base-ui/react` 1.9.0) under `src/components/ui`. Frequently used controls are exported from the package root. Overlay primitives are exported from `@rukh/design-system/ui`.
 - `@rukh/auth` (`packages/auth/`): Browser Supabase auth client wrapper (`@supabase/supabase-js`).
 - `@rukh/coworker-client` (`packages/coworker-client/`): Canonical Coworker HTTP client and TypeScript wire records.
 - `@rukh/http` (`packages/http/`): Browser timeout and cancellation handling for Writing and Coworker.

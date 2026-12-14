@@ -64,7 +64,7 @@ for (const testFile of tests) {
     outfile,
     bundle: true,
     loader: { ".woff2": "dataurl" },
-    external: ["react", "react-dom/*", "react-test-renderer"],
+    external: ["react", "react-dom", "react-dom/*", "react-test-renderer"],
     platform: "node",
     format: "esm",
     target: "node18",

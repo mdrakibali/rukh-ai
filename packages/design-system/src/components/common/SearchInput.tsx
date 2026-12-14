@@ -15,7 +15,7 @@ export function SearchInput({
     <label
       htmlFor={inputId}
       className={cn(
-        "rukh-documents-search flex min-h-11 w-full items-center gap-2.5 rounded-control border border-border-strong bg-card px-3 text-muted-foreground focus-within:border-primary focus-within:shadow-[0_0_0_3px_var(--rukh-accent-soft)]",
+        "rukh-documents-search min-h-11 gap-2.5 px-3 flex w-full items-center rounded-control border border-border-strong bg-card text-muted-foreground focus-within:border-primary focus-within:shadow-[0_0_0_3px_var(--rukh-accent-soft)]",
         containerClassName,
       )}
     >
@@ -23,7 +23,7 @@ export function SearchInput({
       <Input
         id={inputId}
         className={cn(
-          "min-h-10 border-0 bg-transparent px-0 text-[12px] shadow-none focus-visible:ring-0",
+          "min-h-10 px-0 border-0 bg-transparent text-[12px] shadow-none focus-visible:ring-0",
           className,
         )}
         {...props}

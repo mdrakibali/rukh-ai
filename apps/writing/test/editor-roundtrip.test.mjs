@@ -20,7 +20,7 @@ await build({
   platform: "node",
   format: "esm",
   target: "node22",
-  external: ["react", "react-dom/*", "react-test-renderer"],
+  external: ["react", "react-dom", "react-dom/*", "react-test-renderer"],
   loader: { ".css": "empty", ".woff2": "dataurl" },
   define: {
     "import.meta.env.PROD": "false",

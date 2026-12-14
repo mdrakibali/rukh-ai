@@ -9,6 +9,6 @@ alwaysApply: false
 Read `.agents/rules/08-design-system.md` before styling.
 
 - Use Tailwind CSS v4 semantic utilities (`bg-background`, `text-foreground`, `border-border`) and `--rukh-*` tokens.
-- Prefer `packages/design-system` primitives. Future shadcn-compatible primitives live there, and this step does not install them.
+- Prefer `packages/design-system` primitives (`Button`, `Input`, `Badge`, `Card`, and the Base Nova set under `src/components/ui`). Ordinary feature controls use those primitives.
 - Avoid hardcoded ordinary colors and new unlayered CSS.
 - Keep visible focus and keyboard access.

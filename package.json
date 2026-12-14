@@ -31,7 +31,7 @@
     "build:editor": "npm run build:writing",
     "build:coworker": "npm run build --workspace @rukh/coworker",
     "build:extension": "npm run build --workspace @rukh/chrome-extension",
-    "test": "node --test scripts/test-production-api.test.mjs scripts/vite-dev-server-security.test.mjs scripts/workspace_boundaries.test.mjs scripts/alias-resolution.test.mjs && npm run build --workspace @rukh/shared && npm run test --workspaces --if-present",
+    "test": "node --test scripts/test-production-api.test.mjs scripts/vite-dev-server-security.test.mjs scripts/workspace_boundaries.test.mjs scripts/alias-resolution.test.mjs scripts/shared-ui-ownership.test.mjs && npm run build --workspace @rukh/shared && npm run test --workspaces --if-present",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "lint:baseline": "node scripts/lint-baseline.mjs",
@@ -40,7 +40,7 @@
     "format:baseline": "node scripts/format-baseline.mjs",
     "typecheck": "npm run build --workspace @rukh/config && npm run build --workspace @rukh/observability && npm run build --workspace @rukh/shared && npm run build --workspace @rukh/nlp && npm run typecheck --workspace @rukh/api-gateway && npm run typecheck --workspace @rukh/web && npm run typecheck --workspace @rukh/coworker && npm run typecheck --workspace @rukh/writing && npm run typecheck --workspace @rukh/chrome-extension",
     "check:file-size": "node scripts/check-file-size.mjs",
-    "check:architecture": "node --test scripts/workspace_boundaries.test.mjs scripts/alias-resolution.test.mjs && uv run --frozen --group ci-runtime-imports pytest tests/test_architecture_boundaries.py -q -rs",
+    "check:architecture": "node --test scripts/workspace_boundaries.test.mjs scripts/alias-resolution.test.mjs scripts/shared-ui-ownership.test.mjs && uv run --frozen --group ci-runtime-imports pytest tests/test_architecture_boundaries.py -q -rs",
     "check": "npm run lint:baseline && npm run format:baseline && npm run typecheck && npm run check:file-size && npm run check:architecture"
   },
   "devDependencies": {
