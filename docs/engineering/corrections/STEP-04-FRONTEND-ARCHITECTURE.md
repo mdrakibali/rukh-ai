@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-14  
 **Repository:** `https://github.com/mdrakibali/rukh-ai`  
-**Status:** Task 01, shared form components, and Task 02, Zod validation and typed mutations, are complete in the working tree. Later Step 04 tasks were not started.  
+**Status:** `PARTIALLY_COMPLETED`. Task 01 and Task 02 are in the working tree. Task 17 audited the tree and did not mark Step 04 complete.  
 **Not committed.** This agent did not commit, push, reset, stash, switch branches, or deploy.
 
 Step 02 stays `PARTIALLY_COMPLETED`. Step 03 routing stays `PARTIALLY_COMPLETED`. Signed-in workspace navigation was not re-checked here, and the nine existing web renderer failures remain.
@@ -136,11 +136,68 @@ Commands run from the repository root after the Task 02 edits. HEAD was `081b6de
 
 Browser check of `http://127.0.0.1:5185/form-fixture` in development: name `R` stayed in the field, the name control became invalid, and the alert read “Check the highlighted fields.” A valid submit showed “Saving profile” with `disabled` and `busy`, then “Profile saved.” Nickname `taken` showed “That nickname is already in use.” and left Name `Rakib` and Nickname `taken` in place. The theme control then read “Switch to dark theme.”
 
-### Remaining
+## Task 17 — Final audit
 
-- Step 02 and Step 03 stay partial.
-- Strict ESLint still has 76 baseline errors. `npm run lint` exits 1.
-- The web renderer suite still fails. Isolated run: 9 failures. Combined `npm test`: those 9 plus one Fly assertion that passed alone.
-- Large Projects, Goals, Automation, Conversation, and Editor workspaces were not migrated. Zustand and TanStack Query were not installed.
-- Sheet and Dialog were not migrated into feature screens.
-- Task 03, the web app and home migration, was not started. The mutation foundation is in place for that work. Home routes, signed-in workspace navigation, and the renderer failures are still open from earlier steps.
+**Verdict:** Step 04 stays `PARTIALLY_COMPLETED`. Step 02 and Step 03 stay `PARTIALLY_COMPLETED`. Step 05 was not started. Zustand and TanStack Query were not installed. Nothing was committed, pushed, or deployed.
+
+[rukh-code-reviewer](f3ee924f-8e35-4c14-8c7a-8c913d145c73) inspected the current frontend source. It confirmed Zod ownership, the React 18 hook, one `BrowserRouter` per Vite app, the dev-only fixture route, no second HTTP client, the Chrome extension boundary, and the new file sizes. It found one fixture defect: `ProfileForm` keeps native `required` and `minLength`, so a normal browser submit can stop before Zod. An earlier automated session still showed the Zod alert for the name `R`. This audit did not add `noValidate` after the measured command run.
+
+### What the source shows
+
+- Feature folders, shared form adoption, and Zod actions stop at the development profile fixture. Projects, Goals, Automations, conversations, Fly, and the editor still live in the large workspace modules.
+- `packages/coworker-ui/src` has no raw `<button`. Native `<select>`, the composer `<textarea>`, and `window.confirm` remain in the workspace files named in the Step 02 closeout. The Chrome extension does not import `@rukh/design-system`.
+- Each of `apps/web`, `apps/writing`, and `apps/coworker` mounts one `BrowserRouter` from `react-router`. Shared packages do not. `MemoryRouter` appears only in a coworker navigation test.
+- `useTransition`, `useActionState`, `useFormStatus`, Zustand, TanStack Query, Axios, and Next.js are absent from the frontend source.
+- Sheet exists as a design-system primitive and is not the navigation surface of the large workspaces. At 390px the writing screen exposes an “Open navigation” control.
+- `/form-fixture` is registered only when `import.meta.env.DEV` is true. The production web build does not contain `Shared form fixture`.
+
+### Commands
+
+Same working tree, after `npm ci`. Baselines were not enlarged and rules were not suppressed.
+
+| Command | Exit |
+| --- | --- |
+| `npm ci` | 0 |
+| `npm run lint` | 1, 76 errors |
+| `npm run format:check` | 0 |
+| `npm run typecheck` | 0 |
+| `npm run check:file-size` | 0, `new=0 grown=0 pre-existing=400` |
+| `npm run check:architecture` | 0 |
+| `npm run check` | 0. This uses `lint:baseline` and `format:baseline`, so it passes while strict lint still has 76 errors. |
+| `npm test` | 1. `@rukh/web` 300 tests, 291 pass, 9 fail. After that, `@rukh/coworker` passed 4/4 and `@rukh/writing` passed 38/38. The root script still exits 1 because the web suite failed. |
+| `npm run build` | 0 |
+| `npm run build:extension` | 0 |
+
+The nine failures are the existing renderer cases: five Fly tests, one conversation-progress test, one grounded-answer test, and two Projects tests. There is no `playwright.config`. Playwright coverage that exists is inside the Node suites (`writing-roundtrip`, coworker browser scripts). Those did not get a separate green run after the web suite failed. Python regression was not run.
+
+`CoworkerWorkspace.tsx` stayed 1426 lines. The 400 oversized files stay on the baseline. Splitting them in this pass would not satisfy the 250-line target and would mix behavior changes into the audit.
+
+### Bundles
+
+| App | CSS | JavaScript |
+| --- | --- | --- |
+| Web | `4.21 kB` and `132.08 kB` (gzip `1.28` / `23.78`) | `index` `482.31 kB` (gzip `124.68`), `EditorWorkspace` `185.94` (gzip `52.54`), `WorkspaceNavigation` `284.33` (gzip `78.04`), plus smaller callback and client chunks |
+| Coworker | `106.61 kB` (gzip `19.76`) | `index` `1,005.13 kB` (gzip `275.94`) |
+| Writing | `118.37 kB` (gzip `21.36`) | `index` `701.50 kB` (gzip `201.66`) |
+| Extension | — | background `5.09 kB`, content `57.72 kB`, popup `5.93 kB` |
+
+The Step 03 note attributed the ~1002 kB chunk to Writing and the ~699 kB chunk to Coworker. This build’s workspace labels are the ones in the table.
+
+### Browser
+
+No sign-in bypass. Account access is not configured, so signed-in conversation streaming, project records, automation configuration, Fly editing, approval actions, and account isolation were not opened.
+
+- Web `http://127.0.0.1:5190/workspaces` showed the directory. Writing Assistant changed the URL to `/writing` in the same document. The document library and Bangla editor opened. “New document” showed the Bangla editor textbox.
+- Dark body color on that route was `rgb(23, 25, 22)` with text `rgb(240, 242, 236)`. Light was `rgb(247, 247, 245)` with text `rgb(23, 24, 22)`. At 390px, `scrollWidth` matched `clientWidth`.
+- Coworker `http://127.0.0.1:5192/` showed the welcome and “Account access is not configured for this deployment.” Fly changed the URL to `/fly` and the public welcome stayed.
+- Writing `http://127.0.0.1:5191/` showed the document library. The Coworker control is an `<a href="/coworker">`.
+
+### Still open
+
+- Strict ESLint: 76 errors. `npm run lint` exits 1.
+- 400 inventoried files remain over 250 lines, including the Coworker and editor workspaces and backend modules. That debt is recorded, not cleared.
+- Nine web renderer failures.
+- Shared forms and Zod cover the development fixture, not the product workspaces.
+- Native selects, `window.confirm`, and the composer textarea stay.
+- The profile form can still lose a short value to native constraint validation before Zod.
+- Step 05 was not started.

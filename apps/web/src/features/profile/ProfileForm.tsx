@@ -54,7 +54,7 @@ export function ProfileForm({ submit }: { submit: ProfileSubmit }) {
       : "Development fixture for validation and submission.";
 
   return (
-    <form className="grid gap-5" onSubmit={onSubmit}>
+    <form className="grid gap-5" noValidate onSubmit={onSubmit}>
       <FieldGroup>
         <FormInput
           name="name"
