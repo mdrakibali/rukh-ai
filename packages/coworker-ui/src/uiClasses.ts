@@ -1,20 +1,35 @@
+import {
+  buttonVariants,
+  cn,
+  errorStateClassName,
+  inputClassName,
+  statusBadgeClass,
+} from "@rukh/design-system";
+
 export const cwEyebrowClass =
   "cw-eyebrow block text-primary uppercase tracking-[0.14em] text-[10px] font-bold";
 
-export const cwPrimaryBtnClass =
-  "cw-primary inline-flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[10px] border-0 bg-primary px-4 py-3 text-[13px] font-semibold text-primary-foreground no-underline cursor-pointer transition-colors duration-150 hover:bg-primary-hover disabled:opacity-55 disabled:cursor-not-allowed";
+export const cwPrimaryBtnClass = cn(
+  buttonVariants({ variant: "default", size: "lg" }),
+  "cw-primary border-0 no-underline",
+);
 
-export const cwPrimaryCompactClass =
-  "cw-primary inline-flex min-h-[42px] w-auto shrink-0 items-center justify-center gap-2 rounded-[10px] border-0 bg-primary px-4 py-2.5 text-[13px] font-semibold text-primary-foreground no-underline cursor-pointer transition-colors duration-150 hover:bg-primary-hover disabled:opacity-55 disabled:cursor-not-allowed";
+export const cwPrimaryCompactClass = cn(
+  buttonVariants({ variant: "default", size: "default" }),
+  "cw-primary min-h-[42px] w-auto shrink-0 no-underline",
+);
 
-export const cwSecondaryBtnClass =
-  "cw-secondary inline-flex min-h-[40px] w-auto shrink-0 items-center justify-center gap-2 rounded-[9px] border border-border-strong bg-card px-3.5 py-2 text-[12px] font-semibold text-primary no-underline cursor-pointer transition-colors duration-150 hover:bg-primary-soft disabled:opacity-55 disabled:cursor-not-allowed";
+export const cwSecondaryBtnClass = cn(
+  buttonVariants({ variant: "secondary", size: "compact" }),
+  "cw-secondary w-auto shrink-0 rounded-sm border-border-strong text-primary no-underline hover:bg-primary-soft",
+);
 
-export const cwTextBtnClass =
-  "cw-text-button inline-flex items-center gap-1.5 border-0 bg-transparent p-0 py-1 text-left text-[12px] font-medium text-primary cursor-pointer hover:underline disabled:opacity-55 disabled:cursor-not-allowed";
+export const cwTextBtnClass = cn(
+  buttonVariants({ variant: "link", size: "default" }),
+  "cw-text-button min-h-0 px-0 py-1 font-medium h-auto justify-start text-left text-[12px]",
+);
 
-export const cwErrorClass =
-  "cw-error m-0 rounded-[9px] border border-destructive-border bg-destructive-soft px-3.5 py-3 text-[12px] leading-relaxed text-destructive";
+export const cwErrorClass = cn("cw-error m-0", errorStateClassName);
 
 export const cwNoticeClass =
   "cw-notice m-0 rounded-[9px] bg-primary-soft px-3.5 py-3 text-[12px] leading-relaxed text-primary";
@@ -28,10 +43,9 @@ export const cwMutedClass =
 export const cwFieldLabelClass =
   "grid gap-2 text-[12px] font-semibold text-foreground";
 
-export const cwInputClass =
-  "w-full min-w-0 min-h-[42px] rounded-[9px] border border-border-strong bg-surface-raised px-3 py-2 text-[13px] font-normal leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary max-[900px]:text-[16px]";
+export const cwInputClass = inputClassName;
 
-export const cwTextareaClass = `${cwInputClass} min-h-[80px] resize-y`;
+export const cwTextareaClass = cn(inputClassName, "min-h-[80px] resize-y");
 
 export const cwCardClass =
   "cw-card rounded-2xl border border-border bg-card p-6 text-foreground shadow-sm max-[900px]:p-5";
@@ -70,17 +84,7 @@ export const cwHistoryItemBtnClass =
   "flex w-full items-center justify-between gap-5 border-0 bg-surface-raised p-4 text-left cursor-pointer hover:bg-muted aria-[pressed=true]:bg-primary-soft";
 
 export function cwStatusClass(state?: string): string {
-  const tone =
-    state === "completed" || state === "succeeded"
-      ? "bg-success-soft text-success"
-      : state === "needs_input" || state === "awaiting_approval"
-        ? "bg-warning-soft text-warning"
-        : state === "failed" || state === "blocked"
-          ? "bg-destructive-soft text-destructive"
-          : state === "cancelled"
-            ? "bg-muted text-muted-foreground"
-            : "bg-primary-soft text-primary";
-  return `cw-status inline-flex items-center whitespace-nowrap rounded-[5px] px-2 py-1 text-[10px] font-semibold ${tone}${state ? ` cw-status-${state}` : ""}`;
+  return cn("cw-status", statusBadgeClass(state));
 }
 
 export const flyCodeBtnClass =

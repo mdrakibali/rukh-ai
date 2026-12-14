@@ -61,6 +61,17 @@
   --rukh-text-sm: 13px;
   --rukh-text-md: 14px;
   --rukh-text-lg: 16px;
+  --rukh-text-ui-xs: 11px;
+  --rukh-popover: var(--rukh-surface);
+  --rukh-popover-foreground: var(--rukh-text);
+  --rukh-secondary: var(--rukh-surface-soft);
+  --rukh-secondary-foreground: var(--rukh-text);
+  --rukh-ui-accent: var(--rukh-accent-soft);
+  --rukh-ui-accent-foreground: var(--rukh-accent);
+  --rukh-input: var(--rukh-border-strong);
+  --rukh-ring: var(--rukh-accent);
+  --rukh-danger-foreground: #ffffff;
+  --rukh-radius-control: 10px;
 }
 
 [data-rukh-theme="dark"] {
@@ -95,6 +106,7 @@
   --rukh-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18);
   --rukh-shadow-md: 0 12px 36px rgba(0, 0, 0, 0.28);
   --rukh-focus: 0 0 0 3px rgba(120, 205, 187, 0.24);
+  --rukh-danger-foreground: #171916;
 }
 
 @layer base {

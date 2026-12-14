@@ -2,8 +2,7 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap");
 
 @import "tailwindcss/theme.css" layer(theme);
-@import "@rukh/design-system/tokens.css";
-@import "@rukh/design-system/tailwind-theme.css";
+@import "@rukh/design-system/globals.css";
 @import "tailwindcss/utilities.css" layer(utilities) source("../src");
 
 @source "../../../packages/design-system/src";

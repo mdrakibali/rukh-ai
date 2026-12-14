@@ -1,3 +1,5 @@
+@import "tw-animate-css";
+
 @custom-variant dark (&:where([data-rukh-theme="dark"], [data-rukh-theme="dark"] *));
 
 @theme inline {
@@ -10,7 +12,16 @@
   --color-primary: var(--rukh-accent);
   --color-primary-hover: var(--rukh-accent-hover);
   --color-primary-soft: var(--rukh-accent-soft);
-  --color-primary-foreground: var(--rukh-accent-foreground, #ffffff);
+  --color-primary-foreground: var(--rukh-accent-foreground);
+  --color-secondary: var(--rukh-secondary);
+  --color-secondary-foreground: var(--rukh-secondary-foreground);
+  --color-accent: var(--rukh-ui-accent);
+  --color-accent-foreground: var(--rukh-ui-accent-foreground);
+  --color-popover: var(--rukh-popover);
+  --color-popover-foreground: var(--rukh-popover-foreground);
+  --color-destructive-foreground: var(--rukh-danger-foreground);
+  --color-input: var(--rukh-input);
+  --color-ring: var(--rukh-ring);
   --color-muted: var(--rukh-surface-soft);
   --color-muted-foreground: var(--rukh-muted);
   --color-subtle: var(--rukh-subtle);
@@ -46,6 +57,7 @@
   --radius-md: var(--rukh-radius-md);
   --radius-lg: var(--rukh-radius-lg);
   --radius-xl: var(--rukh-radius-xl);
+  --radius-control: var(--rukh-radius-control);
 
   --shadow-sm: var(--rukh-shadow-sm);
   --shadow-md: var(--rukh-shadow-md);
@@ -54,4 +66,6 @@
   --font-display: var(--rukh-font-display);
   --font-writing: var(--rukh-font-writing);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-ui-sm: var(--rukh-text-sm);
+  --text-ui-xs: var(--rukh-text-ui-xs);
 }

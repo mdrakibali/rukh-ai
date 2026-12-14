@@ -1,17 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { type Session } from "@supabase/supabase-js";
 import { getRukhAuthClient } from "@rukh/auth";
-import { RukhCompanionMark } from "@rukh/design-system";
+import { Button, Input, RukhCompanionMark } from "@rukh/design-system";
 import CoworkerEntry from "./CoworkerEntry";
 import CoworkerWorkspace from "./CoworkerWorkspace";
 import { CoworkerClient } from "@rukh/coworker-client";
-import {
-  cwErrorClass,
-  cwFieldLabelClass,
-  cwInputClass,
-  cwNoticeClass,
-  cwPrimaryBtnClass,
-} from "./uiClasses";
+import { cwErrorClass, cwFieldLabelClass, cwNoticeClass } from "./uiClasses";
 
 const ENTRY_DRAFT_STORAGE_KEY = "rukh-coworker-entry-draft:v1";
 
@@ -413,9 +407,9 @@ export default function CoworkerGate({
               {mode !== "recovery" && (
                 <label className={cwFieldLabelClass} htmlFor="rukh-login-email">
                   Email address
-                  <input
+                  <Input
                     id="rukh-login-email"
-                    className={`${cwInputClass} min-h-[48px] rounded-[10px] border-border bg-card text-[14px]`}
+                    className="min-h-[48px] rounded-control border-border bg-card text-[14px]"
                     type="email"
                     autoComplete="email"
                     placeholder="you@example.com"
@@ -436,9 +430,9 @@ export default function CoworkerGate({
                     Password
                   </label>
                   <span className="min-w-0 gap-2 flex items-center">
-                    <input
+                    <Input
                       id="rukh-login-password"
-                      className={`${cwInputClass} min-h-[48px] flex-1 rounded-[10px] border-border bg-card text-[14px]`}
+                      className="min-h-[48px] flex-1 rounded-control border-border bg-card text-[14px]"
                       type={showPassword ? "text" : "password"}
                       autoComplete={
                         mode === "signin" ? "current-password" : "new-password"
@@ -472,8 +466,9 @@ export default function CoworkerGate({
                   )}
                 </div>
               )}
-              <button
-                className={`${cwPrimaryBtnClass} font-bold mt-[5px] min-h-[48px] justify-center`}
+              <Button
+                className="cw-primary font-bold mt-[5px] min-h-[48px] justify-center border-0 no-underline"
+                size="lg"
                 aria-label={
                   mode === "signin"
                     ? "Sign in"
@@ -495,7 +490,7 @@ export default function CoworkerGate({
                       : mode === "recovery"
                         ? "Save password"
                         : "Sign in →"}
-              </button>
+              </Button>
             </form>
             {error && (
               <p className={`${cwErrorClass} mt-3.5`} role="alert">

@@ -1,25 +1,8 @@
+import { ArrowUpRight } from "lucide-react";
 import { ThemeToggle } from "@rukh/design-system";
 
 type RukhHomeProps = { coworkerEnabled: boolean };
 
-function ArrowIcon() {
-  return (
-    <svg
-      className="size-4 shrink-0"
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      fill="none"
-    >
-      <path
-        d="M5 15 15 5M6 5h9v9"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 function CoworkerIcon() {
   return (
     <svg
@@ -210,7 +193,8 @@ export default function RukhHome({ coworkerEnabled }: RukhHomeProps) {
           className="rukh-home-header-action inline-flex min-h-[44px] items-center justify-center gap-[9px] rounded-full border border-primary bg-primary px-4 text-[11px] font-bold whitespace-nowrap text-primary-foreground no-underline transition-[background-color,border-color,box-shadow] duration-[180ms] ease-in-out hover:border-primary-hover hover:bg-primary-hover hover:shadow-[0_5px_14px_rgba(23,107,91,0.12)] focus-visible:shadow-[var(--rukh-focus)] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-transparent motion-reduce:transition-none max-[980px]:order-3 max-[620px]:min-h-[40px] max-[620px]:px-[11px] max-[620px]:text-[10px] max-[380px]:min-h-[38px] max-[380px]:px-[9px]"
           href="/coworker"
         >
-          Open AI Coworker <ArrowIcon />
+          Open AI Coworker{" "}
+          <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
         </a>
       </header>
 
@@ -342,7 +326,8 @@ export default function RukhHome({ coworkerEnabled }: RukhHomeProps) {
                 className={`rukh-home-action ${ACTION_LINK_CLASSES}`}
                 href="/coworker"
               >
-                Open AI Coworker <ArrowIcon />
+                Open AI Coworker{" "}
+                <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
               </a>
             </div>
           </article>
@@ -397,7 +382,8 @@ export default function RukhHome({ coworkerEnabled }: RukhHomeProps) {
                 className={`rukh-home-action ${ACTION_LINK_CLASSES}`}
                 href="/fly"
               >
-                Open Fly <ArrowIcon />
+                Open Fly{" "}
+                <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
               </a>
             </div>
           </article>
@@ -456,7 +442,8 @@ export default function RukhHome({ coworkerEnabled }: RukhHomeProps) {
                 className={`rukh-home-action ${ACTION_LINK_CLASSES}`}
                 href="/writing"
               >
-                Open Writing Assistant <ArrowIcon />
+                Open Writing Assistant{" "}
+                <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
               </a>
             </div>
           </article>
