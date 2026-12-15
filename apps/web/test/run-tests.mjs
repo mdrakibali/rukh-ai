@@ -39,6 +39,7 @@ const tests = [
   "../../packages/coworker-ui/src/connectorGrantAdmission.test.tsx",
   "../../packages/coworker-ui/src/pushNavigation.test.ts",
   "../../packages/coworker-ui/src/appNavigation.test.tsx",
+  "../../packages/coworker-ui/src/features/navigation/navigation.test.tsx",
   "../../packages/coworker-ui/src/actions.test.ts",
   "../../packages/writing-editor/src/lib/api.test.ts",
   "../../packages/writing-editor/src/lib/analysis.test.ts",
@@ -66,6 +67,9 @@ for (const testFile of tests) {
     entryPoints: [join(root, testFile)],
     outfile,
     bundle: true,
+    banner: {
+      js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);',
+    },
     loader: { ".woff2": "dataurl" },
     external: [
       "react",

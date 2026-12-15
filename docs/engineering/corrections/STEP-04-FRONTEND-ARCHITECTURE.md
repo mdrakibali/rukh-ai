@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-14  
 **Repository:** `https://github.com/mdrakibali/rukh-ai`  
-**Status:** `PARTIALLY_COMPLETED`. Task 01 and Task 02 are in the working tree. Task 17 audited the tree and did not mark Step 04 complete.  
+**Status:** `PARTIALLY_COMPLETED`. Task 01, Task 02, and Task 03 are in the working tree. Task 17 audited the tree and did not mark Step 04 complete. Task 03 does not complete the step.  
 **Not committed.** This agent did not commit, push, reset, stash, switch branches, or deploy.
 
 Step 02 stays `PARTIALLY_COMPLETED`. Step 03 routing stays `PARTIALLY_COMPLETED`. Signed-in workspace navigation was not re-checked here, and the nine existing web renderer failures remain.
@@ -199,5 +199,159 @@ No sign-in bypass. Account access is not configured, so signed-in conversation s
 - Nine web renderer failures.
 - Shared forms and Zod cover the development fixture, not the product workspaces.
 - Native selects, `window.confirm`, and the composer textarea stay.
-- The profile form can still lose a short value to native constraint validation before Zod.
+- Task 17 recorded that the profile form could lose a short value to native constraint validation before Zod. Task 03 added `noValidate` on that development fixture.
 - Step 05 was not started.
+
+## Task 03 — Web home architecture
+
+**Verdict:** Task 03 is `COMPLETED` for the authorized `apps/web` home and fixture slice. Step 04 stays `PARTIALLY_COMPLETED`. Coworker and Writing Editor feature implementations were not refactored. Step 05 was not started. Nothing was committed, pushed, reset, stashed, or deployed.
+
+### Files
+
+Created under `apps/web/src/features/home/`:
+
+- `index.tsx`
+- `components/HomeHeader.tsx`, `HomeNavigation.tsx`, `HeroSection.tsx`, `WorkspaceCard.tsx`, `WorkspaceSection.tsx`, `FeatureSection.tsx`, `WorkflowSection.tsx`, `HomeFooter.tsx`, `HomeMarks.tsx`
+- `types/home.types.ts`
+- `constants/home.constants.ts`
+- `data/home.data.ts`
+
+`apps/web/src/RukhHome.tsx` now re-exports the home page so existing `@/RukhHome` imports stay valid. `ProfileForm.tsx` gained `noValidate` on the form. No `utils/` or `hooks/` folder was added. A temporary `WritingStudio.tsx` and a server-render profile test were removed before the final gates. Routes, `AppRouter`, and `globals.css` were inspected and left in place.
+
+### Home size
+
+`RukhHome.tsx` was 468 physical lines. It is now 2 lines. The composition file `features/home/index.tsx` is 20 lines. Extracted files stay under 250: FeatureSection 32, HeroSection 34, HomeFooter 15, HomeHeader 46, HomeMarks 139, HomeNavigation 18, WorkflowSection 50, WorkspaceCard 104, WorkspaceSection 29, types 20, constants 14, data 62.
+
+### Shared UI
+
+Workspace cards use `Card` and `Badge` from `@rukh/design-system`. Header and card actions stay `AppLink` and compose `buttonVariants`. `ThemeToggle` stays the shared control. Ordinary action icons use Lucide `ArrowUpRight`. Coworker, editor, code, and writing marks stay the existing SVG illustrations in `HomeMarks.tsx`. Card spacing uses `gap-0!` and `ring-0` so the Card primitive does not replace the home card layout. Status text uses `bg-transparent!` so Badge does not turn the status line into a pill.
+
+### Data ownership
+
+`home.data.ts` holds navigation items, the three workspace descriptions, the coworker flow steps, and the writing checks. `home.constants.ts` holds the repeated class strings. `home.types.ts` holds `RukhHomeProps` and the home data types. There was no pure helper that earned a `utils/` module.
+
+### Routing
+
+`AppRouter` is unchanged. One `BrowserRouter` remains. `/`, `/workspaces`, `/writing`, `/coworker`, `/fly`, the OAuth callbacks, the lazy routes, and the fallback stay as they were. Internal home links use `AppLink`. The dev fixture stays behind `import.meta.env.DEV`.
+
+### Profile fixture
+
+The form sets `noValidate`. Name and language keep `required` so accessible required semantics remain. A browser submit of name `R` reached Zod: the alert read “Check the highlighted fields.”, the name control was `aria-invalid`, and the value stayed `R`. The save function is only called after `parseInput` succeeds. A following valid submit showed “Saving profile” with `disabled` and `busy`, then “Profile saved.”, and Name stayed `Rakib`. The hook sets `pending` around the whole action, so an invalid submit can show “Saving profile” for one frame before the Zod result. Duplicate clicks are ignored while `inFlight` is set, and the button is disabled for that interval.
+
+### Production exclusion
+
+`/form-fixture` is registered only in development. After `npm run build:web`, a search of `apps/web/dist/assets/*.js` for `Shared form fixture` returned 0 matches.
+
+### Gates
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `npm run test --workspace @rukh/web` | 1 | Home tests passed. The same nine Fly, conversation, and Projects renderer failures remain. No new failure was introduced. |
+| `npm run build:web` | 0 | Fixture string absent from the JS chunks. |
+| `npm run lint` | 1 | 74 errors, down from the Task 17 count of 76, after the Fly preview quotes left JSX text. |
+| `npm run lint:baseline` | 0 | `messages=74 baseline=76 new-or-increased=0` |
+| `npm run format:check` | 0 | |
+| `npm run typecheck` | 0 | |
+| `npm run check:file-size` | 0 | `new=0 grown=0 pre-existing=399` |
+| `npm run check:architecture` | 0 | |
+
+`RukhHome.tsx` left the oversized inventory because it is now 2 lines. The baseline file was not edited. The pre-existing count dropped from 400 to 399.
+
+### Browser
+
+Checked on `http://127.0.0.1:5193` without signing in. Account-gated workspace behavior was not claimed.
+
+- Desktop `/workspaces` rendered the home heading, three workspace cards, and the workspace navigation.
+- Light theme body was `rgb(247, 247, 245)` with text `rgb(23, 24, 22)`. Dark theme body was `rgb(23, 25, 22)`.
+- At 390px, `scrollWidth` and `clientWidth` were both 390.
+- Writing Assistant, Fly, and AI Coworker changed the URL inside the same document (`/writing`, `/fly`, `/coworker`). History returned to `/workspaces`. The signed-out Coworker shell showed “Sign in to see your conversations.”
+- Focusing the Writing Assistant link with `focusVisible` applied a 3px outline. A mouse focus on the theme button did not show a box-shadow, which matches `focus-visible`.
+- `/form-fixture` had `noValidate` true. Name `R` produced the Zod alert and stayed in the field. Valid Name `Rakib` saved.
+
+### Still open after Task 03
+
+- Step 04 was not complete at the end of Task 03. Task 04 is recorded below and stays partial for the reasons in that section.
+- The nine web renderer failures remain. They were not edited.
+- Signed-in conversation, project, automation, Fly editing, and approval screens were not opened.
+- Task 05 was not started.
+
+## Task 04 — Shared navigation
+
+**Verdict:** `PARTIALLY_COMPLETED`. The shared sidebar, query-aware links, and mobile Sheet are in the working tree and the signed-out browser checks below passed. Task 04 is not complete: signed-in navigation was not opened, focus did not return to the menu button in the programmatic check, the conversation-list drawer was left in place, and [rukh-code-reviewer](aa9fa888-6218-4847-88cc-bb6cb2e2658f) had not returned a written verdict. Nothing was committed, pushed, reset, stashed, or deployed. Step 02 and Step 03 stay `PARTIALLY_COMPLETED`. Task 05 was not started.
+
+### Layout
+
+`packages/coworker-ui/src/features/navigation/` holds the feature. Public paths `WorkspaceNavigation.tsx` and `WorkspaceNavigationIcon.tsx` re-export it. `navigation.mjs` is still the alias catalog. `appNavigation.tsx` is still the only `AppLink` / `AppRouteOwner` / `CoworkerHistoryBridge`.
+
+- `types/navigation.types.ts` — icon names, destination, and click types.
+- `constants/navigation.constants.ts` — primary destinations, workspace destinations, more-tool views, link classes, desktop and sheet classes.
+- `utils/navigation-match.ts` — hrefs, active view, modified-click detection.
+- `hooks/useCoworkerLocationRevision.ts` — one subscription so signed-out entry re-renders after a router navigation.
+- `components/WorkspaceNavLink.tsx`, `WorkspaceSwitcher.tsx`, `NavigationGroup.tsx`, `WorkspaceNavigation.tsx`, `WorkspaceNavigationIcon.tsx`, `SignedOutWorkspaceSidebar.tsx`, `SectionSidebar.tsx`, `MobileNavigationSheet.tsx`.
+- `navigation.test.tsx` — query active state, aliases, ownership, one activation, `aria-current`, and one bound publish.
+
+`MobileNavigationSheet` composes `Sheet`, `SheetContent`, `SheetTitle`, and `SheetDescription` from `@rukh/design-system/ui`. The desktop `<aside>` stays outside the sheet and uses `max-[900px]:hidden`. The sheet is the second instance of the same sidebar props, because one React element cannot sit in both trees. Below 900px the aside is hidden. The conversation-list drawer in `ConversationWorkspace` was not converted; that workspace was out of scope.
+
+### Links and history
+
+`WorkspaceNavLink` renders `AppLink`. `active` is passed in. `aria-current="page"` is set only for that destination. An unmodified primary click with `onActivate` calls `preventDefault` and then the callback, so view changes still go through `navigateView` or the signed-out sign-in handler and do not push a second history entry. Coworker, Fly, and Writing Assistant have no `onActivate`, so `AppLink` is the writer. Modified clicks are left to the browser. `disabled={false}` is forwarded because the signed-out Projects test reads that prop on the node that also carries `rukh-design-nav-link`.
+
+`CoworkerGate` does not call `useLocation`, because its unit tests render it without a router. `useCoworkerLocationRevision` subscribes to `subscribeCoworkerLocation`. When the bridge is bound, that subscription is the listener set. When `window.addEventListener` is missing, as in the gate test stub, the subscription no-ops. A direct load of `/fly` and an in-app Fly activation both show the Fly entry and `aria-current` on `/fly`. Back returns to `/` and the coworker welcome. Forward returns to `/fly`.
+
+### Icons and ownership
+
+Ordinary navigation icons go through `@rukh/design-system` `Icon` (Lucide), including `chat`, `layout`, `grid`, `chevron-right`, and `panel-left`. `sliders` and the three arrows stay small SVG fallbacks. `RukhCompanionMark` is unchanged. `packages/coworker-ui` does not depend on `lucide-react` directly.
+
+Web `AppLink` to `/coworker` is a router link (`data-discover="true"`). On the writing origin, `/coworker` and `/fly` stay plain anchors. On the coworker origin, `/writing` stays a plain anchor. `followAppHref` is still used when the writing library selects a coworker view.
+
+### Size
+
+| File | Before | After |
+| --- | --- | --- |
+| `CoworkerWorkspace.tsx` | 1426 | 1276 |
+| `CoworkerEntry.tsx` | 429 | 316 |
+| `CoworkerGate.tsx` | 564 baseline | 561 |
+| `EditorWorkspace.tsx` | 1252 | 1238 |
+| `EditorLibrarySidebar.tsx` | 349 | 179 |
+
+`EditorLibraryFiles.tsx` is 241 lines. New navigation files are under 250. `npm run check:file-size` exited 0: `new=0 grown=0 pre-existing=398 exempt=0 scanned=1130`. The previous Task 03 count was 399.
+
+### Gates
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `npm run lint` | 1 | 71 errors. The Task 03 count was 74. This is not a clean lint. |
+| `npm run lint:baseline` | 0 | `messages=71 baseline=76 new-or-increased=0` |
+| `npm run format:check` | 0 | |
+| `npm run typecheck` | 0 | Web, coworker, writing, and the extension `tsc --noEmit` calls completed. |
+| `npm run check:file-size` | 0 | `pre-existing=398` |
+| `npm run check:architecture` | 0 | 10 Node tests and 5 Python tests passed. |
+| `npm run test --workspace @rukh/coworker` | 0 | 4 passed. |
+| `npm run test --workspace @rukh/writing` | 0 | 38 passed, after the round-trip bundle gained the same `createRequire` banner the web runner uses for Base UI. |
+| `npm run test --workspace @rukh/web` | 1 | Final run: 309 registered, 300 passed, 9 failed. The 9 are the existing Fly sync, Fly panel, conversation, and Projects renderer failures. An uncaught `sessionStorage.getItem` after a test ended stopped the runner before the writing-editor cases in this script were registered. An earlier run in the same session, before the location subscription, registered 424 tests (413 passed, 11 failed); the two extra failures were the signed-out Projects and signed-out navigation assertions, which passed in the final run. |
+| `npm run build:web` | 0 | |
+| `npm run build:coworker` | 0 | Chunk-size warning only. |
+| `npm run build:writing` | 0 | Chunk-size warning only. |
+
+### Browser
+
+Signed-out only. Supabase is not configured. No authenticated workspace was opened.
+
+- Coworker `http://127.0.0.1:5203/`: desktop sidebar showed Coworker current. Fly went to `/fly`, the heading became “Build, run and review code.”, and Fly was `aria-current`. Back returned to `/` and the coworker welcome. Forward returned to `/fly`. Writing Assistant is an `<a href="/writing">` without `data-discover`.
+- At 390px, overflow was 0. “Open navigation” controls `rukh-entry-navigation`. The sheet title was “Workspace navigation”, and Projects inside the dialog navigated to `/coworker?view=projects` with the projects entry and the private-projects alert. Escape set `aria-expanded` back to false and the dialog left the document. Focus was not observed back on the menu button.
+- Writing `http://127.0.0.1:5202/`: Writing Assistant was current. `/coworker` and `/fly` had no `data-discover`. Dark body `rgb(23, 25, 22)` / text `rgb(240, 242, 236)`. Light body `rgb(247, 247, 245)` / text `rgb(23, 24, 22)`. At 390px the library sheet opened with title “Workspace navigation” and closed after Escape.
+- Web `http://127.0.0.1:5201/workspaces`: the AI Coworker link is a router link. `/coworker` rendered the signed-out shell and “What shall we work on today?”. Back returned to `/workspaces`. At 768px the desktop aside was `display: none`, the menu button was present, and overflow was 0.
+
+### Review
+
+[architect](12d2f534-a088-4a28-a965-02c3e9946b72) placed the feature under `packages/coworker-ui`, rejected `NavLink` for query views, and required one history write per click. The implementation follows that history rule by letting `navigateView` or the sign-in handler write for view clicks, and letting `AppLink` write for Coworker, Fly, and Writing. The architect’s single mounted child was not used: the desktop aside and the sheet each render the sidebar, with the aside hidden below 900px. [rukh-code-reviewer](aa9fa888-6218-4847-88cc-bb6cb2e2658f) found one Major defect: More tools stayed closed when Agent, Browser, Drafts, Transactions, or Negotiations was current, so the active link was not exposed. The Workspace group had the same first-render-only open state. Both groups now open when their destination becomes current. The same review asked for the Coworker sheet to close at the desktop breakpoint, for the writing library ids to exist once, and for the menu button to stay outside `aria-hidden`. Those three are in place. It did not find a double-history bug. Remaining review notes: the collapsed brand is still a link, signed-out Settings stays in the signed-in footer only, and `layout` and `grid` share one Lucide glyph. No frontend-engineer, ui-ux-engineer, or verifier subagent was launched. The gates and browser checks above were run in this session.
+
+### Still open after Task 04
+
+- Strict ESLint has 71 errors. The file-size inventory still has 398 files over 250 lines.
+- The nine Fly, conversation, and Projects renderer failures remain.
+- Signed-in sidebar, project, conversation, and approval navigation were not verified.
+- Menu-button focus restoration after the sheet closes was not confirmed.
+- The conversation mobile list is still its own drawer.
+- The web test script did not register its writing-editor cases on the final runs because a late `sessionStorage.getItem` aborted the runner.
+- Task 05 was not started.

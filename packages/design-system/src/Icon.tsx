@@ -16,12 +16,15 @@ import {
   File,
   FileText,
   Folder,
+  ChevronRight,
   Globe,
   Handshake,
   Home,
+  LayoutGrid,
   LogOut,
   Menu,
   MessageSquare,
+  PanelLeft,
   PanelRight,
   Pencil,
   Plus,
@@ -55,6 +58,11 @@ export type IconName =
   | "chevron-down"
   | "panel-right"
   | "menu"
+  | "chat"
+  | "layout"
+  | "grid"
+  | "chevron-right"
+  | "panel-left"
   | "arrow-up-right"
   | "refresh"
   | "external-link"
@@ -95,6 +103,11 @@ const icons: Record<IconName, LucideIcon> = {
   "chevron-down": ChevronDown,
   "panel-right": PanelRight,
   menu: Menu,
+  chat: MessageSquare,
+  layout: LayoutGrid,
+  grid: LayoutGrid,
+  "chevron-right": ChevronRight,
+  "panel-left": PanelLeft,
   "arrow-up-right": ArrowUpRight,
   refresh: RefreshCw,
   "external-link": ExternalLink,

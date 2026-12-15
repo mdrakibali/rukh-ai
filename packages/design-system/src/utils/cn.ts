@@ -17,6 +17,18 @@ export function cn(...inputs: ClassValue[]) {
 type ClassNameProp<State> =
   string | ((state: State) => string | undefined) | undefined;
 
+export function withClassName(
+  className: string | undefined,
+  ...base: ClassValue[]
+): string;
+export function withClassName<State>(
+  className: (state: State) => string | undefined,
+  ...base: ClassValue[]
+): (state: State) => string;
+export function withClassName<State>(
+  className: ClassNameProp<State>,
+  ...base: ClassValue[]
+): string | ((state: State) => string);
 export function withClassName<State>(
   className: ClassNameProp<State>,
   ...base: ClassValue[]

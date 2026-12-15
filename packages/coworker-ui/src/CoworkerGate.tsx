@@ -4,6 +4,7 @@ import { getRukhAuthClient } from "@rukh/auth";
 import { Button, Input, RukhCompanionMark } from "@rukh/design-system";
 import CoworkerEntry from "./CoworkerEntry";
 import CoworkerWorkspace from "./CoworkerWorkspace";
+import { useCoworkerLocationRevision } from "./features/navigation/hooks/useCoworkerLocationRevision";
 import { CoworkerClient } from "@rukh/coworker-client";
 import { cwErrorClass, cwFieldLabelClass, cwNoticeClass } from "./uiClasses";
 
@@ -46,8 +47,9 @@ export default function CoworkerGate({
   });
   const [entryError, setEntryError] = useState("");
   const [authOpen, setAuthOpen] = useState(false);
+  const locationRevision = useCoworkerLocationRevision();
   const currentPath =
-    typeof window === "undefined"
+    locationRevision < 0 || typeof window === "undefined"
       ? "/"
       : String(window.location?.pathname ?? "/");
   const currentSearch =

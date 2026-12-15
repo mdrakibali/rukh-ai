@@ -96,7 +96,10 @@ export function AppLink({
   href,
   children,
   ...props
-}: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
+}: AnchorHTMLAttributes<HTMLAnchorElement> & {
+  href: string;
+  disabled?: boolean;
+}) {
   const owned = useContext(OwnedPathsContext);
   const external =
     typeof window !== "undefined" &&

@@ -17,6 +17,9 @@ await build({
   ],
   outfile: output,
   bundle: true,
+  banner: {
+    js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);',
+  },
   platform: "node",
   format: "esm",
   target: "node22",

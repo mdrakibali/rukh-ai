@@ -55,6 +55,9 @@ export function publishCoworkerLocation(url: string, replace = false) {
     navigateFn(url, { replace });
     return;
   }
+  // Unit tests mount the workspace without a router. Production entries bind
+  // navigateFn from CoworkerHistoryBridge, so this history fallback does not
+  // run beside the router.
   const history = window.history;
   if (replace) history.replaceState({}, "", url);
   else history.pushState({ rukhView: true }, "", url);
@@ -80,6 +83,7 @@ export function subscribeCoworkerLocation(
     listeners.add(onChange);
     return () => listeners.delete(onChange);
   }
+  if (typeof window.addEventListener !== "function") return () => {};
   const onPop = () => onChange(true);
   window.addEventListener("popstate", onPop);
   return () => window.removeEventListener("popstate", onPop);
